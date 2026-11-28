@@ -1,0 +1,40 @@
+name: Dispatch reviewed clinic projection release once
+on:
+  push:
+    branches:
+      - codex/dispatch-clinic-release-2026-11-28
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: dispatch-clinic-projection-2026-11-28
+  cancel-in-progress: false
+jobs:
+  dispatch:
+    if: github.repository == 'medicaldoctor91/doctor-ghezelbaash' && github.ref == 'refs/heads/codex/dispatch-clinic-release-2026-11-28'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_REF: codex/full-rdf-jsonld-homepage-first-1-3-6
+      REVIEWED_COMMIT: 05d5ce684e6e67d5640ad29507c9bc1358f56fbb
+      PREVIOUS_WEBSITE_COMMIT: 91ed520fcc4f98149c533aa9a4aa0baa744d9c8a
+    steps:
+      - name: Verify unchanged production baseline and reviewed source
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual="$(curl --fail --silent --show-error -H 'Cache-Control: no-cache' "https://www.ghezelbaash.ir/release-provenance.json?verify=$GITHUB_RUN_ID" | jq -r '.sourceCommit')"
+          test "$actual" = "$PREVIOUS_WEBSITE_COMMIT"
+          actual_ref="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$RELEASE_REF" --jq '.object.sha')"
+          test "$actual_ref" = "$REVIEWED_COMMIT"
+      - name: Dispatch the existing official release workflow without modifying its gates
+        shell: bash
+        run: |
+          set -euo pipefail
+          active="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/publish-full-jsonld-home.yml/runs?head_sha=$REVIEWED_COMMIT&per_page=50" --jq '[.workflow_runs[] | select(.status != "completed" or .conclusion == "success")] | length')"
+          if [ "$active" != "0" ]; then
+            echo "An active or successful release already exists; no duplicate dispatch."
+            exit 0
+          fi
+          gh workflow run publish-full-jsonld-home.yml --repo "$GITHUB_REPOSITORY" --ref "$RELEASE_REF" -f "reviewed_commit=$REVIEWED_COMMIT" -f "previous_website_commit=$PREVIOUS_WEBSITE_COMMIT"
