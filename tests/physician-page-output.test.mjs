@@ -126,6 +126,13 @@ test('every built public HTML page preserves its author, main subject, localized
     assert.ok(language,resource.path+' declares its document language');
     assert.equal(attr(element,'dir'),language.startsWith('en')?'ltr':'rtl',resource.path+' writing direction');
     assert.ok(actual.has(practiceId),resource.path+' keeps the same physician-owned practice');
+    const geoId=clinic.geo['@id'];
+    const geo=actual.get(geoId),canonicalGeo=canonical.get(geoId);
+    assert.ok(geo,resource.path+' resolves the clinic coordinates');
+    for(const key of ['latitude','longitude']) {
+      assert.equal(typeof geo[key],'number',resource.path+' numeric '+key);
+      assert.equal(geo[key],Number(canonicalGeo[key]?.['@value']??canonicalGeo[key]),resource.path+' preserves canonical '+key);
+    }
     for(const answer of actual.values()) {
       if(!values(answer['@type']).includes('Answer'))continue;
       const answerId=answer['@id'];
@@ -174,10 +181,13 @@ test('every built public HTML page preserves its author, main subject, localized
     if(resource.pagePurpose==='clinic-profile' && page['@id']===practiceId+'#webpage') {
       assert.deepEqual(ids(actual.get(practiceId).owner),[personId],resource.path+' preserves canonical ownership backlink');
       assert.deepEqual(ids(actual.get(practiceId).founder),[personId],resource.path+' preserves canonical founder backlink');
+      assert.deepEqual(actual.get(practiceId).mainEntityOfPage,canonical.get(practiceId).mainEntityOfPage,resource.path+' preserves canonical page backlink');
+      assert.deepEqual(ids(actual.get(practiceId).mainEntityOfPage),[page['@id']],resource.path+' identifies its dedicated clinic page');
       assert.deepEqual(ids(actual.get(personId).workLocation),ids(canonical.get(personId).workLocation),resource.path+' preserves canonical work locations');
     } else {
       assert.equal(actual.get(practiceId).owner,undefined,resource.path+' avoids unrelated inverse ownership expansion');
       assert.equal(actual.get(practiceId).founder,undefined,resource.path+' avoids unrelated inverse founder expansion');
+      assert.equal(actual.get(practiceId).mainEntityOfPage,undefined,resource.path+' avoids importing a second page');
       assert.equal(actual.get(personId).workLocation,undefined,resource.path+' avoids unrelated work-location expansion');
     }
     assert.doesNotThrow(()=>assertBoundedSearchDocument(document),resource.path);

@@ -18,10 +18,10 @@ import sys
 
 # Reviewed successor checkpoint: the validated application tree, not a claim of deployment.
 # Historical production checkpoint 824c02f4bd495cdbc3091b7b3911a5470fd9104b remains in Git history.
-FROZEN_COMMIT = 'c4abc2978c596ba03ac64401f0a0695829a59ac9'
-FROZEN_TREE = 'e795dfa5204dc4e7468766d24cc2ff01dba1d62b'
+FROZEN_COMMIT = '2dc65c3ee8d0dfc58c77841f8a95f8d8fa952757'
+FROZEN_TREE = '0eca9fe8ebade728c61a2354870d7acf6c9bf839'
 FROZEN_FILE_COUNT = 288
-FROZEN_TAG = 'source-frozen-physician-evidence-c4abc297'
+FROZEN_TAG = 'source-frozen-clinic-projection-2dc65c3e'
 ROOT = Path(__file__).resolve().parents[2]
 MANAGEMENT_ADDITIONS = frozenset({
     '.github/scripts/source_freeze.py',

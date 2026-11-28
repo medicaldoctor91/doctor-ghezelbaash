@@ -1,16 +1,19 @@
-# Website source freeze — reviewed successor, deployment pending
+# Website source freeze — verified production clinic projection
 
 **Authoritative website source:** GitHub `main` in `medicaldoctor91/doctor-ghezelbaash`.
 
 ## Successor checkpoint
 
-- Application commit: `c4abc2978c596ba03ac64401f0a0695829a59ac9`
-- Exact Git tree: `e795dfa5204dc4e7468766d24cc2ff01dba1d62b`
+- Application commit: `2dc65c3ee8d0dfc58c77841f8a95f8d8fa952757`
+- Exact Git tree: `0eca9fe8ebade728c61a2354870d7acf6c9bf839`
 - Application files excluding the four freeze-management files: 288
-- Scope: lossless homepage JSON-LD compaction, early identity metadata, physician profile Microdata, and scoped research and workshop evidence in the corresponding HTML routes.
-- Source validation and production deployment are recorded separately. Deploy from `main` after integrity checks and a live baseline check.
+- Scope: preserve the complete previously reviewed website; normalize clinic coordinates in focused Search JSON-LD, retain the dedicated clinic page backlink, add regression assertions, and repair the publication verification regex.
+- Production validation: 172 tests passed; the complete graph matched the Hugging Face and Kaggle graph bytes. Exact artifact promotion and live Content-Digest verification passed in [run 46175159197](https://github.com/medicaldoctor91/doctor-ghezelbaash/actions/runs/46175159197). The management-only successor and PR merge commit may have distinct SHAs; no additional deployment is needed for these management files.
 
 ## Previous checkpoints (preserved)
+
+- Previous frozen application checkpoint: `c4abc2978c596ba03ac64401f0a0695829a59ac9` (tree `e795dfa5204dc4e7468766d24cc2ff01dba1d62b`).
+- Previous production source: `91ed520fcc4f98149c533aa9a4aa0baa744d9c8a`.
 
 - Production commit before this change: `046df540af0752eb5dd51b3ae4af7ce80c90eef8` (Cloudflare deployment `3c52611c-5d94-49b4-8cb3-b04fdf7837c3`).
 - Physician practice schema checkpoint: `82d9805e0d9bff0c736cfa76c0275d5050319d5c` (tree `b94b00eedd08ab20f0858bba01878dad6e3dd501`).

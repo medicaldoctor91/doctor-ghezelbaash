@@ -265,7 +265,7 @@ export function projectBoundedSearchDocument(document,{graph,primaryPageId,langu
     let keys;
     if(id===primaryPageId)keys=secondaryArticleId?[...searchPage,'hasPart']:searchPage;
     else if(id===physicianId)keys=clinicPage?[...searchPerson,'workLocation']:searchPerson;
-    else if(node===clinic)keys=clinicPage?[...searchClinic,'founder','owner']:searchClinic;
+    else if(node===clinic)keys=clinicPage?[...searchClinic,'founder','owner','mainEntityOfPage']:searchClinic;
     else if(types.includes('Article'))keys=searchArticle;
     else if(types.includes('Service'))keys=id===primary.mainEntity?.['@id']?[...searchService,'offers']:searchService;
     // The exact offer resolves here without cycling back to its service or physician.
@@ -294,7 +294,7 @@ export function projectBoundedSearchDocument(document,{graph,primaryPageId,langu
     const {node,output,keys}=queue[i];
     for(const key of keys) {
       const canonicalRelationship=clinicPage&&((node['@id']===physicianId&&key==='workLocation')||
-        (node['@id']===practice['@id']&&['founder','owner'].includes(key)));
+        (node['@id']===practice['@id']&&['founder','owner','mainEntityOfPage'].includes(key)));
       const value=canonicalRelationship?truth.get(node['@id'])?.[key]:node[key];
       if(value===undefined)continue;
       // Google's ProfilePage dates require DateTime. A recorded calendar date
@@ -317,6 +317,14 @@ export function projectBoundedSearchDocument(document,{graph,primaryPageId,langu
       else if((key==='image'||key==='logo')&&(node['@id']===physicianId||node===clinic))item=imageUrls(node[key]);
       else if((key==='width'||key==='height')&&node[key]?.['@id'])item=node[key].value??source.get(node[key]['@id'])?.value??OMIT;
       else item=normalized(value,key);
+      // Google's LocalBusiness projection expects numeric coordinates. Preserve
+      // the canonical RDF decimal literals and change only this Search surface.
+      if(node['@id']===practice?.geo?.['@id']&&['latitude','longitude'].includes(key)&&item!==OMIT) {
+        const number=typeof item==='number'?item:typeof item==='string'&&item.trim()!==''?Number(item):NaN;
+        if(!Number.isFinite(number)||Math.abs(number)>(key==='latitude'?90:180))
+          throw new Error('Invalid canonical practice coordinate: '+key);
+        item=number;
+      }
       if(item!==OMIT)output[key]=item;
     }
     // The last chapter may end implicitly at the video's recorded duration.
@@ -369,7 +377,7 @@ export function projectHomeSearchGraph(graph,origin='https://www.ghezelbaash.ir'
 }
 
 /** Reject unexpected identifier cycles and excessive per-path tree expansion.
- * The dedicated practice page may retain its canonical owner/founder backlinks.
+ * The dedicated practice page may retain its canonical owner/founder and mainEntityOfPage backlinks.
  * These exact bare references count as terminal references for expansion only;
  * the published JSON-LD still contains the complete named edges.
  */
@@ -400,9 +408,11 @@ export function assertBoundedSearchDocument(document,{maxNodes=256,maxExpandedOb
   for(const node of nodes){
     const out=[],answer=values(node['@type']).includes('Answer');
     for(const [key,item]of Object.entries(node))if(key!=='@id'&&key!=='@type') {
-      const reciprocal=practicePage&&node['@id']===practiceId&&['founder','owner'].includes(key)&&
-        values(item).length>0&&values(item).every(ref=>ref&&typeof ref==='object'&&
-          Object.keys(ref).length===1&&ref['@id']===personId&&byId.has(personId));
+      const reciprocalTarget=practicePage&&node['@id']===practiceId
+        ? ['founder','owner'].includes(key)?personId:key==='mainEntityOfPage'?rootId:null
+        : null;
+      const reciprocal=reciprocalTarget&&values(item).length>0&&values(item).every(ref=>ref&&typeof ref==='object'&&
+          Object.keys(ref).length===1&&ref['@id']===reciprocalTarget&&byId.has(reciprocalTarget));
       if(reciprocal)for(const ref of values(item))out.push({target:ref['@id'],terminal:true});
       else refs(item,out,answer&&key==='author');
     }
