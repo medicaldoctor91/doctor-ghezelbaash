@@ -72,8 +72,8 @@ jobs:
           assert proof['status']=='PASS'
           body=Path('dist/graph.jsonld').read_bytes()
           html=Path('dist/index.html').read_bytes()
-          block=re.search(rb'<script id="canonical-entity-graph" type="application/ld\\+json">([\\s\\S]*?)</script>',html)
-          assert block and block.end()<2_000_000
+          block=re.search(rb'<script id="canonical-entity-graph" type="application/ld\+json">([\s\S]*?)</script>',html)
+          assert block and block.end()<2_000_000, 'Active canonical script missing or outside 2 MB prefix'
           active=json.loads(block.group(1))
           canonical=json.loads(body)
           assert jsonld.normalize(active,{'algorithm':'URDNA2015','format':'application/n-quads'})==jsonld.normalize(canonical,{'algorithm':'URDNA2015','format':'application/n-quads'})
