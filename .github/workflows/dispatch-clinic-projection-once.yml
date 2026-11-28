@@ -17,7 +17,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       RELEASE_REF: codex/full-rdf-jsonld-homepage-first-1-3-6
-      REVIEWED_COMMIT: 05d5ce684e6e67d5640ad29507c9bc1358f56fbb
+      REVIEWED_COMMIT: 2dc65c3ee8d0dfc58c77841f8a95f8d8fa952757
       PREVIOUS_WEBSITE_COMMIT: 91ed520fcc4f98149c533aa9a4aa0baa744d9c8a
     steps:
       - name: Verify unchanged production baseline and reviewed source
