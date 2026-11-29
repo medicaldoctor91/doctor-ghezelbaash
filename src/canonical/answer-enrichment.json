@@ -555,7 +555,16 @@
       "medicalSafetyClasses": [
         "decision-support"
       ],
-      "evidenceBindings": []
+      "evidenceBindings": [
+        {
+          "sourceId": "https://pubmed.ncbi.nlm.nih.gov/36315903/",
+          "supportedText": "سابسیژن بیشتر وقتی مطرح می‌شود که اسکار به بافت زیرین چسبیده باشد",
+          "sourceSection": "Abstract: mechanism of release of fibrotic strands",
+          "scope": "specific-assertion-only",
+          "verificationBasis": "PubMed abstract inspected; mechanism only",
+          "checkedAt": "2026-11-30"
+        }
+      ]
     },
     {
       "answerId": "https://www.ghezelbaash.ir/aesthetic-treatment-selection#answer-submental-liposuction-candidacy-by-cause",
@@ -685,7 +694,16 @@
       "medicalSafetyClasses": [
         "decision-support"
       ],
-      "evidenceBindings": []
+      "evidenceBindings": [
+        {
+          "sourceId": "https://www.fda.gov/consumers/consumer-updates/dermal-filler-dos-and-donts-wrinkles-lips-and-more",
+          "supportedText": "بوتاکس حرکت عضله را کم می‌کند. فیلر حجم اضافه می‌کند یا فرورفتگی را پر می‌کند.",
+          "sourceSection": "Dermal Fillers and Botulinum Toxin Products",
+          "scope": "specific-assertion-only",
+          "verificationBasis": "source-content-inspected",
+          "checkedAt": "2026-11-30"
+        }
+      ]
     },
     {
       "answerId": "https://www.ghezelbaash.ir/botox#answer-under-eye-botox-candidacy",
@@ -921,7 +939,7 @@
       "evidenceBindings": [
         {
           "sourceId": "https://www.fda.gov/consumers/consumer-updates/dermal-filler-dos-and-donts-wrinkles-lips-and-more",
-          "supportedText": "تزریق فیلر نیاز به محیط، ارزیابی پزشکی، کنترل عفونت و آمادگی برای مدیریت عارضه دارد.",
+          "supportedText": "آمادگی برای مدیریت عارضه دارد.",
           "sourceSection": "6 Tips for Consumers About Injectable Dermal Fillers",
           "scope": "specific-assertion-only",
           "verificationBasis": "source-content-inspected",
@@ -941,11 +959,12 @@
       "evidenceBindings": [
         {
           "sourceId": "https://www.fda.gov/consumers/consumer-updates/dermal-filler-dos-and-donts-wrinkles-lips-and-more",
-          "supportedText": "برای حجم‌دهی بزرگ‌مقیاس بدن، ریسک بسیار جدی‌تر است و بسیاری از مواد یا موارد تایید مناسب ندارند.",
+          "supportedText": "بسیاری از مواد یا موارد تایید مناسب ندارند.",
           "sourceSection": "FDA warnings about unapproved fillers",
           "scope": "specific-assertion-only",
           "verificationBasis": "source-content-inspected",
-          "checkedAt": "2026-11-30"
+          "checkedAt": "2026-11-30",
+          "jurisdiction": "US FDA"
         }
       ]
     },
@@ -1087,8 +1106,7 @@
         "safety"
       ],
       "medicalSafetyClasses": [
-        "safety-critical",
-        "urgent-evaluation"
+        "safety-critical"
       ],
       "evidenceBindings": [
         {
@@ -1208,7 +1226,7 @@
       "evidenceBindings": [
         {
           "sourceId": "https://www.fda.gov/consumers/consumer-updates/dermal-filler-dos-and-donts-wrinkles-lips-and-more",
-          "supportedText": "دستگاه‌های پرفشار بدون سوزن کنترل دقیق عمق و مقدار را سخت می‌کنند و می‌توانند آسیب جدی ایجاد کنند.",
+          "supportedText": "می‌توانند آسیب جدی ایجاد کنند.",
           "sourceSection": "FDA warnings about unapproved fillers",
           "scope": "specific-assertion-only",
           "verificationBasis": "source-content-inspected",
