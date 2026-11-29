@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "astro build && node build/materialize-machine-resources.mjs dist && node build/finalize-dist.mjs dist && node build/seal-release.mjs dist"
+    "build": "astro build && node build/materialize-machine-resources.mjs dist && node build/finalize-dist.mjs dist && node build/seal-release.mjs dist",
+    "enrich:entity": "node build/prepare-entity-enrichment.mjs"
   },
   "engines": {
     "node": ">=22.19.0 <25"
