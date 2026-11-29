@@ -1,0 +1,70 @@
+name: Validate entity enrichment candidate
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/lib/entity-intent-enrichment.mjs'
+      - 'src/canonical/answer-enrichment.json'
+      - 'build/prepare-entity-enrichment.mjs'
+      - 'tests/entity-intent-enrichment.test.mjs'
+      - '.github/workflows/validate-entity-enrichment-candidate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Unit tests
+        run: node --test tests/retrieval-coverage.test.mjs tests/entity-intent-enrichment.test.mjs
+      - name: Obtain and verify exact published baseline
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,urllib.request
+          from pathlib import Path
+          origin='https://www.ghezelbaash.ir/'
+          baseline=json.loads(Path('src/canonical/answer-enrichment.json').read_text())['baseline']
+          def fetch(name):
+              req=urllib.request.Request(origin+name,headers={'Accept-Encoding':'identity','Cache-Control':'no-cache'})
+              with urllib.request.urlopen(req,timeout=90) as response:
+                  return response.read()
+          before=json.loads(fetch('release-provenance.json'))
+          assert before['sourceCommit']==baseline['sourceCommit'], 'Published source changed'
+          manifest=json.loads(fetch('integrity-manifest.json'))['files']
+          out=Path('.entity-baseline-ci')
+          out.mkdir(exist_ok=False)
+          for name in ['graph.jsonld','fact-map.json','clinical-passages.jsonl']:
+              data=fetch(name)
+              item=manifest.get('/'+name) or manifest.get(name)
+              assert item and hashlib.sha256(data).hexdigest()==item['sha256'], name
+              (out/name).write_bytes(data)
+          assert json.loads(fetch('release-provenance.json'))['sourceCommit']==baseline['sourceCommit']
+          PY
+      - name: Generate successor candidate and validate measured coverage
+        run: |
+          npm run enrich:entity -- .entity-baseline-ci .entity-candidate-ci
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          report=json.loads(Path('.entity-candidate-ci/enrichment-report.json').read_text())
+          assert report['baselineAnswerCount']==125
+          assert report['baselineQueryCount']==876
+          assert report['mappedAnswerCount']==125
+          assert report['addedCanonicalQueries']==118
+          assert report['answerScopedEvidenceCount']==8
+          assert report['queryConflicts']==[]
+          assert report['passageCount']>0
+          PY
+      - name: Save reviewed candidate artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: entity-enrichment-candidate
+          path: .entity-candidate-ci/
+          include-hidden-files: true
