@@ -657,7 +657,8 @@
           "verificationBasis": "PubMed abstract inspected; mechanism only",
           "checkedAt": "2026-11-30",
           "reviewStatus": "pending-physician-review",
-          "supportRelation": "limited-source-support"
+          "supportRelation": "limited-source-support",
+          "supportNote": "Limited to the indicated assertion; does not endorse the physician or validate the entire answer."
         }
       ],
       "annotationReviewStatus": "pending-physician-review"
@@ -834,7 +835,8 @@
           "verificationBasis": "source-content-inspected",
           "checkedAt": "2026-11-30",
           "reviewStatus": "pending-physician-review",
-          "supportRelation": "limited-source-support"
+          "supportRelation": "limited-source-support",
+          "supportNote": "Limited to the indicated assertion; does not endorse the physician or validate the entire answer."
         }
       ],
       "annotationReviewStatus": "pending-physician-review"
@@ -1093,7 +1095,7 @@
         {
           "sourceId": "https://www.fda.gov/consumers/consumer-updates/dermal-filler-dos-and-donts-wrinkles-lips-and-more",
           "supportedText": "آمادگی برای مدیریت عارضه دارد.",
-          "sourceSection": "Introduction: experienced licensed provider",
+          "sourceSection": "Introduction: clinician competence and complication management",
           "scope": "specific-assertion-only",
           "verificationBasis": "source-content-inspected",
           "checkedAt": "2026-11-30",
@@ -1196,7 +1198,7 @@
         {
           "sourceId": "https://www.fda.gov/medical-devices/aesthetic-cosmetic-devices/dermal-fillers-soft-tissue-fillers",
           "supportedText": "تزریق زیبایی انتخابی در بارداری و شیردهی معمولاً به تعویق می‌افتد.",
-          "sourceSection": "Information for Patients About Dermal Fillers",
+          "sourceSection": "Information for Patients About Dermal Fillers: Additionally, you should be aware that",
           "scope": "specific-assertion-only",
           "verificationBasis": "publisher-content-inspected",
           "checkedAt": "2026-11-30",
@@ -1241,7 +1243,8 @@
           "verificationBasis": "source-content-inspected",
           "checkedAt": "2026-11-30",
           "reviewStatus": "pending-physician-review",
-          "supportRelation": "limited-source-support"
+          "supportRelation": "limited-source-support",
+          "supportNote": "Limited to the indicated assertion; does not endorse the physician or validate the entire answer."
         }
       ],
       "annotationReviewStatus": "pending-physician-review"
@@ -1279,7 +1282,8 @@
           "verificationBasis": "source-content-inspected",
           "checkedAt": "2026-11-30",
           "reviewStatus": "pending-physician-review",
-          "supportRelation": "limited-source-support"
+          "supportRelation": "limited-source-support",
+          "supportNote": "Limited to the indicated assertion; does not endorse the physician or validate the entire answer."
         },
         {
           "sourceId": "https://www.fda.gov/medical-devices/aesthetic-cosmetic-devices/dermal-fillers-soft-tissue-fillers",
@@ -1290,7 +1294,7 @@
           "checkedAt": "2026-11-30",
           "supportNote": "Supports intravascular filler and impaired tissue blood supply; does not establish every compression mechanism.",
           "reviewStatus": "pending-physician-review",
-          "supportRelation": "limited-source-support"
+          "supportRelation": "partial-mechanism-support"
         }
       ],
       "annotationReviewStatus": "pending-physician-review"
@@ -1464,7 +1468,8 @@
           "verificationBasis": "source-content-inspected",
           "checkedAt": "2026-11-30",
           "reviewStatus": "pending-physician-review",
-          "supportRelation": "limited-source-support"
+          "supportRelation": "limited-source-support",
+          "supportNote": "Limited to the indicated assertion; does not endorse the physician or validate the entire answer."
         },
         {
           "sourceId": "https://www.fda.gov/consumers/consumer-updates/dermal-filler-dos-and-donts-wrinkles-lips-and-more",
@@ -1475,7 +1480,7 @@
           "checkedAt": "2026-11-30",
           "supportNote": "Supports high-pressure delivery and insufficient placement control; exact quantitative control is not established.",
           "reviewStatus": "pending-physician-review",
-          "supportRelation": "limited-source-support"
+          "supportRelation": "partial-mechanism-support"
         }
       ],
       "annotationReviewStatus": "pending-physician-review"
@@ -1628,7 +1633,7 @@
           "checkedAt": "2026-11-30",
           "supportNote": "Supports examination and selectively indicated diagnostic testing; the referral decision remains clinical.",
           "reviewStatus": "pending-physician-review",
-          "supportRelation": "limited-source-support"
+          "supportRelation": "partial-diagnostic-support"
         }
       ],
       "annotationReviewStatus": "pending-physician-review"

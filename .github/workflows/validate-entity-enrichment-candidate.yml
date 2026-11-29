@@ -37,6 +37,15 @@ jobs:
                   return response.read()
           before=json.loads(fetch('release-provenance.json'))
           assert before['sourceCommit']==baseline['sourceCommit'], 'Published source changed'
+          archive=before['doiPolicy']['currentArchive']
+          template=json.loads(Path('src/canonical/doi-policy.json').read_text())['currentArchive']
+          assert archive['doi']==template['doi'] and archive['recordId']==template['recordId']
+          import re,os
+          pin=archive['sourceCommit']
+          assert re.fullmatch(r'[a-f0-9]{40}',pin), 'Missing published archive source pin'
+          assert pin=='eafb138d596a91504ed0af66e2557f52848e36b6', 'Published archive changed'
+          with open(os.environ['GITHUB_ENV'],'a') as env:
+              env.write('ARCHIVE_SOURCE_COMMIT='+pin+'\n')
           manifest=json.loads(fetch('integrity-manifest.json'))['files']
           out=Path('.entity-baseline-ci')
           out.mkdir(exist_ok=False)
@@ -81,6 +90,16 @@ jobs:
           npm ci
           node --test tests/*.test.mjs
           npm run build:entity-candidate
+      - name: Verify complete build candidate parity
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          published=Path('.entity-candidate-ci')
+          built=Path('entity-enrichment-candidate')
+          for name in ['fact-map.json','query-matrix.jsonl','clinical-passages.jsonl','intent-coverage.json','enrichment-report.json']:
+              assert (published/name).read_bytes()==(built/name).read_bytes(), ('Candidate differs from sealed live baseline',name)
+          PY
       - name: Save candidate artifacts
         uses: actions/upload-artifact@v4
         with:

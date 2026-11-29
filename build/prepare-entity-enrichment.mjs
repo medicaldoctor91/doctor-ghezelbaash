@@ -16,9 +16,11 @@ await fs.mkdir(out,{recursive:true});
 const write=(name,value)=>fs.writeFile(path.join(out,name),JSON.stringify(value,null,2)+'\n');
 const writeRows=(name,rows)=>fs.writeFile(path.join(out,name),rows.map(r=>JSON.stringify(r)).join('\n')+'\n');
 await Promise.all([write('fact-map.json',result.factMap),writeRows('query-matrix.jsonl',result.queryRows),writeRows('clinical-passages.jsonl',result.passages),write('intent-coverage.json',result.coverage),write('enrichment-report.json',result.report)]);
+const inputInventory={};
+for(const name of ['graph.jsonld','fact-map.json','clinical-passages.jsonl']){const bytes=await fs.readFile(path.join(dist,name));inputInventory[name]={bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')}}
 const outputNames=['fact-map.json','query-matrix.jsonl','clinical-passages.jsonl','intent-coverage.json','enrichment-report.json'];
 const inventory={};
 for(const name of outputNames){const bytes=await fs.readFile(path.join(out,name));inventory[name]={bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')}}
 const checkoutCommit=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();
-await write('candidate-manifest.json',{schemaVersion:1,status:'unpublished-successor-candidate',canonicalEntity:factMap.canonicalEntity,canonicalContentBaseline:config.baseline,checkoutCommit,archiveDoi:null,clinicalReview:'pending-physician-review',files:inventory});
+await write('candidate-manifest.json',{schemaVersion:1,status:'unpublished-successor-candidate',canonicalEntity:factMap.canonicalEntity,canonicalContentBaseline:config.baseline,checkoutCommit,archiveDoi:null,clinicalReview:'pending-physician-review',inputs:inputInventory,files:inventory});
 console.log(JSON.stringify(result.report,null,2));
