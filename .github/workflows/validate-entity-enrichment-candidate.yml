@@ -14,7 +14,7 @@ permissions:
 jobs:
   candidate:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -58,11 +58,30 @@ jobs:
           assert report['baselineQueryCount']==876
           assert report['mappedAnswerCount']==125
           assert report['addedCanonicalQueries']==118
-          assert report['answerScopedEvidenceCount']==8
+          assert report['answerScopedEvidenceCount']==19
+          assert report['scopedEvidenceBindingCount']==22
+          assert report['annotationsPendingPhysicianReview']==125
           assert report['queryConflicts']==[]
           assert report['passageCount']>0
           PY
-      - name: Save reviewed candidate artifacts
+      - name: Verify candidate checksums and non-publication status
+        run: |
+          python3 - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          root=Path('.entity-candidate-ci')
+          manifest=json.loads((root/'candidate-manifest.json').read_text())
+          assert manifest['archiveDoi'] is None and manifest['status']=='unpublished-successor-candidate'
+          for name, expected in manifest['files'].items():
+              data=(root/name).read_bytes()
+              assert len(data)==expected['bytes'] and hashlib.sha256(data).hexdigest()==expected['sha256']
+          PY
+      - name: Full build and complete repository unit test suite (no deployment)
+        run: |
+          npm ci
+          node --test tests/*.test.mjs
+          npm run build:entity-candidate
+      - name: Save candidate artifacts
         uses: actions/upload-artifact@v4
         with:
           name: entity-enrichment-candidate
