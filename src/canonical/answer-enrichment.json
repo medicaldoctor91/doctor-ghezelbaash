@@ -51,7 +51,8 @@
           "checkedAt": "2026-11-30",
           "supportNote": "Supports individualized management by scar type and patient factors; not a specific session-count prediction.",
           "reviewStatus": "pending-physician-review",
-          "supportRelation": "limited-source-support"
+          "supportRelation": "limited-source-support",
+          "evidenceKind": "clinical-content"
         }
       ],
       "annotationReviewStatus": "pending-physician-review"
@@ -89,7 +90,8 @@
           "checkedAt": "2026-11-30",
           "supportNote": "Supports identifying triggers, photoprotection and ongoing treatment; does not independently establish all triggers listed in the answer.",
           "reviewStatus": "pending-physician-review",
-          "supportRelation": "limited-source-support"
+          "supportRelation": "limited-source-support",
+          "evidenceKind": "clinical-content"
         }
       ],
       "annotationReviewStatus": "pending-physician-review"
@@ -216,7 +218,47 @@
       "medicalSafetyClasses": [
         "general-information"
       ],
-      "evidenceBindings": [],
+      "evidenceBindings": [
+        {
+          "sourceId": "https://www.ghezelbaash.ir/evidence-irimc",
+          "supportedText": "في كرمانشاه",
+          "sourceSection": "Official profile: professional degree, registration 167430 and contentLocation",
+          "scope": "specific-assertion-only",
+          "verificationBasis": "Official registry profile and embedded structured data inspected",
+          "checkedAt": "2026-11-30",
+          "supportNote": "Official record supports physician identity and Kermanshah association only; not aesthetic specialty certification, competence, ranking or surgical scope.",
+          "supportRelation": "limited-source-support",
+          "evidenceKind": "physician-identity",
+          "supportedEntityId": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+          "reviewStatus": "pending-physician-review"
+        },
+        {
+          "sourceId": "https://www.ghezelbaash.ir/evidence-pubmed-27280013",
+          "supportedText": "البحث الأكاديمي",
+          "sourceSection": "PubMed author list; PMID 27280013",
+          "scope": "specific-assertion-only",
+          "verificationBasis": "PubMed bibliographic metadata inspected",
+          "checkedAt": "2026-11-30",
+          "supportNote": "Author list includes Mohammad Saeed Ghezelbash; supports documented academic coauthorship, not aesthetic clinical expertise or independent verification of other biographical claims.",
+          "supportRelation": "limited-source-support",
+          "evidenceKind": "physician-identity",
+          "supportedEntityId": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+          "reviewStatus": "pending-physician-review"
+        },
+        {
+          "sourceId": "https://www.ghezelbaash.ir/evidence-pubmed-34574943",
+          "supportedText": "البحث الأكاديمي",
+          "sourceSection": "PubMed author list; PMID 34574943",
+          "scope": "specific-assertion-only",
+          "verificationBasis": "PubMed bibliographic metadata inspected",
+          "checkedAt": "2026-11-30",
+          "supportNote": "Author list includes Mohammad Saeed Ghezelbash; supports documented academic coauthorship, not aesthetic clinical expertise or independent verification of other biographical claims.",
+          "supportRelation": "limited-source-support",
+          "evidenceKind": "physician-identity",
+          "supportedEntityId": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+          "reviewStatus": "pending-physician-review"
+        }
+      ],
       "annotationReviewStatus": "pending-physician-review"
     },
     {
@@ -316,7 +358,47 @@
       "medicalSafetyClasses": [
         "general-information"
       ],
-      "evidenceBindings": [],
+      "evidenceBindings": [
+        {
+          "sourceId": "https://www.ghezelbaash.ir/evidence-irimc",
+          "supportedText": "لە کرماشانە",
+          "sourceSection": "Official profile: professional degree, registration 167430 and contentLocation",
+          "scope": "specific-assertion-only",
+          "verificationBasis": "Official registry profile and embedded structured data inspected",
+          "checkedAt": "2026-11-30",
+          "supportNote": "Official record supports physician identity and Kermanshah association only; not aesthetic specialty certification, competence, ranking or surgical scope.",
+          "supportRelation": "limited-source-support",
+          "evidenceKind": "physician-identity",
+          "supportedEntityId": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+          "reviewStatus": "pending-physician-review"
+        },
+        {
+          "sourceId": "https://www.ghezelbaash.ir/evidence-pubmed-27280013",
+          "supportedText": "توێژینەوەی ئەکادیمیدا",
+          "sourceSection": "PubMed author list; PMID 27280013",
+          "scope": "specific-assertion-only",
+          "verificationBasis": "PubMed bibliographic metadata inspected",
+          "checkedAt": "2026-11-30",
+          "supportNote": "Author list includes Mohammad Saeed Ghezelbash; supports documented academic coauthorship, not aesthetic clinical expertise or independent verification of other biographical claims.",
+          "supportRelation": "limited-source-support",
+          "evidenceKind": "physician-identity",
+          "supportedEntityId": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+          "reviewStatus": "pending-physician-review"
+        },
+        {
+          "sourceId": "https://www.ghezelbaash.ir/evidence-pubmed-34574943",
+          "supportedText": "توێژینەوەی ئەکادیمیدا",
+          "sourceSection": "PubMed author list; PMID 34574943",
+          "scope": "specific-assertion-only",
+          "verificationBasis": "PubMed bibliographic metadata inspected",
+          "checkedAt": "2026-11-30",
+          "supportNote": "Author list includes Mohammad Saeed Ghezelbash; supports documented academic coauthorship, not aesthetic clinical expertise or independent verification of other biographical claims.",
+          "supportRelation": "limited-source-support",
+          "evidenceKind": "physician-identity",
+          "supportedEntityId": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+          "reviewStatus": "pending-physician-review"
+        }
+      ],
       "annotationReviewStatus": "pending-physician-review"
     },
     {
@@ -416,7 +498,47 @@
       "medicalSafetyClasses": [
         "general-information"
       ],
-      "evidenceBindings": [],
+      "evidenceBindings": [
+        {
+          "sourceId": "https://www.ghezelbaash.ir/evidence-irimc",
+          "supportedText": "physician based in Kermanshah",
+          "sourceSection": "Official profile: professional degree, registration 167430 and contentLocation",
+          "scope": "specific-assertion-only",
+          "verificationBasis": "Official registry profile and embedded structured data inspected",
+          "checkedAt": "2026-11-30",
+          "supportNote": "Official record supports physician identity and Kermanshah association only; not aesthetic specialty certification, competence, ranking or surgical scope.",
+          "supportRelation": "limited-source-support",
+          "evidenceKind": "physician-identity",
+          "supportedEntityId": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+          "reviewStatus": "pending-physician-review"
+        },
+        {
+          "sourceId": "https://www.ghezelbaash.ir/evidence-pubmed-27280013",
+          "supportedText": "academic research",
+          "sourceSection": "PubMed author list; PMID 27280013",
+          "scope": "specific-assertion-only",
+          "verificationBasis": "PubMed bibliographic metadata inspected",
+          "checkedAt": "2026-11-30",
+          "supportNote": "Author list includes Mohammad Saeed Ghezelbash; supports documented academic coauthorship, not aesthetic clinical expertise or independent verification of other biographical claims.",
+          "supportRelation": "limited-source-support",
+          "evidenceKind": "physician-identity",
+          "supportedEntityId": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+          "reviewStatus": "pending-physician-review"
+        },
+        {
+          "sourceId": "https://www.ghezelbaash.ir/evidence-pubmed-34574943",
+          "supportedText": "academic research",
+          "sourceSection": "PubMed author list; PMID 34574943",
+          "scope": "specific-assertion-only",
+          "verificationBasis": "PubMed bibliographic metadata inspected",
+          "checkedAt": "2026-11-30",
+          "supportNote": "Author list includes Mohammad Saeed Ghezelbash; supports documented academic coauthorship, not aesthetic clinical expertise or independent verification of other biographical claims.",
+          "supportRelation": "limited-source-support",
+          "evidenceKind": "physician-identity",
+          "supportedEntityId": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+          "reviewStatus": "pending-physician-review"
+        }
+      ],
       "annotationReviewStatus": "pending-physician-review"
     },
     {
@@ -494,7 +616,8 @@
           "checkedAt": "2026-11-30",
           "supportNote": "Supports acne control before scar procedures.",
           "reviewStatus": "pending-physician-review",
-          "supportRelation": "limited-source-support"
+          "supportRelation": "limited-source-support",
+          "evidenceKind": "clinical-content"
         }
       ],
       "annotationReviewStatus": "pending-physician-review"
@@ -533,7 +656,8 @@
           "checkedAt": "2026-11-30",
           "supportNote": "Supports the different mechanisms; not individual treatment selection.",
           "reviewStatus": "pending-physician-review",
-          "supportRelation": "limited-source-support"
+          "supportRelation": "limited-source-support",
+          "evidenceKind": "clinical-content"
         }
       ],
       "annotationReviewStatus": "pending-physician-review"
@@ -658,7 +782,8 @@
           "checkedAt": "2026-11-30",
           "reviewStatus": "pending-physician-review",
           "supportRelation": "limited-source-support",
-          "supportNote": "Limited to the indicated assertion; does not endorse the physician or validate the entire answer."
+          "supportNote": "Limited to the indicated assertion; does not endorse the physician or validate the entire answer.",
+          "evidenceKind": "clinical-content"
         }
       ],
       "annotationReviewStatus": "pending-physician-review"
@@ -761,7 +886,8 @@
           "checkedAt": "2026-11-30",
           "supportNote": "Supports avoiding rubbing and pressure; does not establish massage as the cause of ptosis.",
           "reviewStatus": "pending-physician-review",
-          "supportRelation": "limited-source-support"
+          "supportRelation": "limited-source-support",
+          "evidenceKind": "clinical-content"
         }
       ],
       "annotationReviewStatus": "pending-physician-review"
@@ -787,7 +913,8 @@
           "checkedAt": "2026-11-30",
           "supportNote": "Supports targeted muscle weakening with preservation of expression, not a guaranteed result.",
           "reviewStatus": "pending-physician-review",
-          "supportRelation": "limited-source-support"
+          "supportRelation": "limited-source-support",
+          "evidenceKind": "clinical-content"
         }
       ],
       "annotationReviewStatus": "pending-physician-review"
@@ -836,7 +963,8 @@
           "checkedAt": "2026-11-30",
           "reviewStatus": "pending-physician-review",
           "supportRelation": "limited-source-support",
-          "supportNote": "Limited to the indicated assertion; does not endorse the physician or validate the entire answer."
+          "supportNote": "Limited to the indicated assertion; does not endorse the physician or validate the entire answer.",
+          "evidenceKind": "clinical-content"
         }
       ],
       "annotationReviewStatus": "pending-physician-review"
@@ -1062,10 +1190,13 @@
       "answerHashSha256": "9cb51712873beaa30c81087806d30c508bd74cbff05a3c453e2cf11ea0bd2269",
       "intentDimensions": [
         "appointment-and-access",
-        "recovery-and-aftercare"
+        "complication-management",
+        "recovery-and-aftercare",
+        "safety"
       ],
       "medicalSafetyClasses": [
-        "general-information"
+        "safety-critical",
+        "urgent-evaluation"
       ],
       "evidenceBindings": [],
       "annotationReviewStatus": "pending-physician-review"
@@ -1101,7 +1232,8 @@
           "checkedAt": "2026-11-30",
           "supportNote": "Supports provider competence in complication management; does not verify every aspect of the venue claim.",
           "reviewStatus": "pending-physician-review",
-          "supportRelation": "limited-source-support"
+          "supportRelation": "limited-source-support",
+          "evidenceKind": "clinical-content"
         }
       ],
       "annotationReviewStatus": "pending-physician-review"
@@ -1126,7 +1258,8 @@
           "jurisdiction": "US FDA",
           "supportNote": "US FDA approval status only, not an assertion of Iranian regulatory status.",
           "reviewStatus": "pending-physician-review",
-          "supportRelation": "limited-source-support"
+          "supportRelation": "limited-source-support",
+          "evidenceKind": "clinical-content"
         }
       ],
       "annotationReviewStatus": "pending-physician-review"
@@ -1204,7 +1337,8 @@
           "checkedAt": "2026-11-30",
           "supportNote": "FDA reports that safety during pregnancy and breastfeeding is unknown. The answer’s deferral is a precautionary clinical inference, not a regulatory contraindication.",
           "supportRelation": "precautionary-inference",
-          "reviewStatus": "pending-physician-review"
+          "reviewStatus": "pending-physician-review",
+          "evidenceKind": "clinical-content"
         }
       ],
       "annotationReviewStatus": "pending-physician-review"
@@ -1244,7 +1378,8 @@
           "checkedAt": "2026-11-30",
           "reviewStatus": "pending-physician-review",
           "supportRelation": "limited-source-support",
-          "supportNote": "Limited to the indicated assertion; does not endorse the physician or validate the entire answer."
+          "supportNote": "Limited to the indicated assertion; does not endorse the physician or validate the entire answer.",
+          "evidenceKind": "clinical-content"
         }
       ],
       "annotationReviewStatus": "pending-physician-review"
@@ -1283,7 +1418,8 @@
           "checkedAt": "2026-11-30",
           "reviewStatus": "pending-physician-review",
           "supportRelation": "limited-source-support",
-          "supportNote": "Limited to the indicated assertion; does not endorse the physician or validate the entire answer."
+          "supportNote": "Limited to the indicated assertion; does not endorse the physician or validate the entire answer.",
+          "evidenceKind": "clinical-content"
         },
         {
           "sourceId": "https://www.fda.gov/medical-devices/aesthetic-cosmetic-devices/dermal-fillers-soft-tissue-fillers",
@@ -1294,7 +1430,8 @@
           "checkedAt": "2026-11-30",
           "supportNote": "Supports intravascular filler and impaired tissue blood supply; does not establish every compression mechanism.",
           "reviewStatus": "pending-physician-review",
-          "supportRelation": "partial-mechanism-support"
+          "supportRelation": "partial-mechanism-support",
+          "evidenceKind": "clinical-content"
         }
       ],
       "annotationReviewStatus": "pending-physician-review"
@@ -1319,7 +1456,8 @@
           "checkedAt": "2026-11-30",
           "supportNote": "Supports rare severe vascular complications including visual loss; no individualized incidence estimate.",
           "reviewStatus": "pending-physician-review",
-          "supportRelation": "limited-source-support"
+          "supportRelation": "limited-source-support",
+          "evidenceKind": "clinical-content"
         }
       ],
       "annotationReviewStatus": "pending-physician-review"
@@ -1371,7 +1509,8 @@
           "checkedAt": "2026-11-30",
           "supportNote": "Supports hyaluronidase use to dissolve HA filler only within the scope of the cited guidance.",
           "reviewStatus": "pending-physician-review",
-          "supportRelation": "limited-source-support"
+          "supportRelation": "limited-source-support",
+          "evidenceKind": "clinical-content"
         },
         {
           "sourceId": "https://pubmed.ncbi.nlm.nih.gov/41517528/",
@@ -1382,7 +1521,8 @@
           "checkedAt": "2026-11-30",
           "supportNote": "Supports enzymatic hydrolysis of HA; does not promise complete dissolution.",
           "reviewStatus": "pending-physician-review",
-          "supportRelation": "limited-source-support"
+          "supportRelation": "limited-source-support",
+          "evidenceKind": "clinical-content"
         }
       ],
       "annotationReviewStatus": "pending-physician-review"
@@ -1469,7 +1609,8 @@
           "checkedAt": "2026-11-30",
           "reviewStatus": "pending-physician-review",
           "supportRelation": "limited-source-support",
-          "supportNote": "Limited to the indicated assertion; does not endorse the physician or validate the entire answer."
+          "supportNote": "Limited to the indicated assertion; does not endorse the physician or validate the entire answer.",
+          "evidenceKind": "clinical-content"
         },
         {
           "sourceId": "https://www.fda.gov/consumers/consumer-updates/dermal-filler-dos-and-donts-wrinkles-lips-and-more",
@@ -1480,7 +1621,8 @@
           "checkedAt": "2026-11-30",
           "supportNote": "Supports high-pressure delivery and insufficient placement control; exact quantitative control is not established.",
           "reviewStatus": "pending-physician-review",
-          "supportRelation": "partial-mechanism-support"
+          "supportRelation": "partial-mechanism-support",
+          "evidenceKind": "clinical-content"
         }
       ],
       "annotationReviewStatus": "pending-physician-review"
@@ -1567,7 +1709,8 @@
           "checkedAt": "2026-11-30",
           "supportNote": "Supports history and scalp examination before treatment; does not establish mesotherapy efficacy.",
           "reviewStatus": "pending-physician-review",
-          "supportRelation": "limited-source-support"
+          "supportRelation": "limited-source-support",
+          "evidenceKind": "clinical-content"
         }
       ],
       "annotationReviewStatus": "pending-physician-review"
@@ -1592,7 +1735,8 @@
           "checkedAt": "2026-11-30",
           "supportNote": "Supports assessing hair-loss improvement over months, not a guarantee of efficacy.",
           "reviewStatus": "pending-physician-review",
-          "supportRelation": "limited-source-support"
+          "supportRelation": "limited-source-support",
+          "evidenceKind": "clinical-content"
         }
       ],
       "annotationReviewStatus": "pending-physician-review"
@@ -1633,7 +1777,8 @@
           "checkedAt": "2026-11-30",
           "supportNote": "Supports examination and selectively indicated diagnostic testing; the referral decision remains clinical.",
           "reviewStatus": "pending-physician-review",
-          "supportRelation": "partial-diagnostic-support"
+          "supportRelation": "partial-diagnostic-support",
+          "evidenceKind": "clinical-content"
         }
       ],
       "annotationReviewStatus": "pending-physician-review"

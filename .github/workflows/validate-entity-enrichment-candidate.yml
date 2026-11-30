@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'src/lib/entity-intent-enrichment.mjs'
+      - 'src/lib/entity-enrichment-provenance.mjs'
       - 'src/canonical/answer-enrichment.json'
       - 'build/prepare-entity-enrichment.mjs'
       - 'tests/entity-intent-enrichment.test.mjs'
@@ -49,7 +50,7 @@ jobs:
           manifest=json.loads(fetch('integrity-manifest.json'))['files']
           out=Path('.entity-baseline-ci')
           out.mkdir(exist_ok=False)
-          for name in ['graph.jsonld','fact-map.json','clinical-passages.jsonl']:
+          for name in ['graph.jsonld','fact-map.json','clinical-passages.jsonl','provenance.jsonld']:
               data=fetch(name)
               item=manifest.get('/'+name) or manifest.get(name)
               assert item and hashlib.sha256(data).hexdigest()==item['sha256'], name
@@ -67,8 +68,10 @@ jobs:
           assert report['baselineQueryCount']==876
           assert report['mappedAnswerCount']==125
           assert report['addedCanonicalQueries']==118
-          assert report['answerScopedEvidenceCount']==19
-          assert report['scopedEvidenceBindingCount']==22
+          assert report['answerScopedEvidenceCount']==22
+          assert report['scopedEvidenceBindingCount']==31
+          assert report['physicianAuthoredAnswerCount']==125
+          assert report['identityEvidenceAnswerCount']==3
           assert report['annotationsPendingPhysicianReview']==125
           assert report['queryConflicts']==[]
           assert report['passageCount']>0
@@ -108,9 +111,11 @@ jobs:
           from pathlib import Path
           published=Path('.entity-candidate-ci')
           built=Path('entity-enrichment-candidate')
-          for name in ['fact-map.json','query-matrix.jsonl','clinical-passages.jsonl','intent-coverage.json','enrichment-report.json']:
+          for name in ['fact-map.json','query-matrix.jsonl','clinical-passages.jsonl','intent-coverage.json','enrichment-report.json','provenance.jsonld']:
               assert (published/name).read_bytes()==(built/name).read_bytes(), ('Candidate differs from sealed live baseline',name)
           PY
+      - name: Validate candidate RDF provenance and preservation
+        run: python tests/validate_entity_enrichment_provenance.py .entity-baseline-ci .entity-candidate-ci
       - name: Save candidate artifacts
         uses: actions/upload-artifact@v4
         with:
