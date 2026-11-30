@@ -10,6 +10,9 @@ on:
       - 'src/lib/entity-enrichment-provenance.mjs'
       - 'src/canonical/answer-enrichment.json'
       - 'build/prepare-entity-enrichment.mjs'
+      - 'build/materialize-machine-resources.mjs'
+      - 'build/export-enriched-query-matrix.mjs'
+      - '.github/scripts/platform_bundle.py'
       - 'tests/entity-intent-enrichment.test.mjs'
       - '.github/workflows/validate-entity-enrichment-candidate.yml'
   workflow_dispatch:
@@ -119,9 +122,25 @@ jobs:
           PY
       - name: Validate candidate RDF provenance and preservation
         run: python tests/validate_entity_enrichment_provenance.py .entity-baseline-ci .entity-candidate-ci
+      - name: Verify integrated production materialization and sealed machine resources
+        run: |
+          npm run build:entity-integrated-preview
+          node build/export-enriched-query-matrix.mjs dist > integrated-query-matrix.jsonl
+          python tests/validate_integrated_entity_preview.py dist entity-enrichment-candidate
+          python tests/validate_canonical_invariants.py dist
+          python tests/validate_machine_resources.py dist
+          python tests/validate_platform_bundle.py dist --no-query --rdf
+          python tests/entity-enrichment-platform-schema.test.py
+          python tests/platform-bundle-sync.test.py
       - name: Save candidate artifacts
         uses: actions/upload-artifact@v4
         with:
           name: entity-enrichment-candidate
-          path: .entity-candidate-ci/
+          path: |
+            entity-enrichment-candidate/
+            integrated-query-matrix.jsonl
+            dist/fact-map.json
+            dist/provenance.jsonld
+            dist/clinical-passages.jsonl
+            dist/integrity-manifest.json
           include-hidden-files: true

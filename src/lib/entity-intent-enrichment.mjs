@@ -57,7 +57,7 @@ return {...p,contextConceptIds,clinicalConceptIds:uniq(related.flatMap(r=>r.clin
 return{records:records.map(r=>({...r,relatedPassageIds:uniq(links.get(r.answerId))})),passages:result};
 }
 
-function expandQueries(rows,records,config,canonicalEntity,datasetId){
+export function expandQueries(rows,records,config,canonicalEntity,datasetId){
 const byAnswer=new Map(records.map(r=>[r.answerId,r])),mapped=new Set(),queries=new Map(),conflicts=[];
 const key=(q,l)=>clean(q).toLowerCase()+"|"+String(l??"").toLowerCase().split("-")[0];
 const metadata=r=>({authority_attribution:r.authorityAttribution,intent_dimensions:[...r.intentDimensions],clinical_concept_ids:[...r.clinicalConceptIds],answer_evidence_ids:[...r.evidenceIds],scoped_answer_evidence_ids:[...r.scopedEvidenceIds],evidence_binding_status:r.evidenceBindingStatus,annotation_review_status:r.annotationReviewStatus});
@@ -79,6 +79,7 @@ return{vocabulary:config.vocabulary,observedCells:[...matrix.values()].map(v=>({
 
 export function prepareEnrichment({graph,factMap,queryRows,passages,config}){
 invariant(factMap.canonicalEntity&&factMap.release.version===config.baseline.version&&factMap.release.edition===config.baseline.edition,"Release does not match annotation baseline");
+invariant(!factMap.enrichment,'Refusing to enrich an already enriched Fact Map');
 const records=enrichRecords(graph,factMap.records,config,factMap.canonicalEntity);
 const linked=linkPassages(graph,records,passages);
 const query=expandQueries(queryRows,linked.records,config,factMap.canonicalEntity,factMap.canonicalOrigin+"/graph.jsonld/dataset");

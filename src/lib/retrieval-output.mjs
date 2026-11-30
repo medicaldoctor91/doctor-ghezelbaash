@@ -152,6 +152,7 @@ const textFields = [
   ['claimEvidenceIds', 'Claim Evidence IDs'], ['entityEvidenceIds', 'Entity Evidence IDs'], ['provenanceClass', 'Provenance Class'],
   ['reviewedBy', 'Reviewed By'], ['reviewedAt', 'Reviewed At'], ['release', 'Release'],
   ['sourceHashSha256', 'Source Hash SHA-256'], ['answerHashSha256', 'Answer Hash SHA-256'], ['passageHashSha256', 'Passage Hash SHA-256'],
+  ['physicianId','Canonical physician author'], ['authorityAttribution','Authority attribution'], ['subjectIds','Canonical subject IDs'], ['clinicalConceptIds','Clinical concept IDs'], ['serviceIds','Service IDs'], ['serviceRelationships','Service relationships'], ['intentDimensions','Intent dimensions'], ['medicalSafetyClasses','Safety classes'], ['relatedPassageIds','Related passage IDs'], ['scopedEvidenceIds','Proposed scoped evidence IDs'], ['evidenceBindings','Assertion-specific evidence bindings'], ['evidenceBindingStatus','Evidence binding status'], ['annotationReviewStatus','Annotation review status'],
 ];
 
 export function serializeAnswersText(records) {
