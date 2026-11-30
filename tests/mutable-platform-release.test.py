@@ -260,7 +260,7 @@ console.log(JSON.stringify({graph:SOURCE.graph,active:JSON.parse(serializeGoogle
    active=copy.deepcopy(self.active)
    if mismatched:active['@graph'].append({'@id':'https://www.ghezelbaash.ir/unauthorized-extra-node','@type':'Thing'})
    ld='<script id="canonical-entity-graph" type="application/ld+json">'+dump(active)+'</script>'
-   html='<!doctype html><html><head>'+meta+ld+'</head><body><p>Visible authored content</p></body></html>'
+   html='<!doctype html><html><head>'+meta+ld+'\n</head><body><p>Visible authored content</p></body></html>'
   (website/'index.html').write_text(html)
  def test_restored_home_is_rechecked_from_actual_bytes(self):
   with tempfile.TemporaryDirectory() as folder:
