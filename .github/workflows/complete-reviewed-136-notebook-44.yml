@@ -1,4 +1,4 @@
-name: Complete pinned Kaggle notebook 24 and verify HF viewer
+name: Complete pinned notebook 24 and same-record Zenodo metadata
 on:
   push:
     branches: [codex/complete-reviewed-136-notebook-44]
@@ -46,22 +46,11 @@ jobs:
           tar -xzf /tmp/mutable-artifact/candidate.tar.gz -C /tmp
           echo '4a26e8cb263c1a6b78b707e73944ae57dae25e286d9bc6c00732d18dcddf4650  /tmp/mutable-release/frozen-sha256.json' | sha256sum -c -
           git diff --exit-code b69cbed72c522f0951c1473fe24b71d7e9e548d5 HEAD -- src public build package.json package-lock.json astro.config.mjs
-          python tests/mutable-platform-release.test.py
+          FROZEN_HOME_FIXTURE=/tmp/mutable-release/website python tests/mutable-platform-release.test.py
       - name: Complete only notebook 24 after exact-version file validation
         run: python .github/scripts/mutable_platform_release.py complete-notebook-exact-version
-      - name: Verify all HF files and converted Viewer rows and statistics
-        if: always()
-        run: |
-          python - <<'PY'
-          import sys,json
-          from pathlib import Path
-          sys.path.insert(0,'.github/scripts')
-          import mutable_platform_release as release
-          w=Path('/tmp/mutable-release')
-          release.guard_frozen(w)
-          report=release.gates.retry(w,'hf-primary',lambda:release.gates.verify_hf(w,runtime_features=False),attempts=6)
-          print(json.dumps(report))
-          PY
+      - name: Verify exact public cohort and align same-record Zenodo metadata
+        run: python .github/scripts/zenodo_reviewed_136_alignment.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -69,4 +58,7 @@ jobs:
           path: |
             /tmp/mutable-release/*.json
             /tmp/mutable-release/*.log
+            /tmp/zenodo-136-verification/*.json
+            /tmp/zenodo-136-verification/prepared/*.json
+            /tmp/zenodo-136-verification/published/*.json
           if-no-files-found: warn

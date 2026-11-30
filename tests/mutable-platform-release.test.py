@@ -261,12 +261,13 @@ class FrozenHomeProjectionTests(unittest.TestCase):
    inert='<script id="canonical-entity-graph" type="application/json">'+dump(self.graph)+'</script>'
    html='<!doctype html><html><head>'+ld+'</head><body><p>Visible authored content</p>'+inert+'</body></html>'
   else:
-   import copy
-   active=copy.deepcopy(self.graph)
-   if mismatched:
-    active['@graph'].append({'@id':'https://www.ghezelbaash.ir/unauthorized-extra-node','@type':'Thing'})
-   ld='<script id="canonical-entity-graph" type="application/ld+json">'+dump(active)+'</script>'
-   html='<!doctype html><html><head><meta charset="utf-8">'+ld+'<title>Physician profile</title></head><body><p>Visible authored content</p></body></html>'
+   # Use the exact production HTML and canonical graph, not a synthetic six-node graph.
+   import os
+   source=Path(os.environ.get('FROZEN_HOME_FIXTURE',str(ROOT/'dist')))
+   graph=json.loads((source/'graph.jsonld').read_text())
+   html=(source/'index.html').read_text()
+   if mismatched:graph['@graph'].pop()
+   release.dump(website/'graph.jsonld',graph)
   (website/'index.html').write_text(html)
  def test_restored_home_is_rechecked_from_actual_bytes(self):
   with tempfile.TemporaryDirectory() as folder:
@@ -279,7 +280,7 @@ class FrozenHomeProjectionTests(unittest.TestCase):
    self.assertEqual(json.loads((root/'frozen-home-projection.json').read_text()),proof)
  def test_inert_format_or_embedded_graph_drift_blocks_all_publication_operations(self):
   plan={'candidateSchema':'mutable-distributions-4','archiveWrites':False,'archivePublicStatus':200,'hfRevision':'a'*40}
-  for mutation,message in [('legacy','MUST publish'),('mismatched','Full homepage JSON-LD differs')]:
+  for mutation,message in [('legacy','exactly one active full RDF'),('mismatched','Active JSON-LD must include every original canonical entity')]:
    with self.subTest(mutation=mutation),tempfile.TemporaryDirectory() as folder:
     root=Path(folder);self.fixture(root,legacy=mutation=='legacy',mismatched=mutation=='mismatched')
     with contextlib.ExitStack() as stack:
