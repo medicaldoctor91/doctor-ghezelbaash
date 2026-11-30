@@ -24,6 +24,7 @@ export function applyPhysicianAttestation(result,rawConfig,receipt,physicianId){
   const cfg=JSON.parse(Buffer.from(rawConfig).toString('utf8'));
   const byId=new Map(cfg.records.map(r=>[r.answerId,r]));
   const status=review.reviewStatus;
+  const reviewFields={annotationReviewedBy:review.reviewerId,annotationReviewedAt:review.reviewedAt,annotationApprovalStatus:review.approvalStatus,annotationReviewConfigSha256:review.approvedConfig.sha256,annotationReviewBasis:review.attestationType};
   const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   requireThat(result.factMap.records.length===byId.size&&result.report.scopedEvidenceBindingCount===review.approvedConfig.evidenceBindingCount,'Result outside approval scope');
   const records=result.factMap.records.map(r=>{
@@ -31,10 +32,10 @@ export function applyPhysicianAttestation(result,rawConfig,receipt,physicianId){
     requireThat(a&&a.answerHashSha256===r.answerHashSha256&&digest('sha256',Buffer.from(r.answer))===a.answerHashSha256,'Unapproved answer content');
     requireThat(same(a.intentDimensions,r.intentDimensions)&&same(a.medicalSafetyClasses,r.medicalSafetyClasses),'Unapproved taxonomy change');
     requireThat(same(a.evidenceBindings.map(b=>({...b,evidenceKind:b.evidenceKind??'clinical-content'})),r.evidenceBindings),'Unapproved evidence change');
-    return {...r,annotationReviewStatus:status,evidenceBindings:r.evidenceBindings.map(b=>({...b,reviewStatus:status}))};
+    return {...r,annotationReviewStatus:status,...reviewFields,evidenceBindings:r.evidenceBindings.map(b=>({...b,reviewStatus:status,reviewedBy:review.reviewerId,reviewedAt:review.reviewedAt,reviewConfigSha256:review.approvedConfig.sha256}))};
   });
   requireThat(new Set(records.map(r=>r.answerId)).size===byId.size,'Incomplete approval scope');
-  const passages=result.passages.map(p=>({...p,annotationReviewStatus:p.relatedAnswerIds.length?status:'pending-physician-review',matchedEvidenceBindings:p.matchedEvidenceBindings.map(b=>({...b,reviewStatus:status}))}));
+  const passages=result.passages.map(p=>({...p,annotationReviewStatus:p.relatedAnswerIds.length?'derived-from-physician-reviewed-answer':'pending-physician-review',...(p.relatedAnswerIds.length?reviewFields:{}),matchedEvidenceBindings:p.matchedEvidenceBindings.map(b=>({...b,reviewStatus:status,reviewedBy:review.reviewerId,reviewedAt:review.reviewedAt,reviewConfigSha256:review.approvedConfig.sha256}))}));
   const queryRows=result.queryRows.map(r=>r.answer_id&&byId.has(r.answer_id)?{...r,annotation_review_status:status}:r);
   return {...result,review,factMap:{...result.factMap,records,physicianReview:review,enrichment:{...result.factMap.enrichment,status:'physician-approved',clinicalReview:status}},passages,queryRows,coverage:{...result.coverage,annotationReviewStatus:status},report:{...result.report,status:'physician-approved',annotationsPendingPhysicianReview:0,annotationsPhysicianReviewed:records.length}};
 }
