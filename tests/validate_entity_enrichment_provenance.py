@@ -20,9 +20,11 @@ assert not list(g.triples((None,URIRef('http://purl.org/dc/terms/creator'),None)
 assert not list(g.triples((None,URIRef('http://www.w3.org/ns/prov#wasAttributedTo'),None)))
 for a in annotations:
     target=g.value(a,OA.hasTarget)
-    assert target is not None
+    assert isinstance(target, URIRef), ('SHACL Annotation target must be an IRI', a)
     if (target,RDF.type,OA.SpecificResource) in g:
         source=str(g.value(target,OA.hasSource));selector=g.value(target,OA.hasSelector)
+        assert target == URIRef(str(a)+'/target')
+        assert isinstance(selector, URIRef) and selector == URIRef(str(a)+'/selector')
         assert source in byid and (selector,RDF.type,OA.TextQuoteSelector) in g
         exact=str(g.value(selector,OA.exact));body=str(g.value(a,OA.hasBody))
         assert exact in byid[source]['answer']

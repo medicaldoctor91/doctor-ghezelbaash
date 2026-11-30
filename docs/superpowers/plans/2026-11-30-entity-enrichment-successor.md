@@ -30,3 +30,7 @@ The exact normal website materializer now has an explicit unpublished integrated
 ## Selected 1.4.0 successor version
 
 The requested target is 1.4.0 (archive packaging 1.4.0+zenodo.1). The npm package and lockfile root version are now aligned with this development target. The published dataset and DOI policy retain their actual 1.3.6/24354791 binding until the real reservation receipt is available. `docs/release-1.4.0-target.json` explicitly distinguishes the unreserved development target from an approved external release plan. Reserve through the existing reviewed-tag bootstrap workflow, preserving its durable-intent and single-POST guarantees. No synthetic DOI is permitted.
+
+## Website-first correction (1.3.6 maintenance)
+
+The subsequent user instruction prioritizes validated website delivery before platform alignment and the new archive reservation. Package and lockfile are restored to 1.3.6 without dependency changes; the 1.4.0 target remains separately recorded. Existing exact DOI bytes remain immutable. OA SpecificResource targets and TextQuoteSelectors receive deterministic, collision-checked IRIs derived from their evidence annotation IDs, satisfying the existing SHACL IRI requirement without weakening shape constraints or broadening claim support. New unit and RDF regression checks enforce this contract. No deployment or archive mutation is implied by this source change.

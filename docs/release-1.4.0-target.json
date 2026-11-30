@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "status": "development-target-awaiting-real-reservation",
+  "status": "future-successor-target-awaiting-real-reservation",
   "target": {
     "contentBaseline": "1.4.0",
     "packagingVersion": "1.4.0+zenodo.1",
@@ -16,5 +16,11 @@
   "requiredRef": "immutable reviewed bootstrap tag",
   "reservationOperation": "reserve",
   "publicationStatus": "not-published",
-  "note": "This is a development version target, not a DOI reservation receipt or an approved release plan. Canonical archive bindings remain on the actual published edition until a real reservation is obtained."
+  "note": "The user selected website-first maintenance before the future 1.4.0 archival release. The package and lockfile retain 1.3.6; the future 1.4.0 target remains unreserved. Current mutable distributions must identify their own delivery commit, and must not represent new bytes as the immutable DOI archive.",
+  "websiteFirstMaintenance": {
+    "version": "1.3.6",
+    "publishedArchiveDoi": "10.5281/zenodo.24354791",
+    "status": "candidate-not-deployed",
+    "archiveBytesChanged": false
+  }
 }

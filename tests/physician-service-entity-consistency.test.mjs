@@ -148,7 +148,13 @@ test('service/Offer normalization is idempotent and fails closed on unrecognized
 
 test('graph and full HTML schema keep 1.3.6 DOI, exact Person identity and complete catalog',()=>{
   const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'));
+  const lock=JSON.parse(readFileSync(new URL('../package-lock.json',import.meta.url),'utf8'));
+  const policy=JSON.parse(readFileSync(new URL('../src/canonical/doi-policy.json',import.meta.url),'utf8'));
   assert.equal(pkg.version,'1.3.6');
+  assert.equal(lock.version,pkg.version);
+  assert.equal(lock.packages[''].version,pkg.version);
+  assert.equal(policy.currentArchive.contentBaseline,pkg.version);
+  assert.equal(policy.currentArchive.doi,'10.5281/zenodo.24354791');
   assert.equal(byId.size,1916);
   const index=byId.get(ORIGIN+'/clinical-services-offer-catalog');
   assert.equal(index.numberOfItems,124);
