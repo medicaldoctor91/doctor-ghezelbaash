@@ -9,6 +9,7 @@ import {closePhysicianAndPracticeContactGraph} from './physician-practice-contac
 import {closePhysicianWebAndVideoSubjectOf} from './physician-subjectof-context-closure.mjs';
 import {closePhysicianPublishingAndPatientIntake} from './physician-publishing-intake-closure.mjs';
 import {attributePhysicianWorks} from './physician-work-provenance.mjs';
+import {closePhysicianAnswerAttribution} from './physician-answer-attribution.mjs';
 import {linkHistoricAriaHospital} from './physician-historical-hospital-closure.mjs';
 import {validateAndCorrectPhysicianServiceAttribution, connectEvidenceScopedServiceWorks} from './physician-service-entity-consistency.mjs';
 import {strengthenPhysicianAuthority} from './clinical-authority-extension.mjs';
@@ -218,5 +219,7 @@ export function applyClinicalAttribution(source) {
   // Historic Aria Hospital (Google Maps ID): contextualize existing 2020–2021 Role, not a present job.
   linkHistoricAriaHospital(source, physician);
   attributePhysicianWorks(source.graph, physician);
+  // Close the canonical Q&A graph after the historical article and identity closures.
+  closePhysicianAnswerAttribution(source, physician);
   source.machineProjection.discoveryGuide += '\n\nDr. Saeed Ghezelbash is the sole treating physician and provider of the listed clinical services. His private practice in Kermanshah is the location where he provides in-person clinical care; the service channel links each in-person service to that location.';
 }

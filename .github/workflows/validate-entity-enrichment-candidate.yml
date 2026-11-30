@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - 'src/lib/entity-intent-enrichment.mjs'
+      - 'src/lib/clinical-attribution.mjs'
+      - 'src/lib/physician-answer-attribution.mjs'
+      - 'tests/physician-answer-attribution.test.mjs'
       - 'src/lib/entity-enrichment-provenance.mjs'
       - 'src/canonical/answer-enrichment.json'
       - 'build/prepare-entity-enrichment.mjs'
