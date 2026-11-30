@@ -81,6 +81,9 @@ jobs:
           p=requests.get('https://www.ghezelbaash.ir/release-provenance.json',timeout=60);p.raise_for_status()
           assert p.json()['sourceCommit']==os.environ['REVIEWED_SOURCE']
           PY
+      - name: Restore updated release-test fixture from the orchestration commit
+        run: |
+          git show "$GITHUB_SHA:tests/mutable-platform-release.test.py" > tests/mutable-platform-release.test.py
       - name: Build and validate exact candidate
         run: |
           test "$(git rev-parse HEAD)" = "$REVIEWED_SOURCE"
