@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'src/lib/entity-intent-enrichment.mjs'
+      - 'src/pages/index.astro'
+      - 'tests/home-canonical-rdf-head.test.mjs'
       - 'src/lib/clinical-attribution.mjs'
       - 'src/lib/physician-answer-attribution.mjs'
       - 'tests/physician-answer-attribution.test.mjs'

@@ -123,3 +123,19 @@ test('homepage AVIF LCP preload exactly matches its authored responsive portrait
   assert.doesNotMatch(focused,/<link\b[^>]*rel="preload"[^>]*as="image"/u,
     'focused pages must not fetch a homepage portrait they do not render');
 });
+
+test('viewport and complete social preview metadata precede the large graph, with no duplicates',()=>{
+  const keys=['viewport','og:title','og:description','og:url','og:image','og:image:secure_url','og:image:type','og:image:width','og:image:height','og:image:alt','twitter:card','twitter:title','twitter:description','twitter:image'];
+  for(const key of keys){
+    const tags=[...html.matchAll(/<meta\b[^>]*>/gi)].filter(m=>{
+      const n=parse(m[0]).childNodes.find(n=>n.tagName==='html')?.childNodes.find(n=>n.tagName==='head')?.childNodes.find(n=>n.tagName==='meta');
+      return n&&(attr(n,'name')===key||attr(n,'property')===key);
+    });
+    assert.equal(tags.length,1,'exactly one '+key);
+    assert.ok(tags[0].index<firstOpen,'early '+key);
+    assert.ok(byteSize(html.slice(0,tags[0].index+tags[0][0].length))<16_384,'bounded prefix '+key);
+  }
+  const viewport=nodes.find(n=>n.tagName==='meta'&&attr(n,'name')==='viewport');
+  assert.equal(attr(viewport,'content'),'width=device-width,initial-scale=1,viewport-fit=cover');
+  assert.equal(viewport.parentNode.tagName,'head');
+});

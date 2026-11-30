@@ -5252,11 +5252,19 @@ export function compileCanonicalSource() {
   // Prioritize the portrait, page identity and complete RDF within the crawl budget.
   const existingCharset = baseHead.match(/<meta\b[^>]*\bcharset\s*=\s*["']?utf-8["']?[^>]*>/i)?.[0];
   const firstHead = existingCharset ?? '<meta charset="utf-8">';
-  const remainingHead = (existingCharset ? baseHead.replace(existingCharset,'') : baseHead).replace(existingPortraitPreload,'');
-  const rawHome = shell(firstHead + `<link rel="stylesheet" href="${assets[0].path}">` + existingPortraitPreload +
+  // Preserve the authored viewport exactly and make it visible to streaming
+  // browsers and bounded-prefix crawlers before the large canonical graph.
+  const viewportTags=[...baseHead.matchAll(/<meta\b[^>]*>/gi)].map(m=>m[0]).filter(tag=>{
+    const node=parseFragment(tag).childNodes[0];
+    return node?.tagName==='meta'&&attr(node,'name')?.toLowerCase()==='viewport';
+  });
+  if(viewportTags.length!==1)throw new Error('Expected exactly one authored mobile viewport');
+  const earlyViewport=viewportTags[0];
+  const remainingHead = (existingCharset ? baseHead.replace(existingCharset,'') : baseHead).replace(existingPortraitPreload,'').replace(earlyViewport,'');
+  const rawHome = shell(firstHead + earlyViewport + `<link rel="stylesheet" href="${assets[0].path}">` + existingPortraitPreload +
     '<title>' + escape(title) + '</title>' + meta('description',description) + '<link rel="canonical" href="' + homeUrl + '">' +
-    canonicalDataScript + remainingHead + meta('author',author) +
-    discoveryHead + socialMeta(title,description,homeUrl,'fa-IR','ProfilePage'),bodyHtml);
+    socialMeta(title,description,homeUrl,'fa-IR','ProfilePage') + canonicalDataScript + remainingHead + meta('author',author) +
+    discoveryHead,bodyHtml);
   const stampedHome = readerScope.stampGuideSource(rawHome);
   // Internal entries need the authored article and compact Search interface,
   // rather than a second full document and its large discovery graph.
