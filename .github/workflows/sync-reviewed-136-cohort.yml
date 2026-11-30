@@ -25,6 +25,7 @@ jobs:
       BASELINE_KAGGLE: '43'
       BASELINE_NOTEBOOK: '23'
       GIT_LFS_SKIP_SMUDGE: '1'
+      ORCHESTRATION_COMMIT: ${{ github.sha }}
       REVIEWED_SOURCE: b69cbed72c522f0951c1473fe24b71d7e9e548d5
       BASELINE_KAGGLE_UPSTREAM_HF: 75162b3ee80be5f67f183533a9991b9f88b0245f
       BASELINE_KAGGLE_UPSTREAM_SITE: 7727d828c69065e6514524a3779f685f68ff9ae9
@@ -70,6 +71,11 @@ jobs:
           python tests/validate_canonical_invariants.py dist
           python tests/validate_platform_bundle.py dist --no-query --rdf
           python tests/immutable-archive.test.py
+          # Restore reviewed tooling-only corrections; source stays at the live pin.
+          for file in .github/scripts/doi_validation.py .github/scripts/platform_bundle.py tests/doi-validation.test.py; do
+            git show "$ORCHESTRATION_COMMIT:$file" > "$file"
+          done
+          python tests/doi-validation.test.py
           python .github/scripts/mutable_platform_release.py preflight
       - name: Freeze validated publication candidate
         run: tar -czf /tmp/candidate.tar.gz -C /tmp mutable-release

@@ -20,6 +20,19 @@ def validate_policy(root, *, archive=False, expected_policy=None):
     history = {item['doi'] for item in POLICY['historical']}
     allowed = history | {concept, exact}
     inventory = []
+    # A mutable reviewed retrieval corpus is not an immutable DOI snapshot.
+    # Permit null only for the exact declared current-distribution query rows.
+    review = None
+    fact_path = root / 'fact-map.json'
+    if not archive and fact_path.is_file():
+        fact = json.loads(fact_path.read_text())
+        if fact.get('enrichment', {}).get('distributionStatus') == 'physician-reviewed-current-distribution':
+            review = fact['physicianReview']
+            assert fact['enrichment']['archiveDoi'] is None
+            assert review['approvalStatus'] == 'physician-approved' and review['reviewerId'] == fact['canonicalEntity']
+            assert all(r['annotationReviewStatus'] == 'physician-reviewed' and r['annotationReviewConfigSha256'] == review['approvedConfig']['sha256'] for r in fact['records'])
+            source_commit = json.loads((root / 'release-provenance.json').read_text())['sourceCommit']
+            assert re.fullmatch(r'[a-f0-9]{40}', source_commit)
 
     def walk(value, path, file):
         if isinstance(value, dict):
@@ -29,7 +42,12 @@ def validate_policy(root, *, archive=False, expected_policy=None):
                 assert not any(doi in history for doi in PATTERN.findall(direct)), (file,path,'historical DOI labelled current')
             for key in ['archive_version_doi', 'zenodo_version_doi']:
                 if key in value:
-                    assert value[key] == exact, (file, path + '/' + key, 'historical DOI used as current')
+                    if review and key == 'archive_version_doi' and file in {'query-matrix.jsonl', 'query-matrix.json-seq'}:
+                        assert value[key] is None and value.get('release_semantics') == 'Physician-reviewed current retrieval distribution; original DOI archive is a separate snapshot' and value.get('source_commit') == source_commit, (file, path, 'mutable query archive scope differs')
+                        if value.get('answer_id'):
+                            assert value.get('annotation_reviewed_by') == review['reviewerId'] and value.get('annotation_review_config_sha256') == review['approvedConfig']['sha256'], (file, path, 'mutable query approval differs')
+                    else:
+                        assert value[key] == exact, (file, path + '/' + key, 'historical DOI used as current')
             if 'currentArchive' in value:
                 assert value['currentArchive']['doi'] == exact, (file, path, 'stale currentArchive')
             if 'zenodo_concept_doi' in value:

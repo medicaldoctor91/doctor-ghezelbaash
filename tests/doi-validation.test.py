@@ -27,6 +27,19 @@ class Roles(unittest.TestCase):
         (self.root/'query-matrix.jsonl').write_text(json.dumps({'archive_version_doi':'10.5281/zenodo.22838416'})+'\n')
         with self.assertRaisesRegex(AssertionError,'historical DOI used as current'):validator.validate_policy(self.root)
 
+    def test_reviewed_current_query_null_is_not_an_archive_binding(self):
+        person='https://www.ghezelbaash.ir/#saeed-ghezelbash';source='a'*40;digest='b'*64
+        fact={'canonicalEntity':person,'enrichment':{'distributionStatus':'physician-reviewed-current-distribution','archiveDoi':None},'physicianReview':{'approvalStatus':'physician-approved','reviewerId':person,'approvedConfig':{'sha256':digest}},'records':[{'annotationReviewStatus':'physician-reviewed','annotationReviewConfigSha256':digest}]}
+        (self.root/'fact-map.json').write_text(json.dumps(fact))
+        (self.root/'release-provenance.json').write_text(json.dumps({'sourceCommit':source,'concept':validator.POLICY['concept']['doi']}))
+        row={'archive_version_doi':None,'release_semantics':'Physician-reviewed current retrieval distribution; original DOI archive is a separate snapshot','source_commit':source,'answer_id':'urn:answer','annotation_reviewed_by':person,'annotation_review_config_sha256':digest}
+        path=self.root/'query-matrix.jsonl';path.write_text(json.dumps(row)+'\n')
+        self.assertEqual(validator.validate_policy(self.root)['status'],'PASS')
+        with self.assertRaises(AssertionError):validator.validate_policy(self.root,archive=True)
+        for field,value in [('archive_version_doi',validator.POLICY['currentArchive']['doi']),('source_commit','c'*40),('annotation_review_config_sha256','d'*64),('release_semantics','unknown')]:
+            path.write_text(json.dumps({**row,field:value})+'\n')
+            with self.assertRaises(AssertionError):validator.validate_policy(self.root)
+
     def test_public_introduction_must_not_omit_concept(self):
         (self.root/'README.md').write_text('Current DOI: '+validator.POLICY['currentArchive']['url'])
         with self.assertRaisesRegex(AssertionError,'missing public Concept DOI'):validator.validate_policy(self.root)

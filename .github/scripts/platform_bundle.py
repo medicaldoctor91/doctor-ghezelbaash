@@ -226,6 +226,10 @@ def build_hf(dist,baseline,out,ctx):
                     spec['fields'] = schema.names
         if fact.get('enrichment'):
             schema,encoded=extend_entity_schema(name,original,spec,schema)
+        if name=='query_matrix' and fact.get('enrichment',{}).get('distributionStatus')=='physician-reviewed-current-distribution':
+            # CSV must distinguish explicit JSON null from an empty string.
+            assert all('archive_version_doi' in r and r['archive_version_doi'] is None for r in original)
+            encoded.add('archive_version_doi');spec['jsonEncodedFields']=sorted(encoded)
         for row in original:
             dst={};omitted=[]
             for k in spec['sourceFields']:
