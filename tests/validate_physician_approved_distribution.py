@@ -1,0 +1,47 @@
+"""Validate real physician-approved distribution while preserving original content and provenance."""
+import json,hashlib,sys
+from pathlib import Path
+from rdflib import Graph,Namespace,URIRef,Literal,RDF
+root,baseline,matrix=map(Path,sys.argv[1:])
+load=lambda p:json.loads(p.read_text())
+fact,original=load(root/'fact-map.json'),load(baseline/'fact-map.json')
+review=fact['physicianReview']; person=fact['canonicalEntity']; pin=review['approvedConfig']
+assert review['reviewerId']==person and review['reviewStatus']=='physician-reviewed'
+assert review['approvalStatus']=='physician-approved' and review['attestationType']=='first-party-physician-approval-in-conversation'
+assert review['reviewedAt']=='2026-11-30'
+assert pin['sha256']==hashlib.sha256(Path(pin['path']).read_bytes()).hexdigest()
+assert pin['answerCount']==125 and pin['evidenceBindingCount']==31
+assert fact['enrichment']['distributionStatus']=='physician-reviewed-current-distribution'
+assert fact['enrichment']['archiveDoi'] is None and fact['enrichment']['clinicalReview']=='physician-reviewed'
+assert fact['release']==original['release'] and fact['release']['version']=='1.3.6'
+byid={r['answerId']:r for r in original['records']}
+assert len(byid)==len(fact['records'])==125
+for r in fact['records']:
+    for k,v in byid[r['answerId']].items():assert r[k]==v,(r['answerId'],k)
+    assert r['annotationReviewedBy']==person and r['annotationReviewedAt']==review['reviewedAt']
+    assert r['annotationApprovalStatus']=='physician-approved' and r['annotationReviewConfigSha256']==pin['sha256']
+    assert all(b['reviewStatus']=='physician-reviewed' and b['reviewedBy']==person for b in r['evidenceBindings'])
+assert sum(len(r['evidenceBindings']) for r in fact['records'])==31
+assert fact['enrichmentReport']['annotationsPendingPhysicianReview']==0
+p,q=load(baseline/'provenance.jsonld'),load(root/'provenance.jsonld')
+assert p['@context']==q['@context'] and q['@graph'][:len(p['@graph'])]==p['@graph']
+g=Graph().parse(data=json.dumps({'@context':q['@context'],'@graph':q['@graph'][len(p['@graph']):]}),format='json-ld')
+OA=Namespace('http://www.w3.org/ns/oa#'); SC=Namespace('https://schema.org/'); ON=Namespace(fact['canonicalOrigin']+'/ontology/')
+ann=set(g.subjects(RDF.type,OA.Annotation))
+assert len(ann)==156
+for a in ann:
+    assert (a,SC.reviewedBy,URIRef(person)) in g and (a,ON.annotationReviewStatus,Literal('physician-reviewed')) in g
+    assert (a,ON.approvedConfigSha256,Literal(pin['sha256'])) in g
+    assert not list(g.objects(a,URIRef('http://purl.org/dc/terms/creator')))
+    assert not list(g.objects(a,URIRef('http://www.w3.org/ns/prov#wasAttributedTo')))
+rows=[json.loads(s) for s in matrix.read_text().splitlines() if s.strip()]
+assert len(rows)==994 and {r['answer_id'] for r in rows if r.get('answer_id')}==set(byid)
+assert all(r.get('archive_version_doi') is None for r in rows)
+assert all(r['annotation_reviewed_by']==person and r['annotation_review_config_sha256']==pin['sha256'] for r in rows if r.get('answer_id'))
+for name in ['graph.jsonld','graph.ttl','entity-facts.csv','doi-policy.json']:
+    assert (root/name).read_bytes()==(baseline/name).read_bytes(),name
+manifest=load(root/'integrity-manifest.json')['files']
+for name in ['fact-map.json','answers.txt','provenance.jsonld','clinical-passages.jsonl','llms.txt','datapackage.json','croissant.json','dcat.ttl']:
+    expected=manifest.get('/'+name) or manifest.get(name)
+    assert expected['sha256']==hashlib.sha256((root/name).read_bytes()).hexdigest(),name
+print(json.dumps({'status':'PASS','answers':125,'approvedEvidenceLinks':31,'RDFAnnotations':len(ann),'queryRows':len(rows),'reviewer':person,'configSHA256':pin['sha256'],'archiveFilesChanged':False}))

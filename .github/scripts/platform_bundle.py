@@ -115,9 +115,9 @@ def reconstruct(row,json_fields):
 
 
 ENTITY_ENRICHMENT_FIELDS={
-    'clinical_answers': ('canonicalEvidenceIds','candidateEvidenceIds','scopedEvidenceIds','authorityAttribution','annotationReviewStatus','subjectIds','candidateGraphNodeIds','intentDimensions','medicalSafetyClasses','clinicalConceptIds','serviceIds','serviceRelationships','physicianId','evidenceBindings','evidenceBindingStatus','relatedPassageIds'),
-    'clinical_passages': ('contextConceptIds','clinicalConceptIds','intentDimensions','medicalSafetyClasses','relatedAnswerIds','matchedEvidenceBindings','annotationReviewStatus','semanticAnnotationBasis'),
-    'query_matrix': ('authority_attribution','intent_dimensions','clinical_concept_ids','answer_evidence_ids','scoped_answer_evidence_ids','evidence_binding_status','annotation_review_status','stable_evidence_scope','question_language','retrieval_scope','release_semantics','query_origin'),
+    'clinical_answers': ('canonicalEvidenceIds','candidateEvidenceIds','scopedEvidenceIds','authorityAttribution','annotationReviewStatus','subjectIds','candidateGraphNodeIds','intentDimensions','medicalSafetyClasses','clinicalConceptIds','serviceIds','serviceRelationships','physicianId','evidenceBindings','evidenceBindingStatus','relatedPassageIds','annotationReviewedBy','annotationReviewedAt','annotationApprovalStatus','annotationReviewConfigSha256','annotationReviewBasis'),
+    'clinical_passages': ('contextConceptIds','clinicalConceptIds','intentDimensions','medicalSafetyClasses','relatedAnswerIds','matchedEvidenceBindings','annotationReviewStatus','semanticAnnotationBasis','annotationReviewedBy','annotationReviewedAt','annotationApprovalStatus','annotationReviewConfigSha256','annotationReviewBasis'),
+    'query_matrix': ('authority_attribution','intent_dimensions','clinical_concept_ids','answer_evidence_ids','scoped_answer_evidence_ids','evidence_binding_status','annotation_review_status','stable_evidence_scope','question_language','retrieval_scope','release_semantics','query_origin','annotation_reviewed_by','annotation_reviewed_at','annotation_approval_status','annotation_review_config_sha256','annotation_review_basis'),
 }
 def extend_entity_schema(name, original, spec, schema):
     """Add only reviewed new retrieval fields, with lossless JSON encoding."""
@@ -189,7 +189,13 @@ def build_hf(dist,baseline,out,ctx):
     fact=load(out/'fact-map.json')
     if fact.get('enrichment'):
         assert fact['enrichment'].get('distributionStatus')!='unpublished-integrated-preview', 'Integrated preview must never enter the publication packager'
-        assert fact['enrichment'].get('clinicalReview')=='physician-reviewed' and load_plan(), 'Reviewed successor plan required for publication'
+        if fact['enrichment'].get('distributionStatus')=='physician-reviewed-current-distribution':
+            review=fact['physicianReview']
+            assert fact['enrichment']['clinicalReview']=='physician-reviewed' and fact['enrichment']['archiveDoi'] is None and not load_plan(), 'Current distribution/immutable archive boundary mismatch'
+            assert review['approvalStatus']=='physician-approved' and review['reviewerId']==fact['canonicalEntity']
+            assert all(r['annotationReviewStatus']=='physician-reviewed' and r['annotationReviewConfigSha256']==review['approvedConfig']['sha256'] for r in fact['records'])
+        else:
+            assert fact['enrichment'].get('clinicalReview')=='physician-reviewed' and load_plan(), 'Reviewed successor plan required for publication'
         export=Path(__file__).resolve().parents[2]/'build/export-enriched-query-matrix.mjs'
         matrix=[json.loads(s) for s in subprocess.check_output(['node',str(export),str(out)],text=True).splitlines() if s.strip()]
     else:matrix=[json.loads(s) for s in query_source.read_text().splitlines() if s.strip()]
@@ -200,7 +206,7 @@ def build_hf(dist,baseline,out,ctx):
         # independently frozen positioning corpus retains its own release.
         if 'release' in row:row['release']=release['version']
         if 'edition' in row:row['edition']=release['edition']
-        if 'archive_version_doi' in row:row['archive_version_doi']=DOI_POLICY['currentArchive']['doi']
+        if 'archive_version_doi' in row:row['archive_version_doi']=None if fact.get('enrichment',{}).get('distributionStatus')=='physician-reviewed-current-distribution' else DOI_POLICY['currentArchive']['doi']
         if 'source_commit' in row:row['source_commit']=ctx['source_commit']
     (out/'query-matrix.jsonl').write_text(''.join(json.dumps(r,ensure_ascii=False,separators=(',',':'))+'\n' for r in matrix))
     (out/'query-matrix.json-seq').write_bytes(b''.join(b'\x1e'+json.dumps(r,ensure_ascii=False,separators=(',',':')).encode()+b'\n' for r in matrix))

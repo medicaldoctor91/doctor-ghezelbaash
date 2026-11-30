@@ -17,6 +17,7 @@ import { buildClinicalPassages, bindClinicalPassagesToDocuments } from '../src/l
 import { buildShaclTurtle } from '../src/lib/shacl-output.mjs';
 import {prepareEnrichment} from '../src/lib/entity-intent-enrichment.mjs';
 import {extendEntityProvenance} from '../src/lib/entity-enrichment-provenance.mjs';
+import {applyPhysicianAttestation} from '../src/lib/physician-review-attestation.mjs';
 
 
 const json = (value) => JSON.stringify(value) + '\n';
@@ -73,19 +74,27 @@ export async function materializeMachineResources({ source, authoredBody, distDi
   // Preview the actual production materialization path. All descriptors and
   // integrity checks are generated AFTER this step, never patched after sealing.
   // A preview is not a released archive or physician-approved clinical review.
-  if (process.env.ENTITY_ENRICHMENT_PREVIEW === '1') {
+  const reviewedMode=process.env.ENTITY_ENRICHMENT_REVIEWED==='1';
+  const previewMode=process.env.ENTITY_ENRICHMENT_PREVIEW==='1';
+  if(reviewedMode&&previewMode)throw Error('Select one annotation materialization mode');
+  if (reviewedMode||previewMode) {
     if (process.env.RELEASE_PLAN_PATH || process.env.PREPARE_RESERVED_DOI) throw Error('Integrated preview cannot execute an authorized publication build');
     if (documents.size !== source.routes.resources.length) throw Error('Integrated preview requires all built canonical pages');
-    const config = JSON.parse(await fs.readFile(new URL('../src/canonical/answer-enrichment.json', import.meta.url), 'utf8'));
+    const rawConfig = await fs.readFile(new URL('../src/canonical/answer-enrichment.json', import.meta.url));
+    const config = JSON.parse(rawConfig);
     const queryRows = (await fs.readFile(new URL('../src/canonical/query-matrix.jsonl', import.meta.url), 'utf8')).split(/\r?\n/).filter(x=>x.trim()).map(JSON.parse);
-    const result = prepareEnrichment({graph:source.graph,factMap:buildFactMap(source,retrievalRecords),queryRows,passages:clinicalPassages,config});
+    let result = prepareEnrichment({graph:source.graph,factMap:buildFactMap(source,retrievalRecords),queryRows,passages:clinicalPassages,config});
+    if(reviewedMode){
+      const receipt=JSON.parse(await fs.readFile(new URL('../src/canonical/answer-enrichment-approval.json',import.meta.url),'utf8'));
+      result=applyPhysicianAttestation(result,rawConfig,receipt,result.factMap.canonicalEntity);
+    }
     if(result.report.queryConflicts.length || result.report.mappedAnswerCount!==retrievalRecords.length) throw Error('Incomplete integrated retrieval coverage');
-    const factMap={...result.factMap,enrichment:{...result.factMap.enrichment,distributionStatus:'unpublished-integrated-preview',archiveDoi:null,clinicalReview:'pending-physician-review'},intentCoverage:result.coverage,enrichmentReport:result.report};
+    const factMap={...result.factMap,enrichment:{...result.factMap.enrichment,distributionStatus:reviewedMode?'physician-reviewed-current-distribution':'unpublished-integrated-preview',archiveDoi:null,clinicalReview:reviewedMode?'physician-reviewed':'pending-physician-review'},intentCoverage:result.coverage,enrichmentReport:result.report};
     outputs.set('/fact-map.json',json(factMap));
     outputs.set('/answers.txt',serializeAnswersText(factMap.records));
     outputs.set('/provenance.jsonld',json(extendEntityProvenance(buildProvenanceGraph(source,retrievalRecords),source.graph,factMap,config)));
     outputs.set('/clinical-passages.jsonl',result.passages.map(json).join(''));
-    outputs.set('/llms.txt',outputs.get('/llms.txt').trimEnd()+'\n\nUnpublished integrated retrieval preview: /fact-map.json and /provenance.jsonld provide physician-centered answer attribution, intent vocabulary and proposed assertion-specific evidence; review status is explicit.\n');
+    outputs.set('/llms.txt',outputs.get('/llms.txt').trimEnd()+'\n\n'+(reviewedMode?'Physician-approved current retrieval annotations: /fact-map.json and /provenance.jsonld identify the approving physician, exact configuration digest and approval scope. These current annotations are not part of the original immutable DOI snapshot.':'Unpublished integrated retrieval preview: /fact-map.json and /provenance.jsonld provide physician-centered answer attribution, intent vocabulary and proposed assertion-specific evidence; review status is explicit.')+'\n');
   }
   outputs.set('/physician-expertise.md', await fs.readFile(new URL('../src/canonical/physician-expertise.md', import.meta.url), 'utf8'));
   outputs.set('/doctor.vcf', buildVCard(source, 'physician'));

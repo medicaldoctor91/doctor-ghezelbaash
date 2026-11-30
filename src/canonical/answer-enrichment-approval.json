@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "reviewStatus": "physician-reviewed",
+  "approvalStatus": "physician-approved",
+  "reviewerId": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+  "reviewerName": "Dr. Saeed Ghezelbash",
+  "reviewerNameFa": "دکتر سعید قزلباش",
+  "reviewedAt": "2026-11-30",
+  "attestationType": "first-party-physician-approval-in-conversation",
+  "attestation": "تایید میکنم",
+  "scope": "Approval of the specified 125 retrieval annotations and 31 assertion-specific evidence bindings, including their content and references; does not assert independent third-party review, annotation authorship, or approval of future changes.",
+  "approvedConfig": {
+    "path": "src/canonical/answer-enrichment.json",
+    "sourceCommit": "7727d828c69065e6514524a3779f685f68ff9ae9",
+    "gitBlobSha1": "9f3c30e54c9cf5432c7df9d7e12db06a2d974b8d",
+    "answerCount": 125,
+    "evidenceBindingCount": 31,
+    "contentBaseline": "1.3.6",
+    "edition": "2026-11-19"
+  },
+  "archivePolicy": "Applies to current retrieval distribution only; no change to the existing Zenodo archive bytes or DOI is implied."
+}

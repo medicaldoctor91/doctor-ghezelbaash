@@ -5,8 +5,8 @@ const sha=text=>createHash('sha256').update(text,'utf8').digest('hex');
 const arr=x=>Array.isArray(x)?x:x==null?[]:[x];
 /**
  * Extend the EXISTING provenance resource, preserving every original node.
- * Candidate assertions are explicitly pending review. The physician is the
- * canonical answer author, never the asserted creator of these annotations.
+ * The original candidate remains pending review. An explicitly approved
+ * projection may cite the physician as reviewer, never as annotation creator.
  * No extra annotations are injected into the Googlebot-constrained HTML graph.
  */
 export function extendEntityProvenance(provenance,graph,factMap,config){
@@ -22,13 +22,20 @@ export function extendEntityProvenance(provenance,graph,factMap,config){
   add({'@id':safety,'@type':SC+'DefinedTermSet',[SC+'name']:'Candidate clinical retrieval safety vocabulary'});
   for(const [set,terms] of [[vocabulary,config.vocabulary],[safety,safetyTerms]])for(const [code,name] of Object.entries(terms))add({'@id':set+'/'+code,'@type':SC+'DefinedTerm',[SC+'name']:name,[SC+'termCode']:code,[SC+'inDefinedTermSet']:ref(set)});
   const status=ontology+'annotationReviewStatus';
-  const metadata={[status]:'pending-physician-review'};
+  const approval=factMap.physicianReview;
+  const reviewed=approval?.reviewStatus==='physician-reviewed'&&approval?.approvalStatus==='physician-approved';
+  const reviewId=base+'review-'+(reviewed?approval.approvedConfig.sha256:'pending');
+  if(reviewed){
+    if(approval.reviewerId!==factMap.canonicalEntity||!factMap.records.every(r=>r.annotationReviewStatus==='physician-reviewed'&&r.annotationReviewConfigSha256===approval.approvedConfig.sha256))throw Error('Incomplete physician review binding');
+    add({'@id':reviewId,'@type':SC+'CreativeWork',[SC+'name']:'First-party physician approval of retrieval annotations and scoped evidence',[SC+'about']:ref(factMap.canonicalEntity),[SC+'reviewedBy']:ref(approval.reviewerId),[SC+'dateCreated']:{'@value':approval.reviewedAt,'@type':'http://www.w3.org/2001/XMLSchema#date'},[SC+'description']:approval.scope,[ontology+'reviewAttestationType']:approval.attestationType,[ontology+'approvedConfigSha256']:approval.approvedConfig.sha256,[ontology+'approvedConfigGitBlobSha1']:approval.approvedConfig.gitBlobSha1,[ontology+'approvedConfigSourceCommit']:approval.approvedConfig.sourceCommit,[ontology+'approvedAnnotationCount']:approval.approvedConfig.answerCount,[ontology+'approvedEvidenceBindingCount']:approval.approvedConfig.evidenceBindingCount});
+  }
+  const metadata=reviewed?{[status]:'physician-reviewed',[SC+'reviewedBy']:ref(approval.reviewerId),[SC+'lastReviewed']:{'@value':approval.reviewedAt,'@type':'http://www.w3.org/2001/XMLSchema#date'},[ontology+'annotationApprovalStatus']:'physician-approved',[ontology+'reviewAttestation']:ref(reviewId),[ontology+'approvedConfigSha256']:approval.approvedConfig.sha256}:{[status]:'pending-physician-review'};
   for(const r of factMap.records){
     const a=canonical.get(r.answerId);
     if(!a||!arr(a['@type']).includes('Answer'))throw Error('Noncanonical annotation target '+r.answerId);
     if(sha(r.answer)!==r.answerHashSha256)throw Error('Stale annotation target '+r.answerId);
     const id=base+'answer-'+sha(r.answerId);
-    add({'@id':id,'@type':OA+'Annotation',...metadata,[OA+'motivatedBy']:ref(OA+'classifying'),[OA+'hasTarget']:ref(r.answerId),[OA+'hasBody']:[...r.intentDimensions.map(d=>ref(vocabulary+'/'+d)),...r.medicalSafetyClasses.map(d=>ref(safety+'/'+d))],[ontology+'canonicalAnswerAuthor']:r.authorityAttribution.authorIds.map(ref),[ontology+'answerHashSha256']:r.answerHashSha256,[ontology+'annotationBasis']:'hash-bound candidate taxonomy', [ontology+'relatedCanonicalPassage']:r.relatedPassageIds.map(ref)});
+    add({'@id':id,'@type':OA+'Annotation',...metadata,[OA+'motivatedBy']:ref(OA+'classifying'),[OA+'hasTarget']:ref(r.answerId),[OA+'hasBody']:[...r.intentDimensions.map(d=>ref(vocabulary+'/'+d)),...r.medicalSafetyClasses.map(d=>ref(safety+'/'+d))],[ontology+'canonicalAnswerAuthor']:r.authorityAttribution.authorIds.map(ref),[ontology+'answerHashSha256']:r.answerHashSha256,[ontology+'annotationBasis']:reviewed?'hash-bound physician-approved taxonomy':'hash-bound candidate taxonomy', [ontology+'relatedCanonicalPassage']:r.relatedPassageIds.map(ref)});
     for(const b of r.evidenceBindings){
       if(!canonical.has(b.sourceId)||!r.answer.includes(b.supportedText))throw Error('Invalid evidence target '+r.answerId);
       const eid=base+'evidence-'+sha(JSON.stringify([r.answerId,b.sourceId,b.supportedText]));

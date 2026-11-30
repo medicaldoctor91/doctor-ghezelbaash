@@ -278,7 +278,8 @@ def validate_tables(root, source_commit):
         expected = bundle.rows(root, spec)
         assert len(expected) == len(decoded) == spec['rows'] > 0, name
         if name in EXPECTED_ROWS:
-            assert len(expected) == EXPECTED_ROWS[name], name
+            reviewed=load(root/'fact-map.json').get('enrichment',{}).get('distributionStatus')=='physician-reviewed-current-distribution'
+            assert len(expected) == (994 if reviewed and name=='query_matrix' else EXPECTED_ROWS[name]), name
         assert decoded == expected, ('Parquet changed source semantics', name)
         results[name] = len(decoded)
     if (root / 'query-matrix.csv').is_file():

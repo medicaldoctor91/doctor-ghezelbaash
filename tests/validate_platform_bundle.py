@@ -56,7 +56,11 @@ def validate(root, *, query=True, reader=True, rdf=False):
         provenance=json.loads((root/'provenance.jsonld').read_text());allids=ids|definitions(provenance)
         answers=json.loads((root/'fact-map.json').read_text());answerids={r['answerId'] for r in answers['records']}
         lines=[json.loads(s) for s in (root/'query-matrix.jsonl').read_text().splitlines() if s.strip()]
-        assert len(lines)==876
+        reviewed=answers.get('enrichment',{}).get('distributionStatus')=='physician-reviewed-current-distribution'
+        assert len(lines)==(994 if reviewed else 876)
+        if reviewed:
+            assert {r['answer_id'] for r in lines if r.get('answer_id')}==answerids
+            assert all(r.get('archive_version_doi') is None for r in lines)
         for row in lines:
             assert row['dataset_iri'] in ids, row['dataset_iri']
             for k in ['stable_evidence_refs','service_ids']:
