@@ -136,13 +136,25 @@ class HistoricalBoundedHome(unittest.TestCase):
         (self.root/'graph.jsonld').write_text(json.dumps(graph,ensure_ascii=False))
         with self.assertRaisesRegex(AssertionError,'archive binding differs'):self.validate(canonical=graph)
 
-    def test_new_record_with_legacy_flag_still_uses_strict_current_projection(self):
-        (self.root/'graph.jsonld').write_text(json.dumps(self.current_graph,ensure_ascii=False))
-        result=self.validate(search=self.current_search,canonical=self.current_graph,policy=validator.POLICY)
+    def test_current_record_requires_complete_active_head_projection(self):
+        graph_path=self.root/'graph.jsonld'
+        graph_path.write_text(json.dumps(self.current_graph,ensure_ascii=False))
+        # The current homepage contract is complete active RDF, not the
+        # historical bounded projection. Exercise the production validator
+        # against the actual production serializer, preserving all identity claims.
+        script="import fs from 'node:fs';import {serializeGoogleCompatibleCanonicalGraph} from './src/lib/jsonld.mjs';process.stdout.write(serializeGoogleCompatibleCanonicalGraph(JSON.parse(fs.readFileSync(0,'utf8')),{compactHomepageReferences:true}));"
+        serialized=subprocess.run(['node','--input-type=module','-e',script],cwd=ROOT,input=graph_path.read_text(),text=True,capture_output=True,check=True).stdout
+        html=('<!doctype html><html><head><title>Physician profile</title><meta name="description" content="Profile"><link rel="canonical" href="https://www.ghezelbaash.ir/"><script id="canonical-entity-graph" type="application/ld+json">'+serialized+'</script></head><body><main>Profile</main></body></html>').encode()
+        result=self.projection.require_current_active_head_jsonld(graph_path,html)
         self.assertEqual(result['status'],'PASS')
+        self.assertEqual(result['nodes'],len(self.current_graph['@graph']))
         self.assertNotIn('historicalProjectionDeliverySource',result)
         with self.assertRaises(AssertionError):
-            self.validate(search=self.search,canonical=self.current_graph,policy=validator.POLICY)
+            self.projection.require_current_active_head_jsonld(graph_path,self.html(self.search,self.current_graph))
+        modified=json.loads(serialized)
+        modified['@graph'].pop()
+        with self.assertRaises(AssertionError):
+            self.projection.require_current_active_head_jsonld(graph_path,html.replace(serialized.encode(),json.dumps(modified,ensure_ascii=False).encode(),1))
 
     def test_captured_renderer_requires_an_explicit_archive_context(self):
         with self.assertRaisesRegex(AssertionError,'explicit archive context'):
