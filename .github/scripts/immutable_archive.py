@@ -9,6 +9,20 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import quote
 
 
+# The explicitly documented 2026-11-30 supplement is a separate deposited
+# technical note, not a member of the original immutable archive ZIP.
+# Accept only its exact reviewed identity and bytes; all other files still
+# require complete ZIP parity and all published files remain in the receipt.
+SUPPLEMENTARY_FILES = {
+    24354791: {
+        'technical-distribution-clarification-2026-11-30.md': {
+            'bytes': 1775,
+            'checksum': 'md5:31426a83c01eb1435d0f345c34dfe9ea',
+            'sha256': '902916bea695ced576af7fb6af7d365fefac87c0f5302217c240327cf3e45646',
+        },
+    },
+}
+
 def verify_published_archive(work, policy, source_commit, read, *, expected=None, verify_bytes=True):
     """Pin public metadata and actual archived bytes without any archive write API."""
     work = Path(work)
@@ -29,6 +43,9 @@ def verify_published_archive(work, policy, source_commit, read, *, expected=None
         assert re.fullmatch(r'md5:[a-f0-9]{32}', item['checksum']), 'Unexpected archive checksum'
         files[name] = {'bytes': item['size'], 'checksum': item['checksum']}
     assert files and {'release-provenance.json', 'archive-provenance.json', 'doi-policy.json'} <= files.keys(), 'Archive provenance missing'
+    supplements = SUPPLEMENTARY_FILES.get(record['id'], {})
+    for name, pinned in supplements.items():
+        assert files.get(name) == {k: v for k, v in pinned.items() if k != 'sha256'}, ('Published technical supplement inventory differs', name)
     result = {'record': record['id'], 'doi': record['doi'], 'conceptDOI': record['conceptdoi'],
               'version': record['metadata']['version'], 'sourceCommit': source_commit,
               'metadataSHA256': hashlib.sha256(json.dumps(record['metadata'], sort_keys=True, ensure_ascii=False).encode()).hexdigest(),
@@ -42,6 +59,8 @@ def verify_published_archive(work, policy, source_commit, read, *, expected=None
             body = read('https://zenodo.org/records/' + str(record['id']) + '/files/' + quote(name, safe='')).content
             assert len(body) == meta['bytes'] and 'md5:' + hashlib.md5(body).hexdigest() == meta['checksum'], ('Archive bytes differ', name)
             meta['sha256'] = hashlib.sha256(body).hexdigest()
+            if name in supplements:
+                assert meta['sha256'] == supplements[name]['sha256'], ('Published technical supplement bytes differ', name)
             if expected is not None:
                 assert meta == expected['files'][name], ('Archived file changed', name)
             (work / name).write_bytes(body)
@@ -79,6 +98,9 @@ def verify_published_archive(work, policy, source_commit, read, *, expected=None
             assert set(checksums) == {n for n in names if not n.endswith('/') and n != 'checksums.sha256'}, 'Incomplete archive SHA256 inventory'
             for name in files:
                 if name == bundle:
+                    continue
+                if name in supplements:
+                    assert name not in names, ('Separately deposited technical supplement unexpectedly in original ZIP', name)
                     continue
                 matches = [n for n in names if not n.startswith(('viewer/', 'upstream/', 'website/')) and PurePosixPath(n).name == name]
                 assert len(matches) == 1 and zipped.read(matches[0]) == (work / name).read_bytes(), ('Archive standalone/ZIP mismatch', name)

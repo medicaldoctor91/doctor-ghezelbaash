@@ -7,11 +7,11 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / '.github/scripts'))
-from immutable_archive import verify_published_archive
+from immutable_archive import SUPPLEMENTARY_FILES, verify_published_archive
 
 SOURCE = 'a' * 40
 POLICY = {'currentArchive': {'recordId': 12, 'doi': '10.5281/zenodo.12', 'packagingVersion': '1.3.4+zenodo.3'},
@@ -117,6 +117,26 @@ class PublishedArchive(unittest.TestCase):
                 self.assertEqual(read.call_count, 1)
                 record.clear()
                 record.update(original)
+
+    def test_only_exact_reviewed_supplement_can_be_outside_zip(self):
+        record, bodies, read = fixture()
+        name = 'clarification.md'
+        body = b'Preserved archive and separate current distribution links.'
+        spec = {'bytes':len(body),'checksum':'md5:'+hashlib.md5(body).hexdigest(),
+                'sha256':hashlib.sha256(body).hexdigest()}
+        bodies[name] = body
+        record['files'].append({'key':name,'size':spec['bytes'],'checksum':spec['checksum']})
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaisesRegex(AssertionError,'Archive standalone/ZIP mismatch'):
+                verify_published_archive(folder,POLICY,SOURCE,read)
+            with patch.dict(SUPPLEMENTARY_FILES,{12:{name:spec}},clear=True):
+                proof=verify_published_archive(folder,POLICY,SOURCE,read)
+                self.assertEqual(proof['files'][name],spec)
+                self.assertEqual(set(proof['files']),set(bodies))
+                verify_published_archive(folder,POLICY,SOURCE,read,expected=proof)
+                record['files'][-1]['checksum']='md5:'+'c'*32
+                with self.assertRaisesRegex(AssertionError,'supplement inventory differs'):
+                    verify_published_archive(folder,POLICY,SOURCE,read,verify_bytes=False)
 
     def test_internal_zip_sha256_cannot_differ_from_its_files(self):
         _, _, read = fixture(zip_change=lambda files: files.update({'graph.jsonld': b'changed only in zip'}))
