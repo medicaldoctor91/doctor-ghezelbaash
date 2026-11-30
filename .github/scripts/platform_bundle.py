@@ -114,6 +114,28 @@ def reconstruct(row,json_fields):
             for k,v in row.items() if k!='_source_omitted_fields' and k not in omitted}
 
 
+ENTITY_ENRICHMENT_FIELDS={
+    'clinical_answers': ('canonicalEvidenceIds','candidateEvidenceIds','scopedEvidenceIds','authorityAttribution','annotationReviewStatus','subjectIds','candidateGraphNodeIds','intentDimensions','medicalSafetyClasses','clinicalConceptIds','serviceIds','serviceRelationships','physicianId','evidenceBindings','evidenceBindingStatus','relatedPassageIds'),
+    'clinical_passages': ('contextConceptIds','clinicalConceptIds','intentDimensions','medicalSafetyClasses','relatedAnswerIds','matchedEvidenceBindings','annotationReviewStatus','semanticAnnotationBasis'),
+    'query_matrix': ('authority_attribution','intent_dimensions','clinical_concept_ids','answer_evidence_ids','scoped_answer_evidence_ids','evidence_binding_status','annotation_review_status','stable_evidence_scope','question_language','retrieval_scope','release_semantics','query_origin'),
+}
+def extend_entity_schema(name, original, spec, schema):
+    """Add only reviewed new retrieval fields, with lossless JSON encoding."""
+    import pyarrow as pa
+    observed={k for row in original for k in row}
+    encoded=set(spec.get('jsonEncodedFields',[]))
+    for field in ENTITY_ENRICHMENT_FIELDS.get(name,()):
+        if field not in observed or field in spec['sourceFields']:continue
+        assert field not in schema.names, ('Schema collision',field)
+        schema=schema.append(pa.field(field,pa.string()))
+        spec['sourceFields'].append(field)
+        encoded.add(field)
+    spec['fields']=schema.names
+    spec['jsonEncodedFields']=sorted(encoded)
+    unknown=observed-set(spec['sourceFields'])
+    assert not unknown, (name,'Unregistered source fields',sorted(unknown))
+    return schema,encoded
+
 def sync_positioning(root):
     """Project the canonical evidence-linked corpus into CSV and typed Parquet."""
     import pyarrow as pa
@@ -164,7 +186,13 @@ def build_hf(dist,baseline,out,ctx):
             dest=out/path.relative_to(dist);dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(path,dest)
     positioning=sync_positioning(out)
     query_source=Path(__file__).resolve().parents[2]/'src/canonical/query-matrix.jsonl' if positioning else baseline/'query-matrix.jsonl'
-    matrix=[json.loads(s) for s in query_source.read_text().splitlines() if s.strip()]
+    fact=load(out/'fact-map.json')
+    if fact.get('enrichment'):
+        assert fact['enrichment'].get('distributionStatus')!='unpublished-integrated-preview', 'Integrated preview must never enter the publication packager'
+        assert fact['enrichment'].get('clinicalReview')=='physician-reviewed' and load_plan(), 'Reviewed successor plan required for publication'
+        export=Path(__file__).resolve().parents[2]/'build/export-enriched-query-matrix.mjs'
+        matrix=[json.loads(s) for s in subprocess.check_output(['node',str(export),str(out)],text=True).splitlines() if s.strip()]
+    else:matrix=[json.loads(s) for s in query_source.read_text().splitlines() if s.strip()]
     release=load(out/'datapackage.json')
     for row in matrix:
         row['dataset_iri']=DATASET
@@ -190,6 +218,8 @@ def build_hf(dist,baseline,out,ctx):
                     schema = schema.append(pa.field(field, pa.string()))
                     spec['sourceFields'].append(field)
                     spec['fields'] = schema.names
+        if fact.get('enrichment'):
+            schema,encoded=extend_entity_schema(name,original,spec,schema)
         for row in original:
             dst={};omitted=[]
             for k in spec['sourceFields']:
@@ -320,6 +350,9 @@ def build_kaggle(hf,previous,out,ctx,version,hf_revision):
         fields=csv.DictReader(handle).fieldnames
     spec=load(hf/'viewer/packaging.json')['tables']['query_matrix']
     encoded=set(spec['jsonEncodedFields'])
+    # Preserve the old CSV column order; append newly declared columns only.
+    fields=list(fields)
+    fields.extend(k for k in spec['fields'] if k not in fields)
     with (out/'query-matrix.csv').open('w',newline='') as handle:
         writer=csv.DictWriter(handle,fieldnames=fields,lineterminator="\n");writer.writeheader()
         for row in rows(hf,spec):

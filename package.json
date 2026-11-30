@@ -4,7 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "astro build && node build/materialize-machine-resources.mjs dist && node build/finalize-dist.mjs dist && node build/seal-release.mjs dist"
+    "build": "astro build && node build/materialize-machine-resources.mjs dist && node build/finalize-dist.mjs dist && node build/seal-release.mjs dist",
+    "enrich:entity": "node build/prepare-entity-enrichment.mjs",
+    "build:entity-candidate": "npm run build && npm run enrich:entity",
+    "build:entity-integrated-preview": "ENTITY_ENRICHMENT_PREVIEW=1 npm run build"
   },
   "engines": {
     "node": ">=22.19.0 <25"

@@ -17,7 +17,7 @@ test('Every authored Article is now directly reachable through Person.authoredWo
   const authoredArticles=nodes.filter(n=>typed(n,'Article')&&ids(n.author).includes(PERSON));
   const authoredIds=new Set(ids(person.authoredWork));
   assert.equal(authoredArticles.length,65);
-  assert.equal(authoredIds.size,68,'Six legacy authored works plus 62 existing canonical Articles');
+  assert.equal(authoredIds.size,193,'68 existing works plus 125 canonical authored Answers');
   for(const article of authoredArticles)
     assert.ok(authoredIds.has(article['@id']),article['@id']+' must be Person.authoredWork');
   for(const workId of authoredIds){
@@ -30,7 +30,7 @@ test('Every authored Article is now directly reachable through Person.authoredWo
 test('All original authored Article medical about-topics become physician knowsAbout, excluding clinic, location and self',()=>{
   const authored=nodes.filter(n=>typed(n,'Article')&&ids(n.author).includes(PERSON));
   const knowledge=new Set(ids(person.knowsAbout));
-  assert.equal(knowledge.size,246,'231 medically reviewed knowledge references plus 13 authored medical subjects');
+  assert.equal(knowledge.size,249,'246 existing topics plus three canonical answer topics');
   const topicTypes=['DefinedTerm','MedicalSpecialty','MedicalProcedure','MedicalTherapy','MedicalCondition'];
   for(const article of authored)
     for(const topicId of ids(article.about)){
@@ -79,9 +79,9 @@ test('Exhaustive graph authority closure is deterministic, idempotent and fail-c
   assert.deepEqual(metrics,{
     articleAuthorCount:65,
     directPhysicianAuthoredWorkAdded:0,
-    personAuthoredWork:68,
+    personAuthoredWork:193,
     additionalPhysicianKnowsAbout:0,
-    personKnowsAbout:246,
+    personKnowsAbout:249,
     additionalScholarlyTopics:0,
     scholarlyTopicSubjectOfEdges:0,
     actualMedicalServiceSpecialtyAdded:0,

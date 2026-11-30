@@ -39,7 +39,9 @@ export function maximizeCanonicalPhysicianGraphAttribution(source,physician,orig
   // physician using the already declared ontology:authoredWork property.
   // This is precisely the inverse of each existing Article.author assertion.
   const articles=graph.filter(x=>is(x,'Article') && ids(x.author).includes(ID));
-  const otherAuthored=ids(physician.authoredWork);
+  const otherAuthored=ids(physician.authoredWork).filter(id=>!is(lookup.get(id),'Answer'));
+  const extraAnswerTopics=new Set([origin+'/aesthetic-medical-consultation',origin+'/procedure-botulinum-toxin-chronic-migraine',origin+'/service-botulinum-toxin-chronic-migraine']);
+  const legacyKnowledgeCount=()=>ids(physician.knowsAbout).filter(id=>!extraAnswerTopics.has(id)).length;
   if(articles.length!==65 || ![6,68].includes(otherAuthored.length) ||
      otherAuthored.some(x=>!lookup.has(x)))
     throw new Error('Published author/research portfolio cardinality drift');
@@ -62,7 +64,7 @@ export function maximizeCanonicalPhysicianGraphAttribution(source,physician,orig
     physician.knowsAbout=[...many(physician.knowsAbout),ref(topicId)];
     known.add(topicId);knowledgeAdded++;
   }
-  if(knowledgeAdded!==13 && known.size!==246)
+  if(knowledgeAdded!==13 && legacyKnowledgeCount()!==246)
     throw new Error('Canonical authored Article.about medical concepts drift');
 
   // 2b. Close research topics already explicitly named as subject of the
@@ -124,8 +126,8 @@ export function maximizeCanonicalPhysicianGraphAttribution(source,physician,orig
        appendIfMissing(specialty,'subjectOf',article['@id']))
       specialtySubjectOfAdded++;
 
-  if(ids(physician.authoredWork).length!==68 ||
-     ids(physician.knowsAbout).length!==246 ||
+  if(ids(physician.authoredWork).filter(id=>!is(lookup.get(id),'Answer')).length!==68 ||
+     legacyKnowledgeCount()!==246 ||
      clinicalMedical.filter(x=>ids(x.relevantSpecialty)[0]!==specialtyId).length ||
      specialtySubjectOfAdded<0)
     throw new Error('Incomplete physician graph-only attribution closure');

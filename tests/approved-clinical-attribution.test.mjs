@@ -169,7 +169,7 @@ test('extended clinical knowledge registry includes authored medical subjects an
     assert.ok(term,id+' resolves');
     assert.ok(term['@type']?.includes?.('DefinedTerm') || term['@type']==='DefinedTerm' ||
       term['@type']?.includes?.('Service') || term['@type']?.includes?.('MedicalProcedure') ||
-      term['@type']?.includes?.('MedicalSpecialty'),id);
+      term['@type']?.includes?.('MedicalSpecialty') || term['@type']?.includes?.('MedicalTherapy'),id);
     if(id.includes('/clinical-topic-')||id.includes('/skill-')&&term['dcterms:relation']) {
       assert.ok(allServiceIds.has(ids(term['dcterms:relation'])[0]),id+' maps to authored Service');
     }

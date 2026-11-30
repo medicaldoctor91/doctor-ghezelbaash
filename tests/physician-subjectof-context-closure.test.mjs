@@ -18,7 +18,7 @@ test('Canonical Person.subjectOf closes existing WebPage/VideoObject about and m
   const eligible=graph.filter(n=>['WebPage','MedicalWebPage','ProfilePage','VideoObject'].some(t=>types(n).includes(t))&&
     typeof n.url==='string' && (ids(n.about).includes(PERSON)||ids(n.mainEntity).includes(PERSON)));
   const refs=new Set(ids(physician.subjectOf));
-  assert.equal(refs.size,172);
+  assert.equal(refs.size,192);
   for(const work of eligible)
     assert.ok(refs.has(work['@id']), 'Missing directly entailed Person.subjectOf: '+work['@id']);
   for(const item of refs)assert.ok(byId.has(item),'Cannot create dangling subjectOf link');
@@ -54,7 +54,7 @@ test('SubjectOf and context compaction are fully deterministic and idempotent',(
   const result=closePhysicianWebAndVideoSubjectOf(copy,person);
   assert.deepEqual({added:result.addedSubjects,shortened:result.shortenedMappings,
     subjects:result.physicianSubjectOf,aliases:result.contextMappings},
-    {added:0,shortened:0,subjects:172,aliases:26});
+    {added:0,shortened:0,subjects:192,aliases:26});
   assert.equal(JSON.stringify(copy),before,'Never change graph on repeated materialization');
   const invalid=structuredClone(SOURCE);
   const p=invalid.graph['@graph'].find(n=>n['@id']===PERSON);
