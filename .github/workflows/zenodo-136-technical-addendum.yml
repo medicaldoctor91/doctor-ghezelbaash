@@ -1,0 +1,39 @@
+name: Publish supplementary technical clarification under existing Zenodo DOI
+on:
+  push:
+    branches: [codex/zenodo-136-technical-addendum]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: doctor-ghezelbaash-publication
+  cancel-in-progress: false
+jobs:
+  addendum:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN || secrets.ZENODO_ACCESS_TOKEN || secrets.ZENODO_API_TOKEN || secrets.ZENODO_API_KEY || secrets.ZENODO_PAT }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests
+      - uses: actions/download-artifact@v4
+        with:
+          name: frozen-mutable-candidate-136
+          run-id: 46365642069
+          github-token: ${{ github.token }}
+          path: /tmp/mutable-artifact
+      - run: tar -xzf /tmp/mutable-artifact/candidate.tar.gz -C /tmp
+      - name: Add only the technical clarification and verify same DOI
+        run: python .github/scripts/zenodo_136_technical_addendum.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zenodo-technical-addendum-receipt
+          path: /tmp/zenodo-technical-addendum/
+          if-no-files-found: warn
