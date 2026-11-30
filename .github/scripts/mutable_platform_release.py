@@ -390,6 +390,9 @@ def complete_notebook_exact_version(w):
  """Complete only the reviewed notebook using every frozen exact-version public file."""
  plan=load(w/'release-plan.json');guard_frozen(w)
  reviewed={
+  '1762370073b6da6c9b5c60be295e0b3c49d65304fd40f99602be47d6bcb766a7':{
+   'sourceCommit':'7727d828c69065e6514524a3779f685f68ff9ae9','hfRevision':'75162b3ee80be5f67f183533a9991b9f88b0245f',
+   'kaggleVersion':43,'notebookVersion':23,'notebookPreviousVersion':22,'publicDefaults':{42,43}},
   '82aa6b793ca90cf1027a27e454d4e41c83fb71d24c502aa862b28c25c045df05':{
    'sourceCommit':'94611168bacf7630022499204c493f6e4af64f70','hfRevision':'d5d5d17e2b4584fba2da326060f9b3202d712a1e',
    'kaggleVersion':29,'notebookVersion':13,'notebookPreviousVersion':12,'publicDefaults':{27,28,29}},

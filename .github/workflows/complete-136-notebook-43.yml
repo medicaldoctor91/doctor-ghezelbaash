@@ -1,0 +1,72 @@
+name: Complete pinned Kaggle notebook 23 and verify HF viewer
+on:
+  push:
+    branches: [codex/complete-136-notebook-43]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: doctor-ghezelbaash-publication
+  cancel-in-progress: false
+jobs:
+  complete:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      ARCHIVE_SOURCE_COMMIT: eafb138d596a91504ed0af66e2557f52848e36b6
+      HF_TOKEN: ${{ secrets.HF_TOKEN || secrets.HUGGINGFACE_TOKEN || secrets.HUGGING_FACE_TOKEN }}
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN || secrets.KAGGLE_TOKEN }}
+      ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN || secrets.ZENODO_ACCESS_TOKEN || secrets.ZENODO_API_TOKEN || secrets.ZENODO_API_KEY || secrets.ZENODO_PAT }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 884d1d90bd1fb6ecca14992c6c60d677
+      GIT_LFS_SKIP_SMUDGE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install existing validation dependencies
+        run: |
+          npm ci
+          python -m pip install requests 'pyarrow==22.0.0' 'kaggle==2.2.4' 'huggingface_hub>=0.34,<1' 'rdflib>=7,<8' 'pyshacl>=0.30,<1' 'mlcroissant==1.1.1' 'PyLD==3.3.0' PyYAML
+      - uses: actions/download-artifact@v4
+        with:
+          name: frozen-mutable-candidate-136
+          run-id: 46365642069
+          github-token: ${{ github.token }}
+          path: /tmp/mutable-artifact
+      - name: Verify exact reviewed candidate
+        run: |
+          tar -xzf /tmp/mutable-artifact/candidate.tar.gz -C /tmp
+          echo '1762370073b6da6c9b5c60be295e0b3c49d65304fd40f99602be47d6bcb766a7  /tmp/mutable-release/frozen-sha256.json' | sha256sum -c -
+          git diff --exit-code 7727d828c69065e6514524a3779f685f68ff9ae9 HEAD -- src public build package.json package-lock.json astro.config.mjs
+          python tests/mutable-platform-release.test.py
+      - name: Complete only notebook 23 after exact-version file validation
+        run: python .github/scripts/mutable_platform_release.py complete-notebook-exact-version
+      - name: Verify all HF files and converted Viewer rows and statistics
+        if: always()
+        run: |
+          python - <<'PY'
+          import sys,json
+          from pathlib import Path
+          sys.path.insert(0,'.github/scripts')
+          import mutable_platform_release as release
+          w=Path('/tmp/mutable-release')
+          release.guard_frozen(w)
+          report=release.gates.retry(w,'hf-primary',lambda:release.gates.verify_hf(w,runtime_features=False),attempts=6)
+          print(json.dumps(report))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pinned-43-notebook-and-viewer-evidence
+          path: |
+            /tmp/mutable-release/*.json
+            /tmp/mutable-release/*.log
+          if-no-files-found: warn
