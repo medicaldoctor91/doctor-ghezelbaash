@@ -26,3 +26,7 @@ The source transformation now closes all 125 existing Answer.author inverse rela
 ## Integrated distribution verification
 
 The exact normal website materializer now has an explicit unpublished integrated-preview mode. Fact Map, text retrieval, OA provenance and clinical passages are generated together before DCAT/Croissant/catalog checksums and final sealing, with coverage/report in the existing Fact Map. The platform-only query exporter derives all 994 rows from that same Fact Map. Schema evolution for the three existing viewer tables uses an explicit allowlist and lossless JSON serialization, preserving omitted vs null values. The publication packager rejects the preview and requires a reviewed successor and approved release plan; no historical DOI binding has been changed. Final release activation and actual clinical review are still separate gates; no external provider publication is performed by this PR.
+
+## Selected 1.4.0 successor version
+
+The requested target is 1.4.0 (archive packaging 1.4.0+zenodo.1). The npm package and lockfile root version are now aligned with this development target. The published dataset and DOI policy retain their actual 1.3.6/24354791 binding until the real reservation receipt is available. `docs/release-1.4.0-target.json` explicitly distinguishes the unreserved development target from an approved external release plan. Reserve through the existing reviewed-tag bootstrap workflow, preserving its durable-intent and single-POST guarantees. No synthetic DOI is permitted.
