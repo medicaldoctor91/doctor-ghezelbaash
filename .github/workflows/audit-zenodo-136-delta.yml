@@ -1,0 +1,35 @@
+name: Audit exact Zenodo archive and live distribution delta
+on:
+  push:
+    branches: [codex/zenodo-136-archive-delta-audit]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests 'rdflib>=7,<8'
+      - uses: actions/download-artifact@v4
+        with:
+          name: frozen-mutable-candidate-136
+          run-id: 46365642069
+          github-token: ${{ github.token }}
+          path: /tmp/mutable-artifact
+      - name: Restore verified original archive and current release bytes
+        run: tar -xzf /tmp/mutable-artifact/candidate.tar.gz -C /tmp
+      - name: Compare scientific content and technical metadata without publication
+        run: python .github/scripts/audit_zenodo_136_delta.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zenodo-136-archive-delta-report
+          path: /tmp/zenodo-delta-audit/report.json
+          if-no-files-found: warn
