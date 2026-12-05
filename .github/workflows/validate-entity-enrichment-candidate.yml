@@ -88,6 +88,8 @@ jobs:
       - name: Validate physician-reviewed distribution and its exact approval binding
         run: |
           npm run build:entity-reviewed
+          python tests/coordinated-doi-release.test.py
+          python tests/mutable-platform-release.test.py
           python tests/reviewed-website-release.test.py dist
           node build/export-enriched-query-matrix.mjs dist > "$RUNNER_TEMP/approved-query-matrix.jsonl"
           python tests/validate_physician_approved_distribution.py dist "$RUNNER_TEMP/unenriched" "$RUNNER_TEMP/approved-query-matrix.jsonl"

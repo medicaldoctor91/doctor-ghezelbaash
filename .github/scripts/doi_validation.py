@@ -20,6 +20,11 @@ def validate_policy(root, *, archive=False, expected_policy=None):
     history = {item['doi'] for item in POLICY['historical']}
     allowed = history | {concept, exact}
     inventory = []
+    fact_path = root / 'fact-map.json'
+    enrichment = json.loads(fact_path.read_text()).get('enrichment', {}) if fact_path.is_file() else {}
+    reviewed_queries = (not archive and enrichment.get('distributionStatus') == 'physician-reviewed-current-distribution'
+                        and 'archiveDoi' in enrichment and enrichment['archiveDoi'] is None)
+    query_files = {'query-matrix.jsonl', 'query-matrix.json-seq'}
 
     def walk(value, path, file):
         if isinstance(value, dict):
@@ -27,9 +32,13 @@ def validate_policy(root, *, archive=False, expected_policy=None):
             direct=' '.join(str(v) for v in value.values() if isinstance(v,str))
             if re.search(r'\bcurrent\b',label,re.I) and not re.search(r'\bhistorical\b',label,re.I):
                 assert not any(doi in history for doi in PATTERN.findall(direct)), (file,path,'historical DOI labelled current')
-            for key in ['archive_version_doi', 'zenodo_version_doi']:
-                if key in value:
-                    assert value[key] == exact, (file, path + '/' + key, 'historical DOI used as current')
+            mutable_query = reviewed_queries and file in query_files and re.fullmatch(r'/[0-9]+', path) is not None
+            if mutable_query:
+                assert value.get('archive_version_doi', 'missing') is None, (file, path, 'reviewed mutable query must have a null archive DOI')
+            elif 'archive_version_doi' in value:
+                assert value['archive_version_doi'] == exact, (file, path + '/archive_version_doi', 'historical DOI used as current')
+            if 'zenodo_version_doi' in value:
+                assert value['zenodo_version_doi'] == exact, (file, path + '/zenodo_version_doi', 'historical DOI used as current')
             if 'currentArchive' in value:
                 assert value['currentArchive']['doi'] == exact, (file, path, 'stale currentArchive')
             if 'zenodo_concept_doi' in value:

@@ -4,10 +4,10 @@
 
 ## Website audit promotion checkpoint
 
-- Application commit: `25672279b72a8793cbb5ba3fbf3bffbacdc2b221`
-- Exact Git tree: `877138490df07c103fa4dac6832c09d6c941c9f4`
+- Application commit: `92cec66deefbe840b1c7349b0fe5ce855fe00510`
+- Exact Git tree: `bda75057647c45db6ff3483a6989e5febd7c9326`
 - Application files excluding the four freeze-management files: 319
-- Scope: the website-audit fixes, the 14 approved evidence-note revisions, the checkout-based enrichment workflow, and the reviewed release and multilingual retrieval updates, published passage identities, evidence provenance and conditional HTTP delivery in PR #509, plus the subsequent archive-source gate and cold/warm CDN diagnostics.
+- Scope: the website-audit fixes, the 14 approved evidence-note revisions, the checkout-based enrichment workflow, and the reviewed release and multilingual retrieval updates, published passage identities, evidence provenance and conditional HTTP delivery in PR #509, plus the subsequent archive-source gate, cold/warm CDN diagnostics, independent Kaggle upstream lineage checks, clinic email preservation and DOI scope for physician-reviewed queries.
 - Production publication requires its own authorized promotion and verification.
 
 ## Historical clinic projection checkpoint

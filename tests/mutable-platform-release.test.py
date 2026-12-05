@@ -5,6 +5,54 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'.github/scripts'))
 import mutable_platform_release as release
 class Tests(unittest.TestCase):
+ def test_kaggle_baseline_follows_hf_provenance_after_an_independent_website_deploy(self):
+  hf,upstream_site,live_site='a'*40,'b'*40,'c'*40
+  with tempfile.TemporaryDirectory() as folder:
+   baseline=Path(folder)
+   release.dump(baseline/'release-provenance.json',{'sourceCommit':upstream_site})
+   with patch.dict(release.os.environ,{'BASELINE_HF':hf,'BASELINE_SITE':live_site,'BASELINE_KAGGLE':'44','BASELINE_NOTEBOOK':'25'},clear=True),patch.object(sys,'argv',['release','preflight','--root',folder]),patch.object(release,'preflight') as preflight:
+    release.main()
+   expected=preflight.call_args.args[1]
+   self.assertEqual(expected['siteSource'],live_site)
+   self.assertEqual(release.kaggle_upstream(expected,hf,baseline),(hf,upstream_site))
+   with self.assertRaisesRegex(AssertionError,'mismatch'):
+    release.kaggle_upstream({**expected,'kaggleHistoricalSiteSource':live_site},hf,baseline)
+   older='d'*40
+   with patch.object(release,'read') as read:
+    read.return_value.json.return_value={'sourceCommit':'e'*40}
+    self.assertEqual(release.kaggle_upstream({**expected,'kaggleHistoricalHfRevision':older},hf,baseline),(older,'e'*40))
+    read.assert_called_once_with('https://huggingface.co/datasets/'+release.HF_REPO+'/resolve/'+older+'/release-provenance.json')
+ def test_query_archive_doi_matches_the_reviewed_distribution_scope(self):
+  from doi_validation import validate_policy
+  policy=release.DOI_POLICY
+  concept,exact=policy['concept'],policy['currentArchive']
+  graph={'@graph':[
+   {'@id':concept['url'],'dcterms:hasVersion':{'@id':exact['url']}},
+   {'@id':exact['url'],'dcterms:isVersionOf':{'@id':concept['url']},'version':exact['packagingVersion']},
+   *[{'@id':iri} for iri in [policy['canonicalDatasetIri'],'https://www.ghezelbaash.ir/#saeed-ghezelbash','https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah']]]}
+  reviewed={'distributionStatus':'physician-reviewed-current-distribution','archiveDoi':None}
+  with tempfile.TemporaryDirectory() as folder:
+   root=Path(folder)
+   release.dump(root/'graph.jsonld',graph)
+   for name in ('query-matrix.jsonl','query-matrix.json-seq'):
+    query=root/name
+    def write_row(row):
+     query.write_text(('\x1e' if name.endswith('.json-seq') else '')+json.dumps(row)+'\n')
+    release.dump(root/'fact-map.json',{'enrichment':reviewed})
+    write_row({'archive_version_doi':None})
+    self.assertEqual(validate_policy(root)['status'],'PASS')
+    with self.assertRaises(AssertionError):validate_policy(root,archive=True)
+    for wrong in ({},{'archive_version_doi':exact['doi']},{'archive_version_doi':policy['historical'][0]['doi']},
+                  {'archive_version_doi':None,'zenodo_version_doi':None},
+                  {'archive_version_doi':None,'details':{'archive_version_doi':None}}):
+     with self.subTest(name=name,wrong=wrong),self.assertRaises(AssertionError):
+      write_row(wrong);validate_policy(root)
+    write_row({'archive_version_doi':None})
+    release.dump(root/'fact-map.json',{})
+    with self.assertRaises(AssertionError):validate_policy(root)
+    write_row({'archive_version_doi':exact['doi']})
+    self.assertEqual(validate_policy(root,archive=True)['status'],'PASS')
+    query.unlink()
  def test_superseded_notebook_citation_candidate_stops_before_external_operations(self):
   for version in ['mutable-distributions-2','mutable-distributions-3']:
    plan={'candidateSchema':version,'archiveWrites':False,'archivePublicStatus':200}
