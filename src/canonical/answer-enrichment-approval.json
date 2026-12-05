@@ -8,15 +8,29 @@
   "reviewedAt": "2026-11-30",
   "attestationType": "first-party-physician-approval-in-conversation",
   "attestation": "تایید میکنم",
-  "scope": "Approval of the specified 125 retrieval annotations and 31 assertion-specific evidence bindings, including their content and references; does not assert independent third-party review, annotation authorship, or approval of future changes.",
+  "scope": "Approval of the specified 125 retrieval annotations and 31 assertion-specific evidence bindings, including their content and references; does not assert independent third-party review, annotation authorship, or approval of future changes. The 2026-12-05 amendment covers the wording of 14 support notes for the same assertion-specific evidence bindings.",
   "approvedConfig": {
     "path": "src/canonical/answer-enrichment.json",
-    "sourceCommit": "7727d828c69065e6514524a3779f685f68ff9ae9",
-    "gitBlobSha1": "9f3c30e54c9cf5432c7df9d7e12db06a2d974b8d",
+    "sourceCommit": "e01aa376a0a44d8ce4b99af308e8236b38172f0f",
+    "gitBlobSha1": "3cf5a0b04c9654f6c68057909c7b9bc7276e835a",
     "answerCount": 125,
     "evidenceBindingCount": 31,
     "contentBaseline": "1.3.6",
     "edition": "2026-11-19"
   },
-  "archivePolicy": "Applies to current retrieval distribution only; no change to the existing Zenodo archive bytes or DOI is implied."
+  "archivePolicy": "Applies to current retrieval distribution only; no change to the existing Zenodo archive bytes or DOI is implied.",
+  "supportNoteAmendment": {
+    "reviewedAt": "2026-12-05",
+    "attestation": "تایید میکنم اونهارو",
+    "evidenceBindingCount": 14,
+    "previousApprovedConfig": {
+      "path": "src/canonical/answer-enrichment.json",
+      "sourceCommit": "7727d828c69065e6514524a3779f685f68ff9ae9",
+      "gitBlobSha1": "9f3c30e54c9cf5432c7df9d7e12db06a2d974b8d",
+      "answerCount": 125,
+      "evidenceBindingCount": 31,
+      "contentBaseline": "1.3.6",
+      "edition": "2026-11-19"
+    }
+  }
 }
