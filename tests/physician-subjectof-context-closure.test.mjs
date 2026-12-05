@@ -18,12 +18,25 @@ test('Canonical Person.subjectOf closes existing WebPage/VideoObject about and m
   const eligible=graph.filter(n=>['WebPage','MedicalWebPage','ProfilePage','VideoObject'].some(t=>types(n).includes(t))&&
     typeof n.url==='string' && (ids(n.about).includes(PERSON)||ids(n.mainEntity).includes(PERSON)));
   const refs=new Set(ids(physician.subjectOf));
-  assert.equal(refs.size,192);
+  assert.equal(refs.size,173);
   for(const work of eligible)
     assert.ok(refs.has(work['@id']), 'Missing directly entailed Person.subjectOf: '+work['@id']);
   for(const item of refs)assert.ok(byId.has(item),'Cannot create dangling subjectOf link');
+  for(const item of refs)assert.ok(!types(byId.get(item)).some(type=>['Observation','ItemList','PropertyValue'].includes(type)), item+' is not a work about the physician');
+  assert.ok(refs.has(ORIGIN+'/claim-clinical-experience-summary-2026-10-03'));
   const newTypes=eligible.filter(n=>n['@id'].includes('video-') || types(n).includes('ProfilePage'));
   assert.ok(newTypes.length>=6,'Physician video authorship and biography connections must remain');
+});
+
+test('clinical collection membership preserves data records without identifying them as CreativeWork parts',()=>{
+  const performance=byId.get(ORIGIN+'/clinical-performance-dataset');
+  const year=ORIGIN+'/clinical-practice-start-year-solar-hijri';
+  const evidence=byId.get(ORIGIN+'/claim-clinical-experience-summary-2026-10-03');
+  const members=ids(performance['prov:hadMember']);
+  assert.ok(members.includes(year));
+  assert.deepEqual(ids(evidence['dcterms:relation']),[year]);
+  assert.equal(members.filter(id=>types(byId.get(id)).includes('Observation')).length,16);
+  assert.ok(ids(performance.hasPart).every(id=>!members.includes(id)));
 });
 
 test('44 IRI-typed properties survive lossless 26 explicit + 18 @vocab schema alias compaction',()=>{
@@ -54,7 +67,7 @@ test('SubjectOf and context compaction are fully deterministic and idempotent',(
   const result=closePhysicianWebAndVideoSubjectOf(copy,person);
   assert.deepEqual({added:result.addedSubjects,shortened:result.shortenedMappings,
     subjects:result.physicianSubjectOf,aliases:result.contextMappings},
-    {added:0,shortened:0,subjects:192,aliases:26});
+    {added:0,shortened:0,subjects:173,aliases:26});
   assert.equal(JSON.stringify(copy),before,'Never change graph on repeated materialization');
   const invalid=structuredClone(SOURCE);
   const p=invalid.graph['@graph'].find(n=>n['@id']===PERSON);

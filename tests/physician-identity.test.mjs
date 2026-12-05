@@ -139,6 +139,11 @@ test('the recorded homepage projection preserves convergence IDs and acyclic own
   const authored=canonical.get(physicianId),clinic=resolvePhysicianPractice(graph,{origin:SOURCE.canonicalOrigin});
   assert.ok(clinic,'the current PhysiciansOffice + LocalBusiness model must resolve');
   assert.ok(!values(clinic['@type']).includes('MedicalClinic'));
+  const personalFacebook=SOURCE.canonicalOrigin+'/profile-facebook-ghezelbaash';
+  const practiceFacebook=SOURCE.canonicalOrigin+'/profile-facebook-doctor-ghezelbaash';
+  assert.ok(ids(authored.subjectOf).includes(personalFacebook));
+  assert.ok(!ids(clinic.subjectOf).includes(personalFacebook));
+  assert.ok(ids(clinic.subjectOf).includes(practiceFacebook));
   const projected=projectHomeSearchGraph(graph,SOURCE.canonicalOrigin,{profileModifiedAt:SOURCE.profileMarkupModifiedAt});
   const actual=byId(projected),person=actual.get(physicianId);
   assert.equal(actual.get(SOURCE.canonicalOrigin+'/webpage').dateModified,
@@ -183,6 +188,11 @@ test('all declared routes preserve the physician author, page subject and locali
     assert.deepEqual(ids(primary.author),[physicianId],resource.path+' retains its real physician author');
     assert.equal(projected['@graph'].filter(node=>values(node['@type']).includes('Person')).length,1,resource.path);
     assert.equal(actual.get(physicianId).birthDate,'1991-05-29',resource.path+' retains the existing public birth date');
+    if(!home) {
+      assert.deepEqual(actual.get(physicianId).sameAs,canonical.get(physicianId).sameAs.map(url=>({'@id':url})),resource.path+' encodes physician identity links as RDF resources');
+      assert.equal(actual.get(physicianId).name,truthText(canonical.get(physicianId).name,language));
+      assert.equal(actual.get(physicianId).jobTitle,truthText(canonical.get(physicianId).jobTitle,language));
+    }
     const biography=resource.pagePurpose==='professional-biography';
     assert.equal(projected['@graph'].filter(node=>values(node['@type']).includes('ProfilePage')).length,home||biography?1:0,resource.path);
     assert.deepEqual(ids(primary.mainEntity),ids(page.mainEntity),resource.path+' mainEntity');

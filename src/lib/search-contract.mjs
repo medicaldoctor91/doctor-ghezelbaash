@@ -147,7 +147,7 @@ export function latestRecordedModification(documentValue,markupModifiedAt) {
   return Date.parse(timestamp)>Date.parse(markup)?timestamp:markup;
 }
 
-export function projectBoundedSearchDocument(document,{graph,primaryPageId,language='fa-IR',visibleQuestionIds=[],visibleMediaIds=[],pagePurpose,visibleImageUrls=[],articleModifiedAt}={}) {
+export function projectBoundedSearchDocument(document,{graph,primaryPageId,language='fa-IR',visibleQuestionIds=[],visibleMediaIds=[],pagePurpose,visibleImageUrls=[]}={}) {
   const truth=new Map(graph['@graph'].map(node=>[node['@id'],node]));
   const source=new Map([...truth,...document['@graph'].map(node=>[node['@id'],node])]);
   function indexInline(value){
@@ -197,9 +197,8 @@ export function projectBoundedSearchDocument(document,{graph,primaryPageId,langu
     // page through its primary Article. The full graph retains the named edge.
     if (article.mainEntityOfPage) article.mainEntityOfPage = primary.url;
     article.inLanguage??=language;
-    // Record the actual structured-metadata edit, independently of clinical
-    // review dates and the unchanged original scientific edition.
-    if(articleModifiedAt!==undefined)article.dateModified=latestRecordedModification(primary.dateModified,articleModifiedAt);
+    // Keep the Article's content date from the canonical graph. A renderer
+    // or markup release does not establish a newer edit to that Article.
     // These URLs come from images actually present in this route's article.
     // The physician's portrait/logo is not an editorial-image fallback, and
     // publication dates are never inferred from review or build timestamps.
@@ -306,6 +305,10 @@ export function projectBoundedSearchDocument(document,{graph,primaryPageId,langu
       // Keep the clinical ownership claim without importing the separately
       // described software/data project into the physician profile surface.
       else if(key==='owns'&&node['@id']===physicianId)item=values(node[key]).filter(ref=>ref?.['@id']===clinic?.['@id']).map(ref=>normalized(ref,key));
+      // The focused document uses the plain Schema.org context. Preserve the
+      // physician's identity links as RDF resources in that representation.
+      else if(key==='sameAs'&&!home&&node['@id']===physicianId)
+        item=values(value).map(reference=>typeof reference==='string'?{'@id':reference}:structuredClone(reference));
       // This service is already a direct route subject. Repeating it from each
       // question and answer expands the same provider and practice many times.
       else if(key==='about'&&values(node['@type']).some(type=>['Question','Answer'].includes(type))) {

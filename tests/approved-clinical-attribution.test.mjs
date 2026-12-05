@@ -133,8 +133,16 @@ test('clinical performance and patient access use the matching physician and loc
   const performance = node(origin + '/clinical-performance-dataset');
   assert.deepEqual(ids(performance.about), [PERSON]);
   assert.deepEqual(ids(performance.spatialCoverage), [CLINIC]);
-  assert.equal(ids(performance['prov:hadMember']).length, 16);
-  for (const id of ids(performance['prov:hadMember'])) assert.deepEqual(ids(node(id).observationAbout), [PERSON]);
+  const memberIds = ids(performance['prov:hadMember']);
+  const startYear = origin + '/clinical-practice-start-year-solar-hijri';
+  assert.ok(memberIds.includes(startYear));
+  assert.equal(node(startYear)['@type'], 'PropertyValue');
+  const observations = memberIds.filter(id => id !== startYear).map(node);
+  assert.equal(observations.length, 16);
+  for (const observation of observations) {
+    assert.ok(values(observation['@type']).includes('Observation'));
+    assert.deepEqual(ids(observation.observationAbout), [PERSON]);
+  }
   assert.ok(!ids(node(CLINIC).subjectOf).includes(origin + '/webpage'));
   const channel = node(origin + '/online-consultation-channel');
   assert.equal(channel.serviceUrl, 'https://ig.me/m/doctor.ghezelbaash');

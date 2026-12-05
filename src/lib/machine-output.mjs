@@ -269,8 +269,12 @@ export function buildLinkset(source) {
     author: [{ href: person['@id'] }],
     about: [{ href: person['@id'] }],
     describedby: source.machineResources.filter((resource) => resource.discoverable && resource.rel === 'describedby').map((resource) => ({ href: source.canonicalOrigin + resource.path, type: resource.mediaType })),
-    alternate: source.machineResources.filter((resource) => resource.discoverable && resource.rel === 'alternate').map((resource) => ({ href: source.canonicalOrigin + resource.path, type: resource.mediaType })),
-    related: [{href: DOI_POLICY.concept.url, title: 'Zenodo collection — latest version'}, {href: DOI_POLICY.currentArchive.url, title: 'Exact archived snapshot ' + DOI_POLICY.currentArchive.packagingVersion}],
+    related: [
+      ...source.machineResources.filter((resource) => resource.discoverable && resource.rel === 'related')
+        .map((resource) => ({href: source.canonicalOrigin + resource.path, type: resource.mediaType})),
+      {href: DOI_POLICY.concept.url, title: 'Zenodo collection — latest version'},
+      {href: DOI_POLICY.currentArchive.url, title: 'Exact archived snapshot ' + DOI_POLICY.currentArchive.packagingVersion},
+    ],
     me: values(person.sameAs).map((href) => ({ href })),
   }] };
 }
@@ -308,7 +312,7 @@ export function buildCsvMetadata(source) {
     [DCT + 'license']: {'@id': dataset.license},
     [PROV + 'wasDerivedFrom']: {'@id': source.canonicalOrigin + '/graph.jsonld'},
     [DCT + 'references']: projectionReferences(source),
-    notes: `Release edition: ${source.edition}. One row per unique canonical RDF statement. Read object_kind, datatype and language together to reconstruct RDF terms; join entity IRIs to the canonical graph and linked retrieval/provenance resources.`,
+    notes: [{[DCT + 'description']: `Release edition: ${source.edition}. One row per unique canonical RDF statement. Read object_kind, datatype and language together to reconstruct RDF terms. Join entity IRIs to the canonical graph and linked retrieval/provenance resources.`}],
     tableSchema: {primaryKey: 'row_id', columns: factColumns()},
   };
 }

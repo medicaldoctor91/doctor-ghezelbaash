@@ -10,7 +10,7 @@ import urllib.request
 from email.headerregistry import Address
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 import mlcroissant
 import rdflib
@@ -179,6 +179,29 @@ def validate_delivery(root, origin, graph):
             'content_digests': len(eligibility['eligible']), 'header_rules': len(blocks)}
 
 
+def validate_positioning_urls(root, origin):
+    examples_path = '/enrichment/instruction_examples_fa_market_positioning.jsonl'
+    registry_path = '/enrichment/market-positioning-evidence.json'
+    strategy_path = '/enrichment/positioning-strategy.json'
+
+    def read(path):
+        return (root / path.lstrip('/')).read_text(encoding='utf-8')
+
+    def check(value, referrer, target):
+        resolved = urljoin(origin + referrer, value)
+        assert resolved == origin + target, (referrer, value, resolved, target)
+
+    strategy = json.loads(read(strategy_path))
+    examples = [json.loads(line) for line in read(examples_path).splitlines()]
+    registry = json.loads(read(registry_path))
+    assert registry and len(examples) == strategy['record_count'] > 0
+    check(strategy['source'], strategy_path, examples_path)
+    check(strategy['evidence_registry'], strategy_path, registry_path)
+    for example in examples:
+        check(example['evidence_registry'], examples_path, registry_path)
+    return {'positioning_urls': len(examples) + 2}
+
+
 def validate(root):
     root = Path(root).resolve()
     repository = Path(__file__).resolve().parents[1]
@@ -189,6 +212,7 @@ def validate(root):
     ], cwd=repository))
     resources = source['resources']
     origin = source['origin']
+    positioning_result = validate_positioning_urls(root, origin)
 
     def local_file(url):
         assert url.startswith(origin + '/'), url
@@ -302,7 +326,7 @@ def validate(root):
     manifest = json.loads((root / 'integrity-manifest.json').read_text())
     for path, metadata in manifest['files'].items():
         assert (metadata['bytes'], metadata['sha256']) == measure(root / path.lstrip('/')), path
-    return {**html_result, **delivery_result, 'node_shapes': len(published), 'dcat_measured_distributions': measured,
+    return {**html_result, **delivery_result, **positioning_result, 'node_shapes': len(published), 'dcat_measured_distributions': measured,
             'data_package_hashes': package_hashes, 'croissant_rows_read': len(records),
             'integrity_files': len(manifest['files']), 'catalog_route': 200}
 

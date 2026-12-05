@@ -223,11 +223,10 @@ def preflight(w,expected):
  # Preserve complete canonical data separately from the bounded recognized
  # search document; the shared helper verifies both against the final HTML.
  guard_frozen_home_projection(w)
- protected=['enrichment/instruction_examples_fa_market_positioning.jsonl','enrichment/positioning-strategy.json','enrichment/market-positioning-evidence.json']
- for name in protected:
-  for folder in [w/'website',hf,kg]:assert sha(folder/name)==sha(baseline/name),('Positioning changed',folder,name)
- for name in ['enrichment/instruction_examples_fa_market_positioning.csv','viewer/positioning-examples.parquet']:
-  for folder in [hf,kg]:assert sha(folder/name)==sha(baseline/name),('Protected derived positioning changed',folder,name)
+ from candidate_contract import validate_positioning_freeze
+ validate_positioning_freeze(baseline, allow_previous=True)
+ for folder in [w/'website',hf,kg]:
+  validate_positioning_freeze(folder, website=folder==w/'website')
  for name in inventory(ROOT/'public'):
   assert sha(w/'website'/name)==sha(ROOT/'public'/name),('Public payload modified',name)
  for folder in [w/'website',hf,kg]:assert load(folder/'doi-policy.json')['currentArchive']['sourceCommit']==archive['sourceCommit'], ('Immutable archive source changed',folder)

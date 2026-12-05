@@ -127,12 +127,14 @@ class PackageMaintenanceTests(unittest.TestCase):
 
     def test_positioning_original_47_messages_restored_and_expanded_typed_roundtrip(self):
         import shutil
+        from candidate_contract import validate_positioning_freeze
         root=self.baseline
         canonical=Path(__file__).resolve().parents[1]/'src/canonical/enrichment'
         shutil.copytree(canonical,root/'enrichment')
         bundle.dump(root/'datapackage.json',{'version':'1.3.4'})
         original=[json.loads(line) for line in (canonical/'instruction_examples_fa_market_positioning.jsonl').read_text().splitlines()]
         spec=bundle.sync_positioning(root)
+        validate_positioning_freeze(root)
         self.assertEqual(spec['rows'],60)
         native=pq.read_table(root/spec['file'])
         self.assertTrue(pa.types.is_int64(native.schema.field('source_list_order').type))

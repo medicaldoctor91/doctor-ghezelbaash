@@ -17,21 +17,20 @@ test('latest modification compares actual instants and retains recorded calendar
     assert.throws(()=>latestRecordedModification(value,'2026-11-03T20:00:00Z'),/recorded timestamp with timezone/);
 });
 
-test('a later document edit updates Article without changing publication, clinical review or the shared markup timestamp',()=>{
+test('a later document edit supplies the generated Article date without changing publication or clinical review',()=>{
   const origin='https://example.test',url=origin+'/treatment',pageId=url+'#webpage',personId=origin+'/#saeed-ghezelbash';
-  const contentModifiedAt='2026-11-03T21:36:49Z',markupModifiedAt='2026-10-30T04:17:44Z';
+  const contentModifiedAt='2026-11-03T21:36:49Z';
   const graph={'@context':'https://schema.org','@graph':[
     {'@id':pageId,'@type':'MedicalWebPage',url,name:'Treatment guide',author:{'@id':personId},
       mainEntity:{'@id':url},dateModified:dateTime(contentModifiedAt),datePublished:'2026-07-25',lastReviewed:'2026-10-04'},
     {'@id':url,'@type':'WebPageElement',name:'Treatment guide'},
     {'@id':personId,'@type':'Person',name:'Physician'},
   ]},before=structuredClone(graph);
-  const actual=byId(projectBoundedSearchDocument(graph,{graph,primaryPageId:pageId,pagePurpose:'clinical-guide',articleModifiedAt:markupModifiedAt}));
+  const actual=byId(projectBoundedSearchDocument(graph,{graph,primaryPageId:pageId,pagePurpose:'clinical-guide'}));
   assert.equal(actual.get(url+'#article').dateModified,contentModifiedAt);
   assert.equal(actual.get(pageId).dateModified,contentModifiedAt);
   assert.equal(actual.get(url+'#article').datePublished,'2026-07-25');
   assert.equal(actual.get(pageId).lastReviewed,'2026-10-04');
-  assert.equal(markupModifiedAt,'2026-10-30T04:17:44Z');
   assert.deepEqual(graph,before);
 });
 
@@ -54,14 +53,15 @@ test('per-document content dates reach the real Article projections without adva
     const url=origin+resource.path,pageId=url+'#webpage',page=canonical.get(pageId);
     const language=[].concat(page.inLanguage??'fa-IR')[0];
     const actual=byId(projectBoundedSearchDocument(SOURCE.graph,{graph:SOURCE.graph,primaryPageId:pageId,
-      language:typeof language==='string'?language:language['@value'],pagePurpose:resource.pagePurpose,articleModifiedAt:SOURCE.articleMarkupModifiedAt}));
-    const expected=latestRecordedModification(page.dateModified,SOURCE.articleMarkupModifiedAt);
+      language:typeof language==='string'?language:language['@value'],pagePurpose:resource.pagePurpose}));
+    const authoredArticle=canonical.get(url+'#article');
+    const expected=authoredArticle.dateModified?.['@value']??authoredArticle.dateModified;
     assert.equal(actual.get(url+'#article').dateModified,expected,resource.path);
     assert.equal(actual.get(pageId).dateModified,page.dateModified['@value']??page.dateModified,resource.path);
     assert.equal(actual.get(pageId).lastReviewed,page.lastReviewed?.['@value']??page.lastReviewed,resource.path);
     dates.add(expected);
   }
-  assert.ok(dates.has(SOURCE.articleMarkupModifiedAt),'unchanged articles retain the previous recorded markup correction');
+  assert.ok(dates.has('2026-10-10'),'unchanged articles retain the authored content date');
   assert.ok(dates.has('2026-11-03T21:36:49Z'),'edited articles retain their later recorded content finalization');
   assert.deepEqual({profile:SOURCE.profileMarkupModifiedAt,article:SOURCE.articleMarkupModifiedAt},recordedMarkupDates,'projection does not rewrite recorded markup edit dates');
   assert.deepEqual(SOURCE.graph,before);

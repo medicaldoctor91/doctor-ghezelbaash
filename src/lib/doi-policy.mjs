@@ -101,6 +101,19 @@ export function resolveDoiPolicy(template, env = process.env, head = exactHead) 
 const DOI_POLICY = resolveDoiPolicy(policyTemplate);
 export {DOI_POLICY};
 
+export function websiteDoiPolicy(policy = DOI_POLICY, env = process.env) {
+  // Coordinated builds supply the same policy to website and archive packages.
+  if (env.RELEASE_PLAN_PATH || env.PREPARE_RESERVED_DOI) return policy;
+  const websitePolicy = structuredClone(policy);
+  websitePolicy.currentArchive.sourceCommitReference = 'doi-policy.json#/currentArchive/sourceCommit';
+  websitePolicy.historical.forEach((archive, index) => {
+    if (!archive.sourceCommitReference) return;
+    const field = archive.originalScientificSourceCommit ? 'originalScientificSourceCommit' : 'sourceCommit';
+    archive.sourceCommitReference = `doi-policy.json#/historical/${index}/${field}`;
+  });
+  return websitePolicy;
+}
+
 export function applyDoiPolicy(source) {
   const {concept, currentArchive: archive, canonicalDatasetIri: datasetIri} = DOI_POLICY;
   const graph = source.graph['@graph'];
@@ -168,6 +181,10 @@ export function applyDoiPolicy(source) {
   source.head.headExtras = source.head.headExtras.filter(text => !text.includes('Zenodo preservation Version DOI'));
   source.head.headExtras.push(`<link href="${concept.url}" rel="related" title="Zenodo collection DOI — latest version">`);
   source.head.headExtras.push(`<link href="${archive.url}" rel="related" title="Exact release binding ${archive.packagingVersion}">`);
+  source.machineProjection.discoveryGuide = source.machineProjection.discoveryGuide
+    .replace('{{content-version}}', dataset.version)
+    .replace('{{exact-archive}}', `${archive.packagingVersion} (${archive.url})`)
+    .replace('{{collection-doi}}', concept.url);
   source.machineProjection.discoveryGuide += `\n\n## Zenodo collection and reproducible archive\n\n- [Zenodo collection — latest version](${concept.url}): public persistent collection DOI ${concept.doi}.\n- [Exact release binding ${archive.packagingVersion}](${archive.url}): exact archive DOI ${archive.doi}; source commit ${archive.sourceCommit}. Current platform packages retain their own commit-bound receipts.\n`;
   return source;
 }

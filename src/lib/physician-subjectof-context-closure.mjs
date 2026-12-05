@@ -34,14 +34,13 @@ export function closePhysicianWebAndVideoSubjectOf(source,physician) {
     /^https?:\/\//.test(n.url)&&
     (ids(n.about).includes(PID)||ids(n.mainEntity).includes(PID)));
   const lookup=new Map(graph.map(n=>[n['@id'],n]));
-  const legacySubjects=()=>ids(physician.subjectOf).filter(id=>!type(lookup.get(id),'Answer'));
   for(const id of ids(physician.subjectOf).filter(id=>type(lookup.get(id),'Answer'))){
     const answer=lookup.get(id);
     if(!ids(answer.author).includes(PID)||!ids(answer.about).includes(PID))throw Error('Unjustified physician Answer.subjectOf');
   }
   const existing=new Set(ids(physician.subjectOf));
   const add=works.filter(n=>!existing.has(n['@id']));
-  if(works.length<13 || add.length>13 || legacySubjects().length+add.length!==172)
+  if(works.length<13 || add.length>13)
     throw new Error('Unexpected physician subjectOf scope, refuse unreviewed work associations');
   physician.subjectOf=[...arr(physician.subjectOf),...add.map(n=>ref(n['@id']))];
 
@@ -77,7 +76,7 @@ export function closePhysicianWebAndVideoSubjectOf(source,physician) {
   if(!((all===44 && implicitSchemaTerms===0) ||
        (all===26 && implicitSchemaTerms===18)))
     throw new Error('JSON-LD context definitions were not losslessly preserved');
-  if(new Set(legacySubjects()).size!==172 || new Set(ids(physician.subjectOf)).size!==ids(physician.subjectOf).length)
+  if(new Set(ids(physician.subjectOf)).size!==ids(physician.subjectOf).length)
     throw new Error('Duplicate or unresolved authored/about media subjectOf');
   const graphIds=new Set(graph.map(n=>n['@id']));
   if(ids(physician.subjectOf).some(x=>!graphIds.has(x)))

@@ -86,7 +86,7 @@ export function enrichExistingClinicalServices(graph,physician,origin) {
     if(all.has(categoryId))throw new Error('Category @id already used: '+categoryId);
     graph.push({'@id':categoryId,'@type':'DefinedTerm',name:structuredClone(group.name),
       termCode:'CSVCAT-'+key.toUpperCase().replace(/-/g,'_'),inDefinedTermSet:ref(setId),
-      description:'Clinical category reusing an existing catalog group; does not imply an additional specialty or independently certified skill.'});
+      description:`This group in the physician’s service catalog covers ${config.scopeEn}.`});
     for(const element of values(group.itemListElement)){
       const offer=all.get(id(element.item)),service=sourceServices.get(id(offer?.itemOffered));
       if(!offer || !service || offer.offeredBy?.['@id']!==physicianId ||

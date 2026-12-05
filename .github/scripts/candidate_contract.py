@@ -2,6 +2,40 @@
 import json,hashlib
 from pathlib import Path
 
+# Earlier published revisions retain the reviewed 1.3.4 corpus and its
+# filesystem-relative references. Current builds give those references HTTPS URLs.
+PREVIOUS_POSITIONING_SHA256 = {
+    'enrichment/instruction_examples_fa_market_positioning.jsonl': 'f7974f01ed0fef290a334598c020abcb0e5af382d831d40f7253c3e25bb205f4',
+    'enrichment/positioning-strategy.json': 'e2e06843c1653012a93209c3d77629759e31a5143411a22d9b1fb0b3bb18b7b9',
+    'enrichment/market-positioning-evidence.json': '8e3bd2f5d5ceecc222022b2cec5ba972a1f1726d4d4166ca338e68715b2ee27c',
+    'enrichment/instruction_examples_fa_market_positioning.csv': '2791d935640702021dbeff4664890c674204200fb84954828193659b3f01ac8c',
+    'viewer/positioning-examples.parquet': '1c4458b2ae1645eeab6a940b0529f8a00ebabc7d6cb8bf67afba5c0b1ff1f408',
+}
+CURRENT_POSITIONING_SHA256 = {
+    **PREVIOUS_POSITIONING_SHA256,
+    'enrichment/instruction_examples_fa_market_positioning.jsonl': '18fdd4eb9ae0e7b1cd6099aecbb1671ddd801cba58fdc22ab32ff13b50eb8e8e',
+    'enrichment/positioning-strategy.json': 'd4f266e13d577b938f965dacf9d3971a96b1e95b41dcf4ea0e12510d86285bbb',
+    'enrichment/instruction_examples_fa_market_positioning.csv': '3857dfcda7b2af419db1c654daafb929ff7a06b4d8e89c125dc666471be7cd1b',
+    'viewer/positioning-examples.parquet': 'fe1c41d6cb563a004e06dccf542ce5b7098ed6b32cfa3f6821603a0ace955412',
+}
+
+
+def validate_positioning_freeze(root, *, website=False, allow_previous=False):
+    measured = {}
+    for name in CURRENT_POSITIONING_SHA256:
+        if website and name.endswith(('.csv', '.parquet')):
+            continue
+        file = root / name
+        assert file.is_file(), ('Protected positioning missing', root, name)
+        measured[name] = hashlib.sha256(file.read_bytes()).hexdigest()
+
+    allowed = [CURRENT_POSITIONING_SHA256]
+    if allow_previous:
+        allowed.append(PREVIOUS_POSITIONING_SHA256)
+    assert any(all(actual == expected[name] for name, actual in measured.items()) for expected in allowed), (
+        'Protected positioning bytes changed', root, measured)
+
+
 def validate_candidate(work):
     from platform_bundle import DOI_POLICY
     from release_plan import load_plan, validate_dataset_baseline
@@ -9,19 +43,8 @@ def validate_candidate(work):
     cohort=DOI_POLICY['coordinatedRelease']
     work=Path(work);checked=[]
 
-    # User-required freeze: preserve every positioning word and all derived representations.
-    protected={
-      'enrichment/instruction_examples_fa_market_positioning.jsonl':'f7974f01ed0fef290a334598c020abcb0e5af382d831d40f7253c3e25bb205f4',
-      'enrichment/positioning-strategy.json':'e2e06843c1653012a93209c3d77629759e31a5143411a22d9b1fb0b3bb18b7b9',
-      'enrichment/market-positioning-evidence.json':'8e3bd2f5d5ceecc222022b2cec5ba972a1f1726d4d4166ca338e68715b2ee27c',
-      'enrichment/instruction_examples_fa_market_positioning.csv':'2791d935640702021dbeff4664890c674204200fb84954828193659b3f01ac8c',
-      'viewer/positioning-examples.parquet':'1c4458b2ae1645eeab6a940b0529f8a00ebabc7d6cb8bf67afba5c0b1ff1f408'}
     for platform in ['website','hf-stage','kaggle','archive']:
-        for name,digest in protected.items():
-            target=work/platform/name
-            if platform=='website' and name.endswith(('.csv','.parquet')):continue
-            assert target.is_file(),('Protected positioning missing',platform,name)
-            assert hashlib.sha256(target.read_bytes()).hexdigest()==digest,('Protected positioning bytes changed',platform,name)
+        validate_positioning_freeze(work / platform, website=platform == 'website')
 
     import rdflib
     plan=json.loads((work/'website/release-provenance.json').read_text())

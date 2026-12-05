@@ -1,5 +1,39 @@
+import {physicianIdentityIds} from './physician-identity.mjs';
+
+const profileHeadings = {
+  fa:'saeed-ghezelbash',
+  en:'who-is-dr-saeed-ghezelbash-en',
+  ar:'who-is-dr-saeed-ghezelbash-ar-iq',
+  ckb:'who-is-dr-saeed-ghezelbash-ckb-iq',
+};
+
+function buildIdentitySearch(source, records) {
+  const {personId} = physicianIdentityIds(source.canonicalOrigin);
+  const nodes = new Map(source.graph['@graph'].map(node => [node['@id'], node]));
+  const physician = nodes.get(personId);
+  const identifiers = new Map((physician?.identifier ?? []).map(ref => nodes.get(ref['@id']))
+    .filter(node => node?.['@type'] === 'PropertyValue' && typeof node.value === 'string')
+    .map(node => [node.propertyID, node.value]));
+  const registration = identifiers.get('Iran Medical Council code');
+  const exact = [registration, identifiers.get('ORCID'), identifiers.get('Wikidata item ID')];
+  if (exact.some(value => !value?.trim())) throw new Error('Missing physician search identifier');
+  if (!Object.values(profileHeadings).every(id => records.some(record => record.id === id))) {
+    throw new Error('Missing physician search profile heading');
+  }
+  return {identifiers:[...exact, 'نظام پزشکی'], profiles:profileHeadings};
+}
+
+/** Use only exact identifier/name queries for direct profile navigation. */
+export function guideIdentitySearchResult(records, query, identity, language, normalize) {
+  if (!identity) return undefined;
+  const matchesIdentifier = identity.identifiers.some(identifier => normalize(identifier) === query.original);
+  if (!matchesIdentifier && !query.entityOnly) return undefined;
+  const heading = identity.profiles[language.split('-')[0]] ?? identity.profiles.fa;
+  return records.find(record => record.id === heading);
+}
+
 /** Build one bounded search/anchor inventory from the compiled, original outline. */
-export function buildGuideSearchManifest({article, root = article, sourceSignature, resources, htmlIdTargets}) {
+export function buildGuideSearchManifest({article, root = article, sourceSignature, resources, htmlIdTargets, source}) {
   if (!article || !/^[a-f0-9]{64}$/.test(sourceSignature)) throw new Error('Invalid search source');
   const attr = (node, name) => node.attrs?.find(value => value.name === name)?.value;
   const text = node => node.nodeName === '#text' ? node.value :
@@ -51,7 +85,8 @@ export function buildGuideSearchManifest({article, root = article, sourceSignatu
     records.push({id:resource.htmlId, href:resource.path, text:title, level:2, parents:[],
       lang:language(node), retrievalAlias:attr(node, 'data-retrieval-alias') || '', summary:title.slice(0, 220)});
   }
-  return {schemaVersion:1, sourceSignature, records, anchors};
+  const identity = source && buildIdentitySearch(source, records);
+  return {schemaVersion:1, sourceSignature, records, anchors, ...(identity && {identity})};
 }
 
 /** Interface translations share the canonical ranker's multilingual vocabulary. */

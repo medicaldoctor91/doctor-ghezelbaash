@@ -104,7 +104,7 @@ test('every built public HTML page preserves its author, main subject, localized
       assert.deepEqual(ids(article.citation),ids(authoredArticle.citation),resource.path+' inline citations');
       for(const citation of ids(article.citation))
         assert.ok(find(dom,node=>node.tagName==='a'&&attr(node,'href')===citation),resource.path+' visible citation');
-      assert.equal(article.dateModified,latestRecordedModification(authored.dateModified,SOURCE.articleMarkupModifiedAt),resource.path+' Article date');
+      assert.equal(article.dateModified,authoredArticle.dateModified?.['@value']??authoredArticle.dateModified,resource.path+' Article date agrees with the canonical graph');
       const serviceIsPrimary=values(canonical.get(expected[0])?.['@type']).includes('Service');
       if(serviceIsPrimary) {
         assert.ok(ids(authored.hasPart).includes(article['@id']),resource.path+' canonical supporting article');
@@ -120,7 +120,9 @@ test('every built public HTML page preserves its author, main subject, localized
       }
     }
     assert.equal(page.dateModified,home?latestRecordedModification(authored.dateModified,SOURCE.profileMarkupModifiedAt):authoredDate,resource.path+' document date');
-    assert.equal(sitemapDates.get(url),authoredDate,resource.path+' sitemap uses its own recorded document edit');
+    const graphRevision=canonical.get(origin+'/graph.jsonld/dataset').dateModified['@value'];
+    const sitemapRevision=home&&Date.parse(graphRevision)>Date.parse(authoredDate)?graphRevision:authoredDate;
+    assert.equal(sitemapDates.get(url),sitemapRevision,resource.path+' sitemap records its last significant change');
     if(authored.lastReviewed)assert.equal(page.lastReviewed,authored.lastReviewed?.['@value']??authored.lastReviewed,resource.path+' review date');
     const language=attr(element,'lang');
     assert.ok(language,resource.path+' declares its document language');

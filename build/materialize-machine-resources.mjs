@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import {serializeCanonicalGraph} from '../src/lib/jsonld.mjs';
-import {DOI_POLICY} from '../src/lib/doi-policy.mjs';
+import {DOI_POLICY, websiteDoiPolicy} from '../src/lib/doi-policy.mjs';
 
 import {
   serializeGraphAsNTriples, serializeEntityFactsCsv, htmlToMarkdown, htmlToPlainText,
@@ -44,7 +44,7 @@ export async function materializeMachineResources({ source, authoredBody, distDi
   if (!source?.graph?.['@graph'] || !Array.isArray(source.machineResources)) throw new Error('Canonical source and machine resource registry required');
   if (typeof authoredBody !== 'string' || !authoredBody.trim()) throw new Error('Complete authored body required');
   const outputs = new Map();
-  outputs.set('/doi-policy.json', json(DOI_POLICY));
+  outputs.set('/doi-policy.json', json(websiteDoiPolicy()));
   const graphTtl = serializeGraphAsNTriples(source.graph);
   for (const name of ['instruction_examples_fa_market_positioning.jsonl', 'market-positioning-evidence.json', 'positioning-strategy.json']) {
     outputs.set('/enrichment/' + name, await fs.readFile(new URL('../src/canonical/enrichment/' + name, import.meta.url), 'utf8'));

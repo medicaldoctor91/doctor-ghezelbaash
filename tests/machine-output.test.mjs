@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {buildCroissant, buildDcatTurtle, buildKnowledgeXml, buildVCard} from '../src/lib/machine-output.mjs';
+import {buildCroissant, buildCsvMetadata, buildDcatTurtle, buildKnowledgeXml, buildVCard} from '../src/lib/machine-output.mjs';
 
 const origin = 'https://example.test';
 const physicianId = origin + '/#saeed-ghezelbash';
@@ -34,6 +34,14 @@ const soloPracticeFixture = () => {
 };
 
 const unfoldVCard = card => card.replace(/\r\n[ \t]/g, '').split('\r\n').filter(Boolean);
+
+test('CSVW table notes retain the RDF reconstruction instructions as an annotation object', () => {
+  const metadata = buildCsvMetadata(sourceFixture());
+  assert.ok(Array.isArray(metadata.notes));
+  assert.equal(metadata.notes.length, 1);
+  assert.match(metadata.notes[0]['http://purl.org/dc/terms/description'],
+    /Read object_kind, datatype and language together to reconstruct RDF terms/);
+});
 
 test('Croissant contributor references carry the actual Person or Organization graph type', () => {
   const source = sourceFixture();
