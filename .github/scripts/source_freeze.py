@@ -18,10 +18,10 @@ import sys
 
 # Exact application checkpoint for the website-audit promotion.
 # Historical production checkpoint 824c02f4bd495cdbc3091b7b3911a5470fd9104b remains in Git history.
-FROZEN_COMMIT = 'fe8a54b1caef344899ff2501a7cde1c63d0fd139'
-FROZEN_TREE = 'f0e4cb6584cc64fb35563882e68008aa50f22fd2'
-FROZEN_FILE_COUNT = 320
-FROZEN_TAG = 'source-frozen-mutable-release-fe8a54b'
+FROZEN_COMMIT = '5a052e6648d51116b1eb943e1f1ab5d0878fbdcd'
+FROZEN_TREE = 'fe3dc4ea33f52f9db96ea798be6df2b895862064'
+FROZEN_FILE_COUNT = 321
+FROZEN_TAG = 'source-frozen-mutable-release-5a052e6'
 ROOT = Path(__file__).resolve().parents[2]
 MANAGEMENT_ADDITIONS = frozenset({
     '.github/scripts/source_freeze.py',
