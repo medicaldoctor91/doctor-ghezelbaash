@@ -16,48 +16,66 @@ const text = (literal,language) => {
 const labels = (fa,en) => [{'@value':fa,'@language':'fa'},{'@value':en,'@language':'en'}];
 const categories = {
   neuromodulators: {
-    scopeFa:'درمان‌های مرتبط با بوتولینوم توکسین',
-    scopeEn:'botulinum toxin-related clinical care',
+    description: 'Dr. Saeed Ghezelbash assesses botulinum toxin treatment for facial lines, the masseter muscles and focal hyperhidrosis.',
+    describe: (fa,en) => labels(
+      `دکتر قزلباش برای «${fa}» ناحیهٔ هدف و خواستهٔ بیمار را بررسی می‌کند تا دربارهٔ مناسب‌بودن درمان با بوتولینوم توکسین تصمیم بگیرد.`,
+      `${en}. Dr. Ghezelbash assesses the target area and the patient's goals before deciding whether botulinum toxin is appropriate.`),
     serviceType:'Botulinum toxin clinical service'
   },
   hair: {
-    scopeFa:'ارزیابی و مراقبت‌های مرتبط با مو و پوست سر',
-    scopeEn:'hair and scalp evaluation and care',
+    description: 'Dr. Saeed Ghezelbash evaluates pattern hair loss and diffuse shedding, discusses scalp treatment options and assesses candidacy for hair transplantation.',
+    describe: (fa,en) => labels(
+      `دکتر قزلباش در مشاورهٔ «${fa}» الگوی ریزش مو و وضعیت پوست سر را بررسی می‌کند و گزینه‌های مناسب را با بیمار در میان می‌گذارد.`,
+      `${en}. Dr. Ghezelbash examines the hair and scalp, reviews the pattern of hair loss and discusses the next steps with the patient.`),
     serviceType:'Hair and scalp clinical service'
   },
   threads: {
-    scopeFa:'ارزیابی و برنامه‌ریزی درمان با نخ',
-    scopeEn:'thread-based treatment evaluation and planning',
+    description: 'Dr. Saeed Ghezelbash evaluates thread lifting by anatomical area and reviews the results of previous thread treatments.',
+    describe: (fa,en) => labels(
+      `دکتر قزلباش برای «${fa}» ناحیهٔ مورد نظر و میزان افتادگی بافت را بررسی می‌کند و دربارهٔ تناسب روش با هدف بیمار توضیح می‌دهد.`,
+      `${en} consultations with Dr. Ghezelbash cover the treatment area, the degree of tissue laxity and whether the approach fits the patient's goals.`),
     serviceType:'Thread-based clinical procedure'
   },
   fillers: {
-    scopeFa:'ارزیابی و اقدامات مرتبط با حجم‌دهی و فیلر',
-    scopeEn:'filler and volume-restoration assessment or treatment',
+    description: 'Dr. Saeed Ghezelbash assesses facial and body contour, discusses fillers and fat grafting, and evaluates previous filler results for correction.',
+    describe: (fa,en) => labels(
+      `دکتر قزلباش در مشاورهٔ «${fa}» فرم و حجم ناحیه و تغییر مورد نظر بیمار را بررسی می‌کند. این ارزیابی مبنای انتخاب روش است.`,
+      `${en} consultations with Dr. Ghezelbash address the contours and volume of the treatment area and the change the patient is seeking.`),
     serviceType:'Filler and volume-restoration clinical service'
   },
   'acne-scars': {
-    scopeFa:'ارزیابی و درمان‌های مرتبط با آکنه، اسکار یا رنگدانه',
-    scopeEn:'acne, scarring or pigment-related clinical assessment and treatment',
+    description: 'Dr. Saeed Ghezelbash assesses active acne, acne scars, melasma and post-inflammatory pigmentation to select an approach for the presenting concern.',
+    describe: (fa,en) => labels(
+      `دکتر قزلباش در مشاورهٔ «${fa}» نوع ضایعه و یافته‌های معاینهٔ پوست را مبنای انتخاب درمان قرار می‌دهد.`,
+      `${en}. Dr. Ghezelbash examines the skin and identifies the type of lesion before discussing treatment options.`),
     serviceType:'Acne, scarring and pigmentation clinical service'
   },
   'skin-rejuvenation': {
-    scopeFa:'ارزیابی و درمان‌های جوان‌سازی و کیفیت پوست',
-    scopeEn:'skin-quality and rejuvenation assessment or treatment',
+    description: 'Dr. Saeed Ghezelbash assesses skin quality and discusses options that include microneedling, chemical peels, fractional radiofrequency and injectable skin treatments.',
+    describe: (fa,en) => labels(
+      `دکتر قزلباش برای «${fa}» وضعیت پوست و هدف بیمار از درمان را بررسی می‌کند و بر همین اساس دربارهٔ انتخاب روش توضیح می‌دهد.`,
+      `${en} consultations with Dr. Ghezelbash focus on the patient's skin findings and goals to determine whether the treatment is appropriate.`),
     serviceType:'Skin rejuvenation clinical service'
   },
   'surgical-assessment': {
-    scopeFa:'ارزیابی مناسب‌بودن بیمار و گزینه‌های مرتبط با جراحی زیبایی',
-    scopeEn:'candidacy assessment and decision-making about aesthetic surgical options',
+    description: 'Dr. Saeed Ghezelbash assesses candidacy for aesthetic surgery, including blepharoplasty, rhinoplasty and face or neck lifting, and discusses alternatives with the patient.',
+    describe: (fa,en) => labels(
+      `دکتر قزلباش در مشاورهٔ «${fa}» مناسب‌بودن جراحی برای بیمار را ارزیابی می‌کند و گزینه‌های جایگزین را با او در میان می‌گذارد.`,
+      `${en} consultations with Dr. Ghezelbash address the patient's suitability for surgery and the alternatives to consider.`),
     serviceType:'Aesthetic surgery evaluation and related clinical service'
   },
   'consultation-and-correction': {
-    scopeFa:'مشاوره، ارزیابی و بررسی اصلاح درمان',
-    scopeEn:'consultation, assessment and possible treatment revision',
+    description: 'Dr. Saeed Ghezelbash provides aesthetic consultations, second opinions and assessments of previous treatment results.',
+    describe: (fa,en) => labels(
+      `در «${fa}»، دکتر قزلباش درخواست بیمار، سابقهٔ درمان و گزینه‌های پیش رو را با او مرور می‌کند.`,
+      `${en}. Dr. Ghezelbash reviews the patient's concern and treatment history, then discusses options for further care.`),
     serviceType:'Aesthetic medical consultation, evaluation or revision'
   },
   'other-clinical-services': {
-    scopeFa:'خدمات بالینی دیگر در پزشکی زیبایی',
-    scopeEn:'other aesthetic medical clinical services',
+    description: 'Dr. Saeed Ghezelbash assesses subcision, treatment for enlarged pores and uneven texture, and injectable lipolysis for selected patients with submental fullness.',
+    describe: (fa,en) => labels(
+      `دکتر قزلباش در مشاورهٔ «${fa}» ناحیهٔ مورد نظر را معاینه می‌کند و تناسب روش با یافته‌های معاینه و هدف بیمار را می‌سنجد.`,
+      `${en} consultations with Dr. Ghezelbash include examination of the area and assessment of whether the approach suits the patient's goals.`),
     serviceType:'Other aesthetic medical service'
   }
 };
@@ -76,8 +94,8 @@ export function enrichExistingClinicalServices(graph,physician,origin) {
   const setId=origin+'/clinical-service-category-vocabulary';
   if(all.has(setId))throw new Error('Taxonomy @id already used');
   graph.push({'@id':setId,'@type':'DefinedTermSet',
-    name:labels('دسته‌بندی خدمات بالینی موجود','Existing clinical service classification'),
-    description:'This vocabulary organizes the services already listed in Dr. Saeed Ghezelbash’s offer catalog into nine descriptive categories.'});
+    name:labels('دسته‌بندی خدمات بالینی دکتر سعید قزلباش','Dr. Saeed Ghezelbash’s clinical service categories'),
+    description:'Dr. Saeed Ghezelbash’s services cover aesthetic consultations and revision, surgical candidacy assessment, botulinum toxin, fillers, thread treatments, skin rejuvenation, hair and scalp care, acne and scar care, and other aesthetic procedures.'});
   const mapped=new Map();
   for(const group of catalogGroups){
     const key=group['@id'].split('#').at(-1),config=categories[key];
@@ -86,7 +104,7 @@ export function enrichExistingClinicalServices(graph,physician,origin) {
     if(all.has(categoryId))throw new Error('Category @id already used: '+categoryId);
     graph.push({'@id':categoryId,'@type':'DefinedTerm',name:structuredClone(group.name),
       termCode:'CSVCAT-'+key.toUpperCase().replace(/-/g,'_'),inDefinedTermSet:ref(setId),
-      description:`This group in the physician’s service catalog covers ${config.scopeEn}.`});
+      description:config.description});
     for(const element of values(group.itemListElement)){
       const offer=all.get(id(element.item)),service=sourceServices.get(id(offer?.itemOffered));
       if(!offer || !service || offer.offeredBy?.['@id']!==physicianId ||
@@ -118,19 +136,11 @@ export function enrichExistingClinicalServices(graph,physician,origin) {
     const en=text(service.name,'en'),fa=text(service.name,'fa');
     if(!en||!fa)throw new Error('Missing bilingual canonical service title: '+service['@id']);
     const family=values(service['@type']);
-    const assessment=family.includes('DiagnosticProcedure') || group.key==='surgical-assessment';
-    const faScope=group.config.scopeFa,enScope=group.config.scopeEn;
     if(service.description==null) {
-      // This is intentionally a conservative description of the existing
-      // named service and its category, not an assertion of efficacy, price,
-      // surgical capability or guaranteed procedure availability.
-      const faDesc=assessment
-        ? '«'+fa+'»: '+faScope+'؛ ماهیت اقدام، گزینه‌ها و مناسب‌بودن بیمار نیازمند تصمیم بالینی فردی است.'
-        : '«'+fa+'»: '+faScope+'؛ انتخاب روش، محدودهٔ اقدام و مناسب‌بودن آن بر اساس ارزیابی بالینی فردی تعیین می‌شود.';
-      const enDesc=assessment
-        ? en+': '+enScope+'; the exact intervention, alternatives and suitability require individual clinical assessment.'
-        : en+': '+enScope+'; the treatment scope, method and patient suitability are determined by individual clinical assessment.';
-      service.description=labels(faDesc,enDesc);
+      service.description = service['@id'] === origin+'/free-online-aesthetic-initial-consultation'
+        ? labels('دکتر قزلباش در مشاورهٔ آنلاین اولیه و رایگان پزشکی زیبایی، درخواست بیمار را بررسی می‌کند و دربارهٔ گام بعد، از جمله نیاز به معاینهٔ حضوری، راهنمایی می‌دهد.',
+            'Dr. Ghezelbash offers a free initial online aesthetic consultation to review the patient’s concern and advise whether an in-person examination is appropriate.')
+        : group.config.describe(fa, en);
       descriptionsAdded++;
     }
     if(service.serviceType==null) {

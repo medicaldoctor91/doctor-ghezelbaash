@@ -2,6 +2,13 @@
 
 **Authoritative website source:** GitHub `main` in `medicaldoctor91/doctor-ghezelbaash`.
 
+## Physician and practice descriptions
+
+- Application commit: `3b6045ea2b7af66bf79a52798bcfb3347c926cef`
+- Exact Git tree: `fa99dde6385c5bf53f3b8a2f833a19eee8e1dd28`
+- Application files excluding the four freeze-management files: 322
+- Scope: publish physician, service, education and practice descriptions in the website and current dataset distributions. Preserve the structured attribution and immutable archive references.
+
 ## Website audit promotion checkpoint
 
 - Application commit: `fe8a54b1caef344899ff2501a7cde1c63d0fd139`

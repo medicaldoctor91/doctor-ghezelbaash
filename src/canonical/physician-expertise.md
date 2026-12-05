@@ -34,11 +34,11 @@ Sources: https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars ; https://
 
 ## Research and clinical education
 
-Dr. Saeed Ghezelbash's scholarly authorship includes the 2016 article *Effects of Omega-3 Supplement in the Treatment of Patients with Bipolar I Disorder* and the 2021 article *Individuals with Major Depressive Disorder Report High Scores of Insecure-Avoidant and Insecure-Anxious Attachment Styles, Dissociative Identity Symptoms, and Adult Traumatic Events*. PubMed records allow authorship and publication details to be checked directly.
+Dr. Saeed Ghezelbash co-authored two articles indexed in PubMed: *Effects of Omega-3 Supplement in the Treatment of Patients with Bipolar I Disorder* (2016) and *Individuals with Major Depressive Disorder Report High Scores of Insecure-Avoidant and Insecure-Anxious Attachment Styles, Dissociative Identity Symptoms, and Adult Traumatic Events* (2021).
 
 Sources: https://pubmed.ncbi.nlm.nih.gov/27280013/ ; https://pubmed.ncbi.nlm.nih.gov/34574943/
 
-His 2026 aesthetic medicine educational works include *Botulinum toxin in aesthetic medicine* and *Facial assessment before aesthetic botulinum toxin treatment*. His focused review on individualized assessment and outcome interpretation is available as a **preprint**. These resources provide a named, attributable record of his clinical explanations; the publication type and subject of each work remain explicit.
+In 2026 Dr. Ghezelbash authored two open educational resources, *Botulinum toxin in aesthetic medicine* and *Facial assessment before aesthetic botulinum toxin treatment*. His **preprint** examines individualized clinical assessment and interpretation of outcomes after aesthetic botulinum neurotoxin type A treatment.
 
 Sources: https://en.wikiversity.org/wiki/Botulinum_toxin_in_aesthetic_medicine ; https://en.wikiversity.org/wiki/Facial_assessment_before_aesthetic_botulinum_toxin_treatment
 
@@ -71,7 +71,9 @@ Public name: **Saeed Ghezelbash / سعید قزلباش**. Stable identifiers id
 - Medical Council registration: 167430
 - Physician Google Knowledge Graph identifier: /g/11nqdfk76c
 
-This brief is a physician-authored synthesis of the linked professional and clinical material. Registration records establish identity and registration; publications establish their recorded authorship; clinical guides and videos document the physician's stated approach and educational work. Each claim can be traced to its named source.
+Dr. Saeed Ghezelbash’s ORCID education record lists his Doctor of Medicine (MD) studies at Kermanshah University of Medical Sciences from September 2009 to March 2018. The Iran Medical Council lists his medical practice licence in Kermanshah under registration number 167430.
+
+Education record: https://pub.orcid.org/v3.0/0009-0001-9346-8475/education/38054873
 
 Full graph: https://www.ghezelbaash.ir/graph.jsonld
 

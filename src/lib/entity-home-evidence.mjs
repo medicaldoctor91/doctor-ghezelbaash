@@ -52,11 +52,11 @@ export function renderEntityHomeEvidence(graph,{origin='https://www.ghezelbaash.
   // Clinical skill evidence and peer-reviewed research authorship remain distinct.
   return `<section class="entity-home-evidence" aria-label="شواهد هویت حرفه‌ای، فعالیت بالینی و آثار پژوهشی" data-canonical-person="${escape(physicianId)}">
     <h2>هویت حرفه‌ای، فعالیت بالینی و آثار پژوهشی دکتر سعید قزلباش</h2>
-    <p>دکتر سعید قزلباش، پزشک دارای شماره نظام پزشکی ۱۶۷۴۳۰ و فعال در پزشکی زیبایی در کرمانشاه است. این صفحه مرجع اصلی معرفی حرفه‌ای اوست؛ مدارک هویتی و آثار پژوهشی از توضیح روش تصمیم‌گیری بالینی جداگانه قابل بررسی‌اند.</p>
+    <p>دکتر سعید قزلباش با شماره نظام پزشکی ۱۶۷۴۳۰ در مطب خود در کرمانشاه طبابت می‌کند. او پیش از انتخاب درمان زیبایی، ساختار صورت و حرکت عضلات آن را معاینه می‌کند.</p>
     <ul>
       <li><strong>هویت و ثبت حرفه‌ای:</strong> <a href="${escape(medicalRegistry)}" rel="me external noopener">استعلام شماره نظام پزشکی ۱۶۷۴۳۰</a>، <a href="${escape(orcid)}" rel="me external noopener">شناسه ORCID</a> و <a href="${escape(wikidata)}" rel="me external noopener">شناسه Wikidata</a></li>
       <li><strong>فعالیت و دانش بالینی زیبایی:</strong> <a href="${escape(clinical.url)}">فلسفه تشخیص و ارزیابی صورت پیش از درمان</a> و <a href="/saeed-ghezelbash-research-education-and-clinical-decisions">زندگی‌نامه، آموزش و تصمیم‌گیری بالینی</a></li>
-      <li><strong>آثار پژوهشی نمایه‌شده:</strong> <a href="${escape(studyUrls[0])}" rel="external noopener">مقاله PubMed سال ۲۰۱۶</a> و <a href="${escape(studyUrls[1])}" rel="external noopener">مقاله PubMed سال ۲۰۲۱</a></li>
+      <li><strong>دو مقاله با هم‌نویسندگی دکتر قزلباش در PubMed:</strong> <a href="${escape(studyUrls[0])}" rel="external noopener">امگا ۳ در درمان اختلال دوقطبی نوع یک (۲۰۱۶)</a> و <a href="${escape(studyUrls[1])}" rel="external noopener">سبک‌های دلبستگی و علائم تجزیه‌ای در افراد مبتلا به افسردگی اساسی (۲۰۲۱)</a></li>
     </ul>
   </section>`;
 }

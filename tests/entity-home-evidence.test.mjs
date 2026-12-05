@@ -7,6 +7,7 @@ import {renderEntityHomeEvidence} from '../src/lib/entity-home-evidence.mjs';
 
 const id=node=>node.attrs?.find(a=>a.name==='id')?.value;
 const attr=(node,name)=>node.attrs?.find(a=>a.name===name)?.value;
+const text=node=>node.nodeName==='#text' ? node.value : (node.childNodes||[]).map(text).join('');
 const all=(node,fn,out=[])=>{
  if(fn(node))out.push(node);
  for(const child of node.childNodes||[])all(child,fn,out);
@@ -33,6 +34,10 @@ test('Entity Home has one visible, source-backed physician expertise evidence se
  }
  for(const u of ['https://pubmed.ncbi.nlm.nih.gov/27280013/','https://pubmed.ncbi.nlm.nih.gov/34574943/'])
    assert.ok(allLinks.includes(u),'published scholarly authorship must remain directly checkable');
+ const linkLabels=new Map(all(evidence[0],n=>n.tagName==='a').map(n=>[attr(n,'href'),text(n)]));
+ assert.match(linkLabels.get('https://pubmed.ncbi.nlm.nih.gov/27280013/'),/امگا ۳.*دوقطبی نوع یک/);
+ assert.match(linkLabels.get('https://pubmed.ncbi.nlm.nih.gov/34574943/'),/دلبستگی.*افسردگی اساسی/);
+ assert.match(text(evidence[0]),/هم‌نویسندگی دکتر قزلباش/);
  assert.ok(allLinks.includes('https://www.ghezelbaash.ir/saeed-ghezelbash-diagnostic-philosophy'));
  assert.ok(allLinks.includes('/saeed-ghezelbash-research-education-and-clinical-decisions'));
  const hero=all(document,n=>attr(n,'class')?.split(/\s+/).includes('entity-hero'))[0];

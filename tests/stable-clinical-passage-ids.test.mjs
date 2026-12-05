@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {assignStablePassageIds} from '../src/lib/clinical-passages.mjs';
 import published from '../src/canonical/published-passage-ids.json' with {type: 'json'};
+import revisions from '../src/canonical/passage-text-revisions.json' with {type: 'json'};
 
 const hash = value => createHash('sha256').update(value).digest('hex');
 const origin = 'https://www.ghezelbaash.ir';
@@ -59,4 +60,25 @@ test('new IDs ignore mutable anchors and distinguish repeated text in different 
   assert.equal(assignStablePassageIds([first])[0].passageId, a.passageId);
   assert.notEqual(assignStablePassageIds([{...first, language: 'fr'}])[0].passageId, a.passageId);
   assert.notEqual(assignStablePassageIds([{...first, sourceUrl: origin + '/other'}])[0].passageId, a.passageId);
+});
+
+test('editorial revisions retain published citations and checksum their current text', () => {
+  const rows = new Map(corpus.map(row => [row.passageId, row]));
+  for (const rev of revisions) {
+    const originalKey = hash(JSON.stringify([rev.sourceUrl, rev.language, rev.originalTextHashSha256]));
+    const id = prefix + (published[originalKey] ?? originalKey);
+    const row = rows.get(id);
+    assert.ok(row, id);
+    assert.equal(row.sourceUrl, rev.sourceUrl);
+    assert.equal(row.language, rev.language);
+    assert.equal(hash(row.text), rev.textHashSha256);
+    assert.equal(row.textHashSha256, rev.textHashSha256);
+    const {htmlUrl, language, headingPath, text} = row;
+    assert.equal(row.sourceHashSha256, hash(JSON.stringify({htmlUrl, language, headingPath, text})));
+    if (new URL(row.sourceUrl).pathname !== '/') {
+      assert.equal(row.htmlId, 'passage-' + rev.originalTextHashSha256.slice(0, 24));
+    }
+    assert.notEqual(assignStablePassageIds([{...row, sourceUrl: origin + '/another-page'}])[0].passageId, id);
+    assert.notEqual(assignStablePassageIds([{...row, language: 'es'}])[0].passageId, id);
+  }
 });
