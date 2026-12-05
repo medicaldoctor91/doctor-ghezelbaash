@@ -397,10 +397,37 @@ def complete_notebook(w):
  dump(w/'notebook-completion-report.json',{'status':'PASS','scope':'notebook completion and core alignment; not overall runtime health','proof':proof,'frozenManifestSHA256':sha(w/'frozen-sha256.json'),'mediaDelivery':'independent canonical partial digest defect; Cloudflare Rules access denied','searchFilter':'deferred per explicit user instruction'})
  print('FROZEN NOTEBOOK COMPLETE; RUNTIME HEALTH REPORTED SEPARATELY',flush=True)
 
+def verified_notebook_26(w,client):
+ # This isolated continuation operates only on the already-published v46 data.
+ assert sha(w/'release-plan.json')=='1a5af1cf28a81a8704ed82d616f55b35d7989ce7f07e87f8029cda320de3ce48'
+ from kagglesdk.kernels.types.kernels_api_service import ApiGetKernelRequest
+ target=load(w/'kaggle/dataset-metadata.json')
+ from schema_distribution_correction import public_kaggle_metadata
+ public_kaggle_metadata(w)
+ owner_meta=load(w/'exact-notebook-before/owner-metadata/dataset-metadata.json')
+ owner_meta=owner_meta.get('info') or owner_meta
+ for field in ('subtitle','description','userSpecifiedSources'):
+  assert owner_meta[field]==target[field],('Reviewed owner metadata changed',field)
+ request=ApiGetKernelRequest()
+ request.user_name,request.kernel_slug=gates.NB.split('/')
+ with client.build_kaggle_client() as api:
+  owner_version=api.kernels.kernels_api_client.get_kernel(request).metadata.current_version_number
+ public_version=read('https://www.kaggle.com/api/v1/kernels/pull/'+gates.NB).json()['metadata']['currentVersionNumber']
+ assert owner_version in (25,26) and public_version in (25,26),('Unexpected notebook heads',owner_version,public_version)
+ gates.guard_owner(client,46)
+ guard_frozen(w)
+ if 26 in (owner_version,public_version):
+  return gates.retry(w,'notebook',lambda:gates.verify_notebook(w,client),attempts=90)
+ assert 'complete' in str(client.kernels_status(gates.NB).status).lower(),'Previous notebook has pending execution'
+ return gates.publish_notebook(w,client)
+
 def complete_notebook_exact_version(w):
  """Complete only the reviewed notebook using every frozen exact-version public file."""
  plan=load(w/'release-plan.json');guard_frozen(w)
  reviewed={
+  'df0d142cf6df5a0d6be9a88e82488eb373ad9b447e19589439f4908fc2ff7e2b':{
+   'sourceCommit':'119283e574c4a6c38a6032da3e6cb2e34ce86603','hfRevision':'4719093b3bb9885192d67372643de9f5b5389652',
+   'kaggleVersion':46,'notebookVersion':26,'notebookPreviousVersion':25,'publicDefaults':{45,46},'guardNotebook26':True},
   '82aa6b793ca90cf1027a27e454d4e41c83fb71d24c502aa862b28c25c045df05':{
    'sourceCommit':'94611168bacf7630022499204c493f6e4af64f70','hfRevision':'d5d5d17e2b4584fba2da326060f9b3202d712a1e',
    'kaggleVersion':29,'notebookVersion':13,'notebookPreviousVersion':12,'publicDefaults':{27,28,29}},
@@ -437,7 +464,7 @@ def complete_notebook_exact_version(w):
  assert read(SITE+'release-provenance.json').content==website, 'Website changed during exact-version verification'
  assert read('https://huggingface.co/api/datasets/'+HF_REPO).json()['sha']==plan['hfRevision'], 'HF changed during exact-version verification'
  gates.guard_owner(client,version)
- proof=gates.publish_notebook(w,client)
+ proof=verified_notebook_26(w,client) if binding.get('guardNotebook26') else gates.publish_notebook(w,client)
  guard_frozen(w)
  verify_published_archive(w/'exact-notebook-archive-after',DOI_POLICY,archive['sourceCommit'],read,expected=archive,verify_bytes=False)
  dump(w/'notebook-completion-report.json',{'status':'NOTEBOOK_VERIFIED','scope':'Reviewed notebook '+str(notebook_version)+' and all exact-version '+str(version)+' public input files only',
