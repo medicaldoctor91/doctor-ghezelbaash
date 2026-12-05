@@ -34,6 +34,19 @@ test('all 124 existing physician services gain meaningful typed bilingual descri
   }
   assert.equal(categoryIds.size,9);
 });
+test('surgical service descriptions attribute candidacy consultations and retain the separate online intake', () => {
+  const surgicalCategory = origin + '/clinical-service-category-surgical-assessment';
+  const consultations = ss.filter(service => v(service.category).map(id).includes(surgicalCategory));
+  assert.equal(consultations.length, 8);
+  for (const service of consultations) {
+    const description = Object.fromEntries(service.description.map(literal => [literal['@language'], literal['@value']]));
+    assert.match(description.en, /Dr\. Ghezelbash.*suitability for surgery/);
+    assert.match(description.fa, /دکتر قزلباش.*مناسب‌بودن جراحی/);
+  }
+  const online = nodes.get(origin + '/free-online-aesthetic-initial-consultation');
+  const english = online.description.find(literal => literal['@language'] === 'en')['@value'];
+  assert.match(english, /Dr\. Ghezelbash offers a free initial online aesthetic consultation/);
+});
 test('offers only gain page URLs for services which really are primary subjects of the linked pages',()=>{
   assert.equal(os.length,124);
   const pages=graph.filter(n=>v(n['@type']).some(x=>['WebPage','MedicalWebPage','ProfilePage'].includes(x)));
