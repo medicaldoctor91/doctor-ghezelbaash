@@ -5,6 +5,7 @@ import requests
 import coordinated_doi_release as gates
 from platform_bundle import build_hf, build_kaggle, context, dump, load, sha, HF_REPO, KAGGLE_REF, DOI_POLICY
 from sync_platform_machine_resources import kaggle_client, extract_package, source_metadata
+from reviewed_website import validate_reviewed_website
 from immutable_archive import verify_published_archive
 from kaggle_baseline import public_baseline_state, prepare_baseline, verify_exact_public_files
 ROOT=Path(__file__).resolve().parents[2]
@@ -133,6 +134,7 @@ def mutable_context(source):
  return ctx
 
 def preflight(w,expected):
+ validate_reviewed_website(ROOT/'dist',os.environ['GITHUB_SHA'])
  state=snapshot(w);assert state['hfRevision']==expected['hfRevision'];assert state['siteSource']==expected['siteSource'];assert state['notebookVersion']==expected['notebookVersion']
  kg_publication=public_baseline_state(state['kaggleOwner'],load(w/'kaggle-public-before.json'),expected['kaggleVersion'])
  # This maintenance preserves the published archive and its independent source pin.
@@ -223,11 +225,10 @@ def preflight(w,expected):
  # Preserve complete canonical data separately from the bounded recognized
  # search document; the shared helper verifies both against the final HTML.
  guard_frozen_home_projection(w)
- protected=['enrichment/instruction_examples_fa_market_positioning.jsonl','enrichment/positioning-strategy.json','enrichment/market-positioning-evidence.json']
- for name in protected:
-  for folder in [w/'website',hf,kg]:assert sha(folder/name)==sha(baseline/name),('Positioning changed',folder,name)
- for name in ['enrichment/instruction_examples_fa_market_positioning.csv','viewer/positioning-examples.parquet']:
-  for folder in [hf,kg]:assert sha(folder/name)==sha(baseline/name),('Protected derived positioning changed',folder,name)
+ from candidate_contract import validate_positioning_freeze
+ validate_positioning_freeze(baseline, allow_previous=True)
+ for folder in [w/'website',hf,kg]:
+  validate_positioning_freeze(folder, website=folder==w/'website')
  for name in inventory(ROOT/'public'):
   assert sha(w/'website'/name)==sha(ROOT/'public'/name),('Public payload modified',name)
  for folder in [w/'website',hf,kg]:assert load(folder/'doi-policy.json')['currentArchive']['sourceCommit']==archive['sourceCommit'], ('Immutable archive source changed',folder)
@@ -239,7 +240,9 @@ def preflight(w,expected):
 
 def verify_media(w):
  import base64
- eligibility=load(w/'website/content-digest-eligibility.json')['eligible'];out={}
+ from verify_conditional_delivery import verify_conditional_delivery
+ out=verify_conditional_delivery(w/'website', SITE)
+ eligibility=load(w/'website/content-digest-eligibility.json')['eligible']
  for path,meta in eligibility.items():
   if not path.endswith(('.mp4','.webm')):continue
   body=(w/'website'/path.lstrip('/')).read_bytes();full_digest='sha-256=:'+base64.b64encode(hashlib.sha256(body).digest()).decode()+':'
@@ -328,6 +331,7 @@ def publish(w, runtime_features=True):
  plan=load(w/'release-plan.json')
  assert plan.get('candidateSchema')=='mutable-distributions-4', 'Superseded archive-citation candidate: rebuild with explicit preserved-archive notebook scope'
  assert plan['archiveWrites'] is False and plan['archivePublicStatus']==200;guard_frozen(w);assert load(w/'preflight-report.json')['status']=='PASS'
+ validate_reviewed_website(w/'website',plan['sourceCommit'])
  guard_hf_git(w,plan)
  home_projection=guard_frozen_home_projection(w)
  archive=load(w/'archive-baseline.json');assert plan['archiveSourceCommit']==archive['sourceCommit']==DOI_POLICY['currentArchive']['sourceCommit']

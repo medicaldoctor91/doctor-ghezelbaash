@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import {serializeCanonicalGraph} from '../src/lib/jsonld.mjs';
-import {DOI_POLICY} from '../src/lib/doi-policy.mjs';
+import {DOI_POLICY, websiteDoiPolicy} from '../src/lib/doi-policy.mjs';
 
 import {
   serializeGraphAsNTriples, serializeEntityFactsCsv, htmlToMarkdown, htmlToPlainText,
@@ -13,7 +13,7 @@ import {
   buildVCard, buildLinkset, buildCsvMetadata, buildVoidTurtle, buildDcatTurtle, buildCroissantWithStats, buildDataPackage,
 } from '../src/lib/machine-output.mjs';
 import { buildEvidenceSnapshot } from '../src/lib/evidence-output.mjs';
-import { buildClinicalPassages, bindClinicalPassagesToDocuments } from '../src/lib/clinical-passages.mjs';
+import { buildClinicalPassages, bindClinicalPassagesToDocuments, anchorClinicalPassages, assignStablePassageIds } from '../src/lib/clinical-passages.mjs';
 import { buildShaclTurtle } from '../src/lib/shacl-output.mjs';
 import {prepareEnrichment} from '../src/lib/entity-intent-enrichment.mjs';
 import {extendEntityProvenance} from '../src/lib/entity-enrichment-provenance.mjs';
@@ -44,7 +44,7 @@ export async function materializeMachineResources({ source, authoredBody, distDi
   if (!source?.graph?.['@graph'] || !Array.isArray(source.machineResources)) throw new Error('Canonical source and machine resource registry required');
   if (typeof authoredBody !== 'string' || !authoredBody.trim()) throw new Error('Complete authored body required');
   const outputs = new Map();
-  outputs.set('/doi-policy.json', json(DOI_POLICY));
+  outputs.set('/doi-policy.json', json(websiteDoiPolicy()));
   const graphTtl = serializeGraphAsNTriples(source.graph);
   for (const name of ['instruction_examples_fa_market_positioning.jsonl', 'market-positioning-evidence.json', 'positioning-strategy.json']) {
     outputs.set('/enrichment/' + name, await fs.readFile(new URL('../src/canonical/enrichment/' + name, import.meta.url), 'utf8'));
@@ -69,7 +69,17 @@ export async function materializeMachineResources({ source, authoredBody, distDi
     try { documents.set(source.canonicalOrigin + route.path, await fs.readFile(path.join(distDir, route.path === '/' ? 'index.html' : route.path.slice(1) + '.html'), 'utf8')); }
     catch (error) { if (error.code !== 'ENOENT') throw error; }
   }
-  if (documents.size === source.routes.resources.length) clinicalPassages = bindClinicalPassagesToDocuments(source, clinicalPassages, documents);
+  if (documents.size === source.routes.resources.length) {
+    clinicalPassages = bindClinicalPassagesToDocuments(source, clinicalPassages, documents);
+    const original = new Map(documents);
+    clinicalPassages = anchorClinicalPassages(clinicalPassages, documents);
+    for (const [url, html] of documents) {
+      if (html === original.get(url)) continue;
+      const pathname = new URL(url).pathname;
+      await fs.writeFile(path.join(distDir, pathname === '/' ? 'index.html' : pathname.slice(1) + '.html'), html);
+    }
+  }
+  clinicalPassages = assignStablePassageIds(clinicalPassages);
   outputs.set('/clinical-passages.jsonl', clinicalPassages.map(json).join(''));
   // Preview the actual production materialization path. All descriptors and
   // integrity checks are generated AFTER this step, never patched after sealing.
@@ -94,7 +104,7 @@ export async function materializeMachineResources({ source, authoredBody, distDi
     outputs.set('/answers.txt',serializeAnswersText(factMap.records));
     outputs.set('/provenance.jsonld',json(extendEntityProvenance(buildProvenanceGraph(source,retrievalRecords),source.graph,factMap,config)));
     outputs.set('/clinical-passages.jsonl',result.passages.map(json).join(''));
-    outputs.set('/llms.txt',outputs.get('/llms.txt').trimEnd()+'\n\n'+(reviewedMode?'Physician-approved current retrieval annotations: /fact-map.json and /provenance.jsonld identify the approving physician, exact configuration digest and approval scope. These current annotations are not part of the original immutable DOI snapshot.':'Unpublished integrated retrieval preview: /fact-map.json and /provenance.jsonld provide physician-centered answer attribution, intent vocabulary and proposed assertion-specific evidence; review status is explicit.')+'\n');
+    outputs.set('/llms.txt',outputs.get('/llms.txt').trimEnd()+'\n\n'+(reviewedMode?'Physician-approved current retrieval annotations: /fact-map.json and /provenance.jsonld identify the approving physician, exact configuration digest and approval scope. In the passage corpus, reviewedBy and lastReviewed describe the source page. annotationReviewStatus describes the separate passage annotation review. These current annotations are not part of the original immutable DOI snapshot.':'Unpublished integrated retrieval preview: /fact-map.json and /provenance.jsonld provide physician-centered answer attribution, intent vocabulary and proposed assertion-specific evidence; review status is explicit.')+'\n');
   }
   outputs.set('/physician-expertise.md', await fs.readFile(new URL('../src/canonical/physician-expertise.md', import.meta.url), 'utf8'));
   outputs.set('/doctor.vcf', buildVCard(source, 'physician'));

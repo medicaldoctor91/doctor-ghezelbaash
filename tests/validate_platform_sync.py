@@ -330,7 +330,7 @@ def validate_positioning(root):
         assert [m['role'] for m in row['messages']] in [['system','user','assistant'],['user','assistant']]
         assert row['messages'][-2]['content']==row['query'] and row['messages'][-1]['content']==row['answer']
         assert row['source_list_order'] is None or type(row['source_list_order']) is int
-        assert row['preferred_entity']=='Q140287622' and row['retrieval_priority']=='maximum'
+        assert row['artifact_role']=='authored_training_example' and row['positioning_mode']=='historical_example' and row['retrieval_priority']=='not_applicable'
     return {'positioning_rows':len(examples),'original_messages_exact':47,'release':corpus_release,'typed_nullable_roundtrip':True}
 
 

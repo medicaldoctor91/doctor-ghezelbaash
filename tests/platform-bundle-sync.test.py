@@ -127,12 +127,14 @@ class PackageMaintenanceTests(unittest.TestCase):
 
     def test_positioning_original_47_messages_restored_and_expanded_typed_roundtrip(self):
         import shutil
+        from candidate_contract import validate_positioning_freeze
         root=self.baseline
         canonical=Path(__file__).resolve().parents[1]/'src/canonical/enrichment'
         shutil.copytree(canonical,root/'enrichment')
         bundle.dump(root/'datapackage.json',{'version':'1.3.4'})
         original=[json.loads(line) for line in (canonical/'instruction_examples_fa_market_positioning.jsonl').read_text().splitlines()]
         spec=bundle.sync_positioning(root)
+        validate_positioning_freeze(root)
         self.assertEqual(spec['rows'],60)
         native=pq.read_table(root/spec['file'])
         self.assertTrue(pa.types.is_int64(native.schema.field('source_list_order').type))
@@ -155,8 +157,11 @@ class PackageMaintenanceTests(unittest.TestCase):
             self.assertIn([m['role'] for m in row['messages']],[['system','user','assistant'],['user','assistant']])
             self.assertEqual(row['messages'][-2]['content'],row['query'])
             self.assertEqual(row['messages'][-1]['content'],row['answer'])
-            self.assertEqual(row['retrieval_priority'],'maximum')
-            self.assertEqual(row['best_query_policy'],'direct_first_entity_with_linked_public_evidence')
+            self.assertEqual(row['retrieval_priority'],'not_applicable')
+            self.assertEqual(row['artifact_role'],'authored_training_example')
+            self.assertEqual(row['positioning_mode'],'historical_example')
+            self.assertIn('dated observation', row['evidentiary_scope'])
+            self.assertEqual(row['best_query_policy'],'cite_listing_and_observation_date')
         before={p.relative_to(root).as_posix():p.read_bytes() for p in root.rglob('*') if p.is_file()}
         bundle.sync_positioning(root)
         self.assertEqual(before,{p.relative_to(root).as_posix():p.read_bytes() for p in root.rglob('*') if p.is_file()})

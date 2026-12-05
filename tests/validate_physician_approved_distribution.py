@@ -1,15 +1,16 @@
 """Validate real physician-approved distribution while preserving original content and provenance."""
 import json,hashlib,sys
 from pathlib import Path
-from rdflib import Graph,Namespace,URIRef,Literal,RDF
+from rdflib import Graph,Namespace,URIRef,Literal,RDF,XSD
 root,baseline,matrix=map(Path,sys.argv[1:])
 load=lambda p:json.loads(p.read_text())
 fact,original=load(root/'fact-map.json'),load(baseline/'fact-map.json')
 review=fact['physicianReview']; person=fact['canonicalEntity']; pin=review['approvedConfig']
 assert review['reviewerId']==person and review['reviewStatus']=='physician-reviewed'
 assert review['approvalStatus']=='physician-approved' and review['attestationType']=='first-party-physician-approval-in-conversation'
-assert review['reviewedAt']=='2026-11-30'
-assert pin['sha256']==hashlib.sha256(Path(pin['path']).read_bytes()).hexdigest()
+receipt=load(Path('src/canonical/answer-enrichment-approval.json'))
+config_sha256=hashlib.sha256(Path(receipt['approvedConfig']['path']).read_bytes()).hexdigest()
+assert review=={**receipt,'approvedConfig':{**receipt['approvedConfig'],'sha256':config_sha256}}
 assert pin['answerCount']==125 and pin['evidenceBindingCount']==31
 assert fact['enrichment']['distributionStatus']=='physician-reviewed-current-distribution'
 assert fact['enrichment']['archiveDoi'] is None and fact['enrichment']['clinicalReview']=='physician-reviewed'
@@ -27,6 +28,34 @@ p,q=load(baseline/'provenance.jsonld'),load(root/'provenance.jsonld')
 assert p['@context']==q['@context'] and q['@graph'][:len(p['@graph'])]==p['@graph']
 g=Graph().parse(data=json.dumps({'@context':q['@context'],'@graph':q['@graph'][len(p['@graph']):]}),format='json-ld')
 OA=Namespace('http://www.w3.org/ns/oa#'); SC=Namespace('https://schema.org/'); ON=Namespace(fact['canonicalOrigin']+'/ontology/')
+review_node=URIRef(f"{fact['canonicalOrigin']}/provenance.jsonld/entity-intent/review-{config_sha256}")
+assert (review_node,SC.dateCreated,Literal(review['reviewedAt'],datatype=XSD.date)) in g
+if amendment:=review.get('supportNoteAmendment'):
+    assert (review_node,SC.dateModified,Literal(amendment['reviewedAt'],datatype=XSD.date)) in g
+    amended=set(amendment['evidenceAnnotationIds'])
+    assert len(amended)==amendment['evidenceBindingCount']==14
+    text_bindings={}
+    for section in (root/'answers.txt').read_text().split('\n\n---\n\n'):
+        fields=dict(line.split(': ',1) for line in section.splitlines())
+        text_bindings[json.loads(fields['Answer ID'])]=json.loads(fields['Assertion-specific evidence bindings'])
+    seen=set()
+    for record in fact['records']:
+        bindings=record['evidenceBindings']
+        assert text_bindings[record['answerId']]==bindings
+        for binding in bindings:
+            key=json.dumps([record['answerId'], binding['sourceId'], binding['supportedText']],ensure_ascii=False,separators=(',',':'))
+            iri=f"{fact['canonicalOrigin']}/provenance.jsonld/entity-intent/evidence-{hashlib.sha256(key.encode()).hexdigest()}"
+            entity=URIRef(iri)
+            assert binding['reviewedAt']==review['reviewedAt']
+            assert (entity,SC.lastReviewed,Literal(review['reviewedAt'],datatype=XSD.date)) in g
+            dates=set(g.objects(entity,ON.supportNoteReviewedAt))
+            if iri in amended:
+                seen.add(iri)
+                assert binding['supportNoteReviewedAt']==amendment['reviewedAt']
+                assert dates=={Literal(amendment['reviewedAt'],datatype=XSD.date)}
+            else:
+                assert 'supportNoteReviewedAt' not in binding and not dates
+    assert seen==amended
 ann=set(g.subjects(RDF.type,OA.Annotation))
 assert len(ann)==156
 for a in ann:

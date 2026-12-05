@@ -12,11 +12,11 @@ import { createHash } from "node:crypto";
 import { deriveRoutingRows, renderRobotsTxt } from "../lib/delivery-output.mjs";
 import {projectHomeGraph} from "../lib/home-projection.mjs";
 import {renderCompactMachineDiscoveryLinks} from "../lib/home-graph-discovery.mjs";
-import {serializeCanonicalGraph, serializeGoogleCompatibleCanonicalGraph, serializeInlineJsonLd} from "../lib/jsonld.mjs";
+import {serializeCanonicalGraph, serializeGoogleCompatibleCanonicalGraph, serializeInlineJsonLd, mediaPixelQuantity} from "../lib/jsonld.mjs";
 import {renderEntityHomeEvidence} from "../lib/entity-home-evidence.mjs";
 import {physicianAuthoritySupplement} from "../lib/physician-authority-supplement.mjs";
 import {projectFocusedEvidence} from "../lib/focused-evidence.mjs";
-import {buildGuideSearchManifest, guideSearchCopy} from "../lib/guide-search-manifest.mjs";
+import {buildGuideSearchManifest, guideIdentitySearchResult, guideSearchCopy} from "../lib/guide-search-manifest.mjs";
 import {renderEvidenceRelatedVideos} from "../lib/evidence-related-video-links.mjs";
 import {conciseFocusedMetaDescription} from "../lib/concise-focused-meta-description.mjs";
 import {resolvePhysicianPractice} from "../lib/physician-identity.mjs";
@@ -270,6 +270,9 @@ figcaption {
   margin-top: 0.75rem;
   color: var(--muted);
   font-size: 0.925rem;
+}
+#professional-biography-portrait-caption {
+  color: #53615b;
 }
 .section-answer {
   margin-block: 1.35rem 1.7rem;
@@ -2085,6 +2088,9 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
   return { normalize, queryInfo, build, score };
 }
 
+const guideIdentitySearchResult = ${guideIdentitySearchResult.toString()};
+const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
 (() => {
   const d = document, cache = new Map(), origin = location.origin;
   const keyFor = (path) => path.replace(/\\/$/, "") || "/";
@@ -2220,9 +2226,11 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
       metas: [...doc.head.querySelectorAll('meta[name="description"],meta[name="author"],meta[property^="og:"],meta[property^="profile:"],meta[name^="twitter:"]')].map(copy),
       canonical: copy(doc.head.querySelector('link[rel="canonical"]')),
       alternates: [...doc.head.querySelectorAll('link[rel="alternate"][hreflang]')].map(copy),
+      identityLinks: [...doc.head.querySelectorAll('link[rel="about"],link[rel="me"]')].map(copy),
       scripts: [...doc.querySelectorAll('script[type="application/ld+json"]')].filter(node=>node.id!=="canonical-entity-graph").map(copy),
       canonicalGraphScript: copy(doc.getElementById("canonical-entity-graph")),
       searchUi: copy(doc.getElementById("guide-search")),
+      quickActionsUi: copy(doc.querySelector(".quick-actions")),
     };
   };
   const initialArticle = primaryArticle();
@@ -2306,6 +2314,10 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
     for (const fragment of [before, after]) {
       // Context is visible source content, never another page's discovery graph.
       for (const script of fragment.querySelectorAll("script")) script.remove();
+      for (const link of fragment.querySelectorAll('a[rel~="me"]')) {
+        link.relList.remove("me");
+        if (!link.rel) link.removeAttribute("rel");
+      }
       for (const image of fragment.querySelectorAll("img")) {
         image.setAttribute("loading", "lazy");
         if (image.getAttribute("fetchpriority") === "high") image.setAttribute("fetchpriority", "auto");
@@ -2325,16 +2337,36 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
     return { before, after };
   };
   const readingAnchor = () => {
+    const controls = d.activeElement?.closest("[data-guide-mode-controls]");
+    if (controls) return { node: controls, rect: controls.getBoundingClientRect() };
     const anchor = captureReadingAnchor();
     return anchor ? { id: anchor.id, rect: { top: anchor.top } } : null;
   };
-  const restoreAnchor = (position) => {
-    const anchor = d.getElementById(position.id);
+  const restoreAnchor = async (position, current) => {
+    const anchor = position.node ?? d.getElementById(position.id);
     if (!anchor) return;
     anchor.closest(".render-chunk")?.classList.add("is-target-chunk");
     for (let parent = anchor; parent; parent = parent.parentElement)
       if (parent.localName === "details") parent.open = true;
-    window.scrollBy({ top: anchor.getBoundingClientRect().top - position.rect.top, behavior: "instant" });
+    const align = () => {
+      const delta = anchor.getBoundingClientRect().top - position.rect.top;
+      if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: "instant" });
+    };
+    align();
+    let interrupted = false;
+    const stop = () => { interrupted = true; };
+    const interactionTypes = ["pointerdown", "wheel", "keydown", "touchstart"];
+    for (const type of interactionTypes) window.addEventListener(type, stop, { passive: true });
+    try {
+      // Newly visible complete-guide chunks can change the layout around main.
+      for (let pass = 0; pass < 2; pass++) {
+        await waitForReaderLayout();
+        if (interrupted || !current() || !anchor.isConnected) return;
+        align();
+      }
+    } finally {
+      for (const type of interactionTypes) window.removeEventListener(type, stop);
+    }
   };
   const reusePlayers = (roots, players) => {
     for (const root of roots) for (const video of root.querySelectorAll("video[id]")) {
@@ -2357,6 +2389,7 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
     const playing = [...players.values()].filter((video) => !video.paused);
     const search = d.getElementById("guide-search");
     const searchFocus = search?.contains(d.activeElement) ? d.activeElement : null;
+    const articleFocus = preservePrimary && article.contains(d.activeElement) ? d.activeElement : null;
     const openDetails = new Set([...d.querySelectorAll("details[id][open]")].map((node) => node.id));
     if (!preservePrimary) {
       reusePlayers([candidate], players);
@@ -2424,6 +2457,10 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
     for (const node of d.querySelectorAll("[data-guide-expand]")) node.hidden = mode === "expanded";
     for (const node of d.querySelectorAll("[data-guide-return]")) node.hidden = mode !== "expanded";
     for (const node of d.querySelectorAll("[data-guide-expand-status]")) node.textContent = "";
+    // Reparenting main can clear focus, and the previous mode link is hidden.
+    const modeControls = articleFocus?.closest("[data-guide-mode-controls]");
+    const nextFocus = modeControls?.querySelector(mode === "expanded" ? "[data-guide-return]" : "[data-guide-expand]") || articleFocus;
+    if (nextFocus && d.activeElement !== nextFocus) nextFocus.focus({ preventScroll: true });
   };
   const commitMetadata = (state) => {
     d.title = state.title;
@@ -2432,10 +2469,17 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
       d.body.setAttribute(attr, state[attr]);
     }
     for (const node of d.head.querySelectorAll('meta[name="description"],meta[name="author"],meta[property^="og:"],meta[property^="profile:"],meta[name^="twitter:"],meta[name="guide-source-signature"],meta[name="guide-search-resource"],#guide-reader-scope,link[rel="canonical"],link[rel="alternate"][hreflang]')) node.remove();
+    for (const node of d.head.querySelectorAll('link[rel="about"],link[rel="me"]')) node.remove();
     for (const node of d.querySelectorAll('script[type="application/ld+json"]')) node.remove();
     d.getElementById("canonical-entity-graph")?.remove();
-    for (const node of [...state.metas, state.sourceMarker, state.searchMarker, state.scopeScript, state.canonical, ...state.alternates].filter(Boolean))
+    for (const node of [...state.metas, state.sourceMarker, state.searchMarker, state.scopeScript, state.canonical, ...state.alternates, ...state.identityLinks].filter(Boolean))
       d.head.append(node.cloneNode(true));
+    if (!state.identityLinks.some(link => link.rel === "me")) {
+      for (const link of d.body.querySelectorAll('a[rel~="me"]')) {
+        link.relList.remove("me");
+        if (!link.rel) link.removeAttribute("rel");
+      }
+    }
     // Restore the entire active canonical RDF JSON-LD in HEAD on Home transitions.
     if (state.canonicalGraphScript) d.head.append(state.canonicalGraphScript.cloneNode(true));
     for (const node of state.scripts) d.head.append(node.cloneNode(true));
@@ -2448,6 +2492,21 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
       for (const attr of ["aria-label","placeholder"]) if (destination?.hasAttribute(attr)) input?.setAttribute(attr,destination.getAttribute(attr));
       const results = search.querySelector("ol");
       if (results) results.setAttribute("aria-label",ui.querySelector("ol")?.getAttribute("aria-label") || "");
+    }
+    const quickActions = d.querySelector(".quick-actions"), quickActionsUi = state.quickActionsUi;
+    if (quickActions && quickActionsUi) {
+      for (const attr of ["lang", "dir", "aria-label"]) quickActions.setAttribute(attr, quickActionsUi.getAttribute(attr));
+      // Keep the live links, including the back-to-top control's listeners.
+      for (const link of quickActions.querySelectorAll("[data-quick-action]")) {
+        const destination = quickActionsUi.querySelector('[data-quick-action="' + CSS.escape(link.dataset.quickAction) + '"]');
+        if (!destination) continue;
+        for (const attr of ["aria-label", "title"]) {
+          if (destination.hasAttribute(attr)) link.setAttribute(attr, destination.getAttribute(attr));
+          else link.removeAttribute(attr);
+        }
+        const label = link.querySelector("[data-quick-action-label]");
+        if (label) label.textContent = destination.querySelector("[data-quick-action-label]").textContent;
+      }
     }
   };
   // One transaction prepares a focused document before history or visible HTML
@@ -2526,6 +2585,11 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
           Number.isInteger(record.level) && record.level >= 1 && record.level <= 6 &&
           Array.isArray(record.parents) && record.parents.every(value => typeof value === "string") &&
           typeof record.retrievalAlias === "string")) throw new Error("Search source changed");
+      if (data.identity && (!Array.isArray(data.identity.identifiers) ||
+        !data.identity.identifiers.every(value => typeof value === "string") || !data.identity.profiles ||
+        !Object.values(data.identity.profiles).every(id => data.records.some(record => record.id === id)))) {
+        throw new Error("Search identity changed");
+      }
       manifest = data;
       return data;
     })().finally(() => { manifestPromise = undefined; });
@@ -2584,10 +2648,11 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
         if (generation !== ticket || path !== committedPath) return false;
         const position = readingAnchor();
         commitReader(prepared, path, true);
-        if (position) restoreAnchor(position);
+        const restoring = position && restoreAnchor(position, () => generation === ticket);
         window.saveGuideScrollState();
         d.dispatchEvent(new CustomEvent("guide:primary-changed"));
-        return true;
+        await restoring;
+        return generation === ticket;
       } catch {
         if (status?.isConnected) status.textContent = control?.dataset.error || "بارگذاری انجام نشد؛ دوباره تلاش کنید.";
         return false;
@@ -2619,9 +2684,10 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
         const prepared = await prepareReader(cache.get(committedPath), committedPath, true, "focused");
         if (generation !== ticket) return;
         commitReader(prepared, committedPath, true);
-        if (position) restoreAnchor(position);
+        const restoring = position && restoreAnchor(position, () => generation === ticket);
         window.saveGuideScrollState();
         d.dispatchEvent(new CustomEvent("guide:primary-changed"));
+        await restoring;
       } finally { window.resumeGuideScrollState(scrollGeneration); }
     }
   });
@@ -2690,7 +2756,7 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
     queryInfo=searchEngine.queryInfo;
 
   let copy = initialCopy;
-  let index, manifestStatus = "idle", composing = false, searchOpen = false, searchCleared = false;
+  let index, identity, manifestStatus = "idle", composing = false, searchOpen = false, searchCleared = false;
   const searchStatusCopy = {
     fa:{loading:"در حال آماده‌سازی جست‌وجو…",error:"بارگذاری فهرست جست‌وجو انجام نشد؛ برای تلاش دوباره تایپ کنید."},
     en:{loading:"Preparing search…",error:"Search could not load. Type again to retry."},
@@ -2706,6 +2772,7 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
     manifestStatus = "loading"; search.setAttribute("aria-busy","true");
     window.ensureGuideSearchManifest().then(data => {
       index = searchEngine.build(data.records.map(record => ({...record,answer:intentAnswers[record.id] || ""})));
+      identity = data.identity;
       manifestStatus = "ready";
     }).catch(() => { manifestStatus = "error"; }).finally(() => {
       search.removeAttribute("aria-busy"); render();
@@ -2719,7 +2786,8 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
       results.hidden = true; status.textContent = localizedSearchStatus()[manifestStatus === "error" ? "error" : "loading"]; return;
     }
     const target = q.intent && intentTargets[q.intent];
-    const hits = index.map(record => ({...record,rank:searchEngine.score(record,q)}))
+    const profile = guideIdentitySearchResult(index, q, identity, d.documentElement.lang, norm);
+    const hits = profile ? [profile] : index.map(record => ({...record,rank:searchEngine.score(record,q)}))
       .filter(record => record.rank < 99 || target && record.answer === target)
       .sort((a,b) => (b.answer===target)-(a.answer===target) || a.rank-b.rank || a.level-b.level || a.text.length-b.text.length).slice(0,16);
     if (!hits.length) {
@@ -3096,7 +3164,7 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
     let layoutTimeout;
     await Promise.race([d.fonts?.ready || Promise.resolve(), new Promise((resolve) => { layoutTimeout = setTimeout(resolve, 350); })]);
     clearTimeout(layoutTimeout);
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    await waitForReaderLayout();
   };
   const restorePosition = async (position, current) => {
     if (!current()) return;
@@ -3113,7 +3181,7 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
       const delta=anchor.getBoundingClientRect().top-position.anchor.top;
       if(!current())return;
       if(Math.abs(delta)>1)scrollTo({left:position.x,top:scrollY+delta,behavior:"instant"});
-      if(pass===0)await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      if(pass===0)await waitForReaderLayout();
     }
   };
   d.addEventListener("click", async (event) => {
@@ -3437,9 +3505,13 @@ export function compileCanonicalSource() {
         text(creator.name ?? creator.alternateName, "ImageObject.creator.name");
         for (const property of ["license", "acquireLicensePage"])
           if (property in image) webUrl(image[property], "ImageObject." + property);
-        for (const property of ["width", "height"])
-          if (property in image && (!Number.isFinite(image[property]) || image[property] <= 0))
-            fail("ImageObject." + property + " must be a positive number");
+        for (const property of ["width", "height"]) {
+          if (!(property in image)) continue;
+          const dimension = image[property];
+          const pixels = dimension?.["@type"] === "QuantitativeValue" && dimension.unitText === "px"
+            ? dimension.value : dimension;
+          if (!Number.isFinite(pixels) || pixels <= 0) fail("ImageObject." + property + " requires a positive pixel value");
+        }
       }
       const videos = nodes.filter((node) => hasType(node, "VideoObject"));
       for (const video of videos) {
@@ -3507,6 +3579,10 @@ export function compileCanonicalSource() {
       const byId = new Map((Array.isArray(all) ? all : []).map((node) => [node["@id"], node]));
       const customTerms = customTermsFor(graph);
       const clean = (value, key) => {
+        if (["width", "height"].includes(key)) {
+          const dimensions = mediaPixelQuantity(value, byId);
+          if (dimensions) return dimensions;
+        }
         const localized = localizedText(value, language);
         if (localized !== value) return clean(localized, key);
         if (Array.isArray(value)) return value.map((entry) => clean(entry, key)).filter((entry) => entry !== undefined);
@@ -5066,6 +5142,32 @@ export function compileCanonicalSource() {
   const attr = (node, name) => attributes(node).find(a => a.name === name)?.value;
   const set = (node, name, value) => { const old = attributes(node).find(a => a.name === name); if (old) old.value = String(value); else (node.attrs ??= []).push({name, value:String(value)}); };
   const walk = (node, visit) => { visit(node); for(const child of node.childNodes ?? []) walk(child, visit); if (node.content) walk(node.content, visit); };
+  const quickActionsCopy = {
+    en: { navigation: 'Quick access to Dr. Saeed Ghezelbash and the clinic', top: 'Back to top',
+      phone: 'Call the clinic', consultation: 'Chat with Dr. Ghezelbash', address: 'Directions to the clinic' },
+    ar: { navigation: 'وصول سريع إلى الدكتور سعيد قزلباش والعيادة', top: 'العودة إلى أعلى الصفحة',
+      phone: 'اتصل بالعيادة', consultation: 'دردشة مع الدكتور قزلباش', address: 'الاتجاهات إلى العيادة' },
+    ckb: { navigation: 'دەستگەیشتنی خێرا بە دکتۆر سەعید قزلباش و کلینیک', top: 'گەڕانەوە بۆ سەرەوەی پەڕە',
+      phone: 'پەیوەندی بە کلینیک', consultation: 'چات لەگەڵ دکتۆر قزلباش', address: 'ڕێگای کلینیک' },
+  };
+  const localizeQuickActions = (nav, {lang, dir}) => {
+    const copy = quickActionsCopy[lang.split('-')[0]];
+    if (!copy) return;
+    set(nav, 'lang', lang);
+    set(nav, 'dir', dir);
+    set(nav, 'aria-label', copy.navigation);
+    walk(nav, node => {
+      const action = attr(node, 'data-quick-action');
+      if (!action) return;
+      const label = copy[action];
+      set(node, 'title', label);
+      if (attr(node, 'aria-label') !== undefined) set(node, 'aria-label', label);
+      walk(node, child => {
+        if (attr(child, 'data-quick-action-label') !== undefined)
+          child.childNodes = [{nodeName:'#text', value:label, parentNode:child}];
+      });
+    });
+  };
   const body = parseFragment(AUTHORED_BODY);
   walk(body,node=>{if(attr(node,'data-medical-review-date')!==undefined){const date=graphDates.temporalValue(page.lastReviewed);if(date){set(node,'datetime',date);node.childNodes=parseFragment(escape(date)).childNodes;for(const child of node.childNodes)child.parentNode=node;}}});
   // The reader maps only canonical document paths to their in-page entry anchors.
@@ -5188,16 +5290,17 @@ export function compileCanonicalSource() {
     if(resource.discoverable&&(!resource.rel||resource.title!==undefined&&typeof resource.title!=='string'))throw new Error('Invalid machine discovery metadata '+resource.path);
   }
   const machineLinks = renderCompactMachineDiscoveryLinks(SOURCE.machineResources);
-  const identityLinks = ['<link rel="author" href="' + person.url + '">', '<link rel="about" href="' + person['@id'] + '">',
-    '<link rel="about" href="' + base + '/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah">',
-    ...[...new Set(person.sameAs)].map(url => '<link rel="me" href="' + escape(url) + '">')].join('');
+  const authorLink = '<link rel="author" href="' + escape(person.url) + '">';
+  const documentIdentityLinks = (mainEntity, physicianProfile) =>
+    [mainEntity].flat().map(topic => '<link rel="about" href="' + escape(topic['@id'] ?? topic) + '">').join('') + (physicianProfile
+      ? [...new Set(person.sameAs)].map(url => '<link rel="me" href="' + escape(url) + '">').join('')
+      : '');
   const clinic = byId.get(base+'/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah');
-  const clinicIdentityLinks=[...new Set(clinic.sameAs)].map(url=>'<link rel="about" href="'+escape(url)+'">').join('');
   const asset=(name,extension,content,type)=>({path:`/assets/${name}.${createHash('sha256').update(content).digest('hex').slice(0,12)}.${extension}`,content,type});
   const assets=[asset('site','css',DESIGN,'text/css; charset=utf-8'),asset('reader','js',READER_RUNTIME,'text/javascript; charset=utf-8')];
   const baseHead = SOURCE.head.metaValues.map(attributes => '<meta ' + Object.entries(attributes).map(([key,value]) => key+'="'+escape(value)+'"').join(' ') + '>').join('') +
     SOURCE.head.headExtras.join('');
-  const discoveryHead = identityLinks + clinicIdentityLinks + machineLinks;
+  const discoveryHead = authorLink + documentIdentityLinks(page.mainEntity, true) + machineLinks;
   const title = local(page.name), description = local(page.description), author = local(person.name);
   const socialMeta = (documentTitle, documentDescription, url, lang, pageType, alternateLocales=[],routeImage=social) => {
     const dimension=key=> {
@@ -5273,14 +5376,16 @@ export function compileCanonicalSource() {
   const readerRoot = readerDocument.childNodes.find(node=>node.tagName==='html');
   const readerHead = readerRoot.childNodes.find(node=>node.tagName==='head');
   const readerBody = readerRoot.childNodes.find(node=>node.tagName==='body');
-  let readerArticle, readerSearchUi;
+  let readerArticle, readerSearchUi, readerQuickActionsUi;
   walk(readerBody,node=>{
     if(node.tagName==='article'&&attr(node,'class')?.split(/\s+/).includes('medical-guide'))readerArticle=node;
     if(attr(node,'id')==='guide-search')readerSearchUi=node;
+    if(node.tagName==='nav'&&attr(node,'class')==='quick-actions')readerQuickActionsUi=node;
   });
   const sourceSignature = attr(readerHead.childNodes.find(node=>node.tagName==='meta'&&attr(node,'name')==='guide-source-signature'),'content');
   const searchAsset = asset('guide-search','json',JSON.stringify(buildGuideSearchManifest({
-    article:readerArticle, root:readerBody, sourceSignature, resources:SOURCE.routes.resources, htmlIdTargets:SOURCE.routes.htmlIdTargets,
+    article:readerArticle, root:readerBody, sourceSignature, resources:SOURCE.routes.resources,
+    htmlIdTargets:SOURCE.routes.htmlIdTargets, source:SOURCE,
   })), 'application/json; charset=utf-8');
   const lazySearchPointer = parseFragment(meta('guide-search-resource',searchAsset.path)).childNodes[0];
   lazySearchPointer.parentNode = readerHead; readerHead.childNodes.push(lazySearchPointer);
@@ -5289,8 +5394,8 @@ export function compileCanonicalSource() {
     scripts:readerHead.childNodes.filter(node=>node.tagName==='script'&&attr(node,'type')==='application/ld+json'&&attr(node,'id')!=='canonical-entity-graph')
       .map(node=>({id:attr(node,'id'),text:node.childNodes.map(child=>child.value??'').join('')}))}), 'application/json; charset=utf-8');
   readerHead.childNodes = readerHead.childNodes.filter(node=>node.tagName==='title'||node.tagName==='meta'||
-    node.tagName==='link'&&['canonical','alternate'].includes(attr(node,'rel')));
-  readerBody.childNodes = [readerArticle,readerSearchUi].filter(Boolean);
+    node.tagName==='link'&&['canonical','alternate','about','me'].includes(attr(node,'rel')));
+  readerBody.childNodes = [readerArticle,readerSearchUi,readerQuickActionsUi].filter(Boolean);
   for(const node of readerBody.childNodes)node.parentNode = readerBody;
   const readerAsset = asset('guide','json',JSON.stringify({schemaVersion:1,sourceSignature,
     metadataPath:metadataAsset.path,html:serialize(readerDocument)}), 'application/json; charset=utf-8');
@@ -5310,7 +5415,7 @@ export function compileCanonicalSource() {
     closeSearchReferences(record.document,{origin:base,graph:SOURCE.graph,primaryPageId,visibleQuestionIds:record.visibleQuestionIds,visibleMediaIds:record.visibleMediaIds,project});
     // Validate the graph that will actually be serialized, after every projection.
     richResultsContract.assertRichResultsDocument(record.document,{primaryPageId});
-    record.searchDocument=projectBoundedSearchDocument(record.document,{graph:SOURCE.graph,primaryPageId,language:record.lang,visibleQuestionIds:record.visibleQuestionIds,visibleMediaIds:record.visibleMediaIds,pagePurpose:record.pagePurpose,visibleImageUrls:record.imageUrls,articleModifiedAt:SOURCE.articleMarkupModifiedAt});
+    record.searchDocument=projectBoundedSearchDocument(record.document,{graph:SOURCE.graph,primaryPageId,language:record.lang,visibleQuestionIds:record.visibleQuestionIds,visibleMediaIds:record.visibleMediaIds,pagePurpose:record.pagePurpose,visibleImageUrls:record.imageUrls});
     richResultsContract.assertRichResultsDocument(record.searchDocument,{primaryPageId});
   }
   const recordByPath = new Map(records.map(record => [record.path,record]));
@@ -5330,6 +5435,7 @@ export function compileCanonicalSource() {
     if (path === '/') return home;
     const record = recordByPath.get(path);
     if (!record) throw new Error('Unpublished canonical route: ' + path);
+    const physicianProfile = record.pagePurpose === 'professional-biography';
     // Existing authored heading is the sole H1: no duplicated description or new UI copy.
     const primary = parseFragment(record.bodyHtml);
     if(record.scopeKind==='disclosure-summary')walk(primary,node=>{if(node.tagName==='details')set(node,'open','');});
@@ -5404,11 +5510,16 @@ export function compileCanonicalSource() {
     const trustParent = trustAnchor.parentNode;
     trustParent.childNodes.splice(trustParent.childNodes.indexOf(trustAnchor)+1,0,...trustNodes);
     for (const node of trustNodes) node.parentNode = trustParent;
-    let result = homePrefix + '<article class="medical-guide" aria-labelledby="' + escape(headingId) + '" lang="' + record.lang + '" dir="' + record.dir + '">' + serialize(primary) + readerControls(record) + topicNavigation.renderTopicNavigation(record) + renderEvidenceRelatedVideos({record,recordByPath,graph:SOURCE.graph,physicianId:person['@id']}) + '</article>' + homeSuffix;
+    const relatedNavigation = topicNavigation.renderTopicNavigation(record) + renderEvidenceRelatedVideos({record,recordByPath,graph:SOURCE.graph,physicianId:person['@id']});
+    const controls = readerControls(record), content = serialize(primary);
+    // On standalone entries, place the mode control before the article's other
+    // links so its next Tab reaches the article instead of the site footer.
+    const articleContent = relatedNavigation ? content + controls + relatedNavigation : controls + content;
+    const result = homePrefix + '<article class="medical-guide" aria-labelledby="' + escape(headingId) + '" lang="' + record.lang + '" dir="' + record.dir + '">' + articleContent + '</article>' + homeSuffix;
     const document = parse(result);
     const head = document.childNodes.find(n=>n.tagName==='html').childNodes.find(n=>n.tagName==='head');
     head.childNodes = head.childNodes.filter(n => !(n.tagName==='title' || n.tagName==='script' && ['application/ld+json','application/json'].includes(attr(n,'type')) ||
-      n.tagName==='link' && (attr(n,'rel')==='canonical' || attr(n,'hreflang') || attr(n,'as')==='image') ||
+      n.tagName==='link' && (['canonical','about','me'].includes(attr(n,'rel')) || attr(n,'hreflang') || attr(n,'as')==='image') ||
       n.tagName==='meta' && (['description','author'].includes(attr(n,'name')) || attr(n,'property')?.startsWith('og:') || attr(n,'property')?.startsWith('profile:') || attr(n,'name')?.startsWith('twitter:'))));
     const locales=record.alternates.filter(alternate=>alternate.hrefLang!=='x-default').map(alternate=>alternate.hrefLang==='en'?'en_US':alternate.hrefLang.replace('-','_'));
     const watch=SOURCE.discovery.sitemapPolicy.videoWatchPages.find(w=>w.path===path),thumbnail=watch?byId.get(watch.videoId)?.thumbnailUrl:undefined;
@@ -5424,8 +5535,10 @@ export function compileCanonicalSource() {
     const searchDocument=projectFocusedEvidence(record.searchDocument,{record,byId,personId:person['@id'],visibleLinks});
     if(searchDocument!==record.searchDocument)
       richResultsContract.assertRichResultsDocument(searchDocument,{primaryPageId:record.canonicalUrl+'#webpage'});
+    const mainEntity = searchDocument['@graph'].find(node=>node['@id']===record.canonicalUrl+'#webpage').mainEntity;
     const extras = '<title>' + escape(record.documentTitle) + '</title>' + meta('description',searchDescription) + meta('author',local(person.name,record.lang)) + socialMeta(record.documentTitle,searchDescription,record.canonicalUrl,record.lang,record.pageType,locales,routeImage) +
-      '<link rel="canonical" href="' + record.canonicalUrl + '">' + record.alternates.map(a=>'<link rel="alternate" hreflang="'+escape(a.hrefLang)+'" href="'+escape(a.href)+'">').join('') +
+      '<link rel="canonical" href="' + record.canonicalUrl + '">' + documentIdentityLinks(mainEntity, physicianProfile) +
+      record.alternates.map(a=>'<link rel="alternate" hreflang="'+escape(a.hrefLang)+'" href="'+escape(a.href)+'">').join('') +
       '<script id="guide-reader-scope" type="application/json">'+json(record.readerScope)+'</script><script id="schema-core-mainentity" type="application/ld+json">'+json(searchDocument)+'</script>' +
       (record.pagePurpose==='professional-biography'
         ? '<script id="schema-physician-clinical-authority" type="application/ld+json">'+json(physicianAuthoritySupplement(SOURCE.graph,{origin:base,language:record.lang}))+'</script>'
@@ -5435,7 +5548,16 @@ export function compileCanonicalSource() {
     const root = document.childNodes.find(n=>n.tagName==='html'),bodyNode=root.childNodes.find(n=>n.tagName==='body');set(bodyNode,'lang',record.lang);set(bodyNode,'dir',record.dir);set(root,'lang',record.lang);set(root,'dir',record.dir);set(root,'data-route-view','focused');
     const localizedSearch = guideSearchCopy(record.lang,SOURCE.search.copy);
     walk(bodyNode,node=>{
+      if (!physicianProfile && node.tagName === 'a') {
+        const relations = attr(node,'rel')?.split(/\s+/).filter(Boolean);
+        if (relations?.includes('me')) {
+          const retained = relations.filter(relation => relation !== 'me');
+          if (retained.length) set(node,'rel',retained.join(' '));
+          else node.attrs = attributes(node).filter(attribute => attribute.name !== 'rel');
+        }
+      }
       const id=attr(node,'id');
+      if(node.tagName==='nav'&&attr(node,'class')==='quick-actions')localizeQuickActions(node,record);
       if(id==='guide-search'){set(node,'data-copy',JSON.stringify(localizedSearch));set(node,'aria-label',localizedSearch.ariaLabel);set(node,'lang',record.lang);set(node,'dir',record.dir);}
       if(id==='guide-search-input'){set(node,'placeholder',localizedSearch.placeholder);set(node,'aria-label',localizedSearch.inputAriaLabel);}
       if(id==='guide-search-results')set(node,'aria-label',localizedSearch.resultsAriaLabel);
@@ -5477,7 +5599,10 @@ export function compileCanonicalSource() {
     const seconds=Math.round(Number(match[1]||0)*86400+Number(match[2]||0)*3600+Number(match[3]||0)*60+Number(match[4]||0));
     return seconds>0?seconds:undefined;
   };
-  const homeRevision=graphDates.temporalValue(fullNodes.get(base+'/webpage')?.dateModified);
+  // The graph is embedded in the home document. Its recorded content edition
+  // contributes to lastmod, while the build timestamp does not.
+  const homeRevision=[page.dateModified,dataset.dateModified].map(graphDates.temporalValue)
+    .filter(Boolean).sort((a,b)=>Date.parse(b)-Date.parse(a))[0];
   const sitemapRecords=[{path:'/',canonicalUrl:homeUrl,lastmod:homeRevision},...records]
     .map(record=>({...record,imageUrls:[],videos:[]}));
   const sitemapByPath=new Map(sitemapRecords.map(record=>[record.path,record]));

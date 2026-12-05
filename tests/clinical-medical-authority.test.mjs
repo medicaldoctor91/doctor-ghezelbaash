@@ -97,3 +97,27 @@ test('medical authority enrichment is idempotent and rejects fabricated surgical
   assert.throws(()=>enrichEvidenceBoundedMedicalAuthority(modified,doctor,origin),
     /Unexpected out-of-scope physician.availableService/);
 });
+
+test('clinical observations retain calendar coverage and use a proportion for percentage outcomes', () => {
+  const observations = graph.filter(node => types(node).includes('Observation'));
+  const historical = observations.filter(node => node['dcterms:temporal']?.['@value'] === '2018/2026');
+  assert.equal(historical.length, 14);
+  for (const node of historical) {
+    assert.equal(node['dcterms:temporal']['@type'], 'http://id.loc.gov/datatypes/edtf');
+    assert.equal(node.observationPeriod, undefined);
+  }
+  const outcome = byId.get(origin + '/observation-referred-vascular-occlusion-resolution-rate-2026-10-03');
+  assert.equal(outcome.unitText, 'percent');
+  assert.equal(byId.get(id(outcome.variableMeasured)).statType, 'proportion');
+});
+
+test('each credential identifies its holder separately from its documentary source', () => {
+  const credentials = graph.filter(node => types(node).some(type =>
+    ['EducationalOccupationalCredential', 'Certification'].includes(type)));
+  assert.equal(credentials.length, 7);
+  for (const credential of credentials) {
+    assert.deepEqual(ids(credential.about), [personId]);
+    assert.ok(ids(credential['prov:wasDerivedFrom']).length, credential['@id']);
+    assert.ok(!ids(credential['prov:wasAttributedTo']).includes(personId), credential['@id']);
+  }
+});

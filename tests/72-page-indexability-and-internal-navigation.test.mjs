@@ -61,6 +61,17 @@ test('72 canonical pages preserve SEO structure and sufficient meaningful intern
     const scripts=el('script').filter(n=>attr(n,'type')==='application/ld+json');
     assert.ok(scripts.length>=1,path+' has active JSON-LD');
     for(const script of scripts)assert.doesNotThrow(()=>JSON.parse(visibleText(script)),path+' parses as JSON-LD');
+    const physicianProfile=path==='/'||path==='/saeed-ghezelbash-research-education-and-clinical-decisions';
+    const primaryGraph=JSON.parse(visibleText(scripts.find(script=>['canonical-entity-graph','schema-core-mainentity'].includes(attr(script,'id')))));
+    const primaryPage=primaryGraph['@graph'].find(node=>node['@id']===(path==='/'?origin+'/webpage':base+'#webpage'));
+    const topics=[primaryPage.mainEntity].flat().map(topic=>topic['@id']??topic);
+    assert.deepEqual(el('link').filter(n=>attr(n,'rel')==='about').map(n=>attr(n,'href')),
+      topics,path+' declares its own primary subject');
+    assert.equal(el('link').filter(n=>attr(n,'rel')==='alternate'&&attr(n,'type')).length,0,
+      path+' does not advertise sitewide data as another format of this page');
+    const identityLinks=elements.filter(n=>['link','a'].includes(n.tagName)&&(attr(n,'rel')||'').split(/\s+/).includes('me'));
+    if(physicianProfile) assert.ok(identityLinks.some(n=>n.tagName==='link'),path+' retains physician identity links');
+    else assert.equal(identityLinks.length,0,path+' is a different document from the physician profile');
     const graph=el('link').filter(n=>(attr(n,'rel')||'').split(' ').some(rel=>['alternate','describedby'].includes(rel))&&attr(n,'type')==='application/ld+json'&&attr(n,'href')==='/graph.jsonld');
     assert.equal(graph.length,1,path+' advertises one typed canonical graph discovery link');
     const ids=new Set(elements.map(n=>attr(n,'id')).filter(Boolean));

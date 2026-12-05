@@ -13,14 +13,40 @@ export function mediaWorkerPaths(source){
  return paths;
 }
 export async function renderMediaWorker({distDir,source}){
- const paths=mediaWorkerPaths(source);
+ const videoPaths=mediaWorkerPaths(source);
+ const manifest=await fs.readFile(path.join(distDir,'content-digest-eligibility.json'),'utf8')
+  .then(JSON.parse,error=>{if(error.code!=='ENOENT')throw error;return null;});
+ const staticTypes={'.avif':'image/avif','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg',
+  '.png':'image/png','.woff2':'font/woff2','.ico':'image/x-icon','.mp4':'video/mp4','.webm':'video/webm'};
+ const types=new Map(videoPaths.map(name=>[name,staticTypes[path.extname(name)]]));
+ for(const name of Object.keys(manifest?.eligible??{})) types.set(name,staticTypes[path.extname(name)]);
+ if(manifest) for(const {path:name,mediaType} of [...source.machineResources,...source.delivery.releaseResources]) {
+  if(name.endsWith('.html')||name==='/_headers.content-digest.pending')continue;
+  types.set(name,mediaType);
+ }
+ const paths=[...types.keys()].sort();
+ assert.ok(paths.length<=100,'Pages allows at most 100 Worker route rules');
  const media={};
- for(const name of paths){const bytes=await fs.readFile(path.join(distDir,name.slice(1)));media[name]={bytes:bytes.length,sha256:sha256Hex(bytes),mediaType:name.endsWith('.mp4')?'video/mp4':'video/webm'};}
- const blocks=(await fs.readFile(path.join(distDir,'_headers'),'utf8')).trim().split(/\n\s*\n/).map(block=>block.split('\n'));
- const global=blocks.find(([pattern])=>pattern==='/*');assert(global,'The video Worker requires the finalized global header policy');
- const headers=Object.fromEntries(global.slice(1).map(line=>{const colon=line.indexOf(':');assert(colon>0,'Malformed global header');return [line.slice(0,colon).trim(),line.slice(colon+1).trim()];}));
+ for(const name of paths){
+  if(name==='/integrity-manifest.json'){
+   // The manifest inventories _worker.js itself. Hash its served bytes at runtime.
+   media[name]={mediaType:types.get(name),runtimeIdentity:true};
+   continue;
+  }
+  const bytes=await fs.readFile(path.join(distDir,name.slice(1)));
+  media[name]={bytes:bytes.length,sha256:sha256Hex(bytes),mediaType:types.get(name)};
+ }
+ const blocks=new Map((await fs.readFile(path.join(distDir,'_headers'),'utf8')).trim().split(/\n\s*\n/).map(block=>{
+  const [pattern,...lines]=block.split('\n');
+  return [pattern,Object.fromEntries(lines.filter(line=>!line.trimStart().startsWith('!')).map(line=>{
+   const colon=line.indexOf(':');assert(colon>0,'Malformed asset header');
+   return [line.slice(0,colon).trim(),line.slice(colon+1).trim()];
+  }))];
+ }));
+ const headers=blocks.get('/*');assert(headers,'The range Worker requires global header policy');
+ const pathHeaders=Object.fromEntries(paths.filter(name=>blocks.has(name)).map(name=>[name,blocks.get(name)]));
  const runtime=await fs.readFile(new URL('./lib/media-range-worker.mjs',import.meta.url),'utf8');
- return {worker:runtime+`\nexport default createMediaRangeWorker(${JSON.stringify(media)},${JSON.stringify({headers})});\n`,routes:JSON.stringify({version:1,include:paths,exclude:[]},null,2)+'\n',media};
+ return {worker:runtime+`\nexport default createMediaRangeWorker(${JSON.stringify(media)},${JSON.stringify({headers,pathHeaders})});\n`,routes:JSON.stringify({version:1,include:paths,exclude:[]},null,2)+'\n',media};
 }
 export async function materializeMediaWorker(options){
  const output=await renderMediaWorker(options);
@@ -31,6 +57,6 @@ export async function materializeMediaWorker(options){
 export async function verifyMediaWorker(options){
  const expected=await renderMediaWorker(options);
  assert.equal(await fs.readFile(path.join(options.distDir,'_worker.js'),'utf8'),expected.worker,'Sealed range Worker uses exactly the current video bytes');
- assert.equal(await fs.readFile(path.join(options.distDir,'_routes.json'),'utf8'),expected.routes,'Only canonical video files invoke the range Worker');
+ assert.equal(await fs.readFile(path.join(options.distDir,'_routes.json'),'utf8'),expected.routes,'Exact sealed asset routes invoke the range Worker');
  return {nativeVideoRangeFiles:Object.keys(expected.media).length};
 }

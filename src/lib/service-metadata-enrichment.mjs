@@ -77,7 +77,7 @@ export function enrichExistingClinicalServices(graph,physician,origin) {
   if(all.has(setId))throw new Error('Taxonomy @id already used');
   graph.push({'@id':setId,'@type':'DefinedTermSet',
     name:labels('دسته‌بندی خدمات بالینی موجود','Existing clinical service classification'),
-    description:'Nine descriptive categories derived from the existing physician service-offer catalog; not qualifications or new service claims.'});
+    description:'This vocabulary organizes the services already listed in Dr. Saeed Ghezelbash’s offer catalog into nine descriptive categories.'});
   const mapped=new Map();
   for(const group of catalogGroups){
     const key=group['@id'].split('#').at(-1),config=categories[key];
@@ -86,7 +86,7 @@ export function enrichExistingClinicalServices(graph,physician,origin) {
     if(all.has(categoryId))throw new Error('Category @id already used: '+categoryId);
     graph.push({'@id':categoryId,'@type':'DefinedTerm',name:structuredClone(group.name),
       termCode:'CSVCAT-'+key.toUpperCase().replace(/-/g,'_'),inDefinedTermSet:ref(setId),
-      description:'Clinical category reusing an existing catalog group; does not imply an additional specialty or independently certified skill.'});
+      description:`This group in the physician’s service catalog covers ${config.scopeEn}.`});
     for(const element of values(group.itemListElement)){
       const offer=all.get(id(element.item)),service=sourceServices.get(id(offer?.itemOffered));
       if(!offer || !service || offer.offeredBy?.['@id']!==physicianId ||

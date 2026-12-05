@@ -107,6 +107,54 @@ function connectPhysicianServices(graph, physician, origin) {
   physician.makesOffer = [...mergedOffers.values()];
 }
 
+// Membership is already modeled in PROV for these observation and evidence
+// bundles. Preserve that assertion without treating their members as works.
+const collectionMemberTypes = new Set([
+  'Observation', 'PropertyValue', 'DefinedTerm', 'Occupation', 'ItemList',
+  'Intangible', 'MedicalProcedure', 'MedicalTherapy', 'MedicalCondition',
+  'Service', 'CourseInstance', 'EducationEvent', 'skos:Concept',
+]);
+
+function correctClinicalGraphRelations(graph, physician, origin) {
+  const byId = new Map(graph.map(node => [node['@id'], node]));
+  const get = slug => byId.get(origin + '/' + slug);
+  const performance = get('clinical-performance-dataset');
+  const startYear = ref(get('clinical-practice-start-year-solar-hijri')['@id']);
+  performance['prov:hadMember'] = [...performance['prov:hadMember'], startYear];
+  const experience = get('claim-clinical-experience-summary-2026-10-03');
+  experience['dcterms:relation'] = startYear;
+
+  for (const node of graph) {
+    if (!node.hasPart || !node['prov:hadMember']) continue;
+    const members = new Set(values(node['prov:hadMember']).map(item => item['@id']));
+    const parts = values(node.hasPart);
+    const workParts = parts.filter(item => {
+      if (!members.has(item['@id'])) return true;
+      const types = values(byId.get(item['@id'])?.['@type']);
+      return !types.length || !types.every(type => collectionMemberTypes.has(type) || type.startsWith(origin + '/ontology/'));
+    });
+    if (workParts.length === parts.length) continue;
+    if (workParts.length) node.hasPart = Array.isArray(node.hasPart) ? workParts : workParts[0];
+    else delete node.hasPart;
+  }
+
+  const contextualRecords = new Set([
+    startYear['@id'],
+    get('professional-experience-summary')['@id'],
+    get('authority-achievements-summary-2026-10-03')['@id'],
+  ]);
+  physician.subjectOf = physician.subjectOf.filter(item => {
+    const target = byId.get(item['@id']);
+    return !contextualRecords.has(item['@id']) && target?.observationAbout?.['@id'] !== physician['@id'];
+  });
+  const skill = get('skill-vascular-occlusion-management');
+  const outcome = get('observation-referred-vascular-occlusion-resolution-rate-2026-10-03');
+  // The outcome's existing dcterms:subject relates the record to this skill.
+  const works = values(skill.subjectOf).filter(item => item['@id'] !== outcome['@id']);
+  if (works.length) skill.subjectOf = works;
+  else delete skill.subjectOf;
+}
+
 export function applyClinicalAttribution(source) {
   const origin = source.canonicalOrigin;
   const graph = source.graph['@graph'];
@@ -212,6 +260,7 @@ export function applyClinicalAttribution(source) {
   closeNativePhysicianAuthoritySchema(graph, physician);
   // Distinguish a shared physical reception line from direct online requests to the physician.
   closePhysicianAndPracticeContactGraph(graph, physician);
+  correctClinicalGraphRelations(graph, physician, origin);
   // Exact inverse WebPage/VideoObject about/mainEntity physician links; lossless IRI context abbreviations.
   closePhysicianWebAndVideoSubjectOf(source, physician);
   // Graph-native physician editorial principles and current intake status.
@@ -221,5 +270,13 @@ export function applyClinicalAttribution(source) {
   attributePhysicianWorks(source.graph, physician);
   // Close the canonical Q&A graph after the historical article and identity closures.
   closePhysicianAnswerAttribution(source, physician);
+  // inLanguage describes the record. Tag the literal itself for RDF consumers.
+  for (const node of graph) {
+    const type = values(node['@type']);
+    const field = type.includes('Question') ? 'name' : type.includes('Answer') ? 'text' : undefined;
+    if (field && typeof node[field] === 'string' && typeof node.inLanguage === 'string') {
+      node[field] = { '@value': node[field], '@language': node.inLanguage };
+    }
+  }
   source.machineProjection.discoveryGuide += '\n\nDr. Saeed Ghezelbash is the sole treating physician and provider of the listed clinical services. His private practice in Kermanshah is the location where he provides in-person clinical care; the service channel links each in-person service to that location.';
 }

@@ -27,7 +27,9 @@ const out=records.map(r=>{
  const n=nodes.get(r.answerId);invariant(n&&typeOf(n,"Answer"),"Missing canonical answer: "+r.answerId);
  const clinicalConceptIds=uniq(r.aboutIds.filter(id=>asArray(nodes.get(id)?.["@type"]).some(t=>concepts.has(t))));
  const serviceIds=clinicalConceptIds.filter(id=>typeOf(nodes.get(id),"Service")&&refs(nodes.get(id).provider).includes(physicianId));
- const serviceRelationships=clinicalConceptIds.map(conceptId=>({conceptId,relationship:serviceIds.includes(conceptId)?"offered-service-topic":"clinical-topic"}));
+ const serviceRelationships=clinicalConceptIds.map(conceptId=>serviceIds.includes(conceptId)
+  ? {conceptId,relationship:"offered-service-topic",providerId:physicianId}
+  : {conceptId,relationship:"clinical-topic"});
  const evidenceBindings=a.evidenceBindings.map(b=>{const evidenceNode=nodes.get(b.sourceId);invariant(evidenceNode&&asArray(evidenceNode["@type"]).some(t=>["WebPage","CreativeWork","Article","ScholarlyArticle","DigitalDocument","Dataset", "EvidenceSource"].includes(t)||String(t).endsWith("/ontology/EvidenceSource")),"Unknown or invalid evidence source "+b.sourceId);invariant(typeof b.supportedText==="string"&&b.supportedText.trim().length>=8&&r.answer.includes(b.supportedText)&&r.answer.indexOf(b.supportedText)===r.answer.lastIndexOf(b.supportedText),"Unsupported answer span: "+r.answerId);invariant(b.scope==="specific-assertion-only","Overbroad evidence scope");invariant((b.reviewStatus??"pending-physician-review")==="pending-physician-review","Candidate cannot confer physician approval");const evidenceKind=b.evidenceKind??"clinical-content";invariant(["clinical-content","physician-identity"].includes(evidenceKind),"Invalid evidence kind");if(evidenceKind==="physician-identity")invariant(b.supportedEntityId===physicianId&&r.aboutIds.includes(physicianId),"Identity evidence must target the physician as answer subject");return{...b,evidenceKind}});
  const scopedEvidenceIds=uniq(evidenceBindings.map(b=>b.sourceId));
  const candidateEvidenceIds=uniq([...r.evidenceIds,...scopedEvidenceIds]);

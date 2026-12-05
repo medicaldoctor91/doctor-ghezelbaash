@@ -11,6 +11,14 @@ const factMap={canonicalEntity:physician,canonicalOrigin:o,release:{version:'v',
 const queryRows=[{row_kind:'service_alias',query:'service',language:'en',canonical_subject:'Q123',service_ids:[service],stable_evidence_refs:[]}];
 const passages=[{passageId:'urn:passage',sourceUrl:a.sourceUrl,language:'en',text:a.answer,entityIds:[service],sourceHashSha256:'p'}];
 const input={graph,factMap,queryRows,passages,config};
+test('service topic attribution identifies the provider only when the graph declares it',()=>{
+  const declared=prepareEnrichment(input).factMap.records[0];
+  assert.deepEqual(declared.serviceRelationships,[{conceptId:service,relationship:'offered-service-topic',providerId:physician}]);
+  assert.equal(declared.authorityAttribution.canonicalClinicalProviderId,null);
+  const unbound=structuredClone(input);
+  delete unbound.graph['@graph'][1].provider;
+  assert.deepEqual(prepareEnrichment(unbound).factMap.records[0].serviceRelationships,[{conceptId:service,relationship:'clinical-topic'}]);
+});
 test('preserves baseline, attaches scoped evidence, creates exact question alias and links passage',()=>{const r=prepareEnrichment(input);assert.equal(r.report.addedCanonicalQueries,1);assert.equal(r.report.mappedAnswerCount,1);assert.equal(r.factMap.records[0].answer,a.answer);assert.equal(r.factMap.records[0].sourceHashSha256,'stable');assert.deepEqual(r.factMap.records[0].evidenceIds,[]);assert.deepEqual(r.factMap.records[0].candidateEvidenceIds,[source]);assert.deepEqual(r.factMap.records[0].claimEvidenceIds,[]);assert.deepEqual(r.factMap.records[0].serviceIds,[service]);assert.deepEqual(r.factMap.records[0].relatedPassageIds,['urn:passage']);assert.deepEqual(r.passages[0].relatedAnswerIds,[answerId]);assert.equal(r.passages[0].sourceHashSha256,'p');assert.equal(r.queryRows[1].query,a.question);assert.deepEqual(r.queryRows[1].answer_evidence_ids,[]);assert.deepEqual(r.queryRows[1].scoped_answer_evidence_ids,[source]);assert.equal(factMap.records[0].evidenceIds.length,0)});
 test('rejects stale hashes, missing evidence, unsupported scope and invalid dimensions',()=>{for(const edit of [x=>x.records[0].answerHashSha256='stale',x=>x.records[0].evidenceBindings[0].sourceId='missing',x=>x.records[0].evidenceBindings[0].supportedText='unsupported assertion text that is not in answer',x=>x.records[0].intentDimensions=['invalid']]){const c=structuredClone(config);edit(c);assert.throws(()=>prepareEnrichment({...input,config:c}))}});
 test('preserves contextual passage without labeling it as an answer match',()=>{const r=prepareEnrichment({...input,passages:[{...passages[0],text:'Other clinical information.'}]});assert.deepEqual(r.passages[0].relatedAnswerIds,[]);assert.deepEqual(r.passages[0].intentDimensions,[]);assert.deepEqual(r.passages[0].contextConceptIds,[service])});

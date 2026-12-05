@@ -95,6 +95,16 @@ async def follow(page,path):
 async def committed(page,path):
     await page.wait_for_function('(path)=>new URL(document.querySelector("link[rel=canonical]").href).pathname===path',arg=path)
 
+async def check_quick_actions(page, lang, direction, labels):
+    nav=page.locator('.quick-actions')
+    assert await nav.get_attribute('lang')==lang
+    assert await nav.get_attribute('dir')==direction
+    destinations=['tel:+989308209494','https://ig.me/m/doctor.ghezelbaash','https://www.google.com/maps/dir/']
+    for label,destination in zip(labels,destinations):
+        link=nav.get_by_role('link',name=label,exact=lang!='fa-IR' or destination==destinations[1])
+        assert await link.is_visible(),label
+        assert (await link.get_attribute('href')).startswith(destination)
+
 MEDIA_TRACE='''window.fixtureNativeMediaEvents=[];
 for(const type of ['loadstart','loadedmetadata','durationchange','loadeddata','canplay','seeking','seeked','suspend','error'])
 document.addEventListener(type,event=>{const v=event.target;if(!(v instanceof HTMLVideoElement))return;
@@ -321,6 +331,27 @@ async def main():
         result['cases'].append({'name':'expanded context resolves cross-owner hash to public owner and retains mode','guideRequests':guide_count(state),'manifestRequests':manifest_count(state),'errors':state['errors']})
         assert not state['errors'] and not state['unexpectedRequests'];await ctx.close()
 
+        for path in ['/botox','/aesthetic-guide-en']:
+            ctx,page,state=await fixture(browser);await ready(page,path)
+            await page.wait_for_function('Boolean(history.state?.__completeGuideScroll)')
+            for mode,current,opposite in [('expanded','expand','return'),('focused','return','expand')]:
+                control=page.locator('[data-guide-'+current+']')
+                controls=page.locator('[data-guide-mode-controls]')
+                await control.focus()
+                before=await controls.evaluate('(node)=>node.getBoundingClientRect().top')
+                await page.keyboard.press('Enter')
+                await page.wait_for_function('(mode)=>document.documentElement.dataset.readerMode===mode',arg=mode)
+                assert await page.locator('[data-guide-'+opposite+']').evaluate('(node)=>node===document.activeElement'),(path,mode)
+                await page.wait_for_function('''before=>Math.abs(document.querySelector('[data-guide-mode-controls]')
+                    .getBoundingClientRect().top-before)<24''',arg=before,timeout=5000)
+                await page.keyboard.press('Tab')
+                active=await page.evaluate('''() => ({tag:document.activeElement.tagName,
+                    insideReader:Boolean(document.activeElement.closest('main, [data-guide-context]')),
+                    href:document.activeElement.getAttribute('href')})''')
+                assert active['insideReader'],(path,mode,active)
+            result['cases'].append({'name':'Enter and Tab retain focus in the reader in both modes','path':path,'errors':state['errors']})
+            assert not state['errors'] and not state['unexpectedRequests'];await ctx.close()
+
         # A newer mode selection cancels a pending topic intent. Cancellation
         # must not be misclassified as network failure and native-navigate later.
         for mode in ['expand','return']:
@@ -396,6 +427,7 @@ async def main():
         assert MANIFEST.search(await page.locator('meta[name="guide-search-resource"]').get_attribute('content'))
         assert await page.locator('#guide-search').get_attribute('lang')=='fa-IR'
         assert await page.locator('#guide-search-input').get_attribute('placeholder')==home_search.placeholder
+        await check_quick_actions(page,'fa-IR','rtl',('تماس','چت با دکتر قزلباش','مسیریابی'))
         await page.keyboard.press('Control+k')
         assert await page.locator('#guide-search-input').evaluate('(n)=>n===document.activeElement')
         await page.locator('#guide-search-input').fill('filler')
@@ -502,13 +534,25 @@ async def main():
         assert not state['unexpectedRequests'],state['unexpectedRequests']
         assert not state['errors'];await ctx.close()
 
+        quick_actions={
+            'en':('Call the clinic','Chat with Dr. Ghezelbash','Directions to the clinic'),
+            'ar-IQ':('اتصل بالعيادة','دردشة مع الدكتور قزلباش','الاتجاهات إلى العيادة'),
+            'ckb-IQ':('پەیوەندی بە کلینیک','چات لەگەڵ دکتۆر قزلباش','ڕێگای کلینیک'),
+        }
         for path,lang,direction in [('/aesthetic-guide-en','en','ltr'),('/aesthetic-guide-ar-iq','ar-IQ','rtl'),('/aesthetic-guide-ckb-iq','ckb-IQ','rtl')]:
+            ctx,page,state=await fixture(browser,javascript=False)
+            await page.goto(BASE+path,wait_until='domcontentloaded')
+            await check_quick_actions(page,lang,direction,quick_actions[lang])
+            assert await page.locator('main a[href="tel:+989308209494"]').is_visible()
+            assert await page.locator('main a[href="https://ig.me/m/doctor.ghezelbaash"]').is_visible()
+            assert not state['unexpectedRequests'];await ctx.close()
             ctx,page,state=await fixture(browser,delay=.2,fail_guide=True,fail_home_fetch=True,fail_manifest=True);await ready(page,'/botox')
             await page.evaluate('(path)=>{const a=document.createElement("a");a.href=path;document.body.append(a);a.click();a.remove()}',path)
             await page.wait_for_url(BASE+path)
             await page.wait_for_function('(lang)=>document.documentElement.lang===lang',arg=lang)
             actual=await page.locator('html').evaluate('(n)=>({lang:n.lang,dir:n.dir})')
             assert actual=={'lang':lang,'dir':direction},actual
+            await check_quick_actions(page,lang,direction,quick_actions[lang])
             assert guide_count(state)==0 and await page.locator('[data-guide-reader]').count()==0
             assert not state['unexpectedRequests'],state['unexpectedRequests']
             assert not state['errors'];result['cases'].append({'name':'focused language entry','path':path,**actual,'guideRequests':guide_count(state),'errors':state['errors']})
@@ -528,6 +572,27 @@ async def main():
             assert not state['errors'] and not state['unexpectedRequests']
             result['cases'].append({'name':'localized loading/error and query-preserving retry','path':path,'loading':localized_loading,'error':localized_error,'guideRequests':guide_count(state),'errors':state['errors']})
             await ctx.close()
+
+        ctx,page,state=await fixture(browser,javascript=False)
+        await page.goto(BASE+'/video-saeed-ghezelbash-kurdish-patient-review',wait_until='domcontentloaded')
+        await check_quick_actions(page,'ckb-IQ','rtl',quick_actions['ckb-IQ'])
+        assert not state['unexpectedRequests'];await ctx.close()
+
+        ctx,page,state=await fixture(browser)
+        await ready(page,'/')
+        contrast=await page.locator('#professional-biography-portrait-caption > bdi').evaluate(r'''node=>{
+            const luminance = channels => channels.map(channel => channel / 255)
+                .map(channel => channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4)
+                .reduce((total, channel, index) => total + channel * [.2126, .7152, .0722][index], 0);
+            const style = getComputedStyle(node);
+            const foreground = luminance(style.color.match(/\d+/g).slice(0, 3).map(Number));
+            const backdrop = luminance(style.getPropertyValue('--accent-soft').trim().slice(1)
+                .match(/../g).map(channel => parseInt(channel, 16)));
+            return (Math.max(foreground, backdrop) + .05) / (Math.min(foreground, backdrop) + .05);
+        }''')
+        assert contrast>=4.5,contrast
+        result['cases'].append({'name':'biography portrait caption contrast','ratio':contrast,'errors':state['errors']})
+        assert not state['errors'] and not state['unexpectedRequests'];await ctx.close()
         await browser.close()
     result['passed']=len(result['cases'])
     if OUT:

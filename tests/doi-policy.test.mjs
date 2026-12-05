@@ -4,6 +4,7 @@ import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {SOURCE, AUTHORED_BODY} from '../src/canonical/source.mjs';
+import {websiteDoiPolicy} from '../src/lib/doi-policy.mjs';
 
 const concept = 'https://doi.org/10.5281/zenodo.18765168';
 const archive = SOURCE.doiPolicy.currentArchive;
@@ -89,6 +90,24 @@ test('a later maintenance build cannot relabel a pinned immutable archive', () =
   const js=execFileSync(process.execPath,['--input-type=module','-e',"import {DOI_POLICY} from './src/lib/doi-policy.mjs';console.log(DOI_POLICY.currentArchive.sourceCommit)"],{cwd,env,encoding:'utf8'}).trim();
   const python=execFileSync('python3',['-c',"import sys;sys.path.insert(0,'.github/scripts');import platform_bundle;print(platform_bundle.DOI_POLICY['currentArchive']['sourceCommit'])"],{cwd,env,encoding:'utf8'}).trim();
   assert.equal(js,env.ARCHIVE_SOURCE_COMMIT);assert.equal(python,env.ARCHIVE_SOURCE_COMMIT);
+});
+
+test('website source references resolve to the commit of their own archive record', () => {
+  const original = structuredClone(SOURCE.doiPolicy);
+  const rendered = websiteDoiPolicy(SOURCE.doiPolicy, {});
+  const referenced = [rendered.currentArchive, ...rendered.historical].filter(record => record.sourceCommitReference);
+  assert.ok(referenced.includes(rendered.currentArchive));
+  assert.ok(referenced.some(record => record.recordId === 23474664));
+  for (const document of ['doi-policy.json', 'release-provenance.json']) {
+    for (const record of referenced) {
+      const target = new URL(record.sourceCommitReference, SOURCE.canonicalOrigin + '/' + document);
+      assert.equal(target.pathname, '/doi-policy.json');
+      const value = target.hash.slice(2).split('/').reduce((entry, key) => entry[key], rendered);
+      assert.equal(value, record.originalScientificSourceCommit ?? record.sourceCommit);
+    }
+  }
+  assert.deepEqual(SOURCE.doiPolicy, original);
+  assert.deepEqual(websiteDoiPolicy(SOURCE.doiPolicy, {RELEASE_PLAN_PATH: 'plan.json'}), original);
 });
 
 test('absence of an archive pin outside explicit preflight fails safely', () => {

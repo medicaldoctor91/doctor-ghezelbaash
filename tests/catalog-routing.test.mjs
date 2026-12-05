@@ -38,6 +38,23 @@ test('active migraine therapy and service IRIs resolve to the graph representati
   }
 });
 
+test('public professional and evidence identifiers return the graph containing the exact entity', () => {
+  const rows = new Map(deriveRoutingRows(SOURCE, SOURCE.graph).map(row => [row.source, row]));
+  const entities = new Set(SOURCE.graph['@graph'].map(node => node['@id']));
+  const paths = [...entities].filter(id => id.startsWith(SOURCE.canonicalOrigin + '/'))
+    .map(id => new URL(id).pathname)
+    .filter(path => /^\/(?:skill-|clinical-topic-|clinical-service-category-)/.test(path));
+  for (const path of [...paths, '/credential-msc-aesthetic-medicine', '/evidence-irimc',
+    '/claim-clinical-experience-summary-2026-10-03', '/observation-clinical-success-rate-2026-10-03',
+    '/clinical-practice-start-year-solar-hijri']) {
+    assert.ok(entities.has(SOURCE.canonicalOrigin + path), path);
+    assert.deepEqual(rows.get(path), {source:path, target:'/graph.jsonld', statusCode:200});
+  }
+  assert.ok(paths.length > 126);
+  assert.equal(rows.has('/skill-entity-that-does-not-exist'), false);
+  assert.doesNotThrow(() => renderRedirects([...rows.values()]));
+});
+
 test('catalog, current Dataset release and version-series membership describe one edition', () => {
   const nodes=new Map(SOURCE.graph['@graph'].map(node=>[node['@id'],node]));
   const dataset=nodes.get(SOURCE.canonicalOrigin+'/graph.jsonld/dataset');

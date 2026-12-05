@@ -1,3 +1,4 @@
+import {mediaPixelQuantity} from './jsonld.mjs';
 import {appendHomeDatasetDiscovery} from './home-graph-discovery.mjs';
 import {clinicalArticleForPage} from './clinical-attribution.mjs';
 import {physicianIdentityIds,resolvePhysicianPractice} from './physician-identity.mjs';
@@ -147,7 +148,7 @@ export function latestRecordedModification(documentValue,markupModifiedAt) {
   return Date.parse(timestamp)>Date.parse(markup)?timestamp:markup;
 }
 
-export function projectBoundedSearchDocument(document,{graph,primaryPageId,language='fa-IR',visibleQuestionIds=[],visibleMediaIds=[],pagePurpose,visibleImageUrls=[],articleModifiedAt}={}) {
+export function projectBoundedSearchDocument(document,{graph,primaryPageId,language='fa-IR',visibleQuestionIds=[],visibleMediaIds=[],pagePurpose,visibleImageUrls=[]}={}) {
   const truth=new Map(graph['@graph'].map(node=>[node['@id'],node]));
   const source=new Map([...truth,...document['@graph'].map(node=>[node['@id'],node])]);
   function indexInline(value){
@@ -197,9 +198,8 @@ export function projectBoundedSearchDocument(document,{graph,primaryPageId,langu
     // page through its primary Article. The full graph retains the named edge.
     if (article.mainEntityOfPage) article.mainEntityOfPage = primary.url;
     article.inLanguage??=language;
-    // Record the actual structured-metadata edit, independently of clinical
-    // review dates and the unchanged original scientific edition.
-    if(articleModifiedAt!==undefined)article.dateModified=latestRecordedModification(primary.dateModified,articleModifiedAt);
+    // Keep the Article's content date from the canonical graph. A renderer
+    // or markup release does not establish a newer edit to that Article.
     // These URLs come from images actually present in this route's article.
     // The physician's portrait/logo is not an editorial-image fallback, and
     // publication dates are never inferred from review or build timestamps.
@@ -228,6 +228,7 @@ export function projectBoundedSearchDocument(document,{graph,primaryPageId,langu
     if(!value||typeof value!=='object')return value;
     if('@value' in value)return value['@value'];
     if(value['@id']) {
+      if(key==='item')return {'@id':value['@id']};
       // Keep external citations as links, including external pages described
       // elsewhere in the canonical graph as evidence sources.
       if(key==='citation'&&!value['@id'].startsWith(origin+'/'))return {'@id':value['@id']};
@@ -273,6 +274,7 @@ export function projectBoundedSearchDocument(document,{graph,primaryPageId,langu
     else if(types.includes('ServiceChannel'))keys=searchChannel;
     else if(types.includes('ImageObject'))keys=searchImage;
     else if(types.includes('VideoObject'))keys=searchVideo;
+    else if(types.includes('MediaObject'))keys=[...searchIdentity,'contentUrl','encodingFormat','inLanguage'];
     else if(types.includes('Clip'))keys=[...searchIdentity,'startOffset','endOffset'];
     else if(types.includes('Question'))keys=searchQuestion;
     else if(types.includes('Answer'))keys=searchAnswer;
@@ -306,6 +308,10 @@ export function projectBoundedSearchDocument(document,{graph,primaryPageId,langu
       // Keep the clinical ownership claim without importing the separately
       // described software/data project into the physician profile surface.
       else if(key==='owns'&&node['@id']===physicianId)item=values(node[key]).filter(ref=>ref?.['@id']===clinic?.['@id']).map(ref=>normalized(ref,key));
+      // The focused document uses the plain Schema.org context. Preserve the
+      // physician's identity links as RDF resources in that representation.
+      else if(key==='sameAs'&&!home&&node['@id']===physicianId)
+        item=values(value).map(reference=>typeof reference==='string'?{'@id':reference}:structuredClone(reference));
       // This service is already a direct route subject. Repeating it from each
       // question and answer expands the same provider and practice many times.
       else if(key==='about'&&values(node['@type']).some(type=>['Question','Answer'].includes(type))) {
@@ -315,6 +321,7 @@ export function projectBoundedSearchDocument(document,{graph,primaryPageId,langu
           :normalized(Array.isArray(node[key])?contextual:contextual[0]??[],key);
       }
       else if((key==='image'||key==='logo')&&(node['@id']===physicianId||node===clinic))item=imageUrls(node[key]);
+      else if(!home&&(key==='width'||key==='height'))item=mediaPixelQuantity(value,source)??normalized(value,key);
       else if((key==='width'||key==='height')&&node[key]?.['@id'])item=node[key].value??source.get(node[key]['@id'])?.value??OMIT;
       else item=normalized(value,key);
       // Google's LocalBusiness projection expects numeric coordinates. Preserve
@@ -403,7 +410,11 @@ export function assertBoundedSearchDocument(document,{maxNodes=256,maxExpandedOb
       if(byId.has(value['@id']))out.push({target:value['@id'],answerAuthor:answerAuthor&&value['@id']===personId});
       else if(value['@id'].startsWith(origin+'/'))throw new Error('Unresolved local Search entity: '+value['@id']);
     }
-    for(const [key,item]of Object.entries(value))if(key!=='@id'&&key!=='@type')refs(item,out,false);
+    for(const [key,item]of Object.entries(value)){
+      if(key==='@id'||key==='@type')continue;
+      if(key==='item'&&value['@type']==='ListItem'&&item?.['@id']&&Object.keys(item).length===1)continue;
+      refs(item,out,false);
+    }
   }
   for(const node of nodes){
     const out=[],answer=values(node['@type']).includes('Answer');

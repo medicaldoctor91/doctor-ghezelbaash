@@ -583,9 +583,15 @@ const multilingual = (fa, en) => [
   {'@value': fa, '@language': 'fa'},
   {'@value': en, '@language': 'en'}
 ];
+
+const englishName = node => typeof node.name === 'string'
+  ? node.name
+  : values(node.name).find(label => label?.['@language'] === 'en')?.['@value'];
+
 export function strengthenPhysicianAuthority(graph, physician, origin) {
   const entities = new Map(graph.map(node => [node['@id'], node]));
   const physicianId = physician['@id'];
+  const physicianName = englishName(physician);
   const services = graph.filter(node => values(node['@type']).includes('Service')
     && values(node.provider).length === 1 && node.provider['@id'] === physicianId);
   const offers = new Map(graph.filter(node => values(node['@type']).includes('Offer')
@@ -635,7 +641,8 @@ export function strengthenPhysicianAuthority(graph, physician, origin) {
   const skillRefs = [];
   for (const [slug,name,serviceSlug] of skillRows) {
     const serviceId = originSlug(origin,serviceSlug);
-    if (!entities.has(serviceId) || !services.some(node=>node['@id']===serviceId))
+    const service = entities.get(serviceId);
+    if (!service || !services.includes(service))
       throw new Error('Skill lacks published physician-provided service: '+serviceSlug);
     const id = originSlug(origin,'skill-'+slug);
     if (entities.has(id) || existingSkills.has(id)) throw new Error('Duplicate skill '+id);
@@ -644,7 +651,7 @@ export function strengthenPhysicianAuthority(graph, physician, origin) {
       name, termCode:'SKILL-'+slug.toUpperCase().replace(/-/g,'_'),
       inDefinedTermSet:ref(originSlug(origin,'clinical-skill-registry')),
       'skos:inScheme':ref(originSlug(origin,'clinical-skill-registry')),
-      description:'Physician-declared clinical competency in the scope of an existing described clinical service; not an independent qualification or outcome certification.',
+      description:`Dr. ${physicianName} reports “${name}” as a clinical skill. The registry links it to the service “${englishName(service)}”.`,
       'dcterms:relation':relatedService(origin,serviceSlug)
     });
     skillRefs.push(ref(id));
@@ -658,14 +665,15 @@ export function strengthenPhysicianAuthority(graph, physician, origin) {
     name:'Clinical knowledge concepts referenced by the physician profile',
     description:'Physician-declared knowledge areas, distinct from certification, service delivery, and specialty titles.'});
   for (const [slug,name,serviceSlug] of knowledgeRows) {
-    if (!entities.has(originSlug(origin,serviceSlug))) throw new Error('Knowledge topic has no matching source service: '+serviceSlug);
+    const source = entities.get(originSlug(origin,serviceSlug));
+    if (!source) throw new Error('Knowledge topic has no matching source service: '+serviceSlug);
     const id = originSlug(origin,'clinical-topic-'+slug);
     if (entities.has(id) || existingTopics.has(id)) throw new Error('Duplicate topic '+id);
     graph.push({
       '@id':id, '@type':['DefinedTerm','skos:Concept'], name,
       termCode:'TOPIC-'+slug.toUpperCase().replace(/-/g,'_'),
       inDefinedTermSet:ref(topicRegistry),
-      description:'Physician-declared area of clinical knowledge relating to a service already described on this website; not a specialty qualification.',
+      description:`Dr. ${physicianName} reports “${name}” as an area of clinical knowledge. The registry links it to “${englishName(source)}”.`,
       'dcterms:relation':relatedService(origin,serviceSlug)
     });
     topicRefs.push(ref(id));

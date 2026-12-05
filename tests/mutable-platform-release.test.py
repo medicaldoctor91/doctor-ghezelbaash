@@ -215,8 +215,8 @@ class FrozenGitTests(unittest.TestCase):
   git('add','data.txt');git('commit','-qm','Frozen payload')
   return repo,stage,git,git('rev-parse','HEAD')
  def assert_blocked_before_external_operations(self,root,revision,message):
-  plan={'candidateSchema':'mutable-distributions-4','archiveWrites':False,'archivePublicStatus':200,'hfRevision':revision}
-  with patch.object(release,'load',side_effect=[plan,{'status':'PASS'}]),patch.object(release,'guard_frozen'),patch.object(release,'verify_published_archive') as archive,patch.object(release,'snapshot') as snapshot:
+  plan={'candidateSchema':'mutable-distributions-4','archiveWrites':False,'archivePublicStatus':200,'hfRevision':revision,'sourceCommit':'a'*40}
+  with patch.object(release,'load',side_effect=[plan,{'status':'PASS'}]),patch.object(release,'guard_frozen'),patch.object(release,'validate_reviewed_website'),patch.object(release,'verify_published_archive') as archive,patch.object(release,'snapshot') as snapshot:
    with self.assertRaisesRegex(AssertionError,message):release.publish(root)
    archive.assert_not_called();snapshot.assert_not_called()
  def test_restored_hf_head_drift_blocks_before_any_platform_operation(self):
@@ -239,34 +239,31 @@ class FrozenGitTests(unittest.TestCase):
 class FrozenHomeProjectionTests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
-  from browser_projection import expected_home_search_projection
-  origin='https://www.ghezelbaash.ir';person=origin+'/#saeed-ghezelbash';address=origin+'/clinic-postal-address';clinic=origin+'/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah'
-  cls.graph={'@context':'https://schema.org','@graph':[
-   {'@id':origin+'/webpage','@type':['ProfilePage','MedicalWebPage'],'url':origin+'/', 'name':'Physician profile','mainEntity':{'@id':person}},
-   {'@id':person,'@type':['Person','IndividualPhysician'],'name':'Example physician','telephone':'+980000000001','email':'mailto:test@example.invalid','address':{'@id':address},'owns':[{'@id':clinic}],'practicesAt':{'@id':clinic}},
-   {'@id':clinic,'@type':['PhysiciansOffice','LocalBusiness'],'name':'Example clinic','telephone':'+980000000001','address':{'@id':address},'owner':{'@id':person}},
-   {'@id':address,'@type':'PostalAddress','streetAddress':'Example street','addressLocality':'Example city','addressCountry':'IR','postalCode':'0000000000'},
-   {'@id':origin+'/graph.jsonld/dataset','@type':'Dataset','name':'Example physician-authored dataset',
-    'description':'A complete public knowledge graph of the physician and supporting clinic.',
-    'creator':{'@id':person},'license':'https://creativecommons.org/licenses/by/4.0/'},
-   {'@id':origin+'/graph.jsonld/download','@type':'DataDownload','contentUrl':origin+'/graph.jsonld','encodingFormat':'application/ld+json'}]}
-  cls.search=expected_home_search_projection(cls.graph)
+  import subprocess
+  script = """
+import {SOURCE} from './src/canonical/source.mjs';
+import {serializeGoogleCompatibleCanonicalGraph} from './src/lib/jsonld.mjs';
+const graph=SOURCE.graph;
+console.log(JSON.stringify({graph,active:JSON.parse(serializeGoogleCompatibleCanonicalGraph(graph,{compactHomepageReferences:true}))}));
+"""
+  payload=json.loads(subprocess.check_output(['node','--input-type=module','-e',script],cwd=release.ROOT))
+  cls.graph,cls.active=payload['graph'],payload['active']
  def fixture(self,root,*,legacy=False,mismatched=False):
   website=root/'website';website.mkdir()
   release.dump(website/'graph.jsonld',self.graph)
   def dump(value):return json.dumps(value,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
   if legacy:
    # An otherwise valid old-format projection must be rejected for current 1.3.6.
-   ld='<script id="schema-core-mainentity" type="application/ld+json">'+dump(self.search)+'</script>'
+   ld='<script id="schema-core-mainentity" type="application/ld+json">'+dump({'@context':'https://schema.org','@type':'ProfilePage'})+'</script>'
    inert='<script id="canonical-entity-graph" type="application/json">'+dump(self.graph)+'</script>'
    html='<!doctype html><html><head>'+ld+'</head><body><p>Visible authored content</p>'+inert+'</body></html>'
   else:
    import copy
-   active=copy.deepcopy(self.graph)
+   active=copy.deepcopy(self.active)
    if mismatched:
     active['@graph'].append({'@id':'https://www.ghezelbaash.ir/unauthorized-extra-node','@type':'Thing'})
    ld='<script id="canonical-entity-graph" type="application/ld+json">'+dump(active)+'</script>'
-   html='<!doctype html><html><head><meta charset="utf-8">'+ld+'<title>Physician profile</title></head><body><p>Visible authored content</p></body></html>'
+   html='<!doctype html><html><head><meta charset="utf-8"><title>Physician profile</title><meta name="description" content="Profile"><link rel="canonical" href="https://www.ghezelbaash.ir/">'+ld+'\n</head><body><p>Visible authored content</p></body></html>'
   (website/'index.html').write_text(html)
  def test_restored_home_is_rechecked_from_actual_bytes(self):
   with tempfile.TemporaryDirectory() as folder:
@@ -278,17 +275,13 @@ class FrozenHomeProjectionTests(unittest.TestCase):
    self.assertEqual(proof['canonicalGraphSHA256'],release.sha(root/'website/graph.jsonld'))
    self.assertEqual(json.loads((root/'frozen-home-projection.json').read_text()),proof)
  def test_inert_format_or_embedded_graph_drift_blocks_all_publication_operations(self):
-  plan={'candidateSchema':'mutable-distributions-4','archiveWrites':False,'archivePublicStatus':200,'hfRevision':'a'*40}
-  for mutation,message in [('legacy','MUST publish'),('mismatched','Full homepage JSON-LD differs')]:
+  plan={'candidateSchema':'mutable-distributions-4','archiveWrites':False,'archivePublicStatus':200,'hfRevision':'a'*40,'sourceCommit':'b'*40}
+  for mutation,message in [('legacy','exactly one active full RDF'),('mismatched','every original canonical entity')]:
    with self.subTest(mutation=mutation),tempfile.TemporaryDirectory() as folder:
     root=Path(folder);self.fixture(root,legacy=mutation=='legacy',mismatched=mutation=='mismatched')
     with contextlib.ExitStack() as stack:
-     # The historical projection's local Node projector is not a provider write;
-     # use the exactly computed fixture in this isolated no-publication test.
-     if mutation=='legacy':
-      stack.enter_context(patch('browser_projection.expected_home_search_projection',return_value=self.search))
      stack.enter_context(patch.object(release,'load',side_effect=[plan,{'status':'PASS'}]))
-     stack.enter_context(patch.object(release,'guard_frozen'));stack.enter_context(patch.object(release,'guard_hf_git'))
+     stack.enter_context(patch.object(release,'guard_frozen'));stack.enter_context(patch.object(release,'validate_reviewed_website'));stack.enter_context(patch.object(release,'guard_hf_git'))
      operations=[stack.enter_context(patch.object(owner,name)) for owner,name in [
       (release,'snapshot'),(release,'verify_published_archive'),(release,'kaggle_client'),
       (release.gates,'run'),(release.gates,'publish_notebook'),(release.subprocess,'run')]]
@@ -478,7 +471,7 @@ class FinalConsistencyTests(unittest.TestCase):
   return plan,responses,client,read
  def run_publish(self,root,plan,client,read):
   state={'siteSource':plan['sourceCommit'],'hfRevision':plan['hfRevision'],'kaggleOwner':{'version':29,'status':'ready'}}
-  with patch.object(release,'guard_frozen'),patch.object(release,'guard_hf_git'),patch.object(release,'guard_frozen_home_projection',return_value={'status':'PASS'}),patch.object(release,'guard_frozen_archive_scope',return_value={'status':'PASS'}),patch.object(release,'verify_published_archive'),patch.object(release,'snapshot',return_value=state),patch.object(release,'kaggle_client',return_value=client),patch.object(release,'read',side_effect=read),patch.object(release.gates,'retry',return_value={}),patch.object(release.gates,'publish_notebook'),patch.object(release,'fresh_viewer_reads',side_effect=lambda w,original:original):
+  with patch.object(release,'guard_frozen'),patch.object(release,'validate_reviewed_website'),patch.object(release,'guard_hf_git'),patch.object(release,'guard_frozen_home_projection',return_value={'status':'PASS'}),patch.object(release,'guard_frozen_archive_scope',return_value={'status':'PASS'}),patch.object(release,'verify_published_archive'),patch.object(release,'snapshot',return_value=state),patch.object(release,'kaggle_client',return_value=client),patch.object(release,'read',side_effect=read),patch.object(release.gates,'retry',return_value={}),patch.object(release.gates,'publish_notebook'),patch.object(release,'fresh_viewer_reads',side_effect=lambda w,original:original):
    release.publish(root)
  def test_final_cohort_recheck_allows_pass_only_when_current_identities_agree(self):
   with tempfile.TemporaryDirectory() as folder:

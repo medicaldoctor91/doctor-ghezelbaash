@@ -11,11 +11,14 @@ const answers=graph.filter(n=>is(n,'Answer'));
 test('every canonical answer is directly reachable from the physician and every explicit medical subject links back',()=>{
   assert.equal(graph.length,1916);
   assert.equal(answers.length,125);
+  for(const question of graph.filter(n=>is(n,'Question')))
+    assert.equal(question.name['@language'],question.inLanguage);
   assert.equal(ids(p.authoredWork).length,193);
   assert.equal(ids(p.knowsAbout).length,249);
-  assert.equal(ids(p.subjectOf).length,192);
+  assert.equal(ids(p.subjectOf).length,173);
   let pairs=0;
   for(const answer of answers){
+    assert.equal(answer.text['@language'],answer.inLanguage);
     assert.ok(ids(answer.author).includes(pid));
     assert.ok(ids(p.authoredWork).includes(answer['@id']));
     for(const id of new Set(ids(answer.about))){

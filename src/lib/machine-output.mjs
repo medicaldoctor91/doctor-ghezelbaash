@@ -269,8 +269,12 @@ export function buildLinkset(source) {
     author: [{ href: person['@id'] }],
     about: [{ href: person['@id'] }],
     describedby: source.machineResources.filter((resource) => resource.discoverable && resource.rel === 'describedby').map((resource) => ({ href: source.canonicalOrigin + resource.path, type: resource.mediaType })),
-    alternate: source.machineResources.filter((resource) => resource.discoverable && resource.rel === 'alternate').map((resource) => ({ href: source.canonicalOrigin + resource.path, type: resource.mediaType })),
-    related: [{href: DOI_POLICY.concept.url, title: 'Zenodo collection — latest version'}, {href: DOI_POLICY.currentArchive.url, title: 'Exact archived snapshot ' + DOI_POLICY.currentArchive.packagingVersion}],
+    related: [
+      ...source.machineResources.filter((resource) => resource.discoverable && resource.rel === 'related')
+        .map((resource) => ({href: source.canonicalOrigin + resource.path, type: resource.mediaType})),
+      {href: DOI_POLICY.concept.url, title: 'Zenodo collection — latest version'},
+      {href: DOI_POLICY.currentArchive.url, title: 'Exact archived snapshot ' + DOI_POLICY.currentArchive.packagingVersion},
+    ],
     me: values(person.sameAs).map((href) => ({ href })),
   }] };
 }
@@ -308,7 +312,7 @@ export function buildCsvMetadata(source) {
     [DCT + 'license']: {'@id': dataset.license},
     [PROV + 'wasDerivedFrom']: {'@id': source.canonicalOrigin + '/graph.jsonld'},
     [DCT + 'references']: projectionReferences(source),
-    notes: `Release edition: ${source.edition}. One row per unique canonical RDF statement. Read object_kind, datatype and language together to reconstruct RDF terms; join entity IRIs to the canonical graph and linked retrieval/provenance resources.`,
+    notes: [{[DCT + 'description']: `Release edition: ${source.edition}. One row per unique canonical RDF statement. Read object_kind, datatype and language together to reconstruct RDF terms. Join entity IRIs to the canonical graph and linked retrieval/provenance resources.`}],
     tableSchema: {primaryKey: 'row_id', columns: factColumns()},
   };
 }
@@ -343,15 +347,19 @@ function catalogDatasetLines(source, types) {
 
 function catalogDistributionLines(source, fileStats = new Map()) {
   const dataset = datasetNode(source);
-  return source.machineResources.filter(resource => resource.distributionIri).flatMap(resource => {
+  const supplemental = new Set(['/clinical-passages.jsonl','/physician-expertise.md','/entity-facts.csv-metadata.json']);
+  return source.machineResources.filter(resource => resource.distributionIri || supplemental.has(resource.path)).flatMap(resource => {
+    const distributionIri = resource.distributionIri ?? source.canonicalOrigin + '/distribution' + resource.path;
     const stat = fileStats.get(resource.path);
     const mediaType = resource.mediaType.split(';', 1)[0].trim().toLowerCase();
     const integrity = stat
       ? ` ; dcat:byteSize ${literalTerm(String(stat.bytes), {datatype: 'http://www.w3.org/2001/XMLSchema#decimal'})} ; spdx:checksum [ a spdx:Checksum ; spdx:algorithm spdx:checksumAlgorithm_sha256 ; spdx:checksumValue ${literalTerm(stat.sha256, {datatype: 'http://www.w3.org/2001/XMLSchema#hexBinary'})} ]`
       : '';
+    const linkage = resource.distributionIri ? ''
+      : ` ; dcat:accessURL <${source.canonicalOrigin}${resource.path}> ; dcat:isDistributionOf <${dataset['@id']}> ; dcterms:title ${literalTerm(resource.title ?? resource.path)}`;
     return [
-      `<${dataset['@id']}> dcat:distribution <${resource.distributionIri}> .`,
-      `<${resource.distributionIri}> a dcat:Distribution, prov:Entity ; dcat:downloadURL <${source.canonicalOrigin}${resource.path}> ; dcat:mediaType ${iriTerm('https://www.iana.org/assignments/media-types/' + mediaType)} ; dcat:version ${literalTerm(dataset.version)} ; prov:wasDerivedFrom <${dataset['@id']}>${integrity} .`,
+      `<${dataset['@id']}> dcat:distribution <${distributionIri}> .`,
+      `<${distributionIri}> a dcat:Distribution, prov:Entity ; dcat:downloadURL <${source.canonicalOrigin}${resource.path}> ; dcat:mediaType ${iriTerm('https://www.iana.org/assignments/media-types/' + mediaType)} ; dcat:version ${literalTerm(dataset.version)} ; prov:wasDerivedFrom <${dataset['@id']}>${integrity}${linkage} .`,
     ];
   });
 }
@@ -402,7 +410,7 @@ export function buildCroissant(source) {
     creator: contributor(dataset.creator),
     publisher: contributor(dataset.publisher),
     license: {'@id': refId(dataset.license), '@type': 'sc:CreativeWork'},
-    citeAs: DOI_POLICY.concept.url,
+    citeAs: `Mohammad Saeed Ghezelbash. ${literal(dataset.name)}. Archived snapshot: ${DOI_POLICY.currentArchive.url}. Collection: ${DOI_POLICY.concept.url}.`,
     ...(dataset.datePublished ? {datePublished: literal(dataset.datePublished)} : {}),
     ...(dataset.dateModified ? {dateModified: literal(dataset.dateModified)} : {}),
     ...(dataset.version ? {version: dataset.version} : {}),
