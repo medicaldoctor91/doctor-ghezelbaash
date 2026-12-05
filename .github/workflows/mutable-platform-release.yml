@@ -1,17 +1,13 @@
-name: Validate and align mutable website HF Kaggle notebook
+name: Verify and complete frozen notebook 25
 on:
   workflow_dispatch:
     inputs:
       operation:
         type: choice
-        options: [inspect, preflight, publish, publish-primary-viewer, complete-notebook, complete-notebook-exact-version]
+        options: [complete-notebook-exact-version]
         required: true
       reviewed_commit: {type: string, required: true}
-      candidate_run: {type: string, required: false}
-      baseline_hf: {type: string, required: false}
-      baseline_site: {type: string, required: false}
-      baseline_kaggle: {type: string, required: false}
-      baseline_notebook: {type: string, required: false}
+      candidate_run: {type: string, required: true}
 permissions:
   contents: read
   actions: read
@@ -19,95 +15,63 @@ concurrency:
   group: doctor-ghezelbaash-publication
   cancel-in-progress: false
 jobs:
-  release:
+  notebook:
+    if: github.ref == 'refs/heads/ops/recover-frozen-notebook-25-20261205' && inputs.operation == 'complete-notebook-exact-version'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 45
     env:
-      ARCHIVE_SOURCE_COMMIT: eafb138d596a91504ed0af66e2557f52848e36b6  # Zenodo 24354791
-      HF_TOKEN: ${{ secrets.HF_TOKEN || secrets.HUGGINGFACE_TOKEN || secrets.HUGGING_FACE_TOKEN }}
-      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN || secrets.KAGGLE_TOKEN }}
-      ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN || secrets.ZENODO_ACCESS_TOKEN || secrets.ZENODO_API_TOKEN || secrets.ZENODO_API_KEY || secrets.ZENODO_PAT }}
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: 884d1d90bd1fb6ecca14992c6c60d677
-      BASELINE_HF: ${{ inputs.baseline_hf }}
-      BASELINE_SITE: ${{ inputs.baseline_site }}
-      BASELINE_KAGGLE: ${{ inputs.baseline_kaggle }}
-      BASELINE_NOTEBOOK: ${{ inputs.baseline_notebook }}
-      GIT_LFS_SKIP_SMUDGE: '1'
+      ARCHIVE_SOURCE_COMMIT: eafb138d596a91504ed0af66e2557f52848e36b6
+      FROZEN_RUN: '47552807399'
+      PUBLISH_RUN: '47553550374'
+      EXPECTED_SOURCE: abda9fcb52a4d255568fb10a0dbb9854e9a1c2c1
     steps:
       - uses: actions/checkout@v4
-        with: {fetch-depth: 0, persist-credentials: false}
-      - run: test "$GITHUB_SHA" = '${{ inputs.reviewed_commit }}'
-      - uses: actions/setup-node@v4
-        with: {node-version-file: .nvmrc, cache: npm}
+        with: {persist-credentials: false}
+      - name: Confirm prior publication stopped before notebook submission
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEWED_CODE: ${{ inputs.reviewed_commit }}
+          CANDIDATE_INPUT: ${{ inputs.candidate_run }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_SHA" = "$REVIEWED_CODE"
+          test "$CANDIDATE_INPUT" = "$FROZEN_RUN"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          api="repos/$GITHUB_REPOSITORY/actions"
+          for id in "$FROZEN_RUN" "$PUBLISH_RUN"; do
+            gh api "$api/runs/$id" > "/tmp/run-$id.json"
+            jq -e --arg sha "$EXPECTED_SOURCE" '.status=="completed" and .head_branch=="main" and .head_sha==$sha and .event=="workflow_dispatch" and .path==".github/workflows/mutable-platform-release.yml"' "/tmp/run-$id.json"
+          done
+          jq -e '.conclusion=="success"' "/tmp/run-$FROZEN_RUN.json"
+          jq -e '.conclusion=="failure"' "/tmp/run-$PUBLISH_RUN.json"
+          # A fresh dispatch after a prior recovery could see an old public notebook pointer.
+          gh api --paginate "$api/workflows/mutable-platform-release.yml/runs?branch=$GITHUB_REF_NAME&event=workflow_dispatch&per_page=100" --jq '.workflow_runs[].id' > /tmp/notebook-runs
+          test "$(wc -l < /tmp/notebook-runs)" -eq 1
+          test "$(cat /tmp/notebook-runs)" = "$GITHUB_RUN_ID"
+          gh api "$api/runs/$FROZEN_RUN/artifacts" > /tmp/frozen-artifacts.json
+          jq -e '.artifacts | any(.id==15946407314 and .name=="frozen-mutable-candidate" and (.expired|not) and .digest=="sha256:0581559772fdc5054cde2348a3bfa83adc13e7d08de92c78d74e5913182d7632")' /tmp/frozen-artifacts.json
+          gh api "$api/artifacts/15946407314/zip" > /tmp/frozen.zip
+          echo '0581559772fdc5054cde2348a3bfa83adc13e7d08de92c78d74e5913182d7632  /tmp/frozen.zip' | sha256sum --check
+          unzip -p /tmp/frozen.zip candidate.tar.gz | tar -xz -C /tmp
+          evidence="$(gh api "$api/runs/$PUBLISH_RUN/artifacts" --jq '[.artifacts[] | select(.name=="mutable-release-evidence" and (.expired|not))] | if length==1 then .[0] else error("Expected one publication evidence artifact") end')"
+          receipt_id="$(jq -er '.id' <<< "$evidence")"
+          receipt_sha="$(jq -er '.digest | sub("^sha256:";"")' <<< "$evidence")"
+          gh api "$api/artifacts/$receipt_id/zip" > /tmp/publication-evidence.zip
+          echo "$receipt_sha  /tmp/publication-evidence.zip" | sha256sum --check
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - name: Install validation and platform dependencies
-        run: python -m pip install requests 'pyarrow==22.0.0' 'kaggle==2.2.4' 'huggingface_hub>=0.34,<1' 'rdflib>=7,<8' 'pyshacl>=0.30,<1' 'mlcroissant==1.1.1' 'PyLD==3.3.0' PyYAML
-      - name: Validate publication tooling without rebuilding payload
-        if: inputs.operation != 'preflight'
-        run: |
-          python tests/mutable-platform-release.test.py
-          python tests/hf-viewer-eventual-indexing.test.py
-          python tests/site-delivery-convergence.test.py
-          python tests/immutable-archive.test.py
-          python tests/kaggle-baseline.test.py
-          python tests/coordinated-doi-release.test.py
-          python tests/platform-publication.test.py
-      - name: Build and validate candidate before any platform write
-        if: inputs.operation == 'preflight'
-        run: |
-          npm ci
-          npm run build:entity-reviewed
-          node --test --test-concurrency=1 tests/*.test.mjs
-          python tests/active-home-canonical-projection.test.py
-          python tests/coordinated-doi-release.test.py
-          python tests/platform-bundle-sync.test.py
-          python tests/platform-publication.test.py
-          python tests/mutable-platform-release.test.py
-          python tests/hf-viewer-eventual-indexing.test.py
-          python tests/site-delivery-convergence.test.py
-          python tests/immutable-archive.test.py
-          python tests/kaggle-baseline.test.py
-          python tests/reviewed-website-release.test.py dist
-          python tests/validate_machine_resources.py dist
-          python tests/validate_canonical_invariants.py dist
-          python tests/validate_platform_bundle.py dist --no-query --rdf
-      - uses: actions/download-artifact@v4
-        if: inputs.operation == 'publish' || inputs.operation == 'publish-primary-viewer' || inputs.operation == 'complete-notebook' || inputs.operation == 'complete-notebook-exact-version'
-        with:
-          name: frozen-mutable-candidate
-          run-id: ${{ inputs.candidate_run }}
-          github-token: ${{ github.token }}
-          path: /tmp/mutable-artifact
-      - name: Restore exact validated bytes without rebuild
-        if: inputs.operation == 'publish' || inputs.operation == 'publish-primary-viewer' || inputs.operation == 'complete-notebook' || inputs.operation == 'complete-notebook-exact-version'
-        run: |
-          tar -xzf /tmp/mutable-artifact/candidate.tar.gz -C /tmp
-          python - <<'PY'
-          import json,subprocess,os
-          p=json.load(open('/tmp/mutable-release/release-plan.json'))
-          assert p['archiveWrites'] is False
-          subprocess.run(['git','merge-base','--is-ancestor',p['sourceCommit'],os.environ['GITHUB_SHA']],check=True)
-          subprocess.run(['git','diff','--quiet',p['sourceCommit'],os.environ['GITHUB_SHA'],'--','src','public','build','package.json','package-lock.json','astro.config.mjs'],check=True)
-          PY
-      - name: Inspect, freeze or publish only the requested mutable distributions
-        run: python .github/scripts/mutable_platform_release.py '${{ inputs.operation }}'
-      - name: Preserve exact preflight inputs and HF commit object
-        if: inputs.operation == 'preflight' && success()
-        run: tar -czf /tmp/candidate.tar.gz -C /tmp mutable-release
-      - uses: actions/upload-artifact@v4
-        if: inputs.operation == 'preflight' && success()
-        with:
-          name: frozen-mutable-candidate
-          path: /tmp/candidate.tar.gz
-          compression-level: 0
+      - run: python -m pip install requests 'kaggle==2.2.4' PyYAML
+      - name: Verify published inputs and complete the frozen notebook
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN || secrets.KAGGLE_TOKEN }}
+        run: python .github/scripts/notebook_25_recovery.py /tmp/mutable-release --publish-after-failed-job /tmp/publication-evidence.zip
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mutable-release-evidence
-          path: |
-            /tmp/mutable-release/*.json
-            /tmp/mutable-release/*.log
-            /tmp/mutable-release/viewer-response-evidence/
+          name: frozen-notebook-25-evidence
           if-no-files-found: warn
+          path: |
+            /tmp/mutable-release/notebook-25-guard-results.json
+            /tmp/mutable-release/notebook-*live.json
+            /tmp/mutable-release/notebook-*pending.json
+            /tmp/mutable-release/notebook-submission-attempt.json
