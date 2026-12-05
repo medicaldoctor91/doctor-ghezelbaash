@@ -4,8 +4,8 @@
 
 ## Website audit promotion checkpoint
 
-- Application commit: `849342494b39f2ff5fc16e74eee38ae164a1f921`
-- Exact Git tree: `06eff13c138aa1ce60251384295f7770d37f6535`
+- Application commit: `bd4bb6795831b303411e3aca5c3190fd398b25a2`
+- Exact Git tree: `155538e5c52faea0a1cbff13e8b7bad888a8b722`
 - Application files excluding the four freeze-management files: 315
 - Scope: the website-audit fixes, the 14 approved evidence-note revisions, the checkout-based enrichment workflow, and the reviewed release and multilingual retrieval updates in PR #509.
 - Production publication requires its own authorized promotion and verification.
