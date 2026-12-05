@@ -1,8 +1,16 @@
-# Website source freeze — verified production clinic projection
+# Website source freeze
 
 **Authoritative website source:** GitHub `main` in `medicaldoctor91/doctor-ghezelbaash`.
 
-## Successor checkpoint
+## Website audit promotion checkpoint
+
+- Application commit: `627a0da9f58f2d20df73e9f1ea80b3e1994cdbf1`
+- Exact Git tree: `d14ad3fdc1d873852261ffe8c31770c7269b5096`
+- Application files excluding the four freeze-management files: 311
+- Scope: the website-audit fixes, the 14 approved evidence-note revisions, and the checkout-based enrichment workflow in PR #509.
+- Production publication requires its own authorized promotion and verification.
+
+## Historical clinic projection checkpoint
 
 - Application commit: `2dc65c3ee8d0dfc58c77841f8a95f8d8fa952757`
 - Exact Git tree: `0eca9fe8ebade728c61a2354870d7acf6c9bf839`

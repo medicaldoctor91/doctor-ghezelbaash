@@ -16,12 +16,12 @@ import subprocess
 import sys
 
 
-# Reviewed successor checkpoint: the validated application tree, not a claim of deployment.
+# Exact application checkpoint for the website-audit promotion.
 # Historical production checkpoint 824c02f4bd495cdbc3091b7b3911a5470fd9104b remains in Git history.
-FROZEN_COMMIT = '2dc65c3ee8d0dfc58c77841f8a95f8d8fa952757'
-FROZEN_TREE = '0eca9fe8ebade728c61a2354870d7acf6c9bf839'
-FROZEN_FILE_COUNT = 288
-FROZEN_TAG = 'source-frozen-clinic-projection-2dc65c3e'
+FROZEN_COMMIT = '627a0da9f58f2d20df73e9f1ea80b3e1994cdbf1'
+FROZEN_TREE = 'd14ad3fdc1d873852261ffe8c31770c7269b5096'
+FROZEN_FILE_COUNT = 311
+FROZEN_TAG = 'source-frozen-website-audit-627a0da'
 ROOT = Path(__file__).resolve().parents[2]
 MANAGEMENT_ADDITIONS = frozenset({
     '.github/scripts/source_freeze.py',
