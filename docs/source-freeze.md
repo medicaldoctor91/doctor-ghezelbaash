@@ -4,10 +4,10 @@
 
 ## Website audit promotion checkpoint
 
-- Application commit: `bd4bb6795831b303411e3aca5c3190fd398b25a2`
-- Exact Git tree: `155538e5c52faea0a1cbff13e8b7bad888a8b722`
-- Application files excluding the four freeze-management files: 315
-- Scope: the website-audit fixes, the 14 approved evidence-note revisions, the checkout-based enrichment workflow, and the reviewed release and multilingual retrieval updates in PR #509.
+- Application commit: `0ba1371c7ca575d81ce93001ed62d4eeffee94cd`
+- Exact Git tree: `43bbd84d15f893ba83a4a66ae9c6a408249b32a5`
+- Application files excluding the four freeze-management files: 319
+- Scope: the website-audit fixes, the 14 approved evidence-note revisions, the checkout-based enrichment workflow, and the reviewed release and multilingual retrieval updates, published passage identities, evidence provenance and conditional HTTP delivery in PR #509.
 - Production publication requires its own authorized promotion and verification.
 
 ## Historical clinic projection checkpoint
