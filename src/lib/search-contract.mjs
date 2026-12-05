@@ -409,7 +409,11 @@ export function assertBoundedSearchDocument(document,{maxNodes=256,maxExpandedOb
       if(byId.has(value['@id']))out.push({target:value['@id'],answerAuthor:answerAuthor&&value['@id']===personId});
       else if(value['@id'].startsWith(origin+'/'))throw new Error('Unresolved local Search entity: '+value['@id']);
     }
-    for(const [key,item]of Object.entries(value))if(key!=='@id'&&key!=='@type')refs(item,out,false);
+    for(const [key,item]of Object.entries(value)){
+      if(key==='@id'||key==='@type')continue;
+      if(key==='item'&&value['@type']==='ListItem'&&item?.['@id']&&Object.keys(item).length===1)continue;
+      refs(item,out,false);
+    }
   }
   for(const node of nodes){
     const out=[],answer=values(node['@type']).includes('Answer');
