@@ -1,3 +1,4 @@
+import {mediaPixelQuantity} from './jsonld.mjs';
 import {appendHomeDatasetDiscovery} from './home-graph-discovery.mjs';
 import {clinicalArticleForPage} from './clinical-attribution.mjs';
 import {physicianIdentityIds,resolvePhysicianPractice} from './physician-identity.mjs';
@@ -227,6 +228,7 @@ export function projectBoundedSearchDocument(document,{graph,primaryPageId,langu
     if(!value||typeof value!=='object')return value;
     if('@value' in value)return value['@value'];
     if(value['@id']) {
+      if(key==='item')return {'@id':value['@id']};
       // Keep external citations as links, including external pages described
       // elsewhere in the canonical graph as evidence sources.
       if(key==='citation'&&!value['@id'].startsWith(origin+'/'))return {'@id':value['@id']};
@@ -318,6 +320,7 @@ export function projectBoundedSearchDocument(document,{graph,primaryPageId,langu
           :normalized(Array.isArray(node[key])?contextual:contextual[0]??[],key);
       }
       else if((key==='image'||key==='logo')&&(node['@id']===physicianId||node===clinic))item=imageUrls(node[key]);
+      else if(!home&&(key==='width'||key==='height'))item=mediaPixelQuantity(value,source)??normalized(value,key);
       else if((key==='width'||key==='height')&&node[key]?.['@id'])item=node[key].value??source.get(node[key]['@id'])?.value??OMIT;
       else item=normalized(value,key);
       // Google's LocalBusiness projection expects numeric coordinates. Preserve

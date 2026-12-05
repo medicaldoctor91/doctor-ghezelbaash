@@ -12,7 +12,7 @@ import { createHash } from "node:crypto";
 import { deriveRoutingRows, renderRobotsTxt } from "../lib/delivery-output.mjs";
 import {projectHomeGraph} from "../lib/home-projection.mjs";
 import {renderCompactMachineDiscoveryLinks} from "../lib/home-graph-discovery.mjs";
-import {serializeCanonicalGraph, serializeGoogleCompatibleCanonicalGraph, serializeInlineJsonLd} from "../lib/jsonld.mjs";
+import {serializeCanonicalGraph, serializeGoogleCompatibleCanonicalGraph, serializeInlineJsonLd, mediaPixelQuantity} from "../lib/jsonld.mjs";
 import {renderEntityHomeEvidence} from "../lib/entity-home-evidence.mjs";
 import {physicianAuthoritySupplement} from "../lib/physician-authority-supplement.mjs";
 import {projectFocusedEvidence} from "../lib/focused-evidence.mjs";
@@ -3575,6 +3575,10 @@ export function compileCanonicalSource() {
       const byId = new Map((Array.isArray(all) ? all : []).map((node) => [node["@id"], node]));
       const customTerms = customTermsFor(graph);
       const clean = (value, key) => {
+        if (["width", "height"].includes(key)) {
+          const dimensions = mediaPixelQuantity(value, byId);
+          if (dimensions) return dimensions;
+        }
         const localized = localizedText(value, language);
         if (localized !== value) return clean(localized, key);
         if (Array.isArray(value)) return value.map((entry) => clean(entry, key)).filter((entry) => entry !== undefined);

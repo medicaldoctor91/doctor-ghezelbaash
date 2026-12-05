@@ -239,34 +239,31 @@ class FrozenGitTests(unittest.TestCase):
 class FrozenHomeProjectionTests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
-  from browser_projection import expected_home_search_projection
-  origin='https://www.ghezelbaash.ir';person=origin+'/#saeed-ghezelbash';address=origin+'/clinic-postal-address';clinic=origin+'/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah'
-  cls.graph={'@context':'https://schema.org','@graph':[
-   {'@id':origin+'/webpage','@type':['ProfilePage','MedicalWebPage'],'url':origin+'/', 'name':'Physician profile','mainEntity':{'@id':person}},
-   {'@id':person,'@type':['Person','IndividualPhysician'],'name':'Example physician','telephone':'+980000000001','email':'mailto:test@example.invalid','address':{'@id':address},'owns':[{'@id':clinic}],'practicesAt':{'@id':clinic}},
-   {'@id':clinic,'@type':['PhysiciansOffice','LocalBusiness'],'name':'Example clinic','telephone':'+980000000001','address':{'@id':address},'owner':{'@id':person}},
-   {'@id':address,'@type':'PostalAddress','streetAddress':'Example street','addressLocality':'Example city','addressCountry':'IR','postalCode':'0000000000'},
-   {'@id':origin+'/graph.jsonld/dataset','@type':'Dataset','name':'Example physician-authored dataset',
-    'description':'A complete public knowledge graph of the physician and supporting clinic.',
-    'creator':{'@id':person},'license':'https://creativecommons.org/licenses/by/4.0/'},
-   {'@id':origin+'/graph.jsonld/download','@type':'DataDownload','contentUrl':origin+'/graph.jsonld','encodingFormat':'application/ld+json'}]}
-  cls.search=expected_home_search_projection(cls.graph)
+  import subprocess
+  script = """
+import {SOURCE} from './src/canonical/source.mjs';
+import {serializeGoogleCompatibleCanonicalGraph} from './src/lib/jsonld.mjs';
+const graph=SOURCE.graph;
+console.log(JSON.stringify({graph,active:JSON.parse(serializeGoogleCompatibleCanonicalGraph(graph,{compactHomepageReferences:true}))}));
+"""
+  payload=json.loads(subprocess.check_output(['node','--input-type=module','-e',script],cwd=release.ROOT))
+  cls.graph,cls.active=payload['graph'],payload['active']
  def fixture(self,root,*,legacy=False,mismatched=False):
   website=root/'website';website.mkdir()
   release.dump(website/'graph.jsonld',self.graph)
   def dump(value):return json.dumps(value,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
   if legacy:
    # An otherwise valid old-format projection must be rejected for current 1.3.6.
-   ld='<script id="schema-core-mainentity" type="application/ld+json">'+dump(self.search)+'</script>'
+   ld='<script id="schema-core-mainentity" type="application/ld+json">'+dump({'@context':'https://schema.org','@type':'ProfilePage'})+'</script>'
    inert='<script id="canonical-entity-graph" type="application/json">'+dump(self.graph)+'</script>'
    html='<!doctype html><html><head>'+ld+'</head><body><p>Visible authored content</p>'+inert+'</body></html>'
   else:
    import copy
-   active=copy.deepcopy(self.graph)
+   active=copy.deepcopy(self.active)
    if mismatched:
     active['@graph'].append({'@id':'https://www.ghezelbaash.ir/unauthorized-extra-node','@type':'Thing'})
    ld='<script id="canonical-entity-graph" type="application/ld+json">'+dump(active)+'</script>'
-   html='<!doctype html><html><head><meta charset="utf-8"><title>Physician profile</title><meta name="description" content="Profile"><link rel="canonical" href="https://www.ghezelbaash.ir/">'+ld+'</head><body><p>Visible authored content</p></body></html>'
+   html='<!doctype html><html><head><meta charset="utf-8"><title>Physician profile</title><meta name="description" content="Profile"><link rel="canonical" href="https://www.ghezelbaash.ir/">'+ld+'\n</head><body><p>Visible authored content</p></body></html>'
   (website/'index.html').write_text(html)
  def test_restored_home_is_rechecked_from_actual_bytes(self):
   with tempfile.TemporaryDirectory() as folder:
@@ -279,14 +276,10 @@ class FrozenHomeProjectionTests(unittest.TestCase):
    self.assertEqual(json.loads((root/'frozen-home-projection.json').read_text()),proof)
  def test_inert_format_or_embedded_graph_drift_blocks_all_publication_operations(self):
   plan={'candidateSchema':'mutable-distributions-4','archiveWrites':False,'archivePublicStatus':200,'hfRevision':'a'*40,'sourceCommit':'b'*40}
-  for mutation,message in [('legacy','MUST publish'),('mismatched','Full homepage JSON-LD differs')]:
+  for mutation,message in [('legacy','exactly one active full RDF'),('mismatched','every original canonical entity')]:
    with self.subTest(mutation=mutation),tempfile.TemporaryDirectory() as folder:
     root=Path(folder);self.fixture(root,legacy=mutation=='legacy',mismatched=mutation=='mismatched')
     with contextlib.ExitStack() as stack:
-     # The historical projection's local Node projector is not a provider write;
-     # use the exactly computed fixture in this isolated no-publication test.
-     if mutation=='legacy':
-      stack.enter_context(patch('browser_projection.expected_home_search_projection',return_value=self.search))
      stack.enter_context(patch.object(release,'load',side_effect=[plan,{'status':'PASS'}]))
      stack.enter_context(patch.object(release,'guard_frozen'));stack.enter_context(patch.object(release,'validate_reviewed_website'));stack.enter_context(patch.object(release,'guard_hf_git'))
      operations=[stack.enter_context(patch.object(owner,name)) for owner,name in [

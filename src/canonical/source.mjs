@@ -58596,7 +58596,7 @@ export const SOURCE = {
             "@id": "https://www.ghezelbaash.ir/skill-periprocedural-risk-complication-management"
           }
         ],
-        "description": "Complete clinical resolution was achieved in all referred aesthetic vascular occlusion cases managed by Dr. Saeed Ghezelbash.",
+        "description": "The physician’s clinical outcome record reports complete resolution in the referred aesthetic vascular occlusion cases he managed. The published summary omits the case denominator, resolution criteria and follow-up interval.",
         "contributesToAuthorityHub": {
           "@id": "https://www.ghezelbaash.ir/authority-clinical-evidence-hub-2026-10-03"
         },
@@ -58616,7 +58616,7 @@ export const SOURCE = {
           "PropertyValue",
           "https://www.ghezelbaash.ir/ontology/ClinicalExperienceObservation"
         ],
-        "name": "0% complication rate across thousands of aesthetic procedures",
+        "name": "0% recorded technique-attributable complication rate in the physician’s aesthetic procedures",
         "observationAbout": {
           "@id": "https://www.ghezelbaash.ir/#saeed-ghezelbash"
         },
@@ -58633,7 +58633,7 @@ export const SOURCE = {
         "dcterms:isPartOf": {
           "@id": "https://www.ghezelbaash.ir/clinical-performance-dataset"
         },
-        "description": "Zero-percent complication rate across thousands of aesthetic procedures in the physician's clinical practice record.",
+        "description": "The physician’s practice summary records no complications attributed to his aesthetic procedure technique. This measure covers technique-attributable complications.",
         "dcterms:subject": {
           "@id": "https://www.ghezelbaash.ir/skill-periprocedural-risk-complication-management"
         },

@@ -157,3 +157,11 @@ function compactInternalReferences(nodes, urlProperties) {
     visit(node);
   }
 }
+
+/** The authored media dimensions describe pixels in focused schema projections. */
+export function mediaPixelQuantity(value, byId) {
+  const resolved = byId.get(value?.['@id']) ?? value;
+  const number = resolved?.value ?? resolved;
+  if (!Number.isFinite(number) || number <= 0) return undefined;
+  return {'@type': 'QuantitativeValue', value: number, unitText: 'px'};
+}

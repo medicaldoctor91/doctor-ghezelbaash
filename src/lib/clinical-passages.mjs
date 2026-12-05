@@ -132,6 +132,8 @@ export function bindClinicalPassagesToDocuments(source, passages, documents) {
 export function anchorClinicalPassages(passages, documents) {
   const sources = new Map();
   for (const [url, html] of documents) {
+    // The full guide and its reader artifact share a content signature.
+    if (new URL(url).pathname === '/') continue;
     const blocks = new Map(), ids = new Set(), edits = new Map();
     function visit(node) {
       const id = attr(node, 'id');
