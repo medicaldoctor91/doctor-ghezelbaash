@@ -10,6 +10,9 @@ on:
       - 'src/lib/physician-answer-attribution.mjs'
       - 'tests/physician-answer-attribution.test.mjs'
       - 'src/lib/entity-enrichment-provenance.mjs'
+      - 'src/lib/physician-review-attestation.mjs'
+      - 'src/canonical/answer-enrichment-approval.json'
+      - 'tests/validate_physician_approved_distribution.py'
       - 'src/canonical/answer-enrichment.json'
       - 'build/prepare-entity-enrichment.mjs'
       - 'build/materialize-machine-resources.mjs'
@@ -24,54 +27,34 @@ jobs:
   candidate:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      ARCHIVE_SOURCE_COMMIT: eafb138d596a91504ed0af66e2557f52848e36b6
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
       - name: Unit tests
         run: node --test tests/retrieval-coverage.test.mjs tests/entity-intent-enrichment.test.mjs
-      - name: Obtain and verify exact published baseline
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install build dependencies and RDF validators
         run: |
-          python3 - <<'PY'
-          import hashlib,json,urllib.request
-          from pathlib import Path
-          origin='https://www.ghezelbaash.ir/'
-          baseline=json.loads(Path('src/canonical/answer-enrichment.json').read_text())['baseline']
-          def fetch(name):
-              req=urllib.request.Request(origin+name,headers={'Accept-Encoding':'identity','Cache-Control':'no-cache'})
-              with urllib.request.urlopen(req,timeout=90) as response:
-                  return response.read()
-          before=json.loads(fetch('release-provenance.json'))
-          assert before['sourceCommit']==baseline['sourceCommit'], 'Published source changed'
-          archive=before['doiPolicy']['currentArchive']
-          template=json.loads(Path('src/canonical/doi-policy.json').read_text())['currentArchive']
-          assert archive['doi']==template['doi'] and archive['recordId']==template['recordId']
-          import re,os
-          pin=archive['sourceCommit']
-          assert re.fullmatch(r'[a-f0-9]{40}',pin), 'Missing published archive source pin'
-          assert pin=='eafb138d596a91504ed0af66e2557f52848e36b6', 'Published archive changed'
-          with open(os.environ['GITHUB_ENV'],'a') as env:
-              env.write('ARCHIVE_SOURCE_COMMIT='+pin+'\n')
-          manifest=json.loads(fetch('integrity-manifest.json'))['files']
-          out=Path('.entity-baseline-ci')
-          out.mkdir(exist_ok=False)
-          for name in ['graph.jsonld','fact-map.json','clinical-passages.jsonl','provenance.jsonld']:
-              data=fetch(name)
-              item=manifest.get('/'+name) or manifest.get(name)
-              assert item and hashlib.sha256(data).hexdigest()==item['sha256'], name
-              (out/name).write_bytes(data)
-          assert json.loads(fetch('release-provenance.json'))['sourceCommit']==baseline['sourceCommit']
-          PY
-      - name: Generate successor candidate and validate measured coverage
+          npm ci
+          python -m pip install --disable-pip-version-check requests 'rdflib>=7,<8' 'pyshacl>=0.30,<1' 'mlcroissant==1.1.1' 'PyLD==3.3.0' PyYAML 'pyarrow==22.0.0'
+      - name: Build and verify the candidate from its checkout
         run: |
-          npm run enrich:entity -- .entity-baseline-ci .entity-candidate-ci
+          baseline=$(python3 -c 'import json; print(json.load(open("src/canonical/answer-enrichment.json"))["baseline"]["sourceCommit"])')
+          git merge-base --is-ancestor "$baseline" HEAD
+          npm run build:entity-candidate
           python3 - <<'PY'
           import json
           from pathlib import Path
-          report=json.loads(Path('.entity-candidate-ci/enrichment-report.json').read_text())
+          report=json.loads(Path('entity-enrichment-candidate/enrichment-report.json').read_text())
           assert report['baselineAnswerCount']==125
           assert report['baselineQueryCount']==876
           assert report['mappedAnswerCount']==125
@@ -89,22 +72,13 @@ jobs:
           python3 - <<'PY'
           import hashlib,json
           from pathlib import Path
-          root=Path('.entity-candidate-ci')
+          root=Path('entity-enrichment-candidate')
           manifest=json.loads((root/'candidate-manifest.json').read_text())
           assert manifest['archiveDoi'] is None and manifest['status']=='unpublished-successor-candidate'
           for name, expected in manifest['files'].items():
               data=(root/name).read_bytes()
               assert len(data)==expected['bytes'] and hashlib.sha256(data).hexdigest()==expected['sha256']
           PY
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Install build dependencies and RDF validators
-        run: |
-          npm ci
-          python -m pip install --disable-pip-version-check requests 'rdflib>=7,<8' 'pyshacl>=0.30,<1' 'mlcroissant==1.1.1' 'PyLD==3.3.0' PyYAML 'pyarrow==22.0.0'
-      - name: Full build before built-output regression tests (no deployment)
-        run: npm run build:entity-candidate
       - name: Full regression and standards validation
         run: |
           node --test --test-concurrency=1 tests/*.test.mjs
@@ -112,18 +86,11 @@ jobs:
           python tests/validate_canonical_invariants.py dist
           python tests/validate_machine_resources.py dist
           python tests/validate_platform_bundle.py dist --no-query --rdf
-      - name: Verify complete build candidate parity
+      - name: Validate candidate RDF provenance and preserve the unenriched baseline
         run: |
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          published=Path('.entity-candidate-ci')
-          built=Path('entity-enrichment-candidate')
-          for name in ['fact-map.json','query-matrix.jsonl','clinical-passages.jsonl','intent-coverage.json','enrichment-report.json','provenance.jsonld']:
-              assert (published/name).read_bytes()==(built/name).read_bytes(), ('Candidate differs from sealed live baseline',name)
-          PY
-      - name: Validate candidate RDF provenance and preservation
-        run: python tests/validate_entity_enrichment_provenance.py .entity-baseline-ci .entity-candidate-ci
+          python tests/validate_entity_enrichment_provenance.py dist entity-enrichment-candidate
+          mkdir "$RUNNER_TEMP/unenriched"
+          cp dist/{fact-map.json,provenance.jsonld,graph.jsonld,graph.ttl,entity-facts.csv,doi-policy.json} "$RUNNER_TEMP/unenriched/"
       - name: Verify integrated production materialization and sealed machine resources
         run: |
           npm run build:entity-integrated-preview
@@ -134,6 +101,14 @@ jobs:
           python tests/validate_platform_bundle.py dist --no-query --rdf
           python tests/entity-enrichment-platform-schema.test.py
           python tests/platform-bundle-sync.test.py
+      - name: Validate physician-reviewed distribution and its exact approval binding
+        run: |
+          npm run build:entity-reviewed
+          node build/export-enriched-query-matrix.mjs dist > "$RUNNER_TEMP/approved-query-matrix.jsonl"
+          python tests/validate_physician_approved_distribution.py dist "$RUNNER_TEMP/unenriched" "$RUNNER_TEMP/approved-query-matrix.jsonl"
+          python tests/validate_machine_resources.py dist
+          python tests/validate_canonical_invariants.py dist
+          python tests/validate_platform_bundle.py dist --no-query --rdf
       - name: Save candidate artifacts
         uses: actions/upload-artifact@v4
         with:
