@@ -5263,7 +5263,6 @@ export function compileCanonicalSource() {
   const remainingHead = (existingCharset ? baseHead.replace(existingCharset,'') : baseHead).replace(existingPortraitPreload,'').replace(earlyViewport,'');
   const rawHome = shell(firstHead + earlyViewport + `<link rel="stylesheet" href="${assets[0].path}">` + existingPortraitPreload +
     '<title>' + escape(title) + '</title>' + meta('description',description) + '<link rel="canonical" href="' + homeUrl + '">' +
-    meta('facebook-domain-verification', 'ya0t8nh9fwjgyo35wv0fw6y6l4hf6p') +
     socialMeta(title,description,homeUrl,'fa-IR','ProfilePage') + canonicalDataScript + remainingHead + meta('author',author) +
     discoveryHead,bodyHtml);
   const stampedHome = readerScope.stampGuideSource(rawHome);
@@ -5328,7 +5327,10 @@ export function compileCanonicalSource() {
   const article = htmlContract.inspectHtml(home).guideArticles[0], location = article.sourceCodeLocation;
   const homePrefix = home.slice(0,location.startOffset), homeSuffix = home.slice(location.endOffset).replace(canonicalDataScript,'');
   const render = path => {
-    if (path === '/') return home;
+    if (path === '/') {
+      const domainVerification = meta('facebook-domain-verification', 'ya0t8nh9fwjgyo35wv0fw6y6l4hf6p');
+      return home.replace('<title>', domainVerification + '<title>');
+    }
     const record = recordByPath.get(path);
     if (!record) throw new Error('Unpublished canonical route: ' + path);
     // Existing authored heading is the sole H1: no duplicated description or new UI copy.
