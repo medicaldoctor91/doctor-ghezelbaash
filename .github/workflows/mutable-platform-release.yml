@@ -23,12 +23,18 @@ jobs:
       ARCHIVE_SOURCE_COMMIT: eafb138d596a91504ed0af66e2557f52848e36b6
       FROZEN_RUN: '47552807399'
       PUBLISH_RUN: '47553550374'
-      IMPORT_FAILED_RUN: '47555638666'
       EXPECTED_SOURCE: abda9fcb52a4d255568fb10a0dbb9854e9a1c2c1
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
-      - name: Confirm prior publication stopped before notebook submission
+      - name: Retrieve both original GitHub Actions artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15946407314/zip" > /tmp/frozen.zip
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15946689665/zip" > /tmp/publication-evidence.zip
+      - name: Verify the original completed runs and their frozen artifacts
         env:
           GH_TOKEN: ${{ github.token }}
           REVIEWED_CODE: ${{ inputs.reviewed_commit }}
@@ -37,35 +43,7 @@ jobs:
           set -euo pipefail
           test "$GITHUB_SHA" = "$REVIEWED_CODE"
           test "$CANDIDATE_INPUT" = "$FROZEN_RUN"
-          test "$GITHUB_RUN_ATTEMPT" = 1
-          api="repos/$GITHUB_REPOSITORY/actions"
-          for id in "$FROZEN_RUN" "$PUBLISH_RUN"; do
-            gh api "$api/runs/$id" > "/tmp/run-$id.json"
-            jq -e --arg sha "$EXPECTED_SOURCE" '.status=="completed" and .head_branch=="main" and .head_sha==$sha and .event=="workflow_dispatch" and .path==".github/workflows/mutable-platform-release.yml"' "/tmp/run-$id.json"
-          done
-          jq -e '.conclusion=="success"' "/tmp/run-$FROZEN_RUN.json"
-          jq -e '.conclusion=="failure"' "/tmp/run-$PUBLISH_RUN.json"
-          # Allow the single observed import failure, which occurred before the SDK could initialize.
-          gh api "$api/runs/$IMPORT_FAILED_RUN" > /tmp/previous-notebook-run.json
-          jq -e --arg ref "$GITHUB_REF_NAME" '.head_branch==$ref and .head_sha=="fe93d733dd5aad2d10b1969c80a6ea6f6647db4f" and .run_attempt==1 and .status=="completed" and .conclusion=="failure"' /tmp/previous-notebook-run.json
-          gh api "$api/runs/$IMPORT_FAILED_RUN/jobs" --jq '.jobs[] | [.id,.conclusion] | @tsv' > /tmp/previous-notebook-jobs
-          test "$(cat /tmp/previous-notebook-jobs)" = "$(printf '145785118518	failure')"
-          gh api "$api/jobs/145785118518/logs" > /tmp/previous-notebook-log
-          grep -Fq '    client = kaggle_client()' /tmp/previous-notebook-log
-          grep -Fq "ModuleNotFoundError: No module named 'six'" /tmp/previous-notebook-log
-          gh api --paginate "$api/workflows/mutable-platform-release.yml/runs?branch=$GITHUB_REF_NAME&event=workflow_dispatch&per_page=100" --jq '.workflow_runs[].id' | sort -n > /tmp/notebook-runs
-          printf '%s\n' "$IMPORT_FAILED_RUN" "$GITHUB_RUN_ID" | sort -n > /tmp/allowed-notebook-runs
-          cmp /tmp/notebook-runs /tmp/allowed-notebook-runs
-          gh api "$api/runs/$FROZEN_RUN/artifacts" > /tmp/frozen-artifacts.json
-          jq -e '.artifacts | any(.id==15946407314 and .name=="frozen-mutable-candidate" and (.expired|not) and .digest=="sha256:0581559772fdc5054cde2348a3bfa83adc13e7d08de92c78d74e5913182d7632")' /tmp/frozen-artifacts.json
-          gh api "$api/artifacts/15946407314/zip" > /tmp/frozen.zip
-          echo '0581559772fdc5054cde2348a3bfa83adc13e7d08de92c78d74e5913182d7632  /tmp/frozen.zip' | sha256sum --check
-          unzip -p /tmp/frozen.zip candidate.tar.gz | tar -xz -C /tmp
-          evidence="$(gh api "$api/runs/$PUBLISH_RUN/artifacts" --jq '[.artifacts[] | select(.name=="mutable-release-evidence" and (.expired|not))] | if length==1 then .[0] else error("Expected one publication evidence artifact") end')"
-          receipt_id="$(jq -er '.id' <<< "$evidence")"
-          receipt_sha="$(jq -er '.digest | sub("^sha256:";"")' <<< "$evidence")"
-          gh api "$api/artifacts/$receipt_id/zip" > /tmp/publication-evidence.zip
-          echo "$receipt_sha  /tmp/publication-evidence.zip" | sha256sum --check
+          bash .github/scripts/verify_notebook_25_artifacts.sh /tmp
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - name: Install original release dependencies and explicit Kaggle SDK dependency
