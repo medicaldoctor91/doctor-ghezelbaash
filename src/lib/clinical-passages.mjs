@@ -1,8 +1,14 @@
 import {parse, parseFragment, serializeOuter} from 'parse5';
 import {createHash} from 'node:crypto';
 import publishedIds from '../canonical/published-passage-ids.json' with {type: 'json'};
+import textRevisions from '../canonical/passage-text-revisions.json' with {type: 'json'};
 
 const hash = value => createHash('sha256').update(value).digest('hex');
+const revisionKey = row => JSON.stringify([row.sourceUrl, row.language, row.textHashSha256]);
+const originalTextHashes = new Map(textRevisions.map(row => [revisionKey(row), row.originalTextHashSha256]));
+// Only an explicitly mapped revision inherits the old passage identity on its original page.
+// The public textHashSha256 and sourceHashSha256 always describe the current text.
+const identityTextHash = row => row.identityTextHashSha256 ?? originalTextHashes.get(revisionKey(row)) ?? row.textHashSha256;
 const normalize = value => String(value).normalize('NFC').replace(/\s+/gu, ' ').trim();
 const attr = (node, name) => node.attrs?.find(item => item.name === name)?.value;
 const values = value => Array.isArray(value) ? value : value == null ? [] : [value];
@@ -186,7 +192,8 @@ export function anchorClinicalPassages(passages, documents) {
     const offset = block.sourceCodeLocation.startTag.startOffset + 1 + block.tagName.length;
     let htmlId = attr(block, 'id') ?? source.edits.get(offset);
     if (!htmlId) {
-      const anchorHash = matches.length > 1 ? hash(record.htmlId + '\n' + record.text) : record.textHashSha256;
+      const anchorHash = matches.length > 1 ? hash(record.htmlId + '\n' + record.text) :
+        (originalTextHashes.get(revisionKey(record)) ?? record.textHashSha256);
       htmlId = 'passage-' + anchorHash.slice(0, 24);
       if (source.ids.has(htmlId)) throw new Error('Passage anchor collision: ' + record.sourceUrl + '#' + htmlId);
       source.ids.add(htmlId);
@@ -216,7 +223,7 @@ export function anchorClinicalPassages(passages, documents) {
 export function assignStablePassageIds(passages) {
   const groups = new Map();
   const keys = passages.map(row => {
-    const key = hash(JSON.stringify([row.sourceUrl, row.language, row.identityTextHashSha256 ?? row.textHashSha256]));
+    const key = hash(JSON.stringify([row.sourceUrl, row.language, identityTextHash(row)]));
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(row);
     return key;

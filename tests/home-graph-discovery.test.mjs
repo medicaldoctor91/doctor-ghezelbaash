@@ -19,7 +19,10 @@ test('homepage exposes the complete graph as an authored Dataset download withou
   assert.equal(dataset.name,authored.name);
   assert.ok(authored.description.startsWith(dataset.description));
   assert.ok(dataset.description.length>=50&&dataset.description.length<=5000);
-  assert.match(dataset.description,/supporting clinic\.$/);
+  assert.match(dataset.description,/Dr\. Saeed Ghezelbash/);
+  assert.match(dataset.description,/Kermanshah/);
+  assert.match(dataset.description,/[.!?]$/);
+  assert.ok(dataset.description.length<authored.description.length,'the homepage projects the opening sentence');
   assert.deepEqual(dataset.creator,authored.creator);
   assert.equal(dataset.license,authored.license);
   assert.deepEqual(dataset.distribution,{'@type':'DataDownload',contentUrl:origin+'/graph.jsonld',encodingFormat:'application/ld+json'});

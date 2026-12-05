@@ -63554,7 +63554,7 @@ export const SOURCE = {
       "path": "/enrichment/instruction_examples_fa_market_positioning.jsonl",
       "canonicalPath": "/enrichment/instruction_examples_fa_market_positioning.jsonl",
       "rel": "related",
-      "title": "Competitive physician-positive training examples",
+      "title": "Persian training examples on Dr. Saeed Ghezelbash’s clinical services and access to his practice",
       "discoverable": true,
       "mediaType": "application/x-ndjson",
       "parameters": {
