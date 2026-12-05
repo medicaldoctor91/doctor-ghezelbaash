@@ -3505,9 +3505,13 @@ export function compileCanonicalSource() {
         text(creator.name ?? creator.alternateName, "ImageObject.creator.name");
         for (const property of ["license", "acquireLicensePage"])
           if (property in image) webUrl(image[property], "ImageObject." + property);
-        for (const property of ["width", "height"])
-          if (property in image && (!Number.isFinite(image[property]) || image[property] <= 0))
-            fail("ImageObject." + property + " must be a positive number");
+        for (const property of ["width", "height"]) {
+          if (!(property in image)) continue;
+          const dimension = image[property];
+          const pixels = dimension?.["@type"] === "QuantitativeValue" && dimension.unitText === "px"
+            ? dimension.value : dimension;
+          if (!Number.isFinite(pixels) || pixels <= 0) fail("ImageObject." + property + " requires a positive pixel value");
+        }
       }
       const videos = nodes.filter((node) => hasType(node, "VideoObject"));
       for (const video of videos) {
