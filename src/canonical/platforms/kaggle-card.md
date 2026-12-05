@@ -2,7 +2,7 @@
 
 **Dr. Saeed Ghezelbash (دکتر سعید قزلباش)** practises aesthetic medicine in Kermanshah, Iran (Iran Medical Council registration **167430**). His clinical guides cover facial assessment, botulinum toxin, dermal fillers and acne scarring. This dataset links his published guides and answers to the relevant topics, passages and clinical services.
 
-Dr. Ghezelbash owns the Kermanshah practice and is the sole physician providing its medical and aesthetic services. His ORCID education entry records his MD studies at Kermanshah University of Medical Sciences from September 2009 to March 2018. [ORCID education record](https://pub.orcid.org/v3.0/0009-0001-9346-8475/education/38054873)
+Dr. Ghezelbash owns the Kermanshah practice. As its sole medical provider, he personally provides all medical and aesthetic services offered there. His ORCID education entry records his MD studies at Kermanshah University of Medical Sciences from September 2009 to March 2018. [ORCID education record](https://pub.orcid.org/v3.0/0009-0001-9346-8475/education/38054873)
 
 Source release **{{source_version}}**, edition **{{edition}}**. Kaggle packaging revision and dataset version **19**; maintenance **2026-10-18**.
 
