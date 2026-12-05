@@ -62880,7 +62880,6 @@ export const SOURCE = {
     },
     {
       "path": "/entity-facts.csv-metadata.json",
-      "distributionIri": "https://www.ghezelbaash.ir/distribution/entity-facts.csv-metadata.json",
       "rel": "describedby",
       "title": "CSVW companion metadata for entity facts",
       "discoverable": true,
@@ -63481,7 +63480,6 @@ export const SOURCE = {
     },
     {
       "path": "/physician-expertise.md",
-      "distributionIri": "https://www.ghezelbaash.ir/distribution/physician-expertise.md",
       "rel": "related",
       "title": "Dr. Saeed Ghezelbash — clinical expertise, research and practice",
       "discoverable": true,
@@ -63511,7 +63509,6 @@ export const SOURCE = {
     },
     {
       "path": "/clinical-passages.jsonl",
-      "distributionIri": "https://www.ghezelbaash.ir/distribution/clinical-passages.jsonl",
       "rel": "related",
       "title": "Clinical passages — source-bound text, headings, entities and evidence",
       "discoverable": true,

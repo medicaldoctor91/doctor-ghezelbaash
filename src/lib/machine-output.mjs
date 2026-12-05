@@ -347,15 +347,17 @@ function catalogDatasetLines(source, types) {
 
 function catalogDistributionLines(source, fileStats = new Map()) {
   const dataset = datasetNode(source);
-  return source.machineResources.filter(resource => resource.distributionIri).flatMap(resource => {
+  const supplemental = new Set(['/clinical-passages.jsonl','/physician-expertise.md','/entity-facts.csv-metadata.json']);
+  return source.machineResources.filter(resource => resource.distributionIri || supplemental.has(resource.path)).flatMap(resource => {
+    const distributionIri = resource.distributionIri ?? source.canonicalOrigin + '/distribution' + resource.path;
     const stat = fileStats.get(resource.path);
     const mediaType = resource.mediaType.split(';', 1)[0].trim().toLowerCase();
     const integrity = stat
       ? ` ; dcat:byteSize ${literalTerm(String(stat.bytes), {datatype: 'http://www.w3.org/2001/XMLSchema#decimal'})} ; spdx:checksum [ a spdx:Checksum ; spdx:algorithm spdx:checksumAlgorithm_sha256 ; spdx:checksumValue ${literalTerm(stat.sha256, {datatype: 'http://www.w3.org/2001/XMLSchema#hexBinary'})} ]`
       : '';
     return [
-      `<${dataset['@id']}> dcat:distribution <${resource.distributionIri}> .`,
-      `<${resource.distributionIri}> a dcat:Distribution, prov:Entity ; dcat:downloadURL <${source.canonicalOrigin}${resource.path}> ; dcat:mediaType ${iriTerm('https://www.iana.org/assignments/media-types/' + mediaType)} ; dcat:version ${literalTerm(dataset.version)} ; prov:wasDerivedFrom <${dataset['@id']}>${integrity} .`,
+      `<${dataset['@id']}> dcat:distribution <${distributionIri}> .`,
+      `<${distributionIri}> a dcat:Distribution, prov:Entity ; dcat:downloadURL <${source.canonicalOrigin}${resource.path}> ; dcat:mediaType ${iriTerm('https://www.iana.org/assignments/media-types/' + mediaType)} ; dcat:version ${literalTerm(dataset.version)} ; prov:wasDerivedFrom <${dataset['@id']}>${integrity} .`,
     ];
   });
 }
