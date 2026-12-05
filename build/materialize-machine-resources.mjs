@@ -13,6 +13,7 @@ import {
   buildVCard, buildLinkset, buildCsvMetadata, buildVoidTurtle, buildDcatTurtle, buildCroissantWithStats, buildDataPackage,
 } from '../src/lib/machine-output.mjs';
 import { buildEvidenceSnapshot } from '../src/lib/evidence-output.mjs';
+import evidenceSourceObservations from '../src/canonical/evidence-source-observations.json' with {type: 'json'};
 import { buildClinicalPassages, bindClinicalPassagesToDocuments, anchorClinicalPassages, assignStablePassageIds } from '../src/lib/clinical-passages.mjs';
 import { buildShaclTurtle } from '../src/lib/shacl-output.mjs';
 import {prepareEnrichment} from '../src/lib/entity-intent-enrichment.mjs';
@@ -62,7 +63,7 @@ export async function materializeMachineResources({ source, authoredBody, distDi
   outputs.set('/index.md', htmlToMarkdown(authoredBody));
   outputs.set('/llms-full.txt', `Canonical entity: ${source.canonicalOrigin}/#saeed-ghezelbash\nCanonical page: ${source.canonicalOrigin}/\nEdition: ${source.edition}\nZenodo collection (latest version): ${DOI_POLICY.concept.url}\nExact archived snapshot ${DOI_POLICY.currentArchive.packagingVersion}: ${DOI_POLICY.currentArchive.url}\n\n${htmlToPlainText(authoredBody)}\n`);
   outputs.set('/provenance.jsonld', json(buildProvenanceGraph(source, retrievalRecords)));
-  outputs.set('/evidence-snapshot.json', json(buildEvidenceSnapshot(source)));
+  outputs.set('/evidence-snapshot.json', json(buildEvidenceSnapshot(source, evidenceSourceObservations)));
   let clinicalPassages = buildClinicalPassages(source, authoredBody);
   const documents = new Map();
   for (const route of source.routes.resources) {

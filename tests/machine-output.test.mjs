@@ -179,7 +179,10 @@ test('evidence snapshot binds observation dates, owners and issuers to their sou
   graph[0].subjectOf = [linked, unrelated];
   graph.push(
     {'@id': linked, sourceObservation: observation, owner: {'@id': physicianId}, issuedBy: {'@id': issuer}},
-    {'@id': unrelated, sourceObservation: observation, publisher: {'@id': physicianId}, verifiedAt: '2026-10-04'},
+    {'@id': unrelated, sourceObservation: observation, author: [{'@id': physicianId}, {name: 'Unidentified coauthor'}],
+      creator: {'@id': clinicId}, publisher: {'@id': issuer}, copyrightHolder: {'@id': physicianId}, verifiedAt: '2026-10-04',
+      evidenceAssessment: {'@id': origin + '/assessment'}},
+    {'@id': origin + '/assessment', about: {'@id': unrelated}, creator: {'@id': issuer}, publisher: {'@id': clinicId}},
     {'@id': observation, observationDate: {'@value': '2026-10-03'}, observedOnSource: {'@id': linked}},
   );
   const [documented, other] = buildEvidenceSnapshot(source).evidence;
@@ -187,8 +190,52 @@ test('evidence snapshot binds observation dates, owners and issuers to their sou
   assert.deepEqual(documented.sourceObservation.observations, [{id: observation, observedAt: documented.observedAt}]);
   assert.equal(documented.sourceOwnership, 'subject-owned');
   assert.equal(documented.issuer, issuer);
+  assert.deepEqual(documented.sourceAuthorIds, []);
+  assert.deepEqual(other.sourceAuthorIds, [physicianId]);
+  assert.deepEqual(other.sourceCreatorIds, [clinicId]);
+  assert.deepEqual(other.sourcePublisherIds, [issuer]);
+  assert.deepEqual(other.assessments[0].creatorIds, [issuer]);
+  assert.deepEqual(other.assessments[0].publisherIds, [clinicId]);
+  assert.deepEqual(other.ownerIds, []);
+  assert.deepEqual(other.copyrightHolderIds, [physicianId]);
   assert.equal(other.observedAt, null);
   assert.equal(other.sourceOwnership, 'unknown');
   assert.equal(other.independence, 'unknown');
   assert.equal(other.verificationStatus, 'unassessed');
+});
+
+
+test('ORCID record observation preserves the scope and date of an account-holder assertion', async () => {
+  const {default: receipts} = await import('../src/canonical/evidence-source-observations.json', {with: {type: 'json'}});
+  const {SOURCE} = await import('../src/canonical/source.mjs');
+  const [receipt] = receipts;
+  const evidence = buildEvidenceSnapshot(SOURCE, receipts).evidence.find(record => record.id === receipt.evidenceIds[0]);
+  assert.deepEqual(evidence.sourceObservation.observations, [receipt]);
+  assert.equal(evidence.observedAt, '2026-12-05T18:02:27Z');
+  assert.equal(receipt.recordModifiedAt, '2026-08-30T23:14:17.543Z');
+  assert.equal(receipt.assertionSource.orcid, 'https://orcid.org/0009-0001-9346-8475');
+  assert.equal(receipt.observedFields.roleTitle, 'Doctor of Medicine (MD)');
+  assert.equal(evidence.sourceHashSha256, '2990460786651d333336221ccdc81e4b2085147b94bbf23eda0cbd0376acba20');
+  assert.equal(evidence.issuer, null);
+  assert.equal(evidence.verifiedAt, null);
+  assert.equal(evidence.contentAssessment.status, 'unassessed');
+  assert.equal(evidence.independence, 'unknown');
+  assert.equal(evidence.verificationStatus, 'unassessed');
+  assert.throws(() => buildEvidenceSnapshot(SOURCE, [{...receipt, url: 'https://example.test/'}]), /source URL differs/);
+});
+
+
+test('the IRIMC profile and credential share one issuing-register observation', async () => {
+  const {default: receipts} = await import('../src/canonical/evidence-source-observations.json', {with: {type: 'json'}});
+  const {SOURCE} = await import('../src/canonical/source.mjs');
+  const rows = buildEvidenceSnapshot(SOURCE, receipts).evidence;
+  const ids = ['evidence-irimc', 'irimc-credential-167430'].map(name => SOURCE.canonicalOrigin + '/' + name);
+  const observations = ids.map(id => rows.find(row => row.id === id).sourceObservation.observations.find(record => record.assertionSource));
+  assert.deepEqual(observations[0], observations[1]);
+  const [receipt] = observations;
+  assert.deepEqual(receipt.evidenceIds, ids);
+  assert.equal(receipt.assertionSource.role, 'issuing-register');
+  assert.equal(receipt.observedFields.registrationNumber, '167430');
+  assert.equal(receipt.observedFields.licensedCity, 'کرمانشاه');
+  assert.equal(receipt.sourceHashSha256, '37403746d230bd488651a73e310419627548b90445cc28036fbabe858227b5e8');
 });
