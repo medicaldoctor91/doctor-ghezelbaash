@@ -1,0 +1,22 @@
+name: Repair PR 509 production byte-range cache
+on:
+  push:
+    branches: [codex/operations-ghezelbaash-range-20261205]
+permissions:
+  contents: read
+concurrency:
+  group: doctor-ghezelbaash-publication
+  cancel-in-progress: false
+jobs:
+  range-cache:
+    if: github.repository == 'medicaldoctor91/doctor-ghezelbaash'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Apply exact website range cache rule and verify its delivery
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python3 .github/scripts/repair_site_range_cache.py
