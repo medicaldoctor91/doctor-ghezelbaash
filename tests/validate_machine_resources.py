@@ -229,6 +229,13 @@ def validate(root):
 
     graph = rdflib.Graph().parse(root / 'graph.jsonld', format='json-ld')
     assert isomorphic(graph, rdflib.Graph().parse(root / 'graph.ttl', format='turtle'))
+    snapshot = json.loads((root / 'evidence-snapshot.json').read_text())
+    for evidence in snapshot['evidence']:
+        subject = rdflib.URIRef(evidence['id'])
+        for field, role in [('sourceAuthorIds', 'author'), ('sourceCreatorIds', 'creator'), ('sourcePublisherIds', 'publisher')]:
+            objects = graph.objects(subject, rdflib.URIRef('https://schema.org/' + role))
+            expected_ids = sorted(str(value) for value in objects if isinstance(value, rdflib.URIRef))
+            assert evidence[field] == expected_ids, (evidence['id'], field)
     html_result = validate_html(root, origin, graph)
     delivery_result = validate_delivery(root, origin, graph)
     shapes = rdflib.Graph().parse(root / 'shapes.ttl', format='turtle')

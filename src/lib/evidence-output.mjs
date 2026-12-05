@@ -46,10 +46,20 @@ function projectAssessment(node, byId) {
   return assessment;
 }
 
-export function buildEvidenceSnapshot(source) {
+export function buildEvidenceSnapshot(source, sourceReceipts = []) {
   const subject = source.canonicalOrigin + '/#saeed-ghezelbash';
   const nodes = source.graph['@graph'];
   const byId = new Map(nodes.map(node => [node['@id'], node]));
+  const receiptsByEvidence = new Map();
+  for (const receipt of sourceReceipts) {
+    for (const evidenceId of receipt.evidenceIds) {
+      if (!receipt.url || receipt.url !== byId.get(evidenceId)?.url) {
+        throw new Error('Observed source URL differs from evidence record ' + evidenceId);
+      }
+      if (!receiptsByEvidence.has(evidenceId)) receiptsByEvidence.set(evidenceId, []);
+      receiptsByEvidence.get(evidenceId).push(receipt);
+    }
+  }
   const person = byId.get(subject);
   const evidenceIds = new Set([...ids(person?.subjectOf), ...ids(person?.evidencedBy)]);
   const assessmentLinks = ['evidenceAssessment', 'verificationAssessment', 'assessment'];
@@ -86,10 +96,12 @@ export function buildEvidenceSnapshot(source) {
       const node = byId.get(id);
       const assessments = (assessmentsByEvidence.get(id) ?? []).sort((a, b) => a.id.localeCompare(b.id));
       const records = [node, ...assessments];
+      const receipts = receiptsByEvidence.get(id) ?? [];
       const observations = ids(node.sourceObservation)
         .map(id => byId.get(id))
         .filter(observation => observation?.observationDate && ids(observation.observedOnSource).includes(id))
-        .map(observation => ({id: observation['@id'], observedAt: projectValue(observation.observationDate)}));
+        .map(observation => ({id: observation['@id'], observedAt: projectValue(observation.observationDate)}))
+        .concat(receipts);
       const observedAt = summary([...records, ...observations], ['observedAt'], null);
       const ownerIds = ids(node.owner);
       const supports = ids(node.supports);
@@ -103,6 +115,9 @@ export function buildEvidenceSnapshot(source) {
         issuer: summary(records, ['issuer', 'issuedBy'], null),
         sourceIdentity: summary(records, ['sourceIdentity'], null),
         sourceOwnership: summary(records, ['sourceOwnership', 'sourceOwnershipClass'], ownerIds.length === 1 && ownerIds[0] === subject ? 'subject-owned' : 'unknown'),
+        sourceAuthorIds: ids(node.author),
+        sourceCreatorIds: ids(node.creator),
+        sourcePublisherIds: ids(node.publisher),
         ownerIds,
         copyrightHolderIds: ids(node.copyrightHolder),
         authorityTier: summary(records, ['authorityTier', 'tier'], 'unknown'),
@@ -132,7 +147,7 @@ export function buildEvidenceSnapshot(source) {
         supports,
         assessmentSupports: summary(assessments, ['supports'], []),
         supportedClaimIds: [...supportedClaimIds].sort(),
-        sourceHashSha256: summary(records, ['sourceHashSha256'], null),
+        sourceHashSha256: summary([...records, ...receipts], ['sourceHashSha256'], null),
         contentHashSha256: summary(records, ['contentHashSha256'], null),
       };
     }),
