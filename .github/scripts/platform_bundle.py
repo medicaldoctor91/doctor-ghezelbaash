@@ -116,7 +116,7 @@ def reconstruct(row,json_fields):
 
 ENTITY_ENRICHMENT_FIELDS={
     'clinical_answers': ('canonicalEvidenceIds','candidateEvidenceIds','scopedEvidenceIds','authorityAttribution','annotationReviewStatus','subjectIds','candidateGraphNodeIds','intentDimensions','medicalSafetyClasses','clinicalConceptIds','serviceIds','serviceRelationships','physicianId','evidenceBindings','evidenceBindingStatus','relatedPassageIds','annotationReviewedBy','annotationReviewedAt','annotationApprovalStatus','annotationReviewConfigSha256','annotationReviewBasis'),
-    'clinical_passages': ('contextConceptIds','clinicalConceptIds','intentDimensions','medicalSafetyClasses','relatedAnswerIds','matchedEvidenceBindings','annotationReviewStatus','semanticAnnotationBasis','annotationReviewedBy','annotationReviewedAt','annotationApprovalStatus','annotationReviewConfigSha256','annotationReviewBasis'),
+    'clinical_passages': ('mediaCue','contextConceptIds','clinicalConceptIds','intentDimensions','medicalSafetyClasses','relatedAnswerIds','matchedEvidenceBindings','annotationReviewStatus','semanticAnnotationBasis','annotationReviewedBy','annotationReviewedAt','annotationApprovalStatus','annotationReviewConfigSha256','annotationReviewBasis'),
     'query_matrix': ('authority_attribution','intent_dimensions','clinical_concept_ids','answer_evidence_ids','scoped_answer_evidence_ids','evidence_binding_status','annotation_review_status','stable_evidence_scope','question_language','retrieval_scope','release_semantics','query_origin','annotation_reviewed_by','annotation_reviewed_at','annotation_approval_status','annotation_review_config_sha256','annotation_review_basis'),
 }
 def extend_entity_schema(name, original, spec, schema):

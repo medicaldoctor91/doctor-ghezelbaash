@@ -3,6 +3,7 @@ import sys,json,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'.github/scripts'))
 import pyarrow as pa
+import pyarrow.parquet as pq
 import platform_bundle as b
 class TestSchema(unittest.TestCase):
     def test_all_three_tables_preserve_nested_values_and_omission(self):
@@ -18,6 +19,24 @@ class TestSchema(unittest.TestCase):
                 projected.append(row)
             self.assertEqual([b.reconstruct(r,encoded) for r in pa.Table.from_pylist(projected,schema=schema).to_pylist()],values)
             self.assertEqual(set(fields),encoded)
+    def test_timed_passages_round_trip_from_the_built_website(self):
+        path = Path(__file__).resolve().parents[1] / 'dist' / 'clinical-passages.jsonl'
+        rows = [json.loads(line) for line in path.read_text().splitlines()]
+        spec = {'sourceFields': ['passageId'], 'jsonEncodedFields': []}
+        schema = pa.schema([('passageId', pa.string()), ('_source_omitted_fields', pa.string())])
+        source = [{k: row[k] for k in ('passageId', 'mediaCue') if k in row} for row in rows]
+        schema, encoded = b.extend_entity_schema('clinical_passages', source, spec, schema)
+        self.assertIn('mediaCue', encoded)
+        self.assertEqual({row['mediaCue']['kind'] for row in source if 'mediaCue' in row}, {'transcript', 'chapter'})
+        projected = [{'passageId': row['passageId'],
+                      'mediaCue': json.dumps(row['mediaCue']) if 'mediaCue' in row else None,
+                      '_source_omitted_fields': '[]' if 'mediaCue' in row else '["mediaCue"]'}
+                     for row in source]
+        sink = pa.BufferOutputStream()
+        pq.write_table(pa.Table.from_pylist(projected, schema=schema), sink)
+        decoded = pq.read_table(pa.BufferReader(sink.getvalue())).to_pylist()
+        self.assertEqual([b.reconstruct(row, encoded) for row in decoded], source)
+
     def test_unknown_fields_fail(self):
         with self.assertRaises(AssertionError):
             b.extend_entity_schema('clinical_answers',[{'unexpected':1}],{'sourceFields':[],'jsonEncodedFields':[]},pa.schema([]))
