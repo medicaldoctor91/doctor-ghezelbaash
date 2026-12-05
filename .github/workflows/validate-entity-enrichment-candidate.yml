@@ -91,6 +91,14 @@ jobs:
           python tests/validate_entity_enrichment_provenance.py dist entity-enrichment-candidate
           mkdir "$RUNNER_TEMP/unenriched"
           cp dist/{fact-map.json,provenance.jsonld,graph.jsonld,graph.ttl,entity-facts.csv,doi-policy.json} "$RUNNER_TEMP/unenriched/"
+      - name: Validate physician-reviewed distribution and its exact approval binding
+        run: |
+          npm run build:entity-reviewed
+          node build/export-enriched-query-matrix.mjs dist > "$RUNNER_TEMP/approved-query-matrix.jsonl"
+          python tests/validate_physician_approved_distribution.py dist "$RUNNER_TEMP/unenriched" "$RUNNER_TEMP/approved-query-matrix.jsonl"
+          python tests/validate_machine_resources.py dist
+          python tests/validate_canonical_invariants.py dist
+          python tests/validate_platform_bundle.py dist --no-query --rdf
       - name: Verify integrated production materialization and sealed machine resources
         run: |
           npm run build:entity-integrated-preview
@@ -101,14 +109,6 @@ jobs:
           python tests/validate_platform_bundle.py dist --no-query --rdf
           python tests/entity-enrichment-platform-schema.test.py
           python tests/platform-bundle-sync.test.py
-      - name: Validate physician-reviewed distribution and its exact approval binding
-        run: |
-          npm run build:entity-reviewed
-          node build/export-enriched-query-matrix.mjs dist > "$RUNNER_TEMP/approved-query-matrix.jsonl"
-          python tests/validate_physician_approved_distribution.py dist "$RUNNER_TEMP/unenriched" "$RUNNER_TEMP/approved-query-matrix.jsonl"
-          python tests/validate_machine_resources.py dist
-          python tests/validate_canonical_invariants.py dist
-          python tests/validate_platform_bundle.py dist --no-query --rdf
       - name: Save candidate artifacts
         uses: actions/upload-artifact@v4
         with:
