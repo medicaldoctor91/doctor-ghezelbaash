@@ -1,6 +1,7 @@
 """Exercise the release gate on real dist and on semantic omissions."""
 import json
 from pathlib import Path
+import shutil
 import sys
 import tempfile
 
@@ -26,4 +27,20 @@ for field, message in [('evidenceBindings', 'Approved evidence bindings'), ('aut
             assert message in str(error), error
         else:
             raise AssertionError(f'Accepted missing {field}')
-print('PASS: sealed reviewed dist; both semantic omissions rejected')
+# Each exported representation must independently bind the current DOI to its archived commit.
+for filename in ('doi-policy.json', 'release-provenance.json'):
+    with tempfile.TemporaryDirectory() as temporary:
+        candidate = Path(temporary)
+        for required in ('fact-map.json', 'graph.jsonld', 'doi-policy.json', 'release-provenance.json'):
+            shutil.copyfile(root / required, candidate / required)
+        document = json.loads((candidate / filename).read_bytes())
+        policy = document if filename == 'doi-policy.json' else document['doiPolicy']
+        policy['currentArchive']['sourceCommit'] = 'ed767f6e6726e1453196e2ec2b312fcad00677e2'
+        (candidate / filename).write_text(json.dumps(document))
+        try:
+            validate_reviewed_website(candidate, commit)
+        except AssertionError as error:
+            assert error.args[0][:2] == ('Published archive DOI/source mismatch', filename), error
+        else:
+            raise AssertionError(f'Accepted earlier archive source in {filename}')
+print('PASS: sealed reviewed dist; missing evidence, missing attribution and stale archive pins rejected')
