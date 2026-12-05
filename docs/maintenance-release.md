@@ -58,10 +58,47 @@ git show archive/source-before-cleanup-20261024:README.md
 
 Use existing frozen publication artifacts for exact restoration and verify their manifests before use. A new build records a new source identity and is not an exact restoration. Check GitHub artifact availability before planning recovery; a retained source tag does not retain expiring Actions artifacts.
 
-Future builds use the pinned archive source:
+For the current immutable dataset archive (Zenodo record 24354791), build the reviewed website with its recorded source:
 
 ```sh
-ARCHIVE_SOURCE_COMMIT=ed767f6e6726e1453196e2ec2b312fcad00677e2 npm run build
+ARCHIVE_SOURCE_COMMIT=eafb138d596a91504ed0af66e2557f52848e36b6 npm run build:entity-reviewed
 ```
 
 Retained maintenance and release workflows run only through explicit `workflow_dispatch`. Keep their exact-source, checksum, public-revision and execution checks. Coordinate any necessary site/Hugging Face/Kaggle/Zenodo update using a reviewed frozen package and actual public verification. Source cleanup introduces no manual approval gate and changes no secrets, permissions, protections or publication controls.
+
+## Partial-content digests on the production CDN
+
+A Pages Worker computes the Content-Digest from each 206 body. A shared cache
+that slices a stored 200 can return the digest for the entire file on a 206.
+This occurred on the production icon, favicon and a clinic image after PR 509.
+Check both plain URLs and a fresh query before and after a full GET with the
+same query. The read-only post-deployment check uses the sealed website
+directory, compares the response bytes and digest, and reports CF-Cache-Status.
+
+```sh
+python .github/scripts/verify_conditional_delivery.py dist https://www.ghezelbaash.ir
+```
+
+On a zone with this behavior, configure a Cloudflare Cache Rule with **Cache
+eligibility → Bypass cache** for GET requests bearing a Range header to the
+digest-eligible paths. Place it after any overlapping eligibility rule and
+check the match using Cloudflare Trace. The following command prints the
+expressions for the current release. Each expression is scoped to the production
+host and up to 25 exact asset paths. Ordinary full GETs keep their existing
+caching policy. Apply through the zone administrator and rerun the live check.
+
+```sh
+python - <<'PY'
+import json
+from pathlib import Path
+
+eligible = sorted(json.loads(Path('dist/content-digest-eligibility.json').read_bytes())['eligible'])
+for start in range(0, len(eligible), 25):
+    paths = ' '.join(json.dumps(path) for path in eligible[start:start + 25])
+    expression = ('http.host eq "www.ghezelbaash.ir" and http.request.method eq "GET" '
+                  'and any(http.request.headers["range"][*] ne "") '
+                  f'and http.request.uri.path in {{{paths}}}')
+    assert len(expression.encode()) <= 4096
+    print(expression, end='\n\n')
+PY
+```
