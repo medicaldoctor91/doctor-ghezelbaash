@@ -200,6 +200,9 @@ def validate_positioning_urls(root, origin):
     check(strategy['source'], strategy_path, examples_path)
     check(strategy['evidence_registry'], strategy_path, registry_path)
     for example in examples:
+        assert example['artifact_role'] == 'authored_training_example', example['example_id']
+        assert example['retrieval_priority'] == 'not_applicable', example['example_id']
+        assert example['best_query_policy'] == strategy['best_query_policy'], example['example_id']
         check(example['evidence_registry'], examples_path, registry_path)
     return {'positioning_urls': len(examples) + 2}
 

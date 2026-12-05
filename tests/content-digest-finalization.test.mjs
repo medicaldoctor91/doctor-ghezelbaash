@@ -20,6 +20,19 @@ test('deployment verification checks the live Content-Digest response header', (
   assert.match(workflow, /content-digest-eligibility\.json/);
 });
 
+test('the manual website release builds, tests, and deploys the same reviewed dist', () => {
+  const commands = workflow.split('\n').map(line => line.trim());
+  const steps = [
+    'npm run build:entity-reviewed',
+    'node --test --test-concurrency=1 tests/*.test.mjs',
+    'python tests/reviewed-website-release.test.py dist',
+    'python .github/scripts/reviewed_website.py dist "$REVIEWED_COMMIT"',
+  ].map(command => commands.indexOf(command));
+  steps.push(commands.findIndex(command => command.startsWith('npx --yes wrangler@4 pages deploy dist ')));
+  assert.ok(steps.every((step, index) => step >= 0 && (!index || step > steps[index-1])));
+  assert.deepEqual(commands.filter(command => command.startsWith('npm run build')), ['npm run build:entity-reviewed']);
+});
+
 test('final release preserves representation and 404 policies alongside all 61 static/Worker asset digests',()=>{
   const resources=[...SOURCE.machineResources,...SOURCE.delivery.releaseResources].filter(r=>r.path!=='/_headers.content-digest.pending');
   const headers=generateHeaders({origin:SOURCE.canonicalOrigin,routes:SOURCE.routes.resources.map(r=>r.path),

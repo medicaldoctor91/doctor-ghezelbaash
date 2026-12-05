@@ -56,7 +56,7 @@ test('nonmedia and non-GET/HEAD requests delegate unchanged',async()=>{
  const w=createMediaRangeWorker(media,policy);for(const req of [new Request('https://www.ghezelbaash.ir/'),new Request(url,{method:'POST'})]){let seen;const response=new Response('delegated');assert.equal(await w.fetch(req,{ASSETS:{fetch(r){seen=r;return response;}}}),response);assert.equal(seen,req);}
 });
 
-test('sealed portrait range and fact-map revalidation use representation-specific headers', async () => {
+test('sealed portrait ranges and release resources use representation-specific headers', async () => {
  const fs = await import('node:fs/promises');
  const dist = new URL('../dist/',import.meta.url);
  const manifest = JSON.parse(await fs.readFile(new URL('content-digest-eligibility.json',dist),'utf8'));
@@ -73,11 +73,19 @@ test('sealed portrait range and fact-map revalidation use representation-specifi
  const bytes=new Uint8Array(await partial.arrayBuffer());
  assert.equal(bytes.length,128);
  assert.equal(partial.headers.get('Content-Digest'),digest(bytes));
- const full=await worker.fetch(new Request(base+'/fact-map.json'),env);
- assert.equal(full.status,200);
- const etag=full.headers.get('ETag');assert.ok(etag);
- const unchanged=await worker.fetch(new Request(base+'/fact-map.json',{headers:{'If-None-Match':etag}}),env);
- assert.equal(unchanged.status,304);
- assert.equal(unchanged.headers.get('ETag'),etag);
- assert.equal(unchanged.headers.get('Content-Digest'),null);
+ const routes=JSON.parse(await fs.readFile(new URL('_routes.json',dist),'utf8')).include;
+ for(const name of ['/fact-map.json','/integrity-manifest.json','/release-provenance.json','/content-digest-eligibility.json']){
+  assert.ok(routes.includes(name),name);
+  const local=await fs.readFile(new URL(name.slice(1),dist));
+  const full=await worker.fetch(new Request(base+name),env);
+  assert.equal(full.status,200,name);
+  assert.deepEqual(Buffer.from(await full.arrayBuffer()),local,name);
+  const etag=full.headers.get('ETag');
+  assert.equal(etag,'"'+createHash('sha256').update(local).digest('hex')+'"',name);
+  const unchanged=await worker.fetch(new Request(base+name,{headers:{'If-None-Match':etag}}),env);
+  assert.equal(unchanged.status,304,name);
+  assert.equal(unchanged.headers.get('ETag'),etag,name);
+  assert.equal(unchanged.headers.get('Content-Digest'),null,name);
+  assert.equal((await unchanged.arrayBuffer()).byteLength,0,name);
+ }
 });

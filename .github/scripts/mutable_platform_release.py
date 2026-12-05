@@ -240,7 +240,9 @@ def preflight(w,expected):
 
 def verify_media(w):
  import base64
- eligibility=load(w/'website/content-digest-eligibility.json')['eligible'];out={}
+ from verify_conditional_delivery import verify_conditional_delivery
+ out=verify_conditional_delivery(w/'website', SITE)
+ eligibility=load(w/'website/content-digest-eligibility.json')['eligible']
  for path,meta in eligibility.items():
   if not path.endswith(('.mp4','.webm')):continue
   body=(w/'website'/path.lstrip('/')).read_bytes();full_digest='sha-256=:'+base64.b64encode(hashlib.sha256(body).digest()).decode()+':'

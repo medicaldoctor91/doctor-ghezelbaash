@@ -32,6 +32,30 @@ review_node=URIRef(f"{fact['canonicalOrigin']}/provenance.jsonld/entity-intent/r
 assert (review_node,SC.dateCreated,Literal(review['reviewedAt'],datatype=XSD.date)) in g
 if amendment:=review.get('supportNoteAmendment'):
     assert (review_node,SC.dateModified,Literal(amendment['reviewedAt'],datatype=XSD.date)) in g
+    amended=set(amendment['evidenceAnnotationIds'])
+    assert len(amended)==amendment['evidenceBindingCount']==14
+    text_bindings={}
+    for section in (root/'answers.txt').read_text().split('\n\n---\n\n'):
+        fields=dict(line.split(': ',1) for line in section.splitlines())
+        text_bindings[json.loads(fields['Answer ID'])]=json.loads(fields['Assertion-specific evidence bindings'])
+    seen=set()
+    for record in fact['records']:
+        bindings=record['evidenceBindings']
+        assert text_bindings[record['answerId']]==bindings
+        for binding in bindings:
+            key=json.dumps([record['answerId'], binding['sourceId'], binding['supportedText']],ensure_ascii=False,separators=(',',':'))
+            iri=f"{fact['canonicalOrigin']}/provenance.jsonld/entity-intent/evidence-{hashlib.sha256(key.encode()).hexdigest()}"
+            entity=URIRef(iri)
+            assert binding['reviewedAt']==review['reviewedAt']
+            assert (entity,SC.lastReviewed,Literal(review['reviewedAt'],datatype=XSD.date)) in g
+            dates=set(g.objects(entity,ON.supportNoteReviewedAt))
+            if iri in amended:
+                seen.add(iri)
+                assert binding['supportNoteReviewedAt']==amendment['reviewedAt']
+                assert dates=={Literal(amendment['reviewedAt'],datatype=XSD.date)}
+            else:
+                assert 'supportNoteReviewedAt' not in binding and not dates
+    assert seen==amended
 ann=set(g.subjects(RDF.type,OA.Annotation))
 assert len(ann)==156
 for a in ann:

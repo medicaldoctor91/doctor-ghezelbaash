@@ -274,6 +274,7 @@ export function projectBoundedSearchDocument(document,{graph,primaryPageId,langu
     else if(types.includes('ServiceChannel'))keys=searchChannel;
     else if(types.includes('ImageObject'))keys=searchImage;
     else if(types.includes('VideoObject'))keys=searchVideo;
+    else if(types.includes('MediaObject'))keys=[...searchIdentity,'contentUrl','encodingFormat','inLanguage'];
     else if(types.includes('Clip'))keys=[...searchIdentity,'startOffset','endOffset'];
     else if(types.includes('Question'))keys=searchQuestion;
     else if(types.includes('Answer'))keys=searchAnswer;

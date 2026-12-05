@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {buildCroissant, buildCsvMetadata, buildDcatTurtle, buildKnowledgeXml, buildVCard} from '../src/lib/machine-output.mjs';
+import {buildEvidenceSnapshot, buildCroissant, buildCsvMetadata, buildDcatTurtle, buildKnowledgeXml, buildVCard} from '../src/lib/machine-output.mjs';
 
 const origin = 'https://example.test';
 const physicianId = origin + '/#saeed-ghezelbash';
@@ -166,4 +166,29 @@ test('DCAT emits exact caller-provided bytes and SHA-256 only for measured distr
   assert.ok(measured.includes('spdx:checksumValue "' + digest + '"^^<http://www.w3.org/2001/XMLSchema#hexBinary>'));
   assert.doesNotMatch(unmeasured, /dcat:byteSize|spdx:checksum/);
   assert.match(ttl, /@prefix spdx: <http:\/\/spdx\.org\/rdf\/terms#>/);
+});
+
+
+test('evidence snapshot binds observation dates, owners and issuers to their source records', () => {
+  const source = sourceFixture();
+  const linked = origin + '/linked';
+  const unrelated = origin + '/unrelated';
+  const observation = origin + '/observation';
+  const issuer = origin + '/issuer';
+  const graph = source.graph['@graph'];
+  graph[0].subjectOf = [linked, unrelated];
+  graph.push(
+    {'@id': linked, sourceObservation: observation, owner: {'@id': physicianId}, issuedBy: {'@id': issuer}},
+    {'@id': unrelated, sourceObservation: observation, publisher: {'@id': physicianId}, verifiedAt: '2026-10-04'},
+    {'@id': observation, observationDate: {'@value': '2026-10-03'}, observedOnSource: {'@id': linked}},
+  );
+  const [documented, other] = buildEvidenceSnapshot(source).evidence;
+  assert.equal(documented.observedAt, '2026-10-03');
+  assert.deepEqual(documented.sourceObservation.observations, [{id: observation, observedAt: documented.observedAt}]);
+  assert.equal(documented.sourceOwnership, 'subject-owned');
+  assert.equal(documented.issuer, issuer);
+  assert.equal(other.observedAt, null);
+  assert.equal(other.sourceOwnership, 'unknown');
+  assert.equal(other.independence, 'unknown');
+  assert.equal(other.verificationStatus, 'unassessed');
 });

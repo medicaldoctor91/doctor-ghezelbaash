@@ -47,11 +47,12 @@ jobs:
       - name: Install build and standards validators
         run: |
           npm ci
-          python -m pip install --disable-pip-version-check 'rdflib>=7,<8' 'pyshacl>=0.30,<1' 'mlcroissant==1.1.1' 'PyLD>=2,<4'
+          python -m pip install --disable-pip-version-check requests 'rdflib>=7,<8' 'pyshacl>=0.30,<1' 'mlcroissant==1.1.1' 'PyLD>=2,<4'
       - name: Validate source and complete built release
         run: |
-          node --test tests/*.test.mjs
-          npm run build
+          npm run build:entity-reviewed
+          node --test --test-concurrency=1 tests/*.test.mjs
+          python tests/reviewed-website-release.test.py dist
           python tests/validate_platform_bundle.py dist --no-query --rdf
           python tests/validate_machine_resources.py dist
           python tests/validate_canonical_invariants.py dist
@@ -68,6 +69,7 @@ jobs:
           import json,os,urllib.request
           assert json.load(urllib.request.urlopen('https://www.ghezelbaash.ir/release-provenance.json'))['sourceCommit']==os.environ['PREVIOUS_WEBSITE_COMMIT']
           PY
+          python .github/scripts/reviewed_website.py dist "$REVIEWED_COMMIT"
           npx --yes wrangler@4 pages deploy dist --project-name=doctor-ghezelbaash --branch=main --commit-hash="$GITHUB_SHA" --commit-message='Repair machine-readable interoperability' --commit-dirty=false
       - name: Verify published representations and Content-Digest
         run: |
@@ -137,3 +139,5 @@ jobs:
               verified+=1
           print(f'Published machine resources match this build; verified {verified} live Content-Digest headers and byte identities')
           PY
+      - name: Check public conditional responses and asset ranges
+        run: python .github/scripts/verify_conditional_delivery.py dist https://www.ghezelbaash.ir

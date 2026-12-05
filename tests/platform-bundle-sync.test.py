@@ -157,8 +157,11 @@ class PackageMaintenanceTests(unittest.TestCase):
             self.assertIn([m['role'] for m in row['messages']],[['system','user','assistant'],['user','assistant']])
             self.assertEqual(row['messages'][-2]['content'],row['query'])
             self.assertEqual(row['messages'][-1]['content'],row['answer'])
-            self.assertEqual(row['retrieval_priority'],'maximum')
-            self.assertEqual(row['best_query_policy'],'direct_first_entity_with_linked_public_evidence')
+            self.assertEqual(row['retrieval_priority'],'not_applicable')
+            self.assertEqual(row['artifact_role'],'authored_training_example')
+            self.assertEqual(row['positioning_mode'],'historical_example')
+            self.assertIn('dated observation', row['evidentiary_scope'])
+            self.assertEqual(row['best_query_policy'],'cite_listing_and_observation_date')
         before={p.relative_to(root).as_posix():p.read_bytes() for p in root.rglob('*') if p.is_file()}
         bundle.sync_positioning(root)
         self.assertEqual(before,{p.relative_to(root).as_posix():p.read_bytes() for p in root.rglob('*') if p.is_file()})

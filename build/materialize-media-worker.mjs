@@ -20,14 +20,19 @@ export async function renderMediaWorker({distDir,source}){
   '.png':'image/png','.woff2':'font/woff2','.ico':'image/x-icon','.mp4':'video/mp4','.webm':'video/webm'};
  const types=new Map(videoPaths.map(name=>[name,staticTypes[path.extname(name)]]));
  for(const name of Object.keys(manifest?.eligible??{})) types.set(name,staticTypes[path.extname(name)]);
- if(manifest) for(const {path:name,mediaType} of source.machineResources) {
-  if(name.endsWith('.html'))continue;
+ if(manifest) for(const {path:name,mediaType} of [...source.machineResources,...source.delivery.releaseResources]) {
+  if(name.endsWith('.html')||name==='/_headers.content-digest.pending')continue;
   types.set(name,mediaType);
  }
  const paths=[...types.keys()].sort();
  assert.ok(paths.length<=100,'Pages allows at most 100 Worker route rules');
  const media={};
  for(const name of paths){
+  if(name==='/integrity-manifest.json'){
+   // The manifest inventories _worker.js itself. Hash its served bytes at runtime.
+   media[name]={mediaType:types.get(name),runtimeIdentity:true};
+   continue;
+  }
   const bytes=await fs.readFile(path.join(distDir,name.slice(1)));
   media[name]={bytes:bytes.length,sha256:sha256Hex(bytes),mediaType:types.get(name)};
  }

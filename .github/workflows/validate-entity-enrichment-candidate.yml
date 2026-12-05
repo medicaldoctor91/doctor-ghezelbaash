@@ -3,23 +3,17 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - 'src/lib/entity-intent-enrichment.mjs'
-      - 'src/pages/index.astro'
-      - 'tests/home-canonical-rdf-head.test.mjs'
-      - 'src/lib/clinical-attribution.mjs'
-      - 'src/lib/physician-answer-attribution.mjs'
-      - 'tests/physician-answer-attribution.test.mjs'
-      - 'src/lib/entity-enrichment-provenance.mjs'
-      - 'src/lib/physician-review-attestation.mjs'
-      - 'src/canonical/answer-enrichment-approval.json'
-      - 'tests/validate_physician_approved_distribution.py'
-      - 'src/canonical/answer-enrichment.json'
-      - 'build/prepare-entity-enrichment.mjs'
-      - 'build/materialize-machine-resources.mjs'
-      - 'build/export-enriched-query-matrix.mjs'
-      - '.github/scripts/platform_bundle.py'
-      - 'tests/entity-intent-enrichment.test.mjs'
+      - 'src/**'
+      - 'public/**'
+      - 'build/**'
+      - 'tests/**'
+      - '.github/scripts/**'
       - '.github/workflows/validate-entity-enrichment-candidate.yml'
+      - '.github/workflows/machine-readable-interop.yml'
+      - '.github/workflows/mutable-platform-release.yml'
+      - 'astro.config.mjs'
+      - 'package*.json'
+      - '.nvmrc'
   workflow_dispatch:
 permissions:
   contents: read

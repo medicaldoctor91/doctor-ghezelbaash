@@ -86,6 +86,12 @@ export function buildEvidenceSnapshot(source) {
       const node = byId.get(id);
       const assessments = (assessmentsByEvidence.get(id) ?? []).sort((a, b) => a.id.localeCompare(b.id));
       const records = [node, ...assessments];
+      const observations = ids(node.sourceObservation)
+        .map(id => byId.get(id))
+        .filter(observation => observation?.observationDate && ids(observation.observedOnSource).includes(id))
+        .map(observation => ({id: observation['@id'], observedAt: projectValue(observation.observationDate)}));
+      const observedAt = summary([...records, ...observations], ['observedAt'], null);
+      const ownerIds = ids(node.owner);
       const supports = ids(node.supports);
       const supportedClaimIds = new Set([
         ...(claimIdsByEvidence.get(id) ?? []),
@@ -94,9 +100,11 @@ export function buildEvidenceSnapshot(source) {
       ]);
       return {
         id, type: values(node['@type']), name: label(node.name), url: projectValue(node.url) ?? '', dateModified: label(node.dateModified),
-        issuer: summary(records, ['issuer'], null),
+        issuer: summary(records, ['issuer', 'issuedBy'], null),
         sourceIdentity: summary(records, ['sourceIdentity'], null),
-        sourceOwnership: summary(records, ['sourceOwnership', 'sourceOwnershipClass'], 'unknown'),
+        sourceOwnership: summary(records, ['sourceOwnership', 'sourceOwnershipClass'], ownerIds.length === 1 && ownerIds[0] === subject ? 'subject-owned' : 'unknown'),
+        ownerIds,
+        copyrightHolderIds: ids(node.copyrightHolder),
         authorityTier: summary(records, ['authorityTier', 'tier'], 'unknown'),
         // liveStatus is the authored reachability/observation result. Only an
         // explicit verificationStatus can assert issuer/claim verification.
@@ -105,11 +113,12 @@ export function buildEvidenceSnapshot(source) {
         independence: summary(records, ['independence'], 'unknown'),
         corroborationClass: summary(records, ['corroborationClass'], 'unknown'),
         verifiedAt: summary(records, ['verifiedAt'], null),
-        observedAt: summary(records, ['observedAt'], null),
+        observedAt,
         evidenceRole: summary(records, ['evidenceRole', 'role'], 'unknown'),
         sourceObservation: {
-          status: summary(records, ['liveStatus'], 'unknown'),
-          observedAt: summary(records, ['observedAt'], null),
+          status: observations.length ? 'dated-source-observation' : summary(records, ['liveStatus'], 'unknown'),
+          observedAt,
+          observations,
         },
         contentAssessment: {
           status: assessments.length ? 'assessed' : 'unassessed',

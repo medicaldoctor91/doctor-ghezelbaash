@@ -33,3 +33,8 @@ def validate_reviewed_website(root, source_commit):
     for name, metadata in manifest.items():
         data = (root / name.lstrip('/')).read_bytes()
         assert len(data) == metadata['bytes'] and hashlib.sha256(data).hexdigest() == metadata['sha256'], ('Release bytes differ', name)
+
+
+if __name__ == '__main__':
+    import sys
+    validate_reviewed_website(*sys.argv[1:])

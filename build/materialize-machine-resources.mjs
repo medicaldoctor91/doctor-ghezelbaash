@@ -13,7 +13,7 @@ import {
   buildVCard, buildLinkset, buildCsvMetadata, buildVoidTurtle, buildDcatTurtle, buildCroissantWithStats, buildDataPackage,
 } from '../src/lib/machine-output.mjs';
 import { buildEvidenceSnapshot } from '../src/lib/evidence-output.mjs';
-import { buildClinicalPassages, bindClinicalPassagesToDocuments, anchorClinicalPassages } from '../src/lib/clinical-passages.mjs';
+import { buildClinicalPassages, bindClinicalPassagesToDocuments, anchorClinicalPassages, assignStablePassageIds } from '../src/lib/clinical-passages.mjs';
 import { buildShaclTurtle } from '../src/lib/shacl-output.mjs';
 import {prepareEnrichment} from '../src/lib/entity-intent-enrichment.mjs';
 import {extendEntityProvenance} from '../src/lib/entity-enrichment-provenance.mjs';
@@ -79,6 +79,7 @@ export async function materializeMachineResources({ source, authoredBody, distDi
       await fs.writeFile(path.join(distDir, pathname === '/' ? 'index.html' : pathname.slice(1) + '.html'), html);
     }
   }
+  clinicalPassages = assignStablePassageIds(clinicalPassages);
   outputs.set('/clinical-passages.jsonl', clinicalPassages.map(json).join(''));
   // Preview the actual production materialization path. All descriptors and
   // integrity checks are generated AFTER this step, never patched after sealing.

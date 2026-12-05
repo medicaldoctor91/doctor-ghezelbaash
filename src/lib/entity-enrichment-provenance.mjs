@@ -3,6 +3,12 @@ const OA='http://www.w3.org/ns/oa#', SC='https://schema.org/';
 const ref=id=>({'@id':id});
 const sha=text=>createHash('sha256').update(text,'utf8').digest('hex');
 const arr=x=>Array.isArray(x)?x:x==null?[]:[x];
+const dateLiteral = value => ({'@value': value, '@type': 'http://www.w3.org/2001/XMLSchema#date'});
+
+export function evidenceAnnotationId(origin, answerId, binding) {
+  const identity = JSON.stringify([answerId, binding.sourceId, binding.supportedText]);
+  return origin + '/provenance.jsonld/entity-intent/evidence-' + sha(identity);
+}
 /**
  * Extend the EXISTING provenance resource, preserving every original node.
  * The original candidate remains pending review. An explicitly approved
@@ -43,10 +49,11 @@ export function extendEntityProvenance(provenance,graph,factMap,config){
     add({'@id':id,'@type':OA+'Annotation',...metadata,[OA+'motivatedBy']:ref(OA+'classifying'),[OA+'hasTarget']:ref(r.answerId),[OA+'hasBody']:[...r.intentDimensions.map(d=>ref(vocabulary+'/'+d)),...r.medicalSafetyClasses.map(d=>ref(safety+'/'+d))],[ontology+'canonicalAnswerAuthor']:r.authorityAttribution.authorIds.map(ref),[ontology+'answerHashSha256']:r.answerHashSha256,[ontology+'annotationBasis']:reviewed?'hash-bound physician-approved taxonomy':'hash-bound candidate taxonomy', [ontology+'relatedCanonicalPassage']:r.relatedPassageIds.map(ref)});
     for(const b of r.evidenceBindings){
       if(!canonical.has(b.sourceId)||!r.answer.includes(b.supportedText))throw Error('Invalid evidence target '+r.answerId);
-      const eid=base+'evidence-'+sha(JSON.stringify([r.answerId,b.sourceId,b.supportedText]));
+      const eid=evidenceAnnotationId(origin,r.answerId,b);
+      const noteReview = b.supportNoteReviewedAt ? {[ontology+'supportNoteReviewedAt']:dateLiteral(b.supportNoteReviewedAt)} : {};
       const targetId=eid+'/target', selectorId=eid+'/selector';
       for(const iri of [targetId,selectorId]){if(used.has(iri))throw Error('Annotation component IRI collision: '+iri);used.add(iri)}
-      add({'@id':eid,'@type':OA+'Annotation',...metadata,[OA+'motivatedBy']:ref(OA+'linking'),[OA+'hasBody']:ref(b.sourceId),[OA+'hasTarget']:{'@id':targetId,'@type':OA+'SpecificResource',[OA+'hasSource']:ref(r.answerId),[OA+'hasSelector']:{'@id':selectorId,'@type':OA+'TextQuoteSelector',[OA+'exact']:b.supportedText}},[ontology+'evidenceKind']:b.evidenceKind,[ontology+'scope']:b.scope,[ontology+'supportRelation']:b.supportRelation??'limited-source-support',[ontology+'supportNote']:b.supportNote??'Limited assertion support only',[ontology+'sourceSection']:b.sourceSection??'',[ontology+'verificationBasis']:b.verificationBasis??'',[ontology+'checkedAt']:b.checkedAt??'',[ontology+'answerHashSha256']:r.answerHashSha256,...(b.supportedEntityId?{[ontology+'supportedEntity']:ref(b.supportedEntityId)}:{})});
+      add({'@id':eid,'@type':OA+'Annotation',...metadata,...noteReview,[OA+'motivatedBy']:ref(OA+'linking'),[OA+'hasBody']:ref(b.sourceId),[OA+'hasTarget']:{'@id':targetId,'@type':OA+'SpecificResource',[OA+'hasSource']:ref(r.answerId),[OA+'hasSelector']:{'@id':selectorId,'@type':OA+'TextQuoteSelector',[OA+'exact']:b.supportedText}},[ontology+'evidenceKind']:b.evidenceKind,[ontology+'scope']:b.scope,[ontology+'supportRelation']:b.supportRelation??'limited-source-support',[ontology+'supportNote']:b.supportNote??'Limited assertion support only',[ontology+'sourceSection']:b.sourceSection??'',[ontology+'verificationBasis']:b.verificationBasis??'',[ontology+'checkedAt']:b.checkedAt??'',[ontology+'answerHashSha256']:r.answerHashSha256,...(b.supportedEntityId?{[ontology+'supportedEntity']:ref(b.supportedEntityId)}:{})});
     }
   }
   return {...provenance,'@graph':[...provenance['@graph'],...output]};
