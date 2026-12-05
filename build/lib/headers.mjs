@@ -127,7 +127,7 @@ export function sealHeaders({headers,eligible,resourcePaths,workerDigestPaths=[]
   // eligibility records, while reserving static rules for representation,
   // explicit 404, security and preview policies within Pages' 100-rule budget.
   const workerPaths=new Set(workerDigestPaths);
-  for(const name of workerPaths)if(!/^\/media\/videos\/.+\.(?:mp4|webm)$/.test(name)||!eligible[name])throw new Error('Invalid Worker-owned digest path: '+name);
+  for(const name of workerPaths)if(!eligible[name])throw new Error('Invalid Worker-owned digest path: '+name);
   const retained=new Set([...resourcePaths,'/*','/assets/*','/assets/guide*','/media/*','/fonts/*',
     '/404','/404.html','https://:project.pages.dev/*','https://:version.:project.pages.dev/*']);
   const blocks=new Map(headers.trim().split(/\n\s*\n/).filter(Boolean).map(block=>{

@@ -127,3 +127,52 @@ export function bindClinicalPassagesToDocuments(source, passages, documents) {
       entityIds: [...new Set(record.entityIds.filter(id => id !== record.sourceUrl + '#webpage').concat(origin + '/webpage'))].sort()};
   }).filter(record => {if (seen.has(record.passageId)) return false; seen.add(record.passageId); return true;});
 }
+
+/** Bind unambiguous delivered blocks to IDs in the actual HTML sent to readers. */
+export function anchorClinicalPassages(passages, documents) {
+  const sources = new Map();
+  for (const [url, html] of documents) {
+    const blocks = new Map(), ids = new Set(), edits = new Map();
+    function visit(node) {
+      const id = attr(node, 'id');
+      if (id) ids.add(id);
+      if (['template', 'nav', 'script', 'style'].includes(node.tagName)) return;
+      if (['p', 'li', 'blockquote', 'figcaption'].includes(node.tagName) && node.sourceCodeLocation?.startTag) {
+        const value = normalize(text(node));
+        blocks.set(value, blocks.has(value) ? null : node);
+      }
+      for (const child of node.childNodes ?? []) visit(child);
+    }
+    visit(parse(html, {sourceCodeLocationInfo: true}));
+    sources.set(url, {blocks, ids, edits});
+  }
+  const anchored = passages.map(record => {
+    const source = sources.get(record.sourceUrl);
+    const block = source?.blocks.get(record.text);
+    if (!block) return record;
+    const offset = block.sourceCodeLocation.startTag.startOffset + 1 + block.tagName.length;
+    let htmlId = attr(block, 'id') ?? source.edits.get(offset);
+    if (!htmlId) {
+      htmlId = 'passage-' + record.textHashSha256.slice(0, 24);
+      if (source.ids.has(htmlId)) throw new Error('Passage anchor collision: ' + record.sourceUrl + '#' + htmlId);
+      source.ids.add(htmlId);
+      source.edits.set(offset, htmlId);
+    }
+    if (htmlId === record.htmlId) return record;
+    const htmlUrl = record.sourceUrl + '#' + htmlId;
+    const sourceHashSha256 = hash(JSON.stringify({htmlUrl, language: record.language, headingPath: record.headingPath, text: record.text}));
+    return {...record, htmlId, htmlUrl, sourceHashSha256,
+      passageId: new URL('/clinical-passages.jsonl#passage-' + sourceHashSha256, record.sourceUrl).href};
+  });
+  for (const [url, {edits}] of sources) {
+    if (!edits.size) continue;
+    const html = documents.get(url), fragments = [];
+    let last = 0;
+    for (const [offset, id] of [...edits].sort(([a],[b]) => a-b)) {
+      fragments.push(html.slice(last, offset), ' id="' + id + '"');
+      last = offset;
+    }
+    documents.set(url, fragments.join('') + html.slice(last));
+  }
+  return anchored;
+}

@@ -13,7 +13,7 @@ import {
   buildVCard, buildLinkset, buildCsvMetadata, buildVoidTurtle, buildDcatTurtle, buildCroissantWithStats, buildDataPackage,
 } from '../src/lib/machine-output.mjs';
 import { buildEvidenceSnapshot } from '../src/lib/evidence-output.mjs';
-import { buildClinicalPassages, bindClinicalPassagesToDocuments } from '../src/lib/clinical-passages.mjs';
+import { buildClinicalPassages, bindClinicalPassagesToDocuments, anchorClinicalPassages } from '../src/lib/clinical-passages.mjs';
 import { buildShaclTurtle } from '../src/lib/shacl-output.mjs';
 import {prepareEnrichment} from '../src/lib/entity-intent-enrichment.mjs';
 import {extendEntityProvenance} from '../src/lib/entity-enrichment-provenance.mjs';
@@ -69,7 +69,16 @@ export async function materializeMachineResources({ source, authoredBody, distDi
     try { documents.set(source.canonicalOrigin + route.path, await fs.readFile(path.join(distDir, route.path === '/' ? 'index.html' : route.path.slice(1) + '.html'), 'utf8')); }
     catch (error) { if (error.code !== 'ENOENT') throw error; }
   }
-  if (documents.size === source.routes.resources.length) clinicalPassages = bindClinicalPassagesToDocuments(source, clinicalPassages, documents);
+  if (documents.size === source.routes.resources.length) {
+    clinicalPassages = bindClinicalPassagesToDocuments(source, clinicalPassages, documents);
+    const original = new Map(documents);
+    clinicalPassages = anchorClinicalPassages(clinicalPassages, documents);
+    for (const [url, html] of documents) {
+      if (html === original.get(url)) continue;
+      const pathname = new URL(url).pathname;
+      await fs.writeFile(path.join(distDir, pathname === '/' ? 'index.html' : pathname.slice(1) + '.html'), html);
+    }
+  }
   outputs.set('/clinical-passages.jsonl', clinicalPassages.map(json).join(''));
   // Preview the actual production materialization path. All descriptors and
   // integrity checks are generated AFTER this step, never patched after sealing.

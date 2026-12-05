@@ -5,12 +5,18 @@ import {parse} from 'parse5';
 
 const origin = 'https://www.ghezelbaash.ir';
 const normalize = text => text.normalize('NFC').replace(/\s+/gu, ' ').trim();
-const attr = (node, key) => node.attrs?.find(attr => attr.name === key)?.value;
+const attr = (node, key) => node?.attrs?.find(attr => attr.name === key)?.value;
 const content = node => node.nodeName === '#text' ? node.value : (node.childNodes ?? []).map(content).join('');
 function* descendants(node) {
   yield node;
   for (const child of node.childNodes ?? []) yield* descendants(child);
 }
+const isContentItem = node => {
+  for (let parent = node.parentNode; parent; parent = parent.parentNode) {
+    if (parent.tagName === 'nav' || attr(parent, 'class') === 'video-chapters') return false;
+  }
+  return true;
+};
 const dist = new URL('../dist/', import.meta.url);
 
 test('authored guide list items and telephone are recoverable from their delivered route', () => {
@@ -21,12 +27,15 @@ test('authored guide list items and telephone are recoverable from their deliver
     const article = document.find(node => node.tagName === 'article');
     const language = attr(article, 'lang');
     const authored = [...descendants(article)];
-    const items = authored.filter(node => node.tagName === 'li' && attr(node.parentNode?.parentNode, 'class') !== 'video-chapters').map(node => normalize(content(node)));
+    const items = authored.filter(node => node.tagName === 'li' && isContentItem(node)).map(node => normalize(content(node)));
     assert.equal(items.length, expected, route);
     const ids = new Set(document.map(node => attr(node, 'id')).filter(Boolean));
     const local = passages.filter(row => row.sourceUrl === origin + '/' + route && row.language === language);
+    let previous = -1;
     for (const item of items) {
-      assert.ok(local.some(row => row.text.includes(item) && row.headingPath.length && ids.has(row.htmlId)), route + ' list item: ' + item);
+      const index = local.findIndex((row, i) => i > previous && row.text.includes(item) && row.headingPath.length && ids.has(row.htmlId));
+      assert.ok(index > previous, route + ' ordered list item: ' + item);
+      previous = index;
     }
     const contact = authored.filter(node => (attr(node, 'href') ?? '').startsWith('tel:'));
     assert.ok(contact.length, route);

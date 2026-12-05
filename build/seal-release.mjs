@@ -7,7 +7,7 @@ import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { sha256Hex, sha384Sri, contentDigestSha256 } from './lib/hash.mjs';
 import {sealHeaders} from './lib/headers.mjs';
-import {mediaWorkerPaths} from './materialize-media-worker.mjs';
+import {materializeMediaWorker} from './materialize-media-worker.mjs';
 const execFileAsync=promisify(execFile);
 
 async function exists(file){try{await fs.access(file);return true;}catch{return false;}}
@@ -33,7 +33,7 @@ export async function sealRelease({distDir,projectRoot,releaseDate}){
   const resourcePaths=[...canonicalSource.machineResources,...canonicalSource.delivery.releaseResources]
     .map(resource=>resource.path).filter(name=>name!=='/_headers.content-digest.pending');
   const headers=sealHeaders({headers:await fs.readFile(path.join(distDir,'_headers'),'utf8'),eligible,resourcePaths,
-    workerDigestPaths:mediaWorkerPaths(canonicalSource)});
+    workerDigestPaths:Object.keys(eligible)});
   await fs.writeFile(path.join(distDir,'_headers'),headers);
   await fs.rm(path.join(distDir,'_headers.content-digest.pending'),{force:true});
   const lockBytes=await fs.readFile(path.join(projectRoot,'package-lock.json'));
@@ -41,6 +41,7 @@ export async function sealRelease({distDir,projectRoot,releaseDate}){
   const provenance={sourceCommit:commit.trim(),releaseDate,packageLockSha256:sha256Hex(lockBytes),node:process.versions.node,sbom:{path:'/sbom.cdx.json',format:sbom.bomFormat,specVersion:sbom.specVersion},contentDigest:{status:'configured-for-cloudflare-pages',algorithm:'sha-256',eligibleResources:eligibleCount,headerRulesPath:'/_headers',liveVerification:'release-workflow'}};
   provenance.doiPolicy = websiteDoiPolicy();
   await fs.writeFile(path.join(distDir,'release-provenance.json'),JSON.stringify(provenance,null,2)+'\n');
+  await materializeMediaWorker({distDir,source:canonicalSource});
   const files={};
   for(const file of await walk(distDir)){const publishedPath=publicPath(distDir,file);if(publishedPath==='/integrity-manifest.json')continue;const bytes=await fs.readFile(file);files[publishedPath]={bytes:bytes.length,mediaType:mediaType(file),sha256:sha256Hex(bytes)};}
   await fs.writeFile(path.join(distDir,'integrity-manifest.json'),JSON.stringify({algorithm:'sha256',releaseDate,files},null,2)+'\n');

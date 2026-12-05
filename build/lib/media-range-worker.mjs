@@ -1,5 +1,4 @@
-// Only the eight sealed video URLs invoke this Worker. HTML and reader assets
-// keep Pages' native static delivery, routing, headers and unlimited requests.
+// Sealed range and conditional responses for registered static assets and resources.
 export function createMediaRangeWorker(media,policy={}){
  const discard=response=>{response.body?.cancel().catch(()=>{});};
  const rangeFor=(value,size)=>{
@@ -40,6 +39,8 @@ export function createMediaRangeWorker(media,policy={}){
   // this release's policy even when identical video bytes reuse an older cache.
   for(const [name,value] of Object.entries(policy.headers??{}))headers.set(name,value);
   headers.delete('Link');headers.set('Cache-Control','public, max-age=3600, must-revalidate');
+  for(const [name,value] of Object.entries(policy.pathHeaders?.[url.pathname]??{}))headers.set(name,value);
+  headers.set('ETag',etag);
   // Generated responses cannot rely on _headers. Publish the verified sealed
   // digest even when the native asset or an older cache entry omitted it.
   headers.set('Content-Digest',`sha-256=:${btoa(String.fromCharCode(...meta.sha256.match(/../g).map(byte=>parseInt(byte,16))))}:`);

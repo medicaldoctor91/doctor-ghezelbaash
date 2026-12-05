@@ -149,7 +149,7 @@ def validate_delivery(root, origin, graph):
     }
     assert len(worker_paths) == 8
     routes = json.loads((root / '_routes.json').read_text())
-    assert routes == {'version': 1, 'include': sorted(worker_paths), 'exclude': []}
+    assert routes['version'] == 1 and not routes['exclude'] and len(routes['include']) <= 100
     # Verify the emitted Worker against source code and the actual sealed media
     # bytes. A missing static digest is permitted only for these exact routes.
     repository = Path(__file__).resolve().parents[1]
@@ -164,6 +164,8 @@ def validate_delivery(root, origin, graph):
     assert eligibility['status'] == 'configured-for-cloudflare-pages'
     assert eligibility['algorithm'] == 'sha-256'
     assert worker_paths <= set(eligibility['eligible'])
+    assert set(eligibility['eligible']) <= set(routes['include']) and '/fact-map.json' in routes['include']
+    worker_paths = set(routes['include']) & set(eligibility['eligible'])
     static_digests = 0
     for path, metadata in eligibility['eligible'].items():
         body = (root / path.lstrip('/')).read_bytes()
