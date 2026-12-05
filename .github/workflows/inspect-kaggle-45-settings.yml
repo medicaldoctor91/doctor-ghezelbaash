@@ -1,0 +1,52 @@
+name: Inspect Kaggle 45 owner and public settings
+on:
+  push:
+    branches: [codex/inspect-kaggle-45-settings-20261205]
+permissions: {}
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read public view and both settings representations as owner and anonymously
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN || secrets.KAGGLE_TOKEN }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, time
+          from urllib.request import Request, urlopen
+
+          owner = 'saeedghezelbash'
+          dataset = 'dr-saeed-ghezelbash-knowledge-graph-and-nlp-data'
+          handle = owner + '/' + dataset
+          api = 'https://api.kaggle.com/v1/'
+          fields = json.dumps({'ownerSlug': owner, 'datasetSlug': dataset}).encode()
+          expected = {
+              'subtitle': '26,966 facts, 3,791 clinical passages, 994 queries, 125 source-linked answers',
+              'description': 'bd14f4050305655afb20878e904a5a4dac2b438d883af92afd6dc684d750f339',
+              'userSpecifiedSources': '36808bfaf02f9b1797ae23e3113d23d9dad012213ac8ac15f299bea818209d61',
+          }
+          assert os.environ.get('KAGGLE_API_TOKEN'), 'Owner credentials unavailable'
+          for credentials in ['owner', 'public']:
+              headers = {'Accept': 'application/json', 'Cache-Control': 'no-cache, no-store', 'Content-Type': 'application/json'}
+              if credentials == 'owner':
+                  headers['Authorization'] = 'Bearer ' + os.environ['KAGGLE_API_TOKEN']
+              for name, url, data in [
+                  ('settingsRpc', api + 'datasets.DatasetApiService/GetDatasetMetadata', fields),
+                  ('settingsRest', api + 'datasets/metadata/' + handle, None),
+                  ('view', api + 'datasets/view/' + handle, None),
+              ]:
+                  request = Request(url + '?_=' + str(time.time_ns()), headers=headers, data=data)
+                  with urlopen(request, timeout=30) as response:
+                      value = json.load(response)
+                  info = value.get('info', value)
+                  result = {'credentials': credentials, 'interface': name, 'version': info.get('currentVersionNumber')}
+                  for key, target in expected.items():
+                      if key not in info:
+                          result[key] = 'absent'
+                          continue
+                      text = info[key].strip()
+                      digest = hashlib.sha256(text.encode()).hexdigest()
+                      result[key] = {'matchesTarget': (text if key == 'subtitle' else digest) == target, 'sha256': digest}
+                  print(json.dumps(result), flush=True)
+          PY
