@@ -107,6 +107,14 @@ export function buildEvidenceSnapshot(source) {
         verifiedAt: summary(records, ['verifiedAt'], null),
         observedAt: summary(records, ['observedAt'], null),
         evidenceRole: summary(records, ['evidenceRole', 'role'], 'unknown'),
+        sourceObservation: {
+          status: summary(records, ['liveStatus'], 'unknown'),
+          observedAt: summary(records, ['observedAt'], null),
+        },
+        contentAssessment: {
+          status: assessments.length ? 'assessed' : 'unassessed',
+          recordedAt: summary(records, ['verifiedAt'], null),
+        },
         assessmentStatus: assessments.length ? 'assessed' : 'unassessed',
         assessmentIds: assessments.map(assessment => assessment.id),
         assessments,

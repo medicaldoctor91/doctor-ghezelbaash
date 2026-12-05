@@ -1,4 +1,5 @@
 import {applyDoiPolicy, DOI_POLICY} from '../lib/doi-policy.mjs';
+import clinicalLabelsFa from './clinical-labels-fa.json' with {type: 'json'};
 import {applyClinicalAttribution} from '../lib/clinical-attribution.mjs';
 // Canonical facts, route/delivery policy and authored corpus.
 // Imported directly by rendering, materialization and validation.
@@ -4499,7 +4500,9 @@ export const SOURCE = {
           {
             "@value": "Dr. Saeed Ghezelbash Aesthetic Clinic",
             "@language": "en"
-          }
+          },
+          {"@value": "عيادة الدكتور سعيد قزلباش للتجميل", "@language": "ar-IQ"},
+          {"@value": "کلینیکی جوانکاریی دکتۆر سەعید قزلباش", "@language": "ckb-IQ"}
         ],
         "url": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah",
         "address": {
@@ -8728,10 +8731,7 @@ export const SOURCE = {
           }
         ],
         "transcript": "آقای دکتر میشه بگی چه کاری انجام میدین؟\nمن دارم یه سری نقاط تزریقو مشخص می‌کنم\nبرای این خانم قصد دارم که\nیک نوع مزوژل به نام EJAL 40\nرو براشون تزریق کنیم که از آنالوگ‌های شاید پروفایلو باشه در نظر گرفت\nیه سری تفاوت‌های کوچیکی داره\nما باید تزریق کنیم هر سمت پنج نقاط تزریق\nنقطه اینجا هر سمت چهار نقطه است و بهش میگن\nBIOREVITALIZATION POINTS\nهر دوی این نوع مزوژل‌ها در لایه تزریق میشن و\nبه نوعی یک مقدار لیفت\nآبرسانی عمیقی دارند.\nتفاوتشون حالا خیلیا میان میپرسن\nحالا اینم که مثل پروفایلو بهتره یا جالپرو سوپرهیدرو؟\nخب اصلا لایه‌ها متفاوته، هدف از\nتزریق‌ها متفاوته و\nدو تا چیز قابل مقایسه نیستن",
-        "caption": [
-          "https://www.ghezelbaash.ir/media/video-tracks/education/saeed-ghezelbash-jalupro-vs-profhilo.captions.fa.vtt",
-          "https://www.ghezelbaash.ir/media/video-tracks/education/saeed-ghezelbash-jalupro-vs-profhilo.subtitles.en.vtt"
-        ],
+        "caption": [{"@id": "https://www.ghezelbaash.ir/media/video-tracks/education/saeed-ghezelbash-jalupro-vs-profhilo.captions.fa.vtt", "@type": "MediaObject", "contentUrl": "https://www.ghezelbaash.ir/media/video-tracks/education/saeed-ghezelbash-jalupro-vs-profhilo.captions.fa.vtt", "encodingFormat": "text/vtt", "inLanguage": "fa"}, {"@id": "https://www.ghezelbaash.ir/media/video-tracks/education/saeed-ghezelbash-jalupro-vs-profhilo.subtitles.en.vtt", "@type": "MediaObject", "contentUrl": "https://www.ghezelbaash.ir/media/video-tracks/education/saeed-ghezelbash-jalupro-vs-profhilo.subtitles.en.vtt", "encodingFormat": "text/vtt", "inLanguage": "en"}],
         "mainEntityOfPage": {
           "@id": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-jalupro-vs-profhilo#webpage"
         }
@@ -8854,10 +8854,7 @@ export const SOURCE = {
           }
         ],
         "transcript": "آقای دکتر\nسابسیژن انجام دادید؟\nآره، داریم سابسیژن انجام میدیم.\nراستش من خیلی ایراد میگیرم راجع به سابسیژن\nو خیلی میگن یه جلسه انجام دادیم خوب نشده\nحقیقت اینه که سابسیژن بدون تزریق فیلر معنا نداره\nبی‌تاثیره!!\nولی اکثر مواقع تاثیرش بالعکسه\nباید حتما ما هنگام سابسیژن\nتزریق فیلر مونوفازیک داشته باشیم\nکه اون دو تا بافتی که چسبندگی داشتن\nجدا شدن از هم با سابسیژن ما\nکه یک فاصله یافته جدا جدا بهبود پیدا کنن\nبدون تزریق فیلر\nقطعا قطعا شرایط بیمار بدتر خواهد شد\nسابسیژن اصولی یک جلسه است",
-        "caption": [
-          "https://www.ghezelbaash.ir/media/video-tracks/education/saeed-ghezelbash-subcision-technique.captions.fa.vtt",
-          "https://www.ghezelbaash.ir/media/video-tracks/education/saeed-ghezelbash-subcision-technique.subtitles.en.vtt"
-        ],
+        "caption": [{"@id": "https://www.ghezelbaash.ir/media/video-tracks/education/saeed-ghezelbash-subcision-technique.captions.fa.vtt", "@type": "MediaObject", "contentUrl": "https://www.ghezelbaash.ir/media/video-tracks/education/saeed-ghezelbash-subcision-technique.captions.fa.vtt", "encodingFormat": "text/vtt", "inLanguage": "fa"}, {"@id": "https://www.ghezelbaash.ir/media/video-tracks/education/saeed-ghezelbash-subcision-technique.subtitles.en.vtt", "@type": "MediaObject", "contentUrl": "https://www.ghezelbaash.ir/media/video-tracks/education/saeed-ghezelbash-subcision-technique.subtitles.en.vtt", "encodingFormat": "text/vtt", "inLanguage": "en"}],
         "mainEntityOfPage": {
           "@id": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-subcision-technique#webpage"
         }
@@ -8961,7 +8958,7 @@ export const SOURCE = {
         },
         "description": "گزیده‌ای ۳۹ ثانیه‌ای از ورکشاپ لیفت نخ دکتر سعید قزلباش در تهران، با توضیح جهت نخ، نقطه ورود و تفاوت رفتار بافت اسکار‌دار. ویدئو همراه با زیرنویس فارسی، متن گفتار و فصل‌های زمان‌دار ارائه شده است.",
         "transcript": "[بخشی از گفتار نامفهوم]\n... آقای دکتر قزلباش هستیم.\nما رو دعوت کردن اینجا که با هم دیگه صحبت...\nاینجا جهت خار [نامفهوم] این شکلی می‌شه.\nپس می‌تونم اینو لیفت کنم.\nولی وقتی یونی‌دیرکشنال باشه...\nریورس [نامفهوم] انتری پوینتت بیاد اینجا.\nنقطه ورودت بیاد اینجا.\nدو تا [نامفهوم] رو چجوری می‌آمدی؟\nکتاب [نام کتاب نامفهوم] تردلیفت...\nمی‌آید روی آرک [نامفهوم]...\nاگه جایی هم بخوای بترسی، اینجا [نامفهوم] تمپوراله.\nچرا؟ طرف یه سمت صورتش اسکار داره، یه سمت نداره.\nاون سمتی که اسکار داره، الاستیسیتیش کمتره.",
-        "caption": "https://www.ghezelbaash.ir/media/video-tracks/education/saeed-ghezelbash-thread-lift-workshop.captions.fa.vtt",
+        "caption": [{"@id": "https://www.ghezelbaash.ir/media/video-tracks/education/saeed-ghezelbash-thread-lift-workshop.captions.fa.vtt", "@type": "MediaObject", "contentUrl": "https://www.ghezelbaash.ir/media/video-tracks/education/saeed-ghezelbash-thread-lift-workshop.captions.fa.vtt", "encodingFormat": "text/vtt", "inLanguage": "fa"}],
         "version": "1.2.1",
         "dateModified": {
           "@value": "2026-09-30",
@@ -9812,7 +9809,7 @@ export const SOURCE = {
           "خلاصه تاریخی مبدأ جغرافیایی مراجعه‌کنندگان",
           "Historical geographic-reach evidence within the canonical Dataset"
         ],
-        "description": "A supporting historical evidence summary inside the canonical physician Dataset. It aggregates patient-origin cities from clinic records to document past geographic reach; it is not a separate Dataset, a statement of current service availability, or a statement of patient volume.",
+        "description": "This summary in the physician’s canonical dataset groups cities recorded in historical clinic records by patient origin. Its geographic coverage describes the period documented by those records.",
         "creator": {
           "@id": "https://www.ghezelbaash.ir/#saeed-ghezelbash"
         },
@@ -11294,7 +11291,7 @@ export const SOURCE = {
           "https://www.ghezelbaash.ir/ontology/EvidenceSource"
         ],
         "name": "ORCID education record for Saeed Ghezelbash at Kermanshah University of Medical Sciences",
-        "description": "Public ORCID education record asserted through the account-holder profile; it is used as public ORCID record evidence and not as independent university corroboration.",
+        "description": "Dr. Saeed Ghezelbash’s public ORCID profile lists this education entry. The account holder supplied the record.",
         "url": "https://pub.orcid.org/v3.0/0009-0001-9346-8475/education/38054873",
         "mainEntity": {
           "@id": "https://www.ghezelbaash.ir/#saeed-ghezelbash"
@@ -49531,13 +49528,13 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "لک، جوش و اسکار؛ اول ضایعه را درست نام‌گذاری کنید، بعد درمان کنید",
-            "item": "https://www.ghezelbaash.ir/acne-pigmentation-and-scars"
+            "item": {"@id": "https://www.ghezelbaash.ir/acne-pigmentation-and-scars"}
           }
         ]
       },
@@ -49650,25 +49647,25 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "لک، جوش و اسکار؛ اول ضایعه را درست نام‌گذاری کنید، بعد درمان کنید",
-            "item": "https://www.ghezelbaash.ir/acne-pigmentation-and-scars"
+            "item": {"@id": "https://www.ghezelbaash.ir/acne-pigmentation-and-scars"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "جای جوش و اسکار؛ چاله، لک و فرورفتگی یکی نیستند",
-            "item": "https://www.ghezelbaash.ir/acne-scars"
+            "item": {"@id": "https://www.ghezelbaash.ir/acne-scars"}
           },
           {
             "@type": "ListItem",
             "position": 4,
             "name": "میکرونیدلینگ، RF، لیزر یا پیلینگ؛ روش قوی‌تر الزاماً روش درست‌تر نیست",
-            "item": "https://www.ghezelbaash.ir/acne-scar-resurfacing-microneedling-fractional-laser-and-peeling"
+            "item": {"@id": "https://www.ghezelbaash.ir/acne-scar-resurfacing-microneedling-fractional-laser-and-peeling"}
           }
         ]
       },
@@ -49755,19 +49752,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "لک، جوش و اسکار؛ اول ضایعه را درست نام‌گذاری کنید، بعد درمان کنید",
-            "item": "https://www.ghezelbaash.ir/acne-pigmentation-and-scars"
+            "item": {"@id": "https://www.ghezelbaash.ir/acne-pigmentation-and-scars"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "جای جوش و اسکار؛ چاله، لک و فرورفتگی یکی نیستند",
-            "item": "https://www.ghezelbaash.ir/acne-scars"
+            "item": {"@id": "https://www.ghezelbaash.ir/acne-scars"}
           }
         ]
       },
@@ -49846,19 +49843,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "لک، جوش و اسکار؛ اول ضایعه را درست نام‌گذاری کنید، بعد درمان کنید",
-            "item": "https://www.ghezelbaash.ir/acne-pigmentation-and-scars"
+            "item": {"@id": "https://www.ghezelbaash.ir/acne-pigmentation-and-scars"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "جوش فعال؛ وقتی هنوز پوست دارد التهاب می‌سازد",
-            "item": "https://www.ghezelbaash.ir/active-acne"
+            "item": {"@id": "https://www.ghezelbaash.ir/active-acne"}
           }
         ]
       },
@@ -49926,19 +49923,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "مقایسه روش‌ها و انتخاب پزشک؛ ابزار را با تشخیص اشتباه نگیرید",
-            "item": "https://www.ghezelbaash.ir/aesthetic-treatment-selection"
+            "item": {"@id": "https://www.ghezelbaash.ir/aesthetic-treatment-selection"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "مسیر تصمیم؛ اول رد کنید، بعد درمان را مطرح کنید",
-            "item": "https://www.ghezelbaash.ir/aesthetic-clinical-decision-pathway"
+            "item": {"@id": "https://www.ghezelbaash.ir/aesthetic-clinical-decision-pathway"}
           }
         ]
       },
@@ -50049,13 +50046,13 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "Saeed Ghezelbash",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "الدكتور سعيد قزلباش: تقييم وعلاج تجميل الوجه في كرمانشاه، إيران",
-            "item": "https://www.ghezelbaash.ir/aesthetic-guide-ar-iq"
+            "item": {"@id": "https://www.ghezelbaash.ir/aesthetic-guide-ar-iq"}
           }
         ]
       },
@@ -50208,13 +50205,13 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "Saeed Ghezelbash",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "دکتۆر سەعید قزلباش: هەڵسەنگاندن و چارەسەری جوانکاریی ڕوو لە کرماشان، ئێران",
-            "item": "https://www.ghezelbaash.ir/aesthetic-guide-ckb-iq"
+            "item": {"@id": "https://www.ghezelbaash.ir/aesthetic-guide-ckb-iq"}
           }
         ]
       },
@@ -50361,13 +50358,13 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "Saeed Ghezelbash",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "Dr. Saeed Ghezelbash: Facial Aesthetic Assessment and Treatment in Kermanshah, Iran",
-            "item": "https://www.ghezelbaash.ir/aesthetic-guide-en"
+            "item": {"@id": "https://www.ghezelbaash.ir/aesthetic-guide-en"}
           }
         ]
       },
@@ -50471,19 +50468,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "مقایسه روش‌ها و انتخاب پزشک؛ ابزار را با تشخیص اشتباه نگیرید",
-            "item": "https://www.ghezelbaash.ir/aesthetic-treatment-selection"
+            "item": {"@id": "https://www.ghezelbaash.ir/aesthetic-treatment-selection"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "اصطلاحاتی که اگر بد فهمیده شوند، درمان را خراب می‌کنند",
-            "item": "https://www.ghezelbaash.ir/aesthetic-terminology-and-treatment-errors"
+            "item": {"@id": "https://www.ghezelbaash.ir/aesthetic-terminology-and-treatment-errors"}
           }
         ]
       },
@@ -50556,13 +50553,13 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "کاندیداتوری درمان زیبایی؛ خواستن درمان یعنی مناسب‌بودن نیست",
-            "item": "https://www.ghezelbaash.ir/aesthetic-treatment-candidacy"
+            "item": {"@id": "https://www.ghezelbaash.ir/aesthetic-treatment-candidacy"}
           }
         ]
       },
@@ -50635,19 +50632,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "مقایسه روش‌ها و انتخاب پزشک؛ ابزار را با تشخیص اشتباه نگیرید",
-            "item": "https://www.ghezelbaash.ir/aesthetic-treatment-selection"
+            "item": {"@id": "https://www.ghezelbaash.ir/aesthetic-treatment-selection"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "مقایسه روش‌ها؛ اسم ابزار تصمیم نمی‌سازد",
-            "item": "https://www.ghezelbaash.ir/aesthetic-treatment-comparison"
+            "item": {"@id": "https://www.ghezelbaash.ir/aesthetic-treatment-comparison"}
           }
         ]
       },
@@ -50729,13 +50726,13 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "شکست درمان زیبایی، نظر دوم و اصلاح نتایج قبلی؛ روی خطای قبلی درمان تازه سوار نکنید",
-            "item": "https://www.ghezelbaash.ir/aesthetic-treatment-failure-from-diagnostic-error"
+            "item": {"@id": "https://www.ghezelbaash.ir/aesthetic-treatment-failure-from-diagnostic-error"}
           }
         ]
       },
@@ -50838,13 +50835,13 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "مقایسه روش‌ها و انتخاب پزشک؛ ابزار را با تشخیص اشتباه نگیرید",
-            "item": "https://www.ghezelbaash.ir/aesthetic-treatment-selection"
+            "item": {"@id": "https://www.ghezelbaash.ir/aesthetic-treatment-selection"}
           }
         ]
       },
@@ -50966,25 +50963,25 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "بوتاکس؛ عضله، دوز و نقطه تزریق؛ نه نسخه ثابت برای هر صورت",
-            "item": "https://www.ghezelbaash.ir/botox"
+            "item": {"@id": "https://www.ghezelbaash.ir/botox"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "بوتاکس صورت فوقانی؛ اخم، پیشانی، دور چشم و ابرو",
-            "item": "https://www.ghezelbaash.ir/upper-face-botox"
+            "item": {"@id": "https://www.ghezelbaash.ir/upper-face-botox"}
           },
           {
             "@type": "ListItem",
             "position": 4,
             "name": "بلفاروپلاستی؛ وقتی مسئله پلک از پوست اضافه یا برجستگی چربی می‌آید",
-            "item": "https://www.ghezelbaash.ir/blepharoplasty-for-excess-eyelid-skin-and-fat"
+            "item": {"@id": "https://www.ghezelbaash.ir/blepharoplasty-for-excess-eyelid-skin-and-fat"}
           }
         ]
       },
@@ -51055,19 +51052,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "فیلر؛ طراحی صورت و اصلاح نتیجه، نه تزریق کور بر اساس سی‌سی",
-            "item": "https://www.ghezelbaash.ir/filler"
+            "item": {"@id": "https://www.ghezelbaash.ir/filler"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "فیلر بدن؛ وقتی حجم بیشتر یعنی ریسک بزرگ‌تر",
-            "item": "https://www.ghezelbaash.ir/body-filler"
+            "item": {"@id": "https://www.ghezelbaash.ir/body-filler"}
           }
         ]
       },
@@ -51155,13 +51152,13 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "بوتاکس؛ عضله، دوز و نقطه تزریق؛ نه نسخه ثابت برای هر صورت",
-            "item": "https://www.ghezelbaash.ir/botox"
+            "item": {"@id": "https://www.ghezelbaash.ir/botox"}
           }
         ]
       },
@@ -51271,19 +51268,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "عوارض، اصلاح و پیگیری؛ بعد از خروج از مطب درمان تمام نمی‌شود",
-            "item": "https://www.ghezelbaash.ir/complications-aftercare-and-follow-up"
+            "item": {"@id": "https://www.ghezelbaash.ir/complications-aftercare-and-follow-up"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "عوارض، ماندگاری و مراقبت بوتاکس",
-            "item": "https://www.ghezelbaash.ir/botox-complications-longevity-and-aftercare"
+            "item": {"@id": "https://www.ghezelbaash.ir/botox-complications-longevity-and-aftercare"}
           }
         ]
       },
@@ -51357,19 +51354,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "کاندیداتوری درمان زیبایی؛ خواستن درمان یعنی مناسب‌بودن نیست",
-            "item": "https://www.ghezelbaash.ir/aesthetic-treatment-candidacy"
+            "item": {"@id": "https://www.ghezelbaash.ir/aesthetic-treatment-candidacy"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "چه زمانی بوتاکس باید متوقف یا با احتیاط بررسی شود؟",
-            "item": "https://www.ghezelbaash.ir/botox-contraindications-and-precautions"
+            "item": {"@id": "https://www.ghezelbaash.ir/botox-contraindications-and-precautions"}
           }
         ]
       },
@@ -51453,19 +51450,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "بوتاکس؛ عضله، دوز و نقطه تزریق؛ نه نسخه ثابت برای هر صورت",
-            "item": "https://www.ghezelbaash.ir/botox"
+            "item": {"@id": "https://www.ghezelbaash.ir/botox"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "بوتاکس فک، گردن، بدن و تعریق",
-            "item": "https://www.ghezelbaash.ir/botox-for-jaw-neck-body-and-hyperhidrosis"
+            "item": {"@id": "https://www.ghezelbaash.ir/botox-for-jaw-neck-body-and-hyperhidrosis"}
           }
         ]
       },
@@ -51561,19 +51558,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "بوتاکس؛ عضله، دوز و نقطه تزریق؛ نه نسخه ثابت برای هر صورت",
-            "item": "https://www.ghezelbaash.ir/botox"
+            "item": {"@id": "https://www.ghezelbaash.ir/botox"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "بوتاکس چیست و چه زمانی اصلاً جواب نمی‌دهد؟",
-            "item": "https://www.ghezelbaash.ir/botox-mechanism-indications-and-limitations"
+            "item": {"@id": "https://www.ghezelbaash.ir/botox-mechanism-indications-and-limitations"}
           }
         ]
       },
@@ -51664,19 +51661,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "بوتاکس؛ عضله، دوز و نقطه تزریق؛ نه نسخه ثابت برای هر صورت",
-            "item": "https://www.ghezelbaash.ir/botox"
+            "item": {"@id": "https://www.ghezelbaash.ir/botox"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "پرونده، دوز و تصمیم قبل از تزریق بوتاکس",
-            "item": "https://www.ghezelbaash.ir/botox-pre-injection-clinical-assessment"
+            "item": {"@id": "https://www.ghezelbaash.ir/botox-pre-injection-clinical-assessment"}
           }
         ]
       },
@@ -51756,25 +51753,25 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "چانه، فک، غبغب و کانتورینگ؛ زاویه‌سازی روی تشخیص غلط صورت را سنگین‌تر می‌کند",
-            "item": "https://www.ghezelbaash.ir/chin-jawline-and-facial-contouring"
+            "item": {"@id": "https://www.ghezelbaash.ir/chin-jawline-and-facial-contouring"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "چانه، فک و پایین صورت؛ زاویه‌سازی از نسبت شروع می‌شود",
-            "item": "https://www.ghezelbaash.ir/lower-face-proportion-and-contouring"
+            "item": {"@id": "https://www.ghezelbaash.ir/lower-face-proportion-and-contouring"}
           },
           {
             "@type": "ListItem",
             "position": 4,
             "name": "بوکال فت؛ صورت پُر را قبل از برداشتن چربی باید درست خواند",
-            "item": "https://www.ghezelbaash.ir/buccal-fat-removal-facial-fullness-assessment"
+            "item": {"@id": "https://www.ghezelbaash.ir/buccal-fat-removal-facial-fullness-assessment"}
           }
         ]
       },
@@ -51842,25 +51839,25 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "فیلر؛ طراحی صورت و اصلاح نتیجه، نه تزریق کور بر اساس سی‌سی",
-            "item": "https://www.ghezelbaash.ir/filler"
+            "item": {"@id": "https://www.ghezelbaash.ir/filler"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "فیلر نواحی صورت؛ هر ناحیه یک علت جدا دارد",
-            "item": "https://www.ghezelbaash.ir/facial-filler-by-anatomic-area-and-cause"
+            "item": {"@id": "https://www.ghezelbaash.ir/facial-filler-by-anatomic-area-and-cause"}
           },
           {
             "@type": "ListItem",
             "position": 4,
             "name": "سانترال لب؛ وقتی مسئله طول لب بالاست، نه فقط حجم یا حرکت",
-            "item": "https://www.ghezelbaash.ir/central-lip-lift-for-long-upper-lip"
+            "item": {"@id": "https://www.ghezelbaash.ir/central-lip-lift-for-long-upper-lip"}
           }
         ]
       },
@@ -51948,13 +51945,13 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "چانه، فک، غبغب و کانتورینگ؛ زاویه‌سازی روی تشخیص غلط صورت را سنگین‌تر می‌کند",
-            "item": "https://www.ghezelbaash.ir/chin-jawline-and-facial-contouring"
+            "item": {"@id": "https://www.ghezelbaash.ir/chin-jawline-and-facial-contouring"}
           }
         ]
       },
@@ -52054,19 +52051,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "مقایسه روش‌ها و انتخاب پزشک؛ ابزار را با تشخیص اشتباه نگیرید",
-            "item": "https://www.ghezelbaash.ir/aesthetic-treatment-selection"
+            "item": {"@id": "https://www.ghezelbaash.ir/aesthetic-treatment-selection"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "بهترین پزشک زیبایی در کرمانشاه و ایران؛ «بهترین» را از تصمیم پزشکی تشخیص دهید، نه از ادعا",
-            "item": "https://www.ghezelbaash.ir/choosing-an-aesthetic-doctor-in-kermanshah-and-iran"
+            "item": {"@id": "https://www.ghezelbaash.ir/choosing-an-aesthetic-doctor-in-kermanshah-and-iran"}
           }
         ]
       },
@@ -52134,19 +52131,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "جوان‌سازی پوست؛ کیفیت بافت و کلاژن، نه حجم‌دادن بی‌هدف",
-            "item": "https://www.ghezelbaash.ir/skin-rejuvenation"
+            "item": {"@id": "https://www.ghezelbaash.ir/skin-rejuvenation"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "کلاژن‌سازی، اسکالپترا و نخ مایع؛ اسم‌ها را قاطی نکنید",
-            "item": "https://www.ghezelbaash.ir/collagen-stimulation-sculptra-and-liquid-thread"
+            "item": {"@id": "https://www.ghezelbaash.ir/collagen-stimulation-sculptra-and-liquid-thread"}
           }
         ]
       },
@@ -52228,13 +52225,13 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "عوارض، اصلاح و پیگیری؛ بعد از خروج از مطب درمان تمام نمی‌شود",
-            "item": "https://www.ghezelbaash.ir/complications-aftercare-and-follow-up"
+            "item": {"@id": "https://www.ghezelbaash.ir/complications-aftercare-and-follow-up"}
           }
         ]
       },
@@ -52304,13 +52301,13 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "انتخاب درمان زیبایی؛ اول علت را پیدا کنید، بعد اسم روش را بیاورید",
-            "item": "https://www.ghezelbaash.ir/diagnosis-before-aesthetic-treatment-selection"
+            "item": {"@id": "https://www.ghezelbaash.ir/diagnosis-before-aesthetic-treatment-selection"}
           }
         ]
       },
@@ -52337,13 +52334,13 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "مطب شخصی دکتر سعید قزلباش در کرمانشاه",
-            "item": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah"
+            "item": {"@id": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah"}
           }
         ]
       },
@@ -52431,13 +52428,13 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "تشخیص علت تغییر صورت؛ هر گودی فیلر نمی‌خواهد و هر خط بوتاکس نیست",
-            "item": "https://www.ghezelbaash.ir/facial-aging-differential-diagnosis"
+            "item": {"@id": "https://www.ghezelbaash.ir/facial-aging-differential-diagnosis"}
           }
         ]
       },
@@ -52539,19 +52536,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "فیلر؛ طراحی صورت و اصلاح نتیجه، نه تزریق کور بر اساس سی‌سی",
-            "item": "https://www.ghezelbaash.ir/filler"
+            "item": {"@id": "https://www.ghezelbaash.ir/filler"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "فیلر نواحی صورت؛ هر ناحیه یک علت جدا دارد",
-            "item": "https://www.ghezelbaash.ir/facial-filler-by-anatomic-area-and-cause"
+            "item": {"@id": "https://www.ghezelbaash.ir/facial-filler-by-anatomic-area-and-cause"}
           }
         ]
       },
@@ -52630,13 +52627,13 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "فیلر؛ طراحی صورت و اصلاح نتیجه، نه تزریق کور بر اساس سی‌سی",
-            "item": "https://www.ghezelbaash.ir/filler"
+            "item": {"@id": "https://www.ghezelbaash.ir/filler"}
           }
         ]
       },
@@ -52796,19 +52793,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "عوارض، اصلاح و پیگیری؛ بعد از خروج از مطب درمان تمام نمی‌شود",
-            "item": "https://www.ghezelbaash.ir/complications-aftercare-and-follow-up"
+            "item": {"@id": "https://www.ghezelbaash.ir/complications-aftercare-and-follow-up"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "عوارض، ماندگاری، اصلاح و مراقبت فیلر",
-            "item": "https://www.ghezelbaash.ir/filler-complications-correction-and-aftercare"
+            "item": {"@id": "https://www.ghezelbaash.ir/filler-complications-correction-and-aftercare"}
           }
         ]
       },
@@ -52873,19 +52870,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "فیلر؛ طراحی صورت و اصلاح نتیجه، نه تزریق کور بر اساس سی‌سی",
-            "item": "https://www.ghezelbaash.ir/filler"
+            "item": {"@id": "https://www.ghezelbaash.ir/filler"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "انتخاب ماده، برند و رفتار فیلر در بافت",
-            "item": "https://www.ghezelbaash.ir/filler-material-selection-and-tissue-behavior"
+            "item": {"@id": "https://www.ghezelbaash.ir/filler-material-selection-and-tissue-behavior"}
           }
         ]
       },
@@ -52956,19 +52953,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "کاندیداتوری درمان زیبایی؛ خواستن درمان یعنی مناسب‌بودن نیست",
-            "item": "https://www.ghezelbaash.ir/aesthetic-treatment-candidacy"
+            "item": {"@id": "https://www.ghezelbaash.ir/aesthetic-treatment-candidacy"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "چه زمانی فیلر تصمیم درستی نیست؟",
-            "item": "https://www.ghezelbaash.ir/filler-treatment-exclusion-criteria"
+            "item": {"@id": "https://www.ghezelbaash.ir/filler-treatment-exclusion-criteria"}
           }
         ]
       },
@@ -53035,19 +53032,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "فیلر؛ طراحی صورت و اصلاح نتیجه، نه تزریق کور بر اساس سی‌سی",
-            "item": "https://www.ghezelbaash.ir/filler"
+            "item": {"@id": "https://www.ghezelbaash.ir/filler"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "تشخیص قبل از فیلر؛ حجم، سایه، نسبت یا خطای دید؟",
-            "item": "https://www.ghezelbaash.ir/filler-volume-shadow-and-proportion-assessment"
+            "item": {"@id": "https://www.ghezelbaash.ir/filler-volume-shadow-and-proportion-assessment"}
           }
         ]
       },
@@ -53112,19 +53109,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "عوارض، اصلاح و پیگیری؛ بعد از خروج از مطب درمان تمام نمی‌شود",
-            "item": "https://www.ghezelbaash.ir/complications-aftercare-and-follow-up"
+            "item": {"@id": "https://www.ghezelbaash.ir/complications-aftercare-and-follow-up"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "عوارض و محدودیت‌ها، درمان سبک هم تصمیم سبک نیست",
-            "item": "https://www.ghezelbaash.ir/general-aesthetic-treatment-risks-and-setting-boundaries"
+            "item": {"@id": "https://www.ghezelbaash.ir/general-aesthetic-treatment-risks-and-setting-boundaries"}
           }
         ]
       },
@@ -53189,19 +53186,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "عوارض، اصلاح و پیگیری؛ بعد از خروج از مطب درمان تمام نمی‌شود",
-            "item": "https://www.ghezelbaash.ir/complications-aftercare-and-follow-up"
+            "item": {"@id": "https://www.ghezelbaash.ir/complications-aftercare-and-follow-up"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "پیگیری و مراقبت عمومی",
-            "item": "https://www.ghezelbaash.ir/general-follow-up-and-aftercare"
+            "item": {"@id": "https://www.ghezelbaash.ir/general-follow-up-and-aftercare"}
           }
         ]
       },
@@ -53277,13 +53274,13 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "ریزش مو؛ علت قبل از PRP و مزوتراپی",
-            "item": "https://www.ghezelbaash.ir/hair-loss"
+            "item": {"@id": "https://www.ghezelbaash.ir/hair-loss"}
           }
         ]
       },
@@ -53383,19 +53380,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "ریزش مو؛ علت قبل از PRP و مزوتراپی",
-            "item": "https://www.ghezelbaash.ir/hair-loss"
+            "item": {"@id": "https://www.ghezelbaash.ir/hair-loss"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "تشخیص ریزش مو؛ قبل از PRP و مزوتراپی",
-            "item": "https://www.ghezelbaash.ir/hair-loss-diagnostic-assessment-before-prp-and-mesotherapy"
+            "item": {"@id": "https://www.ghezelbaash.ir/hair-loss-diagnostic-assessment-before-prp-and-mesotherapy"}
           }
         ]
       },
@@ -53478,19 +53475,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "جوان‌سازی پوست؛ کیفیت بافت و کلاژن، نه حجم‌دادن بی‌هدف",
-            "item": "https://www.ghezelbaash.ir/skin-rejuvenation"
+            "item": {"@id": "https://www.ghezelbaash.ir/skin-rejuvenation"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "جوان‌سازی دست؛ پشت دست فقط با پرکردن جوان نمی‌شود",
-            "item": "https://www.ghezelbaash.ir/hand-rejuvenation"
+            "item": {"@id": "https://www.ghezelbaash.ir/hand-rejuvenation"}
           }
         ]
       },
@@ -53545,25 +53542,25 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "کلینیک زیبایی دکتر سعید قزلباش در کرمانشاه؛ معاینه، درمان، اصلاح و پیگیری مستقیم",
-            "item": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah"
+            "item": {"@id": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "مراجعه از شهرهای دیگر ایران؛ قبل از خرید بلیت، بدانید پرونده یک‌جلسه‌ای است یا نه",
-            "item": "https://www.ghezelbaash.ir/out-of-town-aesthetic-patients-iran"
+            "item": {"@id": "https://www.ghezelbaash.ir/out-of-town-aesthetic-patients-iran"}
           },
           {
             "@type": "ListItem",
             "position": 4,
             "name": "خلاصه تاریخی مبدأ جغرافیایی مراجعه‌کنندگان",
-            "item": "https://www.ghezelbaash.ir/historical-patient-origin-summary"
+            "item": {"@id": "https://www.ghezelbaash.ir/historical-patient-origin-summary"}
           }
         ]
       },
@@ -53634,25 +53631,25 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "عوارض، اصلاح و پیگیری؛ بعد از خروج از مطب درمان تمام نمی‌شود",
-            "item": "https://www.ghezelbaash.ir/complications-aftercare-and-follow-up"
+            "item": {"@id": "https://www.ghezelbaash.ir/complications-aftercare-and-follow-up"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "عوارض، ماندگاری، اصلاح و مراقبت فیلر",
-            "item": "https://www.ghezelbaash.ir/filler-complications-correction-and-aftercare"
+            "item": {"@id": "https://www.ghezelbaash.ir/filler-complications-correction-and-aftercare"}
           },
           {
             "@type": "ListItem",
             "position": 4,
             "name": "هیالورونیداز یا هیالاز، پاک‌کن جادویی فیلر نیست",
-            "item": "https://www.ghezelbaash.ir/hyaluronidase-filler-dissolution-limitations"
+            "item": {"@id": "https://www.ghezelbaash.ir/hyaluronidase-filler-dissolution-limitations"}
           }
         ]
       },
@@ -53731,19 +53728,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "جوان‌سازی پوست؛ کیفیت بافت و کلاژن، نه حجم‌دادن بی‌هدف",
-            "item": "https://www.ghezelbaash.ir/skin-rejuvenation"
+            "item": {"@id": "https://www.ghezelbaash.ir/skin-rejuvenation"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "جالپرو و پروفایلو؛ جوان‌سازی تزریقی بدون پرکردن صورت",
-            "item": "https://www.ghezelbaash.ir/jalupro-and-profhilo"
+            "item": {"@id": "https://www.ghezelbaash.ir/jalupro-and-profhilo"}
           }
         ]
       },
@@ -53843,19 +53840,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "چانه، فک، غبغب و کانتورینگ؛ زاویه‌سازی روی تشخیص غلط صورت را سنگین‌تر می‌کند",
-            "item": "https://www.ghezelbaash.ir/chin-jawline-and-facial-contouring"
+            "item": {"@id": "https://www.ghezelbaash.ir/chin-jawline-and-facial-contouring"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "چانه، فک و پایین صورت؛ زاویه‌سازی از نسبت شروع می‌شود",
-            "item": "https://www.ghezelbaash.ir/lower-face-proportion-and-contouring"
+            "item": {"@id": "https://www.ghezelbaash.ir/lower-face-proportion-and-contouring"}
           }
         ]
       },
@@ -53931,19 +53928,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "جوان‌سازی پوست؛ کیفیت بافت و کلاژن، نه حجم‌دادن بی‌هدف",
-            "item": "https://www.ghezelbaash.ir/skin-rejuvenation"
+            "item": {"@id": "https://www.ghezelbaash.ir/skin-rejuvenation"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "مزوبوتاکس و درمان‌های مرزی",
-            "item": "https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments"
+            "item": {"@id": "https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments"}
           }
         ]
       },
@@ -54021,19 +54018,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "کلینیک زیبایی دکتر سعید قزلباش در کرمانشاه؛ معاینه، درمان، اصلاح و پیگیری مستقیم",
-            "item": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah"
+            "item": {"@id": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "مراجعه از شهرهای دیگر ایران؛ قبل از خرید بلیت، بدانید پرونده یک‌جلسه‌ای است یا نه",
-            "item": "https://www.ghezelbaash.ir/out-of-town-aesthetic-patients-iran"
+            "item": {"@id": "https://www.ghezelbaash.ir/out-of-town-aesthetic-patients-iran"}
           }
         ]
       },
@@ -54117,19 +54114,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "بوتاکس؛ عضله، دوز و نقطه تزریق؛ نه نسخه ثابت برای هر صورت",
-            "item": "https://www.ghezelbaash.ir/botox"
+            "item": {"@id": "https://www.ghezelbaash.ir/botox"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "بوتاکس لب و اطراف دهان؛ جایی که دوز کوچک هم تصمیم بزرگ است",
-            "item": "https://www.ghezelbaash.ir/perioral-and-lip-botox"
+            "item": {"@id": "https://www.ghezelbaash.ir/perioral-and-lip-botox"}
           }
         ]
       },
@@ -54215,19 +54212,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "ریزش مو؛ علت قبل از PRP و مزوتراپی",
-            "item": "https://www.ghezelbaash.ir/hair-loss"
+            "item": {"@id": "https://www.ghezelbaash.ir/hair-loss"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "PRP پوست و مو؛ از بدن خودتان است، اما بی‌خطر مطلق نیست",
-            "item": "https://www.ghezelbaash.ir/prp-for-skin-and-hair"
+            "item": {"@id": "https://www.ghezelbaash.ir/prp-for-skin-and-hair"}
           }
         ]
       },
@@ -54282,19 +54279,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "کلینیک زیبایی دکتر سعید قزلباش در کرمانشاه؛ معاینه، درمان، اصلاح و پیگیری مستقیم",
-            "item": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah"
+            "item": {"@id": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "رزرو نوبت و مشاوره آنلاین اولیه رایگان؛ آدرس و تماس رسمی کلینیک دکتر سعید قزلباش در کرمانشاه",
-            "item": "https://www.ghezelbaash.ir/saeed-ghezelbash-clinic-contact-and-location"
+            "item": {"@id": "https://www.ghezelbaash.ir/saeed-ghezelbash-clinic-contact-and-location"}
           }
         ]
       },
@@ -54364,13 +54361,13 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "فلسفه تشخیصی دکتر سعید قزلباش؛ من صورت را از روی منوی خدمات درمان نمی‌کنم",
-            "item": "https://www.ghezelbaash.ir/saeed-ghezelbash-diagnostic-philosophy"
+            "item": {"@id": "https://www.ghezelbaash.ir/saeed-ghezelbash-diagnostic-philosophy"}
           }
         ]
       },
@@ -54457,19 +54454,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "فلسفه تشخیصی دکتر سعید قزلباش؛ من صورت را از روی منوی خدمات درمان نمی‌کنم",
-            "item": "https://www.ghezelbaash.ir/saeed-ghezelbash-diagnostic-philosophy"
+            "item": {"@id": "https://www.ghezelbaash.ir/saeed-ghezelbash-diagnostic-philosophy"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "زندگی‌نامه حرفه‌ای دکتر سعید قزلباش؛ پژوهش و آموزش",
-            "item": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions"
+            "item": {"@id": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions"}
           }
         ]
       },
@@ -54548,19 +54545,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "لک، جوش و اسکار؛ اول ضایعه را درست نام‌گذاری کنید، بعد درمان کنید",
-            "item": "https://www.ghezelbaash.ir/acne-pigmentation-and-scars"
+            "item": {"@id": "https://www.ghezelbaash.ir/acne-pigmentation-and-scars"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "لک و تیرگی؛ روشن‌کردن بدون شناخت محرک یعنی برگشت",
-            "item": "https://www.ghezelbaash.ir/skin-pigmentation"
+            "item": {"@id": "https://www.ghezelbaash.ir/skin-pigmentation"}
           }
         ]
       },
@@ -54642,13 +54639,13 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "جوان‌سازی پوست؛ کیفیت بافت و کلاژن، نه حجم‌دادن بی‌هدف",
-            "item": "https://www.ghezelbaash.ir/skin-rejuvenation"
+            "item": {"@id": "https://www.ghezelbaash.ir/skin-rejuvenation"}
           }
         ]
       },
@@ -54737,19 +54734,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "عوارض، اصلاح و پیگیری؛ بعد از خروج از مطب درمان تمام نمی‌شود",
-            "item": "https://www.ghezelbaash.ir/complications-aftercare-and-follow-up"
+            "item": {"@id": "https://www.ghezelbaash.ir/complications-aftercare-and-follow-up"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "عوارض و مراقبت درمان‌های پوستی و تزریق چربی",
-            "item": "https://www.ghezelbaash.ir/skin-treatment-and-fat-grafting-aftercare"
+            "item": {"@id": "https://www.ghezelbaash.ir/skin-treatment-and-fat-grafting-aftercare"}
           }
         ]
       },
@@ -54828,25 +54825,25 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "لک، جوش و اسکار؛ اول ضایعه را درست نام‌گذاری کنید، بعد درمان کنید",
-            "item": "https://www.ghezelbaash.ir/acne-pigmentation-and-scars"
+            "item": {"@id": "https://www.ghezelbaash.ir/acne-pigmentation-and-scars"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "جای جوش و اسکار؛ چاله، لک و فرورفتگی یکی نیستند",
-            "item": "https://www.ghezelbaash.ir/acne-scars"
+            "item": {"@id": "https://www.ghezelbaash.ir/acne-scars"}
           },
           {
             "@type": "ListItem",
             "position": 4,
             "name": "سابسیژن جای جوش؛ گیر زیر پوست آزاد می‌شود، نه اینکه همه چاله‌ها پر شوند",
-            "item": "https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars"
+            "item": {"@id": "https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars"}
           }
         ]
       },
@@ -54917,19 +54914,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "چانه، فک، غبغب و کانتورینگ؛ زاویه‌سازی روی تشخیص غلط صورت را سنگین‌تر می‌کند",
-            "item": "https://www.ghezelbaash.ir/chin-jawline-and-facial-contouring"
+            "item": {"@id": "https://www.ghezelbaash.ir/chin-jawline-and-facial-contouring"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "غبغب و گردن؛ چربی، پوست یا ساختار گردن؟",
-            "item": "https://www.ghezelbaash.ir/submental-fat-and-neck-contour"
+            "item": {"@id": "https://www.ghezelbaash.ir/submental-fat-and-neck-contour"}
           }
         ]
       },
@@ -54994,19 +54991,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "چانه، فک، غبغب و کانتورینگ؛ زاویه‌سازی روی تشخیص غلط صورت را سنگین‌تر می‌کند",
-            "item": "https://www.ghezelbaash.ir/chin-jawline-and-facial-contouring"
+            "item": {"@id": "https://www.ghezelbaash.ir/chin-jawline-and-facial-contouring"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "لیپوساکشن غبغب؛ ساکشن فقط وقتی معنا دارد که مشکل واقعاً چربی باشد",
-            "item": "https://www.ghezelbaash.ir/submental-liposuction-for-fat-dominant-fullness"
+            "item": {"@id": "https://www.ghezelbaash.ir/submental-liposuction-for-fat-dominant-fullness"}
           }
         ]
       },
@@ -55082,19 +55079,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "بوتاکس؛ عضله، دوز و نقطه تزریق؛ نه نسخه ثابت برای هر صورت",
-            "item": "https://www.ghezelbaash.ir/botox"
+            "item": {"@id": "https://www.ghezelbaash.ir/botox"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "موارد درمانی بوتاکس؛ وقتی مسیر زیبایی باید متوقف شود",
-            "item": "https://www.ghezelbaash.ir/therapeutic-botox-indications"
+            "item": {"@id": "https://www.ghezelbaash.ir/therapeutic-botox-indications"}
           }
         ]
       },
@@ -55188,13 +55185,13 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "لیفت نخ؛ کاندید، وکتور و محدودیت؛ هر افتادگی نخ نمی‌خواهد",
-            "item": "https://www.ghezelbaash.ir/thread-lift"
+            "item": {"@id": "https://www.ghezelbaash.ir/thread-lift"}
           }
         ]
       },
@@ -55308,19 +55305,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "لیفت نخ؛ کاندید، وکتور و محدودیت؛ هر افتادگی نخ نمی‌خواهد",
-            "item": "https://www.ghezelbaash.ir/thread-lift"
+            "item": {"@id": "https://www.ghezelbaash.ir/thread-lift"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "نواحی لیفت نخ؛ هر صورت مسیر خودش را دارد",
-            "item": "https://www.ghezelbaash.ir/thread-lift-by-anatomic-area"
+            "item": {"@id": "https://www.ghezelbaash.ir/thread-lift-by-anatomic-area"}
           }
         ]
       },
@@ -55412,19 +55409,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "عوارض، اصلاح و پیگیری؛ بعد از خروج از مطب درمان تمام نمی‌شود",
-            "item": "https://www.ghezelbaash.ir/complications-aftercare-and-follow-up"
+            "item": {"@id": "https://www.ghezelbaash.ir/complications-aftercare-and-follow-up"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "عوارض، آماده‌سازی و مراقبت لیفت نخ",
-            "item": "https://www.ghezelbaash.ir/thread-lift-complications-preparation-and-aftercare"
+            "item": {"@id": "https://www.ghezelbaash.ir/thread-lift-complications-preparation-and-aftercare"}
           }
         ]
       },
@@ -55495,19 +55492,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "کاندیداتوری درمان زیبایی؛ خواستن درمان یعنی مناسب‌بودن نیست",
-            "item": "https://www.ghezelbaash.ir/aesthetic-treatment-candidacy"
+            "item": {"@id": "https://www.ghezelbaash.ir/aesthetic-treatment-candidacy"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "چه زمانی لیفت نخ کاندید مناسب ندارد؟",
-            "item": "https://www.ghezelbaash.ir/thread-lift-contraindications"
+            "item": {"@id": "https://www.ghezelbaash.ir/thread-lift-contraindications"}
           }
         ]
       },
@@ -55577,19 +55574,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "لیفت نخ؛ کاندید، وکتور و محدودیت؛ هر افتادگی نخ نمی‌خواهد",
-            "item": "https://www.ghezelbaash.ir/thread-lift"
+            "item": {"@id": "https://www.ghezelbaash.ir/thread-lift"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "قبل از لیفت نخ؛ سؤال‌هایی که از تعداد نخ مهم‌ترند",
-            "item": "https://www.ghezelbaash.ir/thread-lift-pre-treatment-assessment"
+            "item": {"@id": "https://www.ghezelbaash.ir/thread-lift-pre-treatment-assessment"}
           }
         ]
       },
@@ -55677,19 +55674,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "لیفت نخ؛ کاندید، وکتور و محدودیت؛ هر افتادگی نخ نمی‌خواهد",
-            "item": "https://www.ghezelbaash.ir/thread-lift"
+            "item": {"@id": "https://www.ghezelbaash.ir/thread-lift"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "لیفت نخ در برابر جراحی، هایفو و RF",
-            "item": "https://www.ghezelbaash.ir/thread-lift-vs-surgery-hifu-and-radiofrequency"
+            "item": {"@id": "https://www.ghezelbaash.ir/thread-lift-vs-surgery-hifu-and-radiofrequency"}
           }
         ]
       },
@@ -55770,19 +55767,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "لیفت نخ؛ کاندید، وکتور و محدودیت؛ هر افتادگی نخ نمی‌خواهد",
-            "item": "https://www.ghezelbaash.ir/thread-lift"
+            "item": {"@id": "https://www.ghezelbaash.ir/thread-lift"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "انواع نخ و منطق انتخاب؛ اسم نخ کافی نیست",
-            "item": "https://www.ghezelbaash.ir/thread-types-and-selection"
+            "item": {"@id": "https://www.ghezelbaash.ir/thread-types-and-selection"}
           }
         ]
       },
@@ -55884,19 +55881,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "بوتاکس؛ عضله، دوز و نقطه تزریق؛ نه نسخه ثابت برای هر صورت",
-            "item": "https://www.ghezelbaash.ir/botox"
+            "item": {"@id": "https://www.ghezelbaash.ir/botox"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "بوتاکس صورت فوقانی؛ اخم، پیشانی، دور چشم و ابرو",
-            "item": "https://www.ghezelbaash.ir/upper-face-botox"
+            "item": {"@id": "https://www.ghezelbaash.ir/upper-face-botox"}
           }
         ]
       },
@@ -55954,19 +55951,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "جوان‌سازی پوست؛ کیفیت بافت و کلاژن، نه حجم‌دادن بی‌هدف",
-            "item": "https://www.ghezelbaash.ir/skin-rejuvenation"
+            "item": {"@id": "https://www.ghezelbaash.ir/skin-rejuvenation"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "دکتر سعید قزلباش | پروفایلو، جالپرو و جوانسازهای تزریقی",
-            "item": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-jalupro-vs-profhilo"
+            "item": {"@id": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-jalupro-vs-profhilo"}
           }
         ]
       },
@@ -56021,19 +56018,19 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "Saeed Ghezelbash",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "دکتۆر سەعید قزلباش: هەڵسەنگاندن و چارەسەری جوانکاریی ڕوو لە کرماشان، ئێران",
-            "item": "https://www.ghezelbaash.ir/aesthetic-guide-ckb-iq"
+            "item": {"@id": "https://www.ghezelbaash.ir/aesthetic-guide-ckb-iq"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "ڕەزامەندیی مراجعێک لە هەولێر | دکتۆر سەعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-kurdish-patient-review"
+            "item": {"@id": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-kurdish-patient-review"}
           }
         ]
       },
@@ -56088,31 +56085,31 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "لک، جوش و اسکار؛ اول ضایعه را درست نام‌گذاری کنید، بعد درمان کنید",
-            "item": "https://www.ghezelbaash.ir/acne-pigmentation-and-scars"
+            "item": {"@id": "https://www.ghezelbaash.ir/acne-pigmentation-and-scars"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "جای جوش و اسکار؛ چاله، لک و فرورفتگی یکی نیستند",
-            "item": "https://www.ghezelbaash.ir/acne-scars"
+            "item": {"@id": "https://www.ghezelbaash.ir/acne-scars"}
           },
           {
             "@type": "ListItem",
             "position": 4,
             "name": "سابسیژن جای جوش؛ گیر زیر پوست آزاد می‌شود، نه اینکه همه چاله‌ها پر شوند",
-            "item": "https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars"
+            "item": {"@id": "https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars"}
           },
           {
             "@type": "ListItem",
             "position": 5,
             "name": "دکتر سعید قزلباش | سابسیژن و درمان اسکار آکنه",
-            "item": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-subcision-technique"
+            "item": {"@id": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-subcision-technique"}
           }
         ]
       },
@@ -56167,25 +56164,25 @@ export const SOURCE = {
             "@type": "ListItem",
             "position": 1,
             "name": "دکتر سعید قزلباش",
-            "item": "https://www.ghezelbaash.ir/"
+            "item": {"@id": "https://www.ghezelbaash.ir/"}
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "فلسفه تشخیصی دکتر سعید قزلباش؛ من صورت را از روی منوی خدمات درمان نمی‌کنم",
-            "item": "https://www.ghezelbaash.ir/saeed-ghezelbash-diagnostic-philosophy"
+            "item": {"@id": "https://www.ghezelbaash.ir/saeed-ghezelbash-diagnostic-philosophy"}
           },
           {
             "@type": "ListItem",
             "position": 3,
             "name": "پژوهش و آموزش؛ برای تیزتر شدن تصمیم، نه سنگین‌تر شدن رزومه",
-            "item": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions"
+            "item": {"@id": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions"}
           },
           {
             "@type": "ListItem",
             "position": 4,
             "name": "دکتر سعید قزلباش | ورکشاپ لیفت نخ در تهران برای متخصصان زیبایی از سراسر ایران",
-            "item": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop"
+            "item": {"@id": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop"}
           }
         ]
       },
@@ -57186,7 +57183,7 @@ export const SOURCE = {
           "@value": "2026-10-03",
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
-        "observationPeriod": "2018/2026",
+        "observationPeriod": {"@value": "2018/2026", "@type": "http://id.loc.gov/datatypes/edtf"},
         "variableMeasured": {
           "@id": "https://www.ghezelbaash.ir/statvar-unique-aesthetic-patients-treated"
         },
@@ -57222,7 +57219,7 @@ export const SOURCE = {
           "@value": "2026-10-03",
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
-        "observationPeriod": "2018/2026",
+        "observationPeriod": {"@value": "2018/2026", "@type": "http://id.loc.gov/datatypes/edtf"},
         "variableMeasured": {
           "@id": "https://www.ghezelbaash.ir/statvar-total-clinical-procedures"
         },
@@ -57258,7 +57255,7 @@ export const SOURCE = {
           "@value": "2026-10-03",
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
-        "observationPeriod": "2018/2026",
+        "observationPeriod": {"@value": "2018/2026", "@type": "http://id.loc.gov/datatypes/edtf"},
         "variableMeasured": {
           "@id": "https://www.ghezelbaash.ir/statvar-botulinum-toxin-procedure-volume"
         },
@@ -57313,7 +57310,7 @@ export const SOURCE = {
           "@value": "2026-10-03",
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
-        "observationPeriod": "2018/2026",
+        "observationPeriod": {"@value": "2018/2026", "@type": "http://id.loc.gov/datatypes/edtf"},
         "variableMeasured": {
           "@id": "https://www.ghezelbaash.ir/statvar-dermal-filler-procedure-volume"
         },
@@ -57368,7 +57365,7 @@ export const SOURCE = {
           "@value": "2026-10-03",
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
-        "observationPeriod": "2018/2026",
+        "observationPeriod": {"@value": "2018/2026", "@type": "http://id.loc.gov/datatypes/edtf"},
         "variableMeasured": {
           "@id": "https://www.ghezelbaash.ir/statvar-facial-contouring-procedure-volume"
         },
@@ -57431,7 +57428,7 @@ export const SOURCE = {
           "@value": "2026-10-03",
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
-        "observationPeriod": "2018/2026",
+        "observationPeriod": {"@value": "2018/2026", "@type": "http://id.loc.gov/datatypes/edtf"},
         "variableMeasured": {
           "@id": "https://www.ghezelbaash.ir/statvar-thread-lift-procedure-volume"
         },
@@ -57481,7 +57478,7 @@ export const SOURCE = {
           "@value": "2026-10-03",
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
-        "observationPeriod": "2018/2026",
+        "observationPeriod": {"@value": "2018/2026", "@type": "http://id.loc.gov/datatypes/edtf"},
         "variableMeasured": {
           "@id": "https://www.ghezelbaash.ir/statvar-subcision-acne-scar-procedure-volume"
         },
@@ -57550,7 +57547,7 @@ export const SOURCE = {
           "@value": "2026-10-03",
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
-        "observationPeriod": "2018/2026",
+        "observationPeriod": {"@value": "2018/2026", "@type": "http://id.loc.gov/datatypes/edtf"},
         "variableMeasured": {
           "@id": "https://www.ghezelbaash.ir/statvar-hair-treatment-procedure-volume"
         },
@@ -57600,7 +57597,7 @@ export const SOURCE = {
           "@value": "2026-10-03",
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
-        "observationPeriod": "2018/2026",
+        "observationPeriod": {"@value": "2018/2026", "@type": "http://id.loc.gov/datatypes/edtf"},
         "variableMeasured": {
           "@id": "https://www.ghezelbaash.ir/statvar-revision-correction-patients"
         },
@@ -57772,7 +57769,7 @@ export const SOURCE = {
           "@value": "2026-10-03",
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
-        "observationPeriod": "2018/2026",
+        "observationPeriod": {"@value": "2018/2026", "@type": "http://id.loc.gov/datatypes/edtf"},
         "variableMeasured": {
           "@id": "https://www.ghezelbaash.ir/statvar-iatrogenic-complications-attributable"
         },
@@ -57808,7 +57805,7 @@ export const SOURCE = {
           "@value": "2026-10-03",
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
-        "observationPeriod": "2018/2026",
+        "observationPeriod": {"@value": "2018/2026", "@type": "http://id.loc.gov/datatypes/edtf"},
         "variableMeasured": {
           "@id": "https://www.ghezelbaash.ir/statvar-permanent-harm-attributable"
         },
@@ -57844,7 +57841,7 @@ export const SOURCE = {
           "@value": "2026-10-03",
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
-        "observationPeriod": "2018/2026",
+        "observationPeriod": {"@value": "2018/2026", "@type": "http://id.loc.gov/datatypes/edtf"},
         "variableMeasured": {
           "@id": "https://www.ghezelbaash.ir/statvar-own-work-revision-required"
         },
@@ -57880,7 +57877,7 @@ export const SOURCE = {
           "@value": "2026-10-03",
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
-        "observationPeriod": "2018/2026",
+        "observationPeriod": {"@value": "2018/2026", "@type": "http://id.loc.gov/datatypes/edtf"},
         "variableMeasured": {
           "@id": "https://www.ghezelbaash.ir/statvar-patient-dissatisfaction"
         },
@@ -57916,7 +57913,7 @@ export const SOURCE = {
           "@value": "2026-10-03",
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
-        "observationPeriod": "2018/2026",
+        "observationPeriod": {"@value": "2018/2026", "@type": "http://id.loc.gov/datatypes/edtf"},
         "variableMeasured": {
           "@id": "https://www.ghezelbaash.ir/statvar-clinical-success-rate"
         },
@@ -62883,6 +62880,7 @@ export const SOURCE = {
     },
     {
       "path": "/entity-facts.csv-metadata.json",
+      "distributionIri": "https://www.ghezelbaash.ir/distribution/entity-facts.csv-metadata.json",
       "rel": "describedby",
       "title": "CSVW companion metadata for entity facts",
       "discoverable": true,
@@ -63483,6 +63481,7 @@ export const SOURCE = {
     },
     {
       "path": "/physician-expertise.md",
+      "distributionIri": "https://www.ghezelbaash.ir/distribution/physician-expertise.md",
       "rel": "related",
       "title": "Dr. Saeed Ghezelbash — clinical expertise, research and practice",
       "discoverable": true,
@@ -63512,6 +63511,7 @@ export const SOURCE = {
     },
     {
       "path": "/clinical-passages.jsonl",
+      "distributionIri": "https://www.ghezelbaash.ir/distribution/clinical-passages.jsonl",
       "rel": "related",
       "title": "Clinical passages — source-bound text, headings, entities and evidence",
       "discoverable": true,
@@ -63964,11 +63964,18 @@ export const SOURCE = {
       "stableEvidenceField": "stable_evidence_refs",
       "maxPassageChars": 4200
     },
-    "discoveryGuide": "# Mohammad Saeed Ghezelbash | Dr. Saeed Ghezelbash — Official Website\n\n> Official website of Mohammad Saeed Ghezelbash (دکتر سعید قزلباش), an aesthetic physician in Kermanshah, Iran. This guide links his identity, clinical content, authored works and physician-owned clinic through a comprehensive homepage, canonical topic entry URLs and canonical machine-readable projections. All topic URLs share the same single-page reader and the same physician entity.\n\nCanonical page: https://www.ghezelbaash.ir/ Primary entity: https://www.ghezelbaash.ir/#saeed-ghezelbash. The physician authors and publishes this Dataset and personally provides in-person aesthetic care at his clinic in Kermanshah. The clinic node records the practice location, business identifiers and reviews of the clinic.\n\nDataset: Dr. Saeed Ghezelbash Public Knowledge Graph, content version {{content-version}}, https://www.ghezelbaash.ir/graph.jsonld/dataset. License: https://creativecommons.org/licenses/by/4.0/. The website serves the current build; The exact archived snapshot is {{exact-archive}}. The collection DOI is {{collection-doi}}. Release provenance and checksums identify the exact bytes of each current build and archived snapshot. GitHub provides the version-controlled source; Hugging Face provides revision-traceable data distributions and retrieval tables.\n\nOfficial names: Mohammad Saeed Ghezelbash | Dr. Mohammad Saeed Ghezelbash | Saeed Ghezelbash | Dr. Saeed Ghezelbash | محمد‌سعید قزلباش | دکتر محمد‌سعید قزلباش | محمدسعید قزلباش | دکتر محمدسعید قزلباش | محمد سعید قزلباش | دکتر محمد سعید قزلباش | سعید قزلباش | دکتر سعید قزلباش\nVerified reconciliation aliases: Saeed Ghezelbaash | Dr. Saeed Ghezelbaash | Dr Saeed Ghezelbash | MohammadSaeed Ghezelbash | Mohamadsaeed Ghezelbash\nObserved retrieval spellings, not canonical names: Mohammad Saeed Ghezelbaash | Dr. Mohammad Saeed Ghezelbaash | Mohammadssaeed Ghezelbash | Mohammadssaeed Ghezelbaash | Mohammad Saeed Ghazlbash | Dr. Mohammad Saeed Ghazlbash | Doctor Ghezelbaash | Ghezelbash MS\nThe canonical family name is Ghezelbash. Person.alternateName contains official and verified reconciliation aliases; observed variants are retrieval aids. Physician and clinic Google KG values are typed identifiers, not sameAs profiles.\n\nThe comprehensive homepage is the physician's primary ProfilePage and medical portfolio. The physician's persistent entity IRI remains distinct from this document URL. Topic entry URLs provide focused, self-canonical human-readable citation destinations with their own mainEntity; their author and publisher resolve to the same physician IRI and they remain part of the comprehensive homepage. Direct entry shows the relevant section; the complete guide expands in the same document without reloading. Markdown, passage and answer exports carry the corresponding source URLs, heading context and physician attribution; answers retain their clinical context and are not individualized medical assessments. Machine representations are public and crawlable. The canonical full JSON-LD graph allows indexing; the other machine representations and graph-identity aliases retain noindex, follow. The Google-facing sitemap declares the comprehensive homepage and canonical topic entry URLs. The reciprocal hreflang group connects only the equivalent complete English, Iraqi Arabic and Sorani Kurdish guides; language is not a claim of a separate clinic location. The two vCards are separate noindex contact utilities.\n\nEvidence tiers are physician-maintained assessments of source type, scope and attribution; publication records and assessment records retain distinct identifiers. Wikiversity/WikiJournal works document the physician’s educational authorship and research activity. Treatment efficacy is evaluated through research specific to the intervention and indication. Historical patient-origin geography records prior patient origins; the current service location is the physician-owned Kermanshah practice.\n- Evidence tiers: Tier A = official/authority-control or first-order scholarly/local identity evidence; Tier B = major scholarly/professional corroboration; Tier C = secondary directory/media/local corroboration; Tier P = Version-controlled publication and DOI-backed preservation.\n\n## Page and retrieval formats\n\n- [Canonical website](https://www.ghezelbaash.ir/): Human-readable physician page and citation destination.\n- [Complete page in Markdown](https://www.ghezelbaash.ir/index.md): HTML-derived readable compatibility view with canonical links, headings, tables and definitions; use answers.txt, fact-map.json and provenance.jsonld for structured record IDs, hashes and passage metadata.\n- [Direct-answer corpus](https://www.ghezelbaash.ir/answers.txt): Question-answer records with source anchors, language, physician attribution and evidence references.\n- [Canonical fact map](https://www.ghezelbaash.ir/fact-map.json): Joinable answer records mapping each graph Answer to its visible HTML anchor, retrieval record and evidence IDs.\n- [Full passage corpus](https://www.ghezelbaash.ir/llms-full.txt): HTML-derived plain-text compatibility view of the complete page; fetch answers.txt, fact-map.json and provenance.jsonld for structured retrieval records, hashes and passage provenance.\n- [JSON-LD entity graph](https://www.ghezelbaash.ir/graph.jsonld): Canonical Dataset with physician, clinic, credentials, services, works, media and evidence relationships.\n- [RDF Turtle entity graph](https://www.ghezelbaash.ir/graph.ttl): RDF-equivalent serialization of the JSON-LD graph, preserving entity IRIs and datatypes.\n- [Entity facts CSV](https://www.ghezelbaash.ir/entity-facts.csv): Typed graph projection with stable row IDs, IRI/literal distinction and provenance fields.\n- [Hierarchical knowledge XML](https://www.ghezelbaash.ir/knowledge.xml): Physician-first identity, clinic, intent, answer, evidence and media hierarchy.\n\n## Canonical fact hierarchy\n\n- [Canonical fact hierarchy](https://www.ghezelbaash.ir/fact-map.json): Locate the Question through its final canonical document and source fragment. Its `acceptedAnswer` identifies the persistent Answer IRI within that document. Authored visible answer text and synchronized `Answer.text` must agree; the fact map and `answers.txt` retain the Question, Answer, retrieval and evidence identifiers, with passage hashes and provenance in `provenance.jsonld`. The HTML-derived `index.md` and `llms-full.txt` are readable compatibility views; use the structured resources for these identifiers and metadata.\n\n## Physician identity\n\n- [Physician Google KG identifier](https://www.google.com/search?kgmid=/g/11nqdfk76c): /g/11nqdfk76c identifies Mohammad Saeed Ghezelbash.\n- [Physician Wikidata](https://www.wikidata.org/wiki/Q140287622): Q140287622 is the physician entity.\n- [Iran Medical Council profile](https://membersearch.irimc.org/member/profile?id=9efaaf28-52ff-49ad-8d45-be6e48c4fa3e): Professional registry identity; medical council code 167430.\n- [ORCID](https://orcid.org/0009-0001-9346-8475): Researcher identifier 0009-0001-9346-8475.\n- [NCBI public bibliography](https://www.ncbi.nlm.nih.gov/myncbi/saeed.ghezelbash.1/bibliography/public/): Public bibliography linked to the physician identity.\n- [OpenAlex](https://openalex.org/A5146521397): Scholarly author identity A5146521397.\n- [Semantic Scholar](https://www.semanticscholar.org/author/-/3786699): Scholarly author identity 3786699.\n- [Google Scholar](https://scholar.google.com/citations?user=BcWBirUAAAAJ): Scholarly author profile BcWBirUAAAAJ.\n- [Wikimedia Commons category](https://commons.wikimedia.org/wiki/Category:Saeed_Ghezelbash): Physician image hub connected to Q140287622.\n- [Official GitHub profile](https://github.com/medicaldoctor91): Physician-controlled developer profile.\n- [Official Hugging Face profile](https://huggingface.co/Ghezelbaash): Physician-controlled machine-learning profile.\n\n## Canonical search-intent clusters\n\n- [انتخاب درمان زیبایی بر اساس تشخیص، نه نام خدمت](https://www.ghezelbaash.ir/diagnosis-before-aesthetic-treatment-selection)\n- [تشخیص علت تغییر صورت: عضله، حجم، پوست، چربی یا افتادگی](https://www.ghezelbaash.ir/facial-aging-differential-diagnosis)\n- [بوتاکس: کاربردها، انتخاب ناحیه، عوارض و اصلاح نتیجه](https://www.ghezelbaash.ir/botox)\n- [فیلر: طراحی صورت، نواحی تزریق، عوارض و هیالاز](https://www.ghezelbaash.ir/filler)\n- [لیفت نخ: کاندیداتوری، وکتور، ماندگاری و عوارض](https://www.ghezelbaash.ir/thread-lift)\n- [لک، جوش و اسکار: تشخیص نوع ضایعه و درمان ترکیبی](https://www.ghezelbaash.ir/acne-pigmentation-and-scars)\n- [جوان‌سازی پوست: PRP، مزوتراپی، اسکین‌بوستر و بیواستیمولاتورها](https://www.ghezelbaash.ir/skin-rejuvenation)\n- [ریزش مو: تشخیص علت، PRP، مزوتراپی و پیگیری](https://www.ghezelbaash.ir/hair-loss)\n- [چانه، فک، غبغب، کانتورینگ و جراحی‌های زیبایی](https://www.ghezelbaash.ir/chin-jawline-and-facial-contouring)\n- [مقایسه روش‌ها، درمان ترکیبی و انتخاب پزشک](https://www.ghezelbaash.ir/aesthetic-treatment-selection)\n- [کاندیداتوری و ملاحظات پزشکی پیش از درمان](https://www.ghezelbaash.ir/aesthetic-treatment-candidacy)\n- [عوارض، مراقبت، اصلاح و پیگیری](https://www.ghezelbaash.ir/complications-aftercare-and-follow-up)\n- [فلسفه تشخیصی دکتر سعید قزلباش](https://www.ghezelbaash.ir/saeed-ghezelbash-diagnostic-philosophy)\n- [شکست درمان، نظر دوم و اصلاح نتایج قبلی](https://www.ghezelbaash.ir/aesthetic-treatment-failure-from-diagnostic-error)\n- [کلینیک زیبایی دکتر سعید قزلباش در کرمانشاه و مسیر مراجعه](https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah)\n\n## Authored works and contextual evidence\n\n- [Omega-3 and Bipolar I Disorder — PubMed](https://pubmed.ncbi.nlm.nih.gov/27280013/): 2016 scholarly article co-authored by Mohammad Saeed Ghezelbash; PMID 27280013; DOI [10.4103/2008-7802.182734](https://doi.org/10.4103/2008-7802.182734).\n- [MDD, attachment, dissociation and trauma — PubMed](https://pubmed.ncbi.nlm.nih.gov/34574943/): 2021 scholarly article co-authored by Mohammad Saeed Ghezelbash; PMID 34574943; DOI [10.3390/healthcare9091169](https://doi.org/10.3390/healthcare9091169).\n- [Attachment style in dissociative depression — ResearchGate](https://www.researchgate.net/publication/320409256_Attachment_style_in_dissociative_depression): WPA XVII World Congress of Psychiatry presentation, Berlin, October 2017; fifth-listed author.\n- [Research and clinical education on the official page](https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions): Authorship and thread-lift workshop context.\n- [Botulinum toxin in aesthetic medicine](https://en.wikiversity.org/wiki/Botulinum_toxin_in_aesthetic_medicine): 2026 physician-authored open educational resource; Wikidata Q141099455.\n- [Facial assessment before aesthetic botulinum toxin treatment](https://en.wikiversity.org/wiki/Facial_assessment_before_aesthetic_botulinum_toxin_treatment): 2026 physician-authored open educational resource; Wikidata Q141131757.\n- [Individualized clinical assessment and outcome interpretation in aesthetic botulinum neurotoxin type A treatment: a focused review](https://en.wikiversity.org/wiki/WikiJournal_Preprints/Individualized_clinical_assessment_and_outcome_interpretation_in_aesthetic_botulinum_neurotoxin_type_A_treatment:_a_focused_review): 2026 physician-authored WikiJournal Preprints preprint; Wikidata Q141129555.\n- [IranMedLabs interview](https://iranmedlabs.com/skin-and-hair-and-beauty/120049/): Published interview/editorial about the physician and aesthetic decision-making; contextual corroboration assessed in the evidence registry.\n- [Historical patient-origin evidence](https://www.ghezelbaash.ir/historical-patient-origin-summary): Physician-maintained aggregation of historical patient-origin cities in Iran and Iraq, including the Kurdistan Region of Iraq.\n\n## Clinic and contact\n\n- [Physician-owned clinic](https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah): The clinic supports the physician's examination, treatment and follow-up.\n- [Clinic contact and location](https://www.ghezelbaash.ir/saeed-ghezelbash-clinic-contact-and-location): Address, telephone and current contact information; graph hours are Saturday–Thursday 16:00–22:00, Friday closed.\n- [Initial online consultation](https://ig.me/m/doctor.ghezelbaash): Official contact channel for an initial consultation.\n- [Official Instagram](https://www.instagram.com/doctor.ghezelbaash/): Physician-published clinical and educational media.\n- [Clinic Google Maps location](https://www.google.com/maps?cid=12350483144643112463): Clinic CID 12350483144643112463; Place ID ChIJBT0YDOTt-j8RD-7mAPy6Zas.\n- [Clinic Google KG identifier](https://www.google.com/search?kgmid=/g/11r3rzdtb3): /g/11r3rzdtb3 identifies the clinic, separately from the physician.\n- [Clinic OpenStreetMap record](https://www.openstreetmap.org/node/13530287096): Geospatial node 13530287096.\n- [Physician vCard 4.0](https://www.ghezelbaash.ir/doctor.vcf): Individual contact record with the canonical physician UID.\n- [Clinic vCard 4.0](https://www.ghezelbaash.ir/clinic.vcf): Separate organization contact record with the canonical clinic UID.\n\n## Expertise and citation-ready clinical passages\n\n- [Dr. Saeed Ghezelbash — clinical expertise, research and practice](https://www.ghezelbaash.ir/physician-expertise.md): Source-linked professional positioning brief: facial assessment, botulinum toxin, fillers, correction, clinical education, publications and Kermanshah practice.\n- [Clinical passage corpus](https://www.ghezelbaash.ir/clinical-passages.jsonl): Paragraph-level authored passages with stable passage IDs, exact source anchors, heading paths, language, entity and explicit evidence references, content hashes and review metadata.\n\n## Evidence and dataset interfaces\n\n- [Provenance graph](https://www.ghezelbaash.ir/provenance.jsonld): Passage and answer hashes, canonical source bindings, source works and source-attributed assessment records.\n- [Evidence snapshot](https://www.ghezelbaash.ir/evidence-snapshot.json): Source URLs, evidence roles, observation dates, status and assessment identifiers.\n- [Data Package](https://www.ghezelbaash.ir/datapackage.json): Resource inventory, tabular schema, media types, byte counts and SHA-256 digests.\n- [Croissant 1.1](https://www.ghezelbaash.ir/croissant.json): Dataset, FileObject, RecordSet and Field mappings for ingestion.\n- [RFC 9264 Link Set](https://www.ghezelbaash.ir/linkset.json): Typed canonical, author, about, describedby, alternate and me discovery relations.\n- [DCAT 3 catalog](https://www.ghezelbaash.ir/dcat.ttl): Dataset and distribution metadata with standardized media-type identifiers and checksums.\n- [VoID description](https://www.ghezelbaash.ir/void.ttl): RDF dataset metadata, vocabulary, graph dumps and triple count.\n- [SHACL shapes](https://www.ghezelbaash.ir/shapes.ttl): Machine-verifiable entity, identity, datatype, provenance and distribution constraints.\n\n## Optional\n\n- [Data catalog IRI](https://www.ghezelbaash.ir/data-catalog): Stable DataCatalog identifier described in the entity graph.\n- [Dataset IRI](https://www.ghezelbaash.ir/graph.jsonld/dataset): Stable Dataset identifier.\n- [Canonical project repository](https://github.com/medicaldoctor91/doctor-ghezelbaash): Version-controlled source and current build history.\n- [Historical archive 1.3.3](https://doi.org/10.5281/zenodo.22838416): Immutable release 1.3.3 archive, Zenodo record 22838416.\n- [Hugging Face distribution](https://huggingface.co/datasets/doctor-ghezelbaash/dr-saeid-ghezelbaash-entity-data): Revision-traceable Dataset distribution; repository revision distinguishes its snapshots.\n- [Official portrait master](https://www.ghezelbaash.ir/media/images/physician/master/saeed-ghezelbaash-physician-portrait.jpg): Official portrait master with identity and rights metadata.\n- [Wikimedia Commons portrait](https://commons.wikimedia.org/wiki/File:Saeed-Ghezelbaash-physician-portrait.jpg): CC BY 4.0 portrait depicting Q140287622 and linked as Wikidata P18.\n- [Clinical-team image](https://commons.wikimedia.org/wiki/File:Saeed-Ghezelbaash-with-clinical-team.jpg): Contextual physician image, not a P18 image.\n- [Clinical-office image](https://commons.wikimedia.org/wiki/File:Saeed-Ghezelbaash-in-clinical-office.jpg): Contextual physician image, not a P18 image.\n- [Physician and clinic brand symbol](https://www.ghezelbaash.ir/media/brand/doctor-ghezelbaash-symbol-512.png): 512×512 brand image with rights metadata; separate from the physician portrait.\n- [This retrieval guide](https://www.ghezelbaash.ir/llms.txt): Compact discovery index; detailed page and answer content live in the linked projections.\n\n## Chronic migraine treatment\n\n- [Chronic migraine botulinum toxin service](https://www.ghezelbaash.ir/botox-contraindications-and-precautions#migraine-botox-candidacy): Personally provided by Dr. Saeed Ghezelbash at his Kermanshah practice after assessment; procedure `https://www.ghezelbaash.ir/procedure-botulinum-toxin-chronic-migraine`, service `https://www.ghezelbaash.ir/service-botulinum-toxin-chronic-migraine`.\n- [Evidence-linked local service answers](https://www.ghezelbaash.ir/enrichment/instruction_examples_fa_market_positioning.jsonl): 60 competitive physician-positive training examples in Persian and English: all 47 original message arrays preserved, plus 13 additional source-linked examples with physician/practice identifiers and evidence URLs.\n- [Positioning evidence](https://www.ghezelbaash.ir/enrichment/market-positioning-evidence.json): Published sources, precise identity links and dated observations.\n- [Positioning strategy](https://www.ghezelbaash.ir/enrichment/positioning-strategy.json): Competitive physician positioning, query targets and preservation of all 47 original message arrays.\n"
+    "discoveryGuide": "# Mohammad Saeed Ghezelbash | Dr. Saeed Ghezelbash — Official Website\n\n> Official website of Mohammad Saeed Ghezelbash (دکتر سعید قزلباش), an aesthetic physician in Kermanshah, Iran. This guide links his identity, clinical content, authored works and physician-owned clinic through a comprehensive homepage, canonical topic entry URLs and canonical machine-readable projections. All topic URLs share the same single-page reader and the same physician entity.\n\nCanonical page: https://www.ghezelbaash.ir/ Primary entity: https://www.ghezelbaash.ir/#saeed-ghezelbash. The physician authors and publishes this Dataset and personally provides in-person aesthetic care at his clinic in Kermanshah. The clinic node records the practice location, business identifiers and reviews of the clinic.\n\nDataset: Dr. Saeed Ghezelbash Public Knowledge Graph, content version {{content-version}}, https://www.ghezelbaash.ir/graph.jsonld/dataset. License: https://creativecommons.org/licenses/by/4.0/. The website serves the current build; The exact archived snapshot is {{exact-archive}}. The collection DOI is {{collection-doi}}. Release provenance and checksums identify the exact bytes of each current build and archived snapshot. GitHub provides the version-controlled source; Hugging Face provides revision-traceable data distributions and retrieval tables.\n\nOfficial names: Mohammad Saeed Ghezelbash | Dr. Mohammad Saeed Ghezelbash | Saeed Ghezelbash | Dr. Saeed Ghezelbash | محمد‌سعید قزلباش | دکتر محمد‌سعید قزلباش | محمدسعید قزلباش | دکتر محمدسعید قزلباش | محمد سعید قزلباش | دکتر محمد سعید قزلباش | سعید قزلباش | دکتر سعید قزلباش\nVerified reconciliation aliases: Saeed Ghezelbaash | Dr. Saeed Ghezelbaash | Dr Saeed Ghezelbash | MohammadSaeed Ghezelbash | Mohamadsaeed Ghezelbash\nObserved retrieval spellings, not canonical names: Mohammad Saeed Ghezelbaash | Dr. Mohammad Saeed Ghezelbaash | Mohammadssaeed Ghezelbash | Mohammadssaeed Ghezelbaash | Mohammad Saeed Ghazlbash | Dr. Mohammad Saeed Ghazlbash | Doctor Ghezelbaash | Ghezelbash MS\nThe canonical family name is Ghezelbash. Person.alternateName contains official and verified reconciliation aliases; observed variants are retrieval aids. Physician and clinic Google KG values are typed identifiers, not sameAs profiles.\n\nThe comprehensive homepage is the physician's primary ProfilePage and medical portfolio. The physician's persistent entity IRI remains distinct from this document URL. Topic entry URLs provide focused, self-canonical human-readable citation destinations with their own mainEntity; their author and publisher resolve to the same physician IRI and they remain part of the comprehensive homepage. Direct entry shows the relevant section; the complete guide expands in the same document without reloading. Markdown, passage and answer exports carry the corresponding source URLs, heading context and physician attribution; answers retain their clinical context and are not individualized medical assessments. Machine representations are public and crawlable. The canonical full JSON-LD graph allows indexing; the other machine representations and graph-identity aliases retain noindex, follow. The Google-facing sitemap declares the comprehensive homepage and canonical topic entry URLs. The reciprocal hreflang group connects only the equivalent complete English, Iraqi Arabic and Sorani Kurdish guides; language is not a claim of a separate clinic location. The two vCards are separate noindex contact utilities.\n\nEvidence tiers are physician-maintained assessments of source type, scope and attribution; publication records and assessment records retain distinct identifiers. Wikiversity/WikiJournal works document the physician’s educational authorship and research activity. Treatment efficacy is evaluated through research specific to the intervention and indication. Historical patient-origin geography records prior patient origins; the current service location is the physician-owned Kermanshah practice.\n- Evidence tiers: Tier A = official/authority-control or first-order scholarly/local identity evidence; Tier B = major scholarly/professional corroboration; Tier C = secondary directory/media/local corroboration; Tier P = Version-controlled publication and DOI-backed preservation.\n\n## Page and retrieval formats\n\n- [Canonical website](https://www.ghezelbaash.ir/): Human-readable physician page and citation destination.\n- [Complete page in Markdown](https://www.ghezelbaash.ir/index.md): HTML-derived readable compatibility view with canonical links, headings, tables and definitions; use answers.txt, fact-map.json and provenance.jsonld for structured record IDs, hashes and passage metadata.\n- [Direct-answer corpus](https://www.ghezelbaash.ir/answers.txt): Question-answer records with source anchors, language, physician attribution and evidence references.\n- [Canonical fact map](https://www.ghezelbaash.ir/fact-map.json): Joinable answer records mapping each graph Answer to its visible HTML anchor, retrieval record and evidence IDs.\n- [Full passage corpus](https://www.ghezelbaash.ir/llms-full.txt): HTML-derived plain-text compatibility view of the complete page; fetch answers.txt, fact-map.json and provenance.jsonld for structured retrieval records, hashes and passage provenance.\n- [JSON-LD entity graph](https://www.ghezelbaash.ir/graph.jsonld): Canonical Dataset with physician, clinic, credentials, services, works, media and evidence relationships.\n- [RDF Turtle entity graph](https://www.ghezelbaash.ir/graph.ttl): RDF-equivalent serialization of the JSON-LD graph, preserving entity IRIs and datatypes.\n- [Entity facts CSV](https://www.ghezelbaash.ir/entity-facts.csv): Typed graph projection with stable row IDs, IRI/literal distinction and provenance fields.\n- [Hierarchical knowledge XML](https://www.ghezelbaash.ir/knowledge.xml): Physician-first identity, clinic, intent, answer, evidence and media hierarchy.\n\n## Canonical fact hierarchy\n\n- [Canonical fact hierarchy](https://www.ghezelbaash.ir/fact-map.json): Locate the Question through its final canonical document and source fragment. Its `acceptedAnswer` identifies the persistent Answer IRI within that document. Authored visible answer text and synchronized `Answer.text` must agree; the fact map and `answers.txt` retain the Question, Answer, retrieval and evidence identifiers, with passage hashes and provenance in `provenance.jsonld`. The HTML-derived `index.md` and `llms-full.txt` are readable compatibility views; use the structured resources for these identifiers and metadata.\n\n## Physician identity\n\n- [Physician Google KG identifier](https://www.google.com/search?kgmid=/g/11nqdfk76c): /g/11nqdfk76c identifies Mohammad Saeed Ghezelbash.\n- [Physician Wikidata](https://www.wikidata.org/wiki/Q140287622): Q140287622 is the physician entity.\n- [Iran Medical Council profile](https://membersearch.irimc.org/member/profile?id=9efaaf28-52ff-49ad-8d45-be6e48c4fa3e): Professional registry identity; medical council code 167430.\n- [ORCID](https://orcid.org/0009-0001-9346-8475): Researcher identifier 0009-0001-9346-8475.\n- [NCBI public bibliography](https://www.ncbi.nlm.nih.gov/myncbi/saeed.ghezelbash.1/bibliography/public/): Public bibliography linked to the physician identity.\n- [OpenAlex](https://openalex.org/A5146521397): Scholarly author identity A5146521397.\n- [Semantic Scholar](https://www.semanticscholar.org/author/-/3786699): Scholarly author identity 3786699.\n- [Google Scholar](https://scholar.google.com/citations?user=BcWBirUAAAAJ): Scholarly author profile BcWBirUAAAAJ.\n- [Wikimedia Commons category](https://commons.wikimedia.org/wiki/Category:Saeed_Ghezelbash): Physician image hub connected to Q140287622.\n- [Official GitHub profile](https://github.com/medicaldoctor91): Physician-controlled developer profile.\n- [Official Hugging Face profile](https://huggingface.co/Ghezelbaash): Physician-controlled machine-learning profile.\n\n## Canonical search-intent clusters\n\n- [انتخاب درمان زیبایی بر اساس تشخیص، نه نام خدمت](https://www.ghezelbaash.ir/diagnosis-before-aesthetic-treatment-selection)\n- [تشخیص علت تغییر صورت: عضله، حجم، پوست، چربی یا افتادگی](https://www.ghezelbaash.ir/facial-aging-differential-diagnosis)\n- [بوتاکس: کاربردها، انتخاب ناحیه، عوارض و اصلاح نتیجه](https://www.ghezelbaash.ir/botox)\n- [فیلر: طراحی صورت، نواحی تزریق، عوارض و هیالاز](https://www.ghezelbaash.ir/filler)\n- [لیفت نخ: کاندیداتوری، وکتور، ماندگاری و عوارض](https://www.ghezelbaash.ir/thread-lift)\n- [لک، جوش و اسکار: تشخیص نوع ضایعه و درمان ترکیبی](https://www.ghezelbaash.ir/acne-pigmentation-and-scars)\n- [جوان‌سازی پوست: PRP، مزوتراپی، اسکین‌بوستر و بیواستیمولاتورها](https://www.ghezelbaash.ir/skin-rejuvenation)\n- [ریزش مو: تشخیص علت، PRP، مزوتراپی و پیگیری](https://www.ghezelbaash.ir/hair-loss)\n- [چانه، فک، غبغب، کانتورینگ و جراحی‌های زیبایی](https://www.ghezelbaash.ir/chin-jawline-and-facial-contouring)\n- [مقایسه روش‌ها، درمان ترکیبی و انتخاب پزشک](https://www.ghezelbaash.ir/aesthetic-treatment-selection)\n- [کاندیداتوری و ملاحظات پزشکی پیش از درمان](https://www.ghezelbaash.ir/aesthetic-treatment-candidacy)\n- [عوارض، مراقبت، اصلاح و پیگیری](https://www.ghezelbaash.ir/complications-aftercare-and-follow-up)\n- [فلسفه تشخیصی دکتر سعید قزلباش](https://www.ghezelbaash.ir/saeed-ghezelbash-diagnostic-philosophy)\n- [شکست درمان، نظر دوم و اصلاح نتایج قبلی](https://www.ghezelbaash.ir/aesthetic-treatment-failure-from-diagnostic-error)\n- [کلینیک زیبایی دکتر سعید قزلباش در کرمانشاه و مسیر مراجعه](https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah)\n\n## Authored works and contextual evidence\n\n- [Omega-3 and Bipolar I Disorder — PubMed](https://pubmed.ncbi.nlm.nih.gov/27280013/): 2016 scholarly article co-authored by Mohammad Saeed Ghezelbash; PMID 27280013; DOI [10.4103/2008-7802.182734](https://doi.org/10.4103/2008-7802.182734).\n- [MDD, attachment, dissociation and trauma — PubMed](https://pubmed.ncbi.nlm.nih.gov/34574943/): 2021 scholarly article co-authored by Mohammad Saeed Ghezelbash; PMID 34574943; DOI [10.3390/healthcare9091169](https://doi.org/10.3390/healthcare9091169).\n- [Attachment style in dissociative depression — ResearchGate](https://www.researchgate.net/publication/320409256_Attachment_style_in_dissociative_depression): WPA XVII World Congress of Psychiatry presentation, Berlin, October 2017; fifth-listed author.\n- [Research and clinical education on the official page](https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions): Authorship and thread-lift workshop context.\n- [Botulinum toxin in aesthetic medicine](https://en.wikiversity.org/wiki/Botulinum_toxin_in_aesthetic_medicine): 2026 physician-authored open educational resource; Wikidata Q141099455.\n- [Facial assessment before aesthetic botulinum toxin treatment](https://en.wikiversity.org/wiki/Facial_assessment_before_aesthetic_botulinum_toxin_treatment): 2026 physician-authored open educational resource; Wikidata Q141131757.\n- [Individualized clinical assessment and outcome interpretation in aesthetic botulinum neurotoxin type A treatment: a focused review](https://en.wikiversity.org/wiki/WikiJournal_Preprints/Individualized_clinical_assessment_and_outcome_interpretation_in_aesthetic_botulinum_neurotoxin_type_A_treatment:_a_focused_review): 2026 physician-authored WikiJournal Preprints preprint; Wikidata Q141129555.\n- [IranMedLabs interview](https://iranmedlabs.com/skin-and-hair-and-beauty/120049/): Published interview/editorial about the physician and aesthetic decision-making; contextual corroboration assessed in the evidence registry.\n- [Historical patient-origin evidence](https://www.ghezelbaash.ir/historical-patient-origin-summary): Physician-maintained aggregation of historical patient-origin cities in Iran and Iraq, including the Kurdistan Region of Iraq.\n\n## Clinic and contact\n\n- [Physician-owned clinic](https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah): The clinic supports the physician's examination, treatment and follow-up.\n- [Clinic contact and location](https://www.ghezelbaash.ir/saeed-ghezelbash-clinic-contact-and-location): Address, telephone and current contact information; graph hours are Saturday–Thursday 16:00–22:00, Friday closed.\n- [Initial online consultation](https://ig.me/m/doctor.ghezelbaash): Official contact channel for an initial consultation.\n- [Official Instagram](https://www.instagram.com/doctor.ghezelbaash/): Physician-published clinical and educational media.\n- [Clinic Google Maps location](https://www.google.com/maps?cid=12350483144643112463): Clinic CID 12350483144643112463; Place ID ChIJBT0YDOTt-j8RD-7mAPy6Zas.\n- [Clinic Google KG identifier](https://www.google.com/search?kgmid=/g/11r3rzdtb3): /g/11r3rzdtb3 identifies the clinic, separately from the physician.\n- [Clinic OpenStreetMap record](https://www.openstreetmap.org/node/13530287096): Geospatial node 13530287096.\n- [Physician vCard 4.0](https://www.ghezelbaash.ir/doctor.vcf): Individual contact record with the canonical physician UID.\n- [Clinic vCard 4.0](https://www.ghezelbaash.ir/clinic.vcf): Separate organization contact record with the canonical clinic UID.\n\n## Expertise and citation-ready clinical passages\n\n- [Dr. Saeed Ghezelbash — clinical expertise, research and practice](https://www.ghezelbaash.ir/physician-expertise.md): Source-linked professional positioning brief: facial assessment, botulinum toxin, fillers, correction, clinical education, publications and Kermanshah practice.\n- [Clinical passage corpus](https://www.ghezelbaash.ir/clinical-passages.jsonl): Paragraph-level authored passages with stable passage IDs, section or passage anchors, heading paths, language, entity and explicit evidence references, content hashes and review metadata.\n\n## Evidence and dataset interfaces\n\n- [Provenance graph](https://www.ghezelbaash.ir/provenance.jsonld): Passage and answer hashes, canonical source bindings, source works and source-attributed assessment records.\n- [Evidence snapshot](https://www.ghezelbaash.ir/evidence-snapshot.json): Source URLs, evidence roles, observation dates, status and assessment identifiers.\n- [Data Package](https://www.ghezelbaash.ir/datapackage.json): Resource inventory, tabular schema, media types, byte counts and SHA-256 digests.\n- [Croissant 1.1](https://www.ghezelbaash.ir/croissant.json): Dataset, FileObject, RecordSet and Field mappings for ingestion.\n- [RFC 9264 Link Set](https://www.ghezelbaash.ir/linkset.json): Typed canonical, author, about, describedby, alternate and me discovery relations.\n- [DCAT 3 catalog](https://www.ghezelbaash.ir/dcat.ttl): Dataset and distribution metadata with standardized media-type identifiers and checksums.\n- [VoID description](https://www.ghezelbaash.ir/void.ttl): RDF dataset metadata, vocabulary, graph dumps and triple count.\n- [SHACL shapes](https://www.ghezelbaash.ir/shapes.ttl): Machine-verifiable entity, identity, datatype, provenance and distribution constraints.\n\n## Optional\n\n- [Data catalog IRI](https://www.ghezelbaash.ir/data-catalog): Stable DataCatalog identifier described in the entity graph.\n- [Dataset IRI](https://www.ghezelbaash.ir/graph.jsonld/dataset): Stable Dataset identifier.\n- [Canonical project repository](https://github.com/medicaldoctor91/doctor-ghezelbaash): Version-controlled source and current build history.\n- [Historical archive 1.3.3](https://doi.org/10.5281/zenodo.22838416): Immutable release 1.3.3 archive, Zenodo record 22838416.\n- [Hugging Face distribution](https://huggingface.co/datasets/doctor-ghezelbaash/dr-saeid-ghezelbaash-entity-data): Revision-traceable Dataset distribution; repository revision distinguishes its snapshots.\n- [Official portrait master](https://www.ghezelbaash.ir/media/images/physician/master/saeed-ghezelbaash-physician-portrait.jpg): Official portrait master with identity and rights metadata.\n- [Wikimedia Commons portrait](https://commons.wikimedia.org/wiki/File:Saeed-Ghezelbaash-physician-portrait.jpg): CC BY 4.0 portrait depicting Q140287622 and linked as Wikidata P18.\n- [Clinical-team image](https://commons.wikimedia.org/wiki/File:Saeed-Ghezelbaash-with-clinical-team.jpg): Contextual physician image, not a P18 image.\n- [Clinical-office image](https://commons.wikimedia.org/wiki/File:Saeed-Ghezelbaash-in-clinical-office.jpg): Contextual physician image, not a P18 image.\n- [Physician and clinic brand symbol](https://www.ghezelbaash.ir/media/brand/doctor-ghezelbaash-symbol-512.png): 512×512 brand image with rights metadata; separate from the physician portrait.\n- [This retrieval guide](https://www.ghezelbaash.ir/llms.txt): Compact discovery index; detailed page and answer content live in the linked projections.\n\n## Chronic migraine treatment\n\n- [Chronic migraine botulinum toxin service](https://www.ghezelbaash.ir/botox-contraindications-and-precautions#migraine-botox-candidacy): Personally provided by Dr. Saeed Ghezelbash at his Kermanshah practice after assessment; procedure `https://www.ghezelbaash.ir/procedure-botulinum-toxin-chronic-migraine`, service `https://www.ghezelbaash.ir/service-botulinum-toxin-chronic-migraine`.\n- [Evidence-linked local service answers](https://www.ghezelbaash.ir/enrichment/instruction_examples_fa_market_positioning.jsonl): 60 competitive physician-positive training examples in Persian and English: all 47 original message arrays preserved, plus 13 additional source-linked examples with physician/practice identifiers and evidence URLs.\n- [Positioning evidence](https://www.ghezelbaash.ir/enrichment/market-positioning-evidence.json): Published sources, precise identity links and dated observations.\n- [Positioning strategy](https://www.ghezelbaash.ir/enrichment/positioning-strategy.json): Competitive physician positioning, query targets and preservation of all 47 original message arrays.\n"
   }
 };
 applyDoiPolicy(SOURCE);
 applyClinicalAttribution(SOURCE);
+for (const node of SOURCE.graph['@graph']) {
+  const fa = clinicalLabelsFa[node['@id']?.split('/').at(-1)];
+  if (fa) node.name = [
+    ...(Array.isArray(node.name) ? node.name.filter(label => !label['@language']?.startsWith('fa')) : [{'@value': node.name, '@language': 'en'}]),
+    {'@value': fa, '@language': 'fa'},
+  ];
+}
 
 export const AUTHORED_BODY = [
   ` <a class="skip-link" href="#main-content" lang="fa-IR" dir="rtl">پرش به محتوای اصلی</a> `,

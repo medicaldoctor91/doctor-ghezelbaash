@@ -11,12 +11,16 @@ PREVIOUS_POSITIONING_SHA256 = {
     'enrichment/instruction_examples_fa_market_positioning.csv': '2791d935640702021dbeff4664890c674204200fb84954828193659b3f01ac8c',
     'viewer/positioning-examples.parquet': '1c4458b2ae1645eeab6a940b0529f8a00ebabc7d6cb8bf67afba5c0b1ff1f408',
 }
-CURRENT_POSITIONING_SHA256 = {
+PRIOR_CURRENT_POSITIONING_SHA256 = {
     **PREVIOUS_POSITIONING_SHA256,
     'enrichment/instruction_examples_fa_market_positioning.jsonl': '18fdd4eb9ae0e7b1cd6099aecbb1671ddd801cba58fdc22ab32ff13b50eb8e8e',
     'enrichment/positioning-strategy.json': 'd4f266e13d577b938f965dacf9d3971a96b1e95b41dcf4ea0e12510d86285bbb',
     'enrichment/instruction_examples_fa_market_positioning.csv': '3857dfcda7b2af419db1c654daafb929ff7a06b4d8e89c125dc666471be7cd1b',
     'viewer/positioning-examples.parquet': 'fe1c41d6cb563a004e06dccf542ce5b7098ed6b32cfa3f6821603a0ace955412',
+}
+CURRENT_POSITIONING_SHA256 = {
+    **PRIOR_CURRENT_POSITIONING_SHA256,
+    'enrichment/positioning-strategy.json': '54ad765b02645d3ac6a9f23fa1adec56b3e66f6939a875c6cabf7a51e58426ad',
 }
 
 
@@ -31,7 +35,7 @@ def validate_positioning_freeze(root, *, website=False, allow_previous=False):
 
     allowed = [CURRENT_POSITIONING_SHA256]
     if allow_previous:
-        allowed.append(PREVIOUS_POSITIONING_SHA256)
+        allowed.extend([PRIOR_CURRENT_POSITIONING_SHA256, PREVIOUS_POSITIONING_SHA256])
     assert any(all(actual == expected[name] for name, actual in measured.items()) for expected in allowed), (
         'Protected positioning bytes changed', root, measured)
 

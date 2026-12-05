@@ -77,7 +77,7 @@ export function enrichExistingClinicalServices(graph,physician,origin) {
   if(all.has(setId))throw new Error('Taxonomy @id already used');
   graph.push({'@id':setId,'@type':'DefinedTermSet',
     name:labels('دسته‌بندی خدمات بالینی موجود','Existing clinical service classification'),
-    description:'Nine descriptive categories derived from the existing physician service-offer catalog; not qualifications or new service claims.'});
+    description:'This vocabulary organizes the services already listed in Dr. Saeed Ghezelbash’s offer catalog into nine descriptive categories.'});
   const mapped=new Map();
   for(const group of catalogGroups){
     const key=group['@id'].split('#').at(-1),config=categories[key];

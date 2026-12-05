@@ -1,16 +1,18 @@
-import {parse, parseFragment} from 'parse5';
+import {parse, parseFragment, serializeOuter} from 'parse5';
 import {createHash} from 'node:crypto';
 
 const hash = value => createHash('sha256').update(value).digest('hex');
 const normalize = value => String(value).normalize('NFC').replace(/\s+/gu, ' ').trim();
 const attr = (node, name) => node.attrs?.find(item => item.name === name)?.value;
 const values = value => Array.isArray(value) ? value : value == null ? [] : [value];
+const isContact = href => /^(?:tel:|mailto:)/i.test(href ?? '');
+const hasContact = node => isContact(attr(node, 'href')) || (node.childNodes ?? []).some(hasContact);
 const refs = value => values(value).map(item => item?.['@id']).filter(Boolean);
 const text = node => ['script', 'style', 'template', 'button'].includes(node.tagName) ? ''
   : node.nodeName === '#text' ? node.value : (node.childNodes ?? []).map(text).join('');
 
 /** Citation-sized passages from the published authored corpus, with explicit evidence only. */
-export function buildClinicalPassages(source, authoredBody) {
+export function buildClinicalPassages(source, authoredBody, initial = {path: '/', htmlId: 'saeed-ghezelbash'}) {
   const origin = source.canonicalOrigin, physician = origin + '/#saeed-ghezelbash';
   const byId = new Map(source.graph['@graph'].map(node => [node['@id'], node]));
   const urls = new Map();
@@ -21,7 +23,7 @@ export function buildClinicalPassages(source, authoredBody) {
     }
   }
   const headingPath = [], result = [], seen = new Set();
-  let current = {path: '/', htmlId: 'saeed-ghezelbash'};
+  let current = initial;
   const owned = node => {
     for (let n = node; n; n = n.parentNode) {
       const id = attr(n, 'id'), target = source.routes.htmlIdTargets[id];
@@ -49,7 +51,7 @@ export function buildClinicalPassages(source, authoredBody) {
     const nestedBlock = block && (node.childNodes ?? []).some(child => ['p', 'li', 'ul', 'ol', 'blockquote'].includes(child.tagName));
     if (block && !nestedBlock && !attr(node, 'data-medical-trust')) {
       const content = normalize(text(node));
-      if (content.length >= 40) {
+      if (content && (content.length >= 40 || node.tagName === 'li' || hasContact(node) || current.path === '/historical-patient-origin-summary')) {
         const nearest = owned(node);
         const location = attr(node, 'id') && nearest?.path === current.path ? nearest : current;
         const sourceUrl = origin + location.path;
@@ -61,7 +63,7 @@ export function buildClinicalPassages(source, authoredBody) {
           const href = attr(n, 'href');
           if (href) {
             const url = new URL(href, sourceUrl).href;
-            if (/^https?:/.test(url)) linkedUrls.add(url);
+            if (/^https?:/.test(url) || isContact(url)) linkedUrls.add(url);
             for (const id of urls.get(url) ?? []) {
               const definition = byId.get(id);
               if (values(definition?.['@type']).some(type => type === origin + '/ontology/EvidenceSource')) evidence.add(id);
@@ -105,6 +107,15 @@ export function buildClinicalPassages(source, authoredBody) {
 export function bindClinicalPassagesToDocuments(source, passages, documents) {
   const origin = source.canonicalOrigin, home = origin + '/';
   const visible = new Map([...documents].map(([url, html]) => [url, normalize(text(parse(html)))]));
+  const historicalRoute = '/historical-patient-origin-summary';
+  const historicalHtml = documents.get(origin + historicalRoute);
+  if (historicalHtml && !passages.some(row => row.sourceUrl === origin + historicalRoute)) {
+    const article = node => node.tagName === 'article' ? node
+      : (node.childNodes ?? []).map(article).find(Boolean);
+    const historicalArticle = article(parse(historicalHtml));
+    if (historicalArticle) passages = passages.concat(buildClinicalPassages(source,
+      serializeOuter(historicalArticle), {path: historicalRoute, htmlId: historicalRoute.slice(1)}));
+  }
   const seen = new Set();
   return passages.map(record => {
     if (visible.get(record.sourceUrl)?.includes(record.text)) return record;

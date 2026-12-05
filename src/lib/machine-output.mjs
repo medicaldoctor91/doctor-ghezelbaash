@@ -406,7 +406,7 @@ export function buildCroissant(source) {
     creator: contributor(dataset.creator),
     publisher: contributor(dataset.publisher),
     license: {'@id': refId(dataset.license), '@type': 'sc:CreativeWork'},
-    citeAs: DOI_POLICY.concept.url,
+    citeAs: `Mohammad Saeed Ghezelbash. ${literal(dataset.name)}. Archived snapshot: ${DOI_POLICY.currentArchive.url}. Collection: ${DOI_POLICY.concept.url}.`,
     ...(dataset.datePublished ? {datePublished: literal(dataset.datePublished)} : {}),
     ...(dataset.dateModified ? {dateModified: literal(dataset.dateModified)} : {}),
     ...(dataset.version ? {version: dataset.version} : {}),
