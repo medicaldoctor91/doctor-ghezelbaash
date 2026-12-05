@@ -5,6 +5,23 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'.github/scripts'))
 import mutable_platform_release as release
 class Tests(unittest.TestCase):
+ def test_kaggle_baseline_follows_hf_provenance_after_an_independent_website_deploy(self):
+  hf,upstream_site,live_site='a'*40,'b'*40,'c'*40
+  with tempfile.TemporaryDirectory() as folder:
+   baseline=Path(folder)
+   release.dump(baseline/'release-provenance.json',{'sourceCommit':upstream_site})
+   with patch.dict(release.os.environ,{'BASELINE_HF':hf,'BASELINE_SITE':live_site,'BASELINE_KAGGLE':'44','BASELINE_NOTEBOOK':'25'},clear=True),patch.object(sys,'argv',['release','preflight','--root',folder]),patch.object(release,'preflight') as preflight:
+    release.main()
+   expected=preflight.call_args.args[1]
+   self.assertEqual(expected['siteSource'],live_site)
+   self.assertEqual(release.kaggle_upstream(expected,hf,baseline),(hf,upstream_site))
+   with self.assertRaisesRegex(AssertionError,'mismatch'):
+    release.kaggle_upstream({**expected,'kaggleHistoricalSiteSource':live_site},hf,baseline)
+   older='d'*40
+   with patch.object(release,'read') as read:
+    read.return_value.json.return_value={'sourceCommit':'e'*40}
+    self.assertEqual(release.kaggle_upstream({**expected,'kaggleHistoricalHfRevision':older},hf,baseline),(older,'e'*40))
+    read.assert_called_once_with('https://huggingface.co/datasets/'+release.HF_REPO+'/resolve/'+older+'/release-provenance.json')
  def test_superseded_notebook_citation_candidate_stops_before_external_operations(self):
   for version in ['mutable-distributions-2','mutable-distributions-3']:
    plan={'candidateSchema':version,'archiveWrites':False,'archivePublicStatus':200}
