@@ -4,9 +4,9 @@
 
 ## Physician and practice descriptions
 
-- Application commit: `5a052e6648d51116b1eb943e1f1ab5d0878fbdcd`
-- Exact Git tree: `fe3dc4ea33f52f9db96ea798be6df2b895862064`
-- Application files excluding the four freeze-management files: 321
+- Application commit: `dde93887281d433773b26f1a1732c3bb51334f8c`
+- Exact Git tree: `bc125aa58ad2c42893488d3a646fce8efdd5d06d`
+- Application files excluding the four freeze-management files: 322
 - Scope: publish physician, service, education and practice descriptions in the website and current dataset distributions. Preserve the structured attribution and immutable archive references.
 
 ## Website audit promotion checkpoint
