@@ -2312,7 +2312,7 @@ export const SOURCE = {
           "@type": "Patient"
         },
         "dateModified": {
-          "@value": "2026-11-04T21:33:43Z",
+          "@value": "2026-12-06T00:48:03Z",
           "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
@@ -49513,8 +49513,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -49632,8 +49632,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -50031,8 +50031,8 @@ export const SOURCE = {
           }
         ],
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -50190,7 +50190,7 @@ export const SOURCE = {
           }
         ],
         "dateModified": {
-          "@value": "2026-11-04T04:43:07Z",
+          "@value": "2026-12-05T19:34:04Z",
           "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
@@ -50343,8 +50343,8 @@ export const SOURCE = {
           }
         ],
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -50617,8 +50617,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -50711,8 +50711,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -50820,8 +50820,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -50948,8 +50948,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -51037,8 +51037,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -51137,7 +51137,7 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-11-03T21:36:49Z",
+          "@value": "2026-12-05T19:34:04Z",
           "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
@@ -51253,8 +51253,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -51339,8 +51339,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -51435,8 +51435,8 @@ export const SOURCE = {
           }
         ],
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -51543,8 +51543,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -51646,8 +51646,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -51738,8 +51738,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -51824,8 +51824,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -51930,8 +51930,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -52036,8 +52036,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -52521,8 +52521,8 @@ export const SOURCE = {
           }
         ],
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -52612,8 +52612,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -52778,8 +52778,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -52855,8 +52855,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -52938,8 +52938,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -53017,8 +53017,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -53259,8 +53259,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -53365,8 +53365,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -53460,8 +53460,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -53527,7 +53527,7 @@ export const SOURCE = {
           "@id": "https://www.ghezelbaash.ir/historical-patient-origin-summary#breadcrumb"
         },
         "dateModified": {
-          "@value": "2026-11-03T21:36:49Z",
+          "@value": "2026-12-05T19:34:04Z",
           "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
@@ -53616,8 +53616,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -53713,7 +53713,7 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-11-03T21:36:49Z",
+          "@value": "2026-12-05T19:34:04Z",
           "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
@@ -53825,8 +53825,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -53913,8 +53913,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -54003,8 +54003,8 @@ export const SOURCE = {
           }
         ],
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -54099,8 +54099,8 @@ export const SOURCE = {
           }
         ],
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -54197,8 +54197,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -54264,8 +54264,8 @@ export const SOURCE = {
           "@id": "https://www.ghezelbaash.ir/saeed-ghezelbash-clinic-contact-and-location#breadcrumb"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -54439,7 +54439,7 @@ export const SOURCE = {
           "@id": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#breadcrumb"
         },
         "dateModified": {
-          "@value": "2026-11-04T15:04:33Z",
+          "@value": "2026-12-05T19:34:04Z",
           "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
@@ -54624,8 +54624,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -54719,8 +54719,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -54810,7 +54810,7 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-11-03T21:36:49Z",
+          "@value": "2026-12-05T19:34:04Z",
           "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
@@ -54899,8 +54899,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -54976,8 +54976,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -55064,8 +55064,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -55170,7 +55170,7 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-11-03T21:36:49Z",
+          "@value": "2026-12-05T19:34:04Z",
           "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
@@ -55290,8 +55290,8 @@ export const SOURCE = {
           }
         ],
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -55394,7 +55394,7 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-11-03T21:36:49Z",
+          "@value": "2026-12-05T19:34:04Z",
           "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
@@ -55477,8 +55477,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -55559,8 +55559,8 @@ export const SOURCE = {
           "@type": "http://www.w3.org/2001/XMLSchema#date"
         },
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -55659,8 +55659,8 @@ export const SOURCE = {
           }
         ],
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -55752,8 +55752,8 @@ export const SOURCE = {
           }
         ],
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -55866,8 +55866,8 @@ export const SOURCE = {
           }
         ],
         "dateModified": {
-          "@value": "2026-10-10",
-          "@type": "http://www.w3.org/2001/XMLSchema#date"
+          "@value": "2026-12-05T19:34:04Z",
+          "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
       {
@@ -55936,7 +55936,7 @@ export const SOURCE = {
           "@id": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-jalupro-vs-profhilo#breadcrumb"
         },
         "dateModified": {
-          "@value": "2026-11-03T21:36:49Z",
+          "@value": "2026-12-05T19:34:04Z",
           "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
@@ -56070,7 +56070,7 @@ export const SOURCE = {
           "@id": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-subcision-technique#breadcrumb"
         },
         "dateModified": {
-          "@value": "2026-11-03T21:36:49Z",
+          "@value": "2026-12-05T19:34:04Z",
           "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
@@ -56149,7 +56149,7 @@ export const SOURCE = {
           "@id": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop#breadcrumb"
         },
         "dateModified": {
-          "@value": "2026-11-03T21:36:49Z",
+          "@value": "2026-12-05T19:34:04Z",
           "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
         }
       },
@@ -59049,7 +59049,7 @@ export const SOURCE = {
         "prov:wasAttributedTo": {
           "@id": "https://www.ghezelbaash.ir/#saeed-ghezelbash"
         },
-        "description": "Structured representation of an award/recognition string already present on the canonical Person node; no issuer, date, identifier or verification source is inferred.",
+        "description": "Dr. Saeed Ghezelbash’s professional profile lists “Aesthetic Medical Practitioner of the Year” among his recognitions.",
         "contributesToAuthorityHub": {
           "@id": "https://www.ghezelbaash.ir/authority-evidence-hub-2026-10-03"
         },
@@ -59073,7 +59073,7 @@ export const SOURCE = {
         "prov:wasAttributedTo": {
           "@id": "https://www.ghezelbaash.ir/#saeed-ghezelbash"
         },
-        "description": "Structured representation of an award/recognition string already present on the canonical Person node; no issuer, date, identifier or verification source is inferred.",
+        "description": "Dr. Saeed Ghezelbash’s professional profile lists “Outstanding Contribution to Aesthetic Medicine” among his recognitions.",
         "contributesToAuthorityHub": {
           "@id": "https://www.ghezelbaash.ir/authority-evidence-hub-2026-10-03"
         },
@@ -63653,6 +63653,13 @@ export const SOURCE = {
           "/clinical-practice-start-year-solar-hijri",
           "/procedure-botulinum-toxin-chronic-migraine",
           "/service-botulinum-toxin-chronic-migraine"
+        ],
+        "graphSubjectTypes": [
+          "Service",
+          "Offer",
+          "OfferCatalog",
+          "EducationalOccupationalCredential",
+          "https://www.ghezelbaash.ir/ontology/ProfessionalRecognition"
         ],
         "graphSubjectPrefixes": [
           "/graph.jsonld/",

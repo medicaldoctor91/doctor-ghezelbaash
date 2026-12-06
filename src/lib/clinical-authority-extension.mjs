@@ -629,7 +629,7 @@ export function strengthenPhysicianAuthority(graph, physician, origin) {
     '@id':rootId, '@type':'OfferCatalog',
     name:multilingual('کاتالوگ پیشنهادهای خدمات بالینی دکتر سعید قزلباش',
       'Dr. Saeed Ghezelbash clinical service offer catalog'),
-    description:'Structured catalog of actual services offered by the named physician; no undisclosed price, appointment availability, or clinical-outcome claim is implied.',
+    description:`Dr. ${physicianName}’s clinical service catalog organizes the services he offers into ${groupRefs.length} categories.`,
     numberOfItems:groupRefs.length,
     itemListElement:groupRefs,
     'dcterms:subject':ref(physicianId)

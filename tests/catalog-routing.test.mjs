@@ -81,3 +81,18 @@ test('catalog, current Dataset release and version-series membership describe on
     assert.equal(nodes.get(SOURCE.canonicalOrigin+path).version,dataset.version);
   }
 });
+
+test('a graph type registers only exact, described, local subjects and cannot shadow an HTML page', () => {
+  const origin=SOURCE.canonicalOrigin;
+  const graph=[
+    {'@id':origin+'/new-service-identity','@type':['MedicalProcedure','Service'],provider:{'@id':origin+'/unresolved-reference'}},
+    {'@id':origin+'/unrelated-identity','@type':'Thing'},
+    {'@id':origin+'/fragment-only#service','@type':'Service'},
+    {'@id':origin+'/query-only?v=1','@type':'Service'},
+    {'@id':'https://example.org/external-service','@type':'Service'},
+  ];
+  const rows=deriveRoutingRows(SOURCE,graph).filter(row=>row.statusCode===200);
+  assert.deepEqual(rows,[{source:'/new-service-identity',target:'/graph.jsonld',statusCode:200}]);
+  assert.throws(()=>deriveRoutingRows(SOURCE,[{'@id':origin+'/botox','@type':'Service'}]),/shadows canonical document/);
+  assert.throws(()=>deriveRoutingRows(SOURCE,[{'@id':origin+'/invented-*','@type':'Service'}]),/source must be exact/);
+});

@@ -5,7 +5,7 @@ import {parse} from 'parse5';
 import {serializeGoogleCompatibleCanonicalGraph} from '../src/lib/jsonld.mjs';
 import {SOURCE} from '../src/canonical/source.mjs';
 import {physicianIdentityIds,resolvePhysicianPractice} from '../src/lib/physician-identity.mjs';
-import {assertBoundedSearchDocument,latestRecordedModification,truthText} from '../src/lib/search-contract.mjs';
+import {assertBoundedSearchDocument,truthText} from '../src/lib/search-contract.mjs';
 
 const values=value=>Array.isArray(value)?value:value==null?[]:[value];
 const ids=value=>values(value).map(ref=>typeof ref==='string'?ref:ref?.['@id']);
@@ -26,6 +26,18 @@ test('every built public HTML page preserves its author, main subject, localized
   const sitemapDates=new Map([...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(([,entry])=>[
     entry.match(/<loc>([^<]+)<\/loc>/)?.[1],entry.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1],
   ]));
+  // These releases changed the local document or its embedded subject description.
+  // A later substantive revision can advance any individual route again.
+  const knownContentEdits = [
+    ['/', '2026-12-06T00:48:03Z'],
+    ['/saeed-ghezelbash-research-education-and-clinical-decisions', '2026-12-05T19:34:04Z'],
+    ['/historical-patient-origin-summary', '2026-12-05T19:34:04Z'],
+    ['/choosing-an-aesthetic-doctor-in-kermanshah-and-iran', '2026-12-05T19:34:04Z'],
+    ['/body-filler', '2026-12-05T19:34:04Z'],
+  ];
+  for (const [path, edit] of knownContentEdits) {
+    assert.ok(Date.parse(sitemapDates.get(origin + path)) >= Date.parse(edit), path + ' includes its recorded publication edit');
+  }
   let profiles=0;
   const answersWithVerifiedAuthors=new Set();
   for(const resource of SOURCE.routes.resources) {
@@ -38,6 +50,11 @@ test('every built public HTML page preserves its author, main subject, localized
     assert.equal(attr(script,'type'),'application/ld+json',resource.path);
     const raw=script.childNodes.map(node=>node.value??'').join(''),document=JSON.parse(raw);
     const actual=new Map(document['@graph'].map(node=>[node['@id'],node]));
+    const pageId=home?origin+'/webpage':url+'#webpage';
+    const authored=canonical.get(pageId),authoredDate=authored.dateModified?.['@value']??authored.dateModified;
+    const graphRevision=canonical.get(origin+'/graph.jsonld/dataset').dateModified['@value'];
+    const sitemapRevision=home&&Date.parse(graphRevision)>Date.parse(authoredDate)?graphRevision:authoredDate;
+    assert.equal(sitemapDates.get(url),sitemapRevision,resource.path+' sitemap records its last significant change');
     if(home) {
       assert.deepEqual(document,JSON.parse(serializeGoogleCompatibleCanonicalGraph(SOURCE.graph,{compactHomepageReferences:true})),'homepage publishes the full canonical RDF graph');
       assert.equal([...dom.childNodes].filter(node=>node.tagName==='html').length,1);
@@ -55,8 +72,7 @@ test('every built public HTML page preserves its author, main subject, localized
       profiles++;
       continue; // Focused-page projections have a deliberately different contract.
     }
-    const pageId=home?origin+'/webpage':url+'#webpage',page=actual.get(pageId);
-    const authored=canonical.get(pageId),authoredDate=authored.dateModified?.['@value']??authored.dateModified;
+    const page=actual.get(pageId);
     assert.ok(page,resource.path+' describes its own document');
     assert.deepEqual(ids(page.author),[personId],resource.path+' has the canonical physician author');
     assert.equal(document['@graph'].filter(node=>values(node['@type']).includes('Person')).length,1,resource.path);
@@ -119,10 +135,7 @@ test('every built public HTML page preserves its author, main subject, localized
         assert.equal(article.mainEntityOfPage,url,resource.path+' inline primary article');
       }
     }
-    assert.equal(page.dateModified,home?latestRecordedModification(authored.dateModified,SOURCE.profileMarkupModifiedAt):authoredDate,resource.path+' document date');
-    const graphRevision=canonical.get(origin+'/graph.jsonld/dataset').dateModified['@value'];
-    const sitemapRevision=home&&Date.parse(graphRevision)>Date.parse(authoredDate)?graphRevision:authoredDate;
-    assert.equal(sitemapDates.get(url),sitemapRevision,resource.path+' sitemap records its last significant change');
+    assert.equal(page.dateModified,authoredDate,resource.path+' document date');
     if(authored.lastReviewed)assert.equal(page.lastReviewed,authored.lastReviewed?.['@value']??authored.lastReviewed,resource.path+' review date');
     const language=attr(element,'lang');
     assert.ok(language,resource.path+' declares its document language');

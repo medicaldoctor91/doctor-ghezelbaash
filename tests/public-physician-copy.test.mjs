@@ -48,3 +48,30 @@ test('directory observations keep the source, unit, date and precision of the me
     assert.ok(row.description.includes('October 3, 2026'));
   }
 });
+
+test('recognitions and service catalog carry their physician-attributed descriptions into all public copies', () => {
+  const physician = graph.get(origin + '#saeed-ghezelbash');
+  const catalog = graph.get(physician.hasOfferCatalog['@id']);
+  const descriptions = [catalog.description];
+  assert.equal(catalog['dcterms:subject']['@id'], physician['@id']);
+  assert.ok(catalog.description.includes('Dr. Saeed Ghezelbash'));
+  assert.ok(catalog.description.includes(`${catalog.itemListElement.length} categories`));
+
+  for (const slug of ['professional-recognition-642e49cab566', 'professional-recognition-02b304617326']) {
+    const award = graph.get(origin + slug);
+    assert.equal(award.recognitionRecipient['@id'], physician['@id']);
+    assert.equal(award['prov:wasDerivedFrom']['@id'], origin + '#verified-physician-identity-core');
+    assert.ok(physician.award.includes(award.name));
+    assert.ok(award.description.includes('Dr. Saeed Ghezelbash’s professional profile'));
+    assert.ok(award.description.includes(award.name));
+    descriptions.push(award.description);
+  }
+
+  const guides = readdirSync(new URL('assets/', dist)).filter(name => /^guide-meta\..+\.json$/.test(name));
+  assert.ok(guides.length > 0);
+  for (const file of ['graph.jsonld', 'graph.ttl', 'index.html', 'entity-facts.csv', ...guides.map(name => 'assets/' + name)]) {
+    const body = read(file);
+    for (const description of descriptions) assert.ok(body.includes(description), file);
+    assert.doesNotMatch(body, /no issuer, date, identifier|no undisclosed price/i, file);
+  }
+});
