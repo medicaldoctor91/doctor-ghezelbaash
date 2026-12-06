@@ -2,6 +2,14 @@
 
 **Authoritative website source:** GitHub `main` in `medicaldoctor91/doctor-ghezelbaash`.
 
+## Physician entity URLs and page revisions
+
+The website resolves the physician's services, offers, catalog, credentials and professional recognitions to their graph descriptions. Edited pages carry their recorded revision dates. The catalog and recognition descriptions identify the physician and the source of the recognition titles.
+
+- Application commit `3f0ad656cbdb8c6e285a5330c16d47572b8ab9ca`
+- Exact Git tree `d8cde9b7695dcdf1950c8deebdcb229a658f00a9`
+- Application files excluding the four freeze-management files 322
+
 ## Physician and practice descriptions
 
 - Application commit: `3b6045ea2b7af66bf79a52798bcfb3347c926cef`

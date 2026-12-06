@@ -37,6 +37,7 @@ export function deriveRoutingRows(source,graph){
   if(!Array.isArray(resources))throw new Error('source.routes.resources required');
   const representation=source.delivery?.routing?.graphIdentityRepresentations;
   if(!representation)throw new Error('graph identity representations required');
+  const graphSubjectTypes=new Set(representation.graphSubjectTypes);
   const routingRowsBySource=new Map();
   const canonicalPaths=new Set(resources.map(resource=>resource.path));
   const addRoute=(row)=>{
@@ -55,7 +56,11 @@ export function deriveRoutingRows(source,graph){
     if(!value||typeof value!=='object')return;
     if(typeof value['@id']==='string'&&value['@id'].startsWith(base+'/')&&Object.keys(value).length>1){
       const url=new URL(value['@id']);
-      if(!url.search&&!url.hash&&(representation.namedRootSubjects.includes(url.pathname)||representation.graphSubjectPrefixes.some(prefix=>url.pathname.startsWith(prefix)))){
+      const typedSubject=[].concat(value['@type']??[]).some(type=>graphSubjectTypes.has(type));
+      const namedSubject=representation.namedRootSubjects.includes(url.pathname)
+        ||representation.graphSubjectPrefixes.some(prefix=>url.pathname.startsWith(prefix));
+      if(value['@id']===base+url.pathname&&(typedSubject||namedSubject)){
+        if(/[:*]/.test(url.pathname))throw new Error(`Graph routing source must be exact: ${url.pathname}`);
         addRoute({source:url.pathname,target:url.pathname.startsWith('/provenance.jsonld/')?representation.provenanceRepresentation:representation.representation,statusCode:200});
       }
     }
