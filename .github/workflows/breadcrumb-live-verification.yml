@@ -1,0 +1,116 @@
+name: Read-only live verification of exact Breadcrumb release
+on:
+  push:
+    branches: [audit/breadcrumb-postpublication-20261210]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      ORIGIN: https://www.ghezelbaash.ir
+      CANDIDATE: a2d1e5102d377c56a82c4f51ab351de63d629921
+      MANIFEST: 72cc97df5b541f1151e9307621731bcd7c1d3cb3a6759f4f0464e82cf67886f6
+      ZIP_SHA: 8bc2cbd89ec0cbeb20379a74cd921e56f7791b9a0b6f9ed1d7ed6aa38f9dffb3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '56aa572a4fba4dfe4894ab17316ff0a1644fda23'
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Obtain reviewed artifact without a new build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 2 -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/16361385735/zip" -o "$RUNNER_TEMP/candidate.zip"
+          python - <<'PY'
+          import os,hashlib,zipfile,stat
+          from pathlib import Path,PurePosixPath
+          t=Path(os.environ['RUNNER_TEMP']); z=t/'candidate.zip'
+          assert hashlib.sha256(z.read_bytes()).hexdigest()==os.environ['ZIP_SHA']
+          root=t/'reviewed';root.mkdir()
+          with zipfile.ZipFile(z) as a:
+              files=[m for m in a.infolist() if not m.is_dir()]
+              assert len(files)==189 and len(set(m.filename for m in files))==189
+              for m in a.infolist():
+                  p=PurePosixPath(m.filename)
+                  assert not p.is_absolute() and '..' not in p.parts and not stat.S_ISLNK(m.external_attr>>16)
+              a.extractall(root)
+          PY
+          python .github/scripts/reviewed_website.py "$RUNNER_TEMP/reviewed" "$CANDIDATE"
+          test "$(sha256sum "$RUNNER_TEMP/reviewed/integrity-manifest.json" | cut -d' ' -f1)" = "$MANIFEST"
+      - name: Verify live bytes and distinguish explicit 404 resource from missing route
+        run: |
+          python - <<'PY'
+          import concurrent.futures,hashlib,json,os,time,urllib.request,urllib.error
+          from pathlib import Path
+          origin=os.environ['ORIGIN'];root=Path(os.environ['RUNNER_TEMP'])/'reviewed'
+          prior='https://51298375.doctor-ghezelbaash.pages.dev'
+          H=lambda b:hashlib.sha256(b).hexdigest()
+          def fetch(base,path):
+              q=urllib.request.Request(base+path,headers={'Accept-Encoding':'identity','Cache-Control':'no-cache','Pragma':'no-cache'})
+              try: r=urllib.request.urlopen(q,timeout=40)
+              except urllib.error.HTTPError as e: r=e
+              with r:
+                  data=r.read()
+                  return {'status':r.code,'final_url':r.geturl(),'sha256':H(data),'bytes':len(data),'mime':r.headers.get_content_type(),'robots':r.headers.get('X-Robots-Tag',''),'cache':r.headers.get('Cache-Control',''),'etag':r.headers.get('ETag','')}
+          manifest=json.loads((root/'integrity-manifest.json').read_bytes())['files']
+          assert len(manifest)==188
+          target=manifest['/404.html']
+          controls={'/_headers','/_redirects','/_routes.json','/_worker.js'}
+          missing='/__breadcrumb_postpublication_absent_20261210_8c1c__'
+          def probe(base,path):
+              try: return fetch(base,path)
+              except Exception as e: return {'error':repr(e)}
+          special={k:{'current':probe(origin,k),'previous_deployment':probe(prior,k)} for k in ['/404.html','/404',missing]}
+          def explicit_ok(k):
+              r=special[k]['current']
+              return r.get('status') in (200,404) and r.get('sha256')==target['sha256'] and r.get('bytes')==target['bytes'] and 'noindex' in r.get('robots','').lower() and 'no-store' in r.get('cache','').lower()
+          def missing_ok():
+              r=special[missing]['current']
+              return r.get('status')==404 and r.get('sha256')==target['sha256'] and r.get('bytes')==target['bytes']
+          def verify(item):
+              path,meta=item
+              url='/' if path=='/index.html' else path[:-5] if path.endswith('.html') else path
+              for attempt in range(4):
+                  r=probe(origin,url)
+                  ok=r.get('status')==200 and r.get('sha256')==meta['sha256'] and r.get('bytes')==meta['bytes']
+                  if ok: break
+                  if attempt<3: time.sleep(2)
+              return {'file':path,'requested':url,'expected_sha256':meta['sha256'],'ok':ok,**r}
+          with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+              results=list(pool.map(verify,[(k,v) for k,v in manifest.items() if k not in controls and k!='/404.html']))
+          assert len(results)==183
+          control_results={path:probe(origin,path) for path in sorted(controls)}
+          aliases={path:probe(origin,path) for path in ['/data-catalog','/procedure-botulinum-toxin-chronic-migraine','/service-botulinum-toxin-chronic-migraine']}
+          m=probe(origin,'/integrity-manifest.json')
+          normal_ok=sum(r['ok'] for r in results)
+          control_ok=all(r.get('status')==404 for r in control_results.values())
+          alias_ok=all(r.get('status')==200 and r.get('mime')=='application/ld+json' and r.get('sha256')==manifest['/graph.jsonld']['sha256'] for r in aliases.values())
+          error_ok=explicit_ok('/404.html') and explicit_ok('/404') and missing_ok()
+          manifest_ok=m.get('status')==200 and m.get('sha256')==os.environ['MANIFEST']
+          receipt={'status':'PASS' if normal_ok==183 and error_ok and control_ok and alias_ok and manifest_ok else 'FAIL','normal_public_files_verified':normal_ok,'expected_normal_files':183,'explicit_error_document_verified':error_ok,'missing_route_404_verified':missing_ok(),'manifest_verified':manifest_ok,'private_controls_verified':control_ok,'aliases_verified':alias_ok,'error_route_diagnostics':special,'control_results':control_results,'aliases':aliases,'manifest':m,'files':results}
+          Path('breadcrumb-live-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
+          print(json.dumps({k:v for k,v in receipt.items() if k not in ('files','aliases','control_results')},indent=2))
+          print(json.dumps([r for r in results if not r['ok']],indent=2))
+          assert receipt['status']=='PASS','One or more live checks failed; inspect receipt'
+          PY
+      - name: Verify live conditional responses and media ranges independently
+        if: ${{ !cancelled() }}
+        run: |
+          test -d "$RUNNER_TEMP/reviewed"
+          python -m pip install --disable-pip-version-check requests
+          python .github/scripts/verify_conditional_delivery.py "$RUNNER_TEMP/reviewed" "$ORIGIN" > breadcrumb-live-http.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: breadcrumb-live-verification-evidence
+          path: |
+            breadcrumb-live-receipt.json
+            breadcrumb-live-http.json
+          if-no-files-found: warn
