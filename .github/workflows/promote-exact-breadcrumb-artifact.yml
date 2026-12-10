@@ -11,7 +11,68 @@ concurrency:
   group: doctor-ghezelbaash-publication
   cancel-in-progress: false
 jobs:
+  promote-source:
+    if: github.repository == 'medicaldoctor91/doctor-ghezelbaash' && github.ref == 'refs/heads/release/deploy-breadcrumb-a2d1e51'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+      actions: read
+    steps:
+      - name: Await exact PR validation and merge only the user-authorized PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_HEAD: 462785a1fd08a3a3c17b1c07f654d4e115e5cc0e
+          EXPECTED_BASE: 5f1ae3b49d94758a41d14d2faf1ad9e2cfd77f72
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json,os,subprocess,time
+          repo=os.environ['GITHUB_REPOSITORY']; head=os.environ['EXPECTED_HEAD']; base=os.environ['EXPECTED_BASE']
+          def api(path,*args):
+              return json.loads(subprocess.check_output(['gh','api','repos/'+repo+'/'+path,*args],text=True))
+          def require(ok,message):
+              if not ok: raise RuntimeError(message)
+          for attempt in range(100):
+              pr=api('pulls/515')
+              require(pr['head']['sha']==head and pr['base']['ref']=='main','PR source or target changed')
+              current=api('branches/main')['commit']['sha']
+              if pr['merged']:
+                  require(current==pr['merge_commit_sha'],'main changed after approved merge')
+              else:
+                  require(pr['state']=='open' and current==base and pr['base']['sha']==base,'PR closed or baseline main moved')
+              checks=api('commits/'+head+'/check-runs')['check_runs']
+              statuses=[]
+              for name,run_id in [('Frozen source integrity',48466509119),('candidate',48466509164)]:
+                  run=api('actions/runs/'+str(run_id))
+                  require(run['head_sha']==head and run['event']=='pull_request','unexpected validation run')
+                  if run['status']=='completed':
+                      require(run['conclusion']=='success','Required validation failed: '+name)
+                  matches=[c for c in checks if c['name']==name]
+                  require(len(matches)==1,'Missing or ambiguous check: '+name)
+                  check=matches[0]
+                  if check['status']=='completed':
+                      require(check['conclusion']=='success','Required check failed: '+name)
+                  statuses.append(run['status']=='completed' and check['status']=='completed')
+              if all(statuses): break
+              print('Required PR checks are not yet complete; no merge or deployment',flush=True)
+              time.sleep(10)
+          else: raise RuntimeError('Required checks did not complete; no merge or deployment')
+          pr=api('pulls/515')
+          current=api('branches/main')['commit']['sha']
+          require(pr['head']['sha']==head and pr['base']['ref']=='main','PR changed before merge')
+          if not pr['merged']:
+              require(pr['state']=='open' and current==base and pr['base']['sha']==base,'main moved before merge')
+              result=api('pulls/515/merge','--method','PUT','-f','sha='+head,'-f','merge_method=merge','-f','commit_title=Promote exact reviewed focused Breadcrumb repair')
+              require(result.get('merged') is True,'GitHub did not merge the approved PR')
+              pr=api('pulls/515')
+          require(pr['merged'] and api('branches/main')['commit']['sha']==pr['merge_commit_sha'],'Approved PR did not become authoritative main')
+          print('Approved PR merged with both required checks passing: '+pr['merge_commit_sha'])
+          PY
   promote:
+    needs: promote-source
     if: github.repository == 'medicaldoctor91/doctor-ghezelbaash' && github.ref == 'refs/heads/release/deploy-breadcrumb-a2d1e51'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
