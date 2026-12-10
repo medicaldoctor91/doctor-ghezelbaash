@@ -1,0 +1,191 @@
+name: Promote exact reviewed Breadcrumb artifact (website only)
+on:
+  push:
+    branches: [release/deploy-breadcrumb-a2d1e51]
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+  checks: read
+concurrency:
+  group: doctor-ghezelbaash-publication
+  cancel-in-progress: false
+jobs:
+  promote:
+    if: github.repository == 'medicaldoctor91/doctor-ghezelbaash' && github.ref == 'refs/heads/release/deploy-breadcrumb-a2d1e51'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      CANDIDATE: a2d1e5102d377c56a82c4f51ab351de63d629921
+      CHECKPOINT: 462785a1fd08a3a3c17b1c07f654d4e115e5cc0e
+      BASELINE: 5f1ae3b49d94758a41d14d2faf1ad9e2cfd77f72
+      EXPECTED_MANIFEST: 72cc97df5b541f1151e9307621731bcd7c1d3cb3a6759f4f0464e82cf67886f6
+      BASELINE_MANIFEST: ca3ab237f0e225f9909d0008c7eb78d5bb1a8d9755b3be90e8ce9f74e0f9e73c
+      CANDIDATE_ZIP: 8bc2cbd89ec0cbeb20379a74cd921e56f7791b9a0b6f9ed1d7ed6aa38f9dffb3
+      BASELINE_ZIP: 342152148c309fb8bf710bdb999da371b7205cb066471480643b3b0335d563e2
+      ORIGIN: https://www.ghezelbaash.ir
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - name: Check out authoritative reviewed main source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.19.0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Require merged PR, passing checks, exact application tree and approved CI artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/pulls/515" > "$RUNNER_TEMP/approved-pr.json"
+          gh api "repos/$GITHUB_REPOSITORY/commits/$CHECKPOINT/check-runs" > "$RUNNER_TEMP/approved-checks.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48459063122" > "$RUNNER_TEMP/approved-run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16361385735" > "$RUNNER_TEMP/approved-artifact.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15962751994" > "$RUNNER_TEMP/baseline-artifact.json"
+          python - <<'PY'
+          import json,os,subprocess
+          from pathlib import Path
+          p=Path(os.environ['RUNNER_TEMP'])
+          load=lambda name:json.loads((p/name).read_bytes())
+          pr=load('approved-pr.json')
+          assert pr['merged'] and pr['base']['ref']=='main' and pr['head']['sha']==os.environ['CHECKPOINT']
+          main=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+          assert main==pr['merge_commit_sha'], ('main moved',main,pr['merge_commit_sha'])
+          subprocess.run(['git','merge-base','--is-ancestor',os.environ['CANDIDATE'],main],check=True)
+          delta=set(subprocess.check_output(['git','diff','--name-only',os.environ['CANDIDATE'],main],text=True).splitlines())
+          assert delta=={'.github/scripts/source_freeze.py','docs/source-freeze.md'},delta
+          checks=load('approved-checks.json')['check_runs']
+          for name in ('Frozen source integrity','candidate'):
+              matches=[c for c in checks if c['name']==name]
+              assert matches and all(c['status']=='completed' and c['conclusion']=='success' for c in matches),name
+          run=load('approved-run.json')
+          assert run['status']=='completed' and run['conclusion']=='success' and run['head_sha']==os.environ['CANDIDATE']
+          artifact=load('approved-artifact.json')
+          assert artifact['id']==16361385735 and artifact['name']=='breadcrumb-candidate-dist' and not artifact['expired']
+          assert artifact['digest']=='sha256:'+os.environ['CANDIDATE_ZIP'] and artifact['workflow_run']['id']==48459063122
+          base=load('baseline-artifact.json')
+          assert base['id']==15962751994 and base['name']=='website-validated-dist' and not base['expired'] and base['workflow_run']['id']==47590732580
+          (p/'approved-main-sha').write_text(main)
+          print('Approved main application and exact artifact identity: PASS')
+          PY
+          python .github/scripts/source_freeze.py check --revision "$(cat "$RUNNER_TEMP/approved-main-sha")"
+          python tests/source-freeze.test.py
+      - name: Download exact reviewed and baseline ZIPs with digest verification
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 2 -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/16361385735/zip" -o "$RUNNER_TEMP/candidate.zip"
+          curl --fail --silent --show-error --location --retry 2 -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/15962751994/zip" -o "$RUNNER_TEMP/baseline.zip"
+          python - <<'PY'
+          import hashlib,os,stat,zipfile
+          from pathlib import Path,PurePosixPath
+          root=Path(os.environ['RUNNER_TEMP'])
+          for name in ('candidate','baseline'):
+              f=root/(name+'.zip')
+              assert hashlib.sha256(f.read_bytes()).hexdigest()==os.environ[name.upper()+'_ZIP'],name
+              out=root/('breadcrumb-'+name)
+              out.mkdir()
+              with zipfile.ZipFile(f) as z:
+                  files=[m for m in z.infolist() if not m.is_dir()]
+                  assert len(files)==189 and len({m.filename for m in files})==189
+                  for m in z.infolist():
+                      path=PurePosixPath(m.filename)
+                      assert not path.is_absolute() and '..' not in path.parts and not stat.S_ISLNK(m.external_attr>>16),m.filename
+                  z.extractall(out)
+          print('Both archive digests and 189-file inventories: PASS')
+          PY
+      - name: Recheck exact dist differential and approved scientific payload (no rebuild)
+        run: |
+          set -euo pipefail
+          GITHUB_SHA="$CANDIDATE" python tests/breadcrumb-dist-first-gate.py "$RUNNER_TEMP/breadcrumb-baseline" "$RUNNER_TEMP/breadcrumb-candidate"
+          python .github/scripts/reviewed_website.py "$RUNNER_TEMP/breadcrumb-candidate" "$CANDIDATE"
+          test "$(sha256sum "$RUNNER_TEMP/breadcrumb-candidate/integrity-manifest.json" | cut -d' ' -f1)" = "$EXPECTED_MANIFEST"
+      - name: Final live baseline and main lease check immediately before upload
+        run: |
+          set -euo pipefail
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$(cat "$RUNNER_TEMP/approved-main-sha")"
+          python - <<'PY'
+          import hashlib,json,os,urllib.request
+          def fetch(path):
+              req=urllib.request.Request(os.environ['ORIGIN']+path,headers={'Accept-Encoding':'identity','Cache-Control':'no-cache','Pragma':'no-cache'})
+              with urllib.request.urlopen(req,timeout=60) as r: return r.read()
+          assert json.loads(fetch('/release-provenance.json'))['sourceCommit']==os.environ['BASELINE']
+          assert hashlib.sha256(fetch('/integrity-manifest.json')).hexdigest()==os.environ['BASELINE_MANIFEST']
+          print('Unchanged production baseline: PASS')
+          PY
+      - name: Deploy only the reviewed artifact, no build
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: '884d1d90bd1fb6ecca14992c6c60d677'
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          npx --yes wrangler@4.171.0 pages deploy "$RUNNER_TEMP/breadcrumb-candidate" --project-name=doctor-ghezelbaash --branch=main --commit-hash="$CANDIDATE" --commit-message='Repair focused Breadcrumb item references; exact reviewed artifact' --commit-dirty=false
+      - name: Verify every public resource byte and production aliases
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import concurrent.futures,hashlib,json,os,time,urllib.request,urllib.error
+          from pathlib import Path
+          origin=os.environ['ORIGIN']; root=Path(os.environ['RUNNER_TEMP'])/'breadcrumb-candidate'
+          def fetch(path):
+              req=urllib.request.Request(origin+path,headers={'Accept-Encoding':'identity','Cache-Control':'no-cache','Pragma':'no-cache'})
+              try:
+                  with urllib.request.urlopen(req,timeout=60) as r: return r.status,r.read(),r.headers.get_content_type()
+              except urllib.error.HTTPError as e:
+                  if e.code==404: return e.code,e.read(),e.headers.get_content_type()
+                  raise
+          for attempt in range(24):
+              try:
+                  code,body,_=fetch('/release-provenance.json')
+                  if code==200 and json.loads(body)['sourceCommit']==os.environ['CANDIDATE'] and hashlib.sha256(fetch('/integrity-manifest.json')[1]).hexdigest()==os.environ['EXPECTED_MANIFEST']: break
+              except Exception: pass
+              time.sleep(5)
+          else: raise RuntimeError('Production did not converge to exact reviewed manifest')
+          controls={'/_headers','/_redirects','/_worker.js','/_routes.json'}
+          manifest=json.loads((root/'integrity-manifest.json').read_bytes())['files']
+          def verify(item):
+              path,meta=item
+              url='/' if path=='/index.html' else path[:-5] if path.endswith('.html') and path!='/404.html' else path
+              want=404 if path=='/404.html' else 200
+              for retry in range(6):
+                  try:
+                      status,body,mime=fetch(url)
+                      if status==want and len(body)==meta['bytes'] and hashlib.sha256(body).hexdigest()==meta['sha256']:
+                          return path
+                  except Exception:
+                      if retry==5: raise
+                  if retry<5: time.sleep(3)
+              raise RuntimeError('Live byte/status mismatch: '+path)
+          with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+              matched=list(pool.map(verify,[(k,v) for k,v in manifest.items() if k not in controls]))
+          assert len(matched)==184
+          for path in controls: assert fetch(path)[0]==404,path
+          for path in ('/data-catalog','/procedure-botulinum-toxin-chronic-migraine','/service-botulinum-toxin-chronic-migraine'):
+              code,body,mime=fetch(path)
+              assert code==200 and mime=='application/ld+json' and body==(root/'graph.jsonld').read_bytes(),path
+          receipt={'status':'PASS','sourceCommit':os.environ['CANDIDATE'],'manifestSha256':os.environ['EXPECTED_MANIFEST'],'verifiedPublicFiles':len(matched),'manifestVerified':True,'privateControls':4,'aliasesVerified':3,'rebuild':False}
+          Path('breadcrumb-production-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
+          print(json.dumps(receipt,indent=2))
+          PY
+      - name: Verify real Cloudflare conditional delivery and media ranges
+        run: |
+          python -m pip install --disable-pip-version-check requests
+          python .github/scripts/verify_conditional_delivery.py "$RUNNER_TEMP/breadcrumb-candidate" "$ORIGIN" > breadcrumb-production-http.json
+      - name: Preserve exact deployment evidence
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: breadcrumb-production-evidence
+          path: |
+            breadcrumb-dist-gate-report.json
+            breadcrumb-production-receipt.json
+            breadcrumb-production-http.json
+          if-no-files-found: warn
