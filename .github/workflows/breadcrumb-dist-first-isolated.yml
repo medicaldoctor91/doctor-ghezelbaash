@@ -36,7 +36,7 @@ jobs:
           npm ci
           python -m pip install --disable-pip-version-check 'rdflib>=7,<8' 'pyshacl>=0.30,<1' 'mlcroissant==1.1.1' 'PyLD==3.3.0' playwright
       - name: Real clean production build without deployment
-        run: npm run build
+        run: npm run build:entity-reviewed
       - name: Exact 189-file differential gate
         run: python tests/breadcrumb-dist-first-gate.py "${{ runner.temp }}/breadcrumb-baseline" dist
       - name: Existing source and standards tests
