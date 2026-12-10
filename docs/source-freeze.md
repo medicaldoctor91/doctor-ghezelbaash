@@ -2,6 +2,15 @@
 
 **Authoritative website source:** GitHub `main` in `medicaldoctor91/doctor-ghezelbaash`.
 
+## Focused Breadcrumb Search projection repair (approved application checkpoint)
+
+- Application commit: `a2d1e5102d377c56a82c4f51ab351de63d629921`
+- Exact Git tree: `c7fa9fcfd07ae935b38459d1b1b48355d353b9bf`
+- Application files excluding the four freeze-management files: 325
+- Scope: restore 78 existing canonical breadcrumb item references in 71 focused HTML documents; all scientific and machine-readable data bytes remain unchanged. The only other delivery changes are the source commit in release provenance, its derived Worker registry digest, and the integrity manifest.
+- Validation: [build-only run 48459063122](https://github.com/medicaldoctor91/doctor-ghezelbaash/actions/runs/48459063122) completed successfully, including the exact 189-file differential gate, 218 Node tests, reviewed website and RDF validators, 36 Reader and 3 BFCache tests. Candidate artifact ID 16361385735; SHA-256 of ZIP `8bc2cbd89ec0cbeb20379a74cd921e56f7791b9a0b6f9ed1d7ed6aa38f9dffb3`; manifest SHA-256 `72cc97df5b541f1151e9307621731bcd7c1d3cb3a6759f4f0464e82cf67886f6`.
+- Production publication is separate and must use this exact artifact without rebuilding; this checkpoint is not itself a deployment receipt. Preserve the existing archive source, DOI, and previous checkpoints.
+
 ## Physician entity URLs and page revisions
 
 The website resolves the physician's services, offers, catalog, credentials and professional recognitions to their graph descriptions. Edited pages carry their recorded revision dates. The catalog and recognition descriptions identify the physician and the source of the recognition titles.

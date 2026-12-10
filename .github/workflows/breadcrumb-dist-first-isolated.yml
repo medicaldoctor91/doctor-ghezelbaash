@@ -1,0 +1,73 @@
+name: Breadcrumb dist-first isolated validation (NO DEPLOY)
+on:
+  push:
+    branches: [audit/breadcrumb-dist-first-20261210]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+      ARCHIVE_SOURCE_COMMIT: eafb138d596a91504ed0af66e2557f52848e36b6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download exact published artifact (read-only)
+        uses: actions/download-artifact@v4
+        with:
+          name: website-validated-dist
+          run-id: '47590732580'
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/breadcrumb-baseline
+      - name: Install locked build dependencies and standards validators
+        run: |
+          npm ci
+          python -m pip install --disable-pip-version-check 'rdflib>=7,<8' 'pyshacl>=0.30,<1' 'mlcroissant==1.1.1' 'PyLD==3.3.0' playwright
+      - name: Real clean production build without deployment
+        run: npm run build:entity-reviewed
+      - name: Exact 189-file differential gate
+        run: python tests/breadcrumb-dist-first-gate.py "${{ runner.temp }}/breadcrumb-baseline" dist
+      - name: Existing source and standards tests
+        run: |
+          node --test --test-concurrency=1 tests/*.test.mjs
+          python tests/reviewed-website-release.test.py dist
+          python tests/validate_machine_resources.py dist
+          python tests/validate_canonical_invariants.py dist
+          python tests/validate_platform_bundle.py dist --no-query --rdf
+      - name: Browser runtime regression on local built documents
+        run: |
+          python -m playwright install --with-deps chrome
+          python tests/reader-browser-regression.py --dist dist --report reader-browser-results.json
+          python tests/reader-bfcache-regression.py --dist dist --report reader-bfcache-results.json
+      - name: Save candidate for independent artifact review (not deployment)
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: breadcrumb-candidate-dist
+          path: dist/
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Save test evidence
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: breadcrumb-candidate-evidence
+          path: |
+            breadcrumb-dist-gate-report.json
+            reader-browser-results.json
+            reader-bfcache-results.json
+          retention-days: 7
+          if-no-files-found: warn

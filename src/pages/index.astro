@@ -16,6 +16,7 @@ import {serializeCanonicalGraph, serializeGoogleCompatibleCanonicalGraph, serial
 import {renderEntityHomeEvidence} from "../lib/entity-home-evidence.mjs";
 import {physicianAuthoritySupplement} from "../lib/physician-authority-supplement.mjs";
 import {projectFocusedEvidence} from "../lib/focused-evidence.mjs";
+import {restoreMissingBreadcrumbItems} from "../lib/restore-focused-breadcrumbs.mjs";
 import {buildGuideSearchManifest, guideIdentitySearchResult, guideSearchCopy} from "../lib/guide-search-manifest.mjs";
 import {renderEvidenceRelatedVideos} from "../lib/evidence-related-video-links.mjs";
 import {conciseFocusedMetaDescription} from "../lib/concise-focused-meta-description.mjs";
@@ -5532,7 +5533,8 @@ export function compileCanonicalSource() {
       const href=attr(node,'href');
       if(node.tagName==='a' && href)visibleLinks.add(href);
     });
-    const searchDocument=projectFocusedEvidence(record.searchDocument,{record,byId,personId:person['@id'],visibleLinks});
+    const focusedEvidenceDocument=projectFocusedEvidence(record.searchDocument,{record,byId,personId:person['@id'],visibleLinks});
+    const searchDocument=restoreMissingBreadcrumbItems(focusedEvidenceDocument,{canonicalById:byId,canonicalUrl:record.canonicalUrl,routeUrls:new Set(SOURCE.routes.resources.map(resource=>base+resource.path))});
     if(searchDocument!==record.searchDocument)
       richResultsContract.assertRichResultsDocument(searchDocument,{primaryPageId:record.canonicalUrl+'#webpage'});
     const mainEntity = searchDocument['@graph'].find(node=>node['@id']===record.canonicalUrl+'#webpage').mainEntity;
