@@ -29,6 +29,16 @@ prov=(a/'release-provenance.json').read_bytes()
 check(json.loads(prov)['sourceCommit']==BASE,'wrong baseline provenance')
 expected_prov=prov.replace(BASE.encode(),sha.encode(),1)
 check((b/'release-provenance.json').read_bytes()==expected_prov,'unexpected provenance delta')
+# Sealing also materializes the Worker registry from the exact provenance bytes.
+# Permit ONE deterministically computed digest substitution in that registry.
+# The executable Worker, every other registry entry and HTTP policy remain byte-identical.
+old_worker=(a/'_worker.js').read_bytes()
+def worker_entry(raw):
+    return b'"/release-provenance.json":'+json.dumps({'bytes':len(raw),'sha256':H(raw),'mediaType':'application/json'},separators=(',',':')).encode()
+old_entry,new_entry=worker_entry(prov),worker_entry(expected_prov)
+check(old_worker.count(old_entry)==1,'baseline Worker provenance entry not unique')
+expected_worker=old_worker.replace(old_entry,new_entry,1)
+check((b/'_worker.js').read_bytes()==expected_worker,'unexpected Worker code/registry/policy delta')
 origin='https://www.ghezelbaash.ir'
 urls={n.text for n in ET.parse(a/'sitemap.xml').getroot().findall('{*}url/{*}loc')}
 check(len(urls)==72 and origin+'/' in urls,'sitemap inventory')
@@ -45,7 +55,7 @@ def list_for(doc,url):
     return lists[0]
 rows=[]; total=0; expected=copy.deepcopy(am)
 for p in sorted(af):
-    if p in ('integrity-manifest.json','release-provenance.json'):continue
+    if p in ('integrity-manifest.json','release-provenance.json','_worker.js'):continue
     x,y=af[p].read_bytes(),bf[p].read_bytes()
     if p not in routes:
         check(x==y,'unapproved file changed: '+p);continue
@@ -71,8 +81,9 @@ check(len(rows)==71 and total==78 and sum(r['bytes_added'] for r in rows)==3822,
 fingerprint=H(''.join(f"{r['path']}\t{r['before']}\t{r['after']}\t{r['bytes_added']}\n" for r in rows).encode())
 check(fingerprint==ORACLE,'independent precomputed expected byte-delta fingerprint mismatch')
 expected['files']['/release-provenance.json'].update(bytes=len(expected_prov),sha256=H(expected_prov))
+expected['files']['/_worker.js'].update(bytes=len(expected_worker),sha256=H(expected_worker))
 check(bm==expected,'unexpected manifest metadata change')
 check((b/'integrity-manifest.json').read_bytes()==(json.dumps(expected,ensure_ascii=False,indent=2)+'\n').encode(),'manifest formatting drift')
-report={'status':'PASS','baseline_commit':BASE,'candidate_commit':sha,'total_files':189,'unchanged_files':116,'changed_files':73,'items_restored':78,'candidate_manifest_sha256':H((b/'integrity-manifest.json').read_bytes()),'oracle_sha256':fingerprint,'rows':rows,'release_approved':False}
+report={'status':'PASS','baseline_commit':BASE,'candidate_commit':sha,'total_files':189,'unchanged_files':115,'changed_files':74,'worker_delta':'one provenance digest only','items_restored':78,'candidate_manifest_sha256':H((b/'integrity-manifest.json').read_bytes()),'oracle_sha256':fingerprint,'rows':rows,'release_approved':False}
 Path('breadcrumb-dist-gate-report.json').write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps({k:v for k,v in report.items() if k!='rows'},indent=2))
