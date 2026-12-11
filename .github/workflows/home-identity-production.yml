@@ -1,0 +1,85 @@
+name: Publish reviewed homepage identity
+on:
+  push:
+    branches: [codex/home-identity-pages-production-20261211]
+permissions:
+  contents: read
+concurrency:
+  group: doctor-ghezelbaash-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'medicaldoctor91/doctor-ghezelbaash' && github.actor == 'medicaldoctor91'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      HOME_IDENTITY_APPROVED_MAIN: ef86920ab8d13d256660f5c448d380af81277a83
+      HOME_IDENTITY_APP_SHA: 0ccc679a725fcc472f6f9322efbb3724cf016a0c
+      HOME_IDENTITY_APP_TREE: 9372518379ff4250fd5000a837ee2101c86bb47c
+      ARCHIVE_SOURCE_COMMIT: eafb138d596a91504ed0af66e2557f52848e36b6
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.HOME_IDENTITY_APPROVED_MAIN }}
+          path: approved
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: {node-version-file: approved/.nvmrc, cache: npm, cache-dependency-path: approved/package-lock.json}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Verify approved main, Freeze, and exact application ancestry
+        working-directory: approved
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$HOME_IDENTITY_APPROVED_MAIN"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$HOME_IDENTITY_APPROVED_MAIN"
+          test "$(git rev-parse "$HOME_IDENTITY_APP_SHA^{tree}")" = "$HOME_IDENTITY_APP_TREE"
+          git merge-base --is-ancestor "$HOME_IDENTITY_APP_SHA" "$HOME_IDENTITY_APPROVED_MAIN"
+          python .github/scripts/source_freeze.py check --revision "$HOME_IDENTITY_APPROVED_MAIN" > "$RUNNER_TEMP/home-freeze.json"
+          python - <<'PY'
+          import json, os, re, subprocess
+          from pathlib import Path
+
+          checked = json.loads((Path(os.environ['RUNNER_TEMP']) / 'home-freeze.json').read_text())
+          assert checked['status'] == 'PASS'
+          assert checked['frozenCommit'] == os.environ['HOME_IDENTITY_APP_SHA']
+          assert checked['frozenTree'] == os.environ['HOME_IDENTITY_APP_TREE']
+          assert checked['frozenFiles'] == 328
+          freeze_config = Path('.github/scripts/source_freeze.py').read_text()
+          tag = re.search(r"^FROZEN_TAG = '([^']+)'$", freeze_config, re.M)[1]
+          ref = 'refs/tags/' + tag
+          local = subprocess.check_output(['git', 'rev-parse', ref + '^{commit}'], text=True).strip()
+          remote = subprocess.check_output(['git', 'ls-remote', 'origin', ref, ref + '^{}'], text=True)
+          remote_refs = dict(line.split()[::-1] for line in remote.splitlines())
+          assert local == remote_refs.get(ref + '^{}', remote_refs.get(ref)) == checked['frozenCommit']
+          PY
+          python tests/source-freeze.test.py
+          git worktree add --detach "$RUNNER_TEMP/home-identity-app" "$HOME_IDENTITY_APP_SHA"
+      - name: Reproduce the exact sealed reviewed artifact
+        run: |
+          set -eu
+          npm install --global --ignore-scripts npm@11.19.1
+          test "$(node --version)" = 'v22.19.0'
+          test "$(npm --version)" = '11.19.1'
+          python -m pip install --disable-pip-version-check requests brotli
+          cd "$RUNNER_TEMP/home-identity-app"
+          test "$(git rev-parse HEAD)" = "$HOME_IDENTITY_APP_SHA"
+          npm ci
+          npm run build:entity-reviewed
+      - name: Verify frozen bytes and unchanged machine distributions
+        run: python .github/scripts/publish_home_identity.py prepare "$RUNNER_TEMP/home-identity-app"
+      - name: Cut over the reviewed website and verify public delivery
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 884d1d90bd1fb6ecca14992c6c60d677
+        run: python .github/scripts/publish_home_identity.py publish "$RUNNER_TEMP/home-identity-app"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: homepage-identity-production-evidence
+          path: ${{ runner.temp }}/home-identity-production-evidence/
+          if-no-files-found: warn
