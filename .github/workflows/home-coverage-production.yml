@@ -1,0 +1,95 @@
+name: Publish reviewed homepage graph coverage
+on:
+  push:
+    branches: [codex/homepage-jsonld-coverage-production-20261211]
+permissions:
+  contents: read
+concurrency:
+  group: doctor-ghezelbaash-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'medicaldoctor91/doctor-ghezelbaash' && github.actor == 'medicaldoctor91'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      HOME_IDENTITY_APPROVED_MAIN: 514411ea70f5c0530be53ae7deb0f8d281f05a3f
+      HOME_IDENTITY_APP_SHA: 9035e13ef4ad91a5691bd1b389da0e6b2eb4eafa
+      HOME_IDENTITY_APP_TREE: d7238cdbba5ed7902b68d8ea3b9df205eb377cf3
+      ARCHIVE_SOURCE_COMMIT: eafb138d596a91504ed0af66e2557f52848e36b6
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.HOME_IDENTITY_APPROVED_MAIN }}
+          path: approved
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: {node-version-file: approved/.nvmrc, cache: npm, cache-dependency-path: approved/package-lock.json}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Verify approved main, Freeze, and exact application ancestry
+        working-directory: approved
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$HOME_IDENTITY_APPROVED_MAIN"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$HOME_IDENTITY_APPROVED_MAIN"
+          test "$(git rev-parse "$HOME_IDENTITY_APP_SHA^{tree}")" = "$HOME_IDENTITY_APP_TREE"
+          git merge-base --is-ancestor "$HOME_IDENTITY_APP_SHA" "$HOME_IDENTITY_APPROVED_MAIN"
+          python .github/scripts/source_freeze.py check --revision "$HOME_IDENTITY_APPROVED_MAIN" > "$RUNNER_TEMP/home-freeze.json"
+          python - <<'PY'
+          import json, os, re, subprocess
+          from pathlib import Path
+
+          checked = json.loads((Path(os.environ['RUNNER_TEMP']) / 'home-freeze.json').read_text())
+          assert checked['status'] == 'PASS'
+          assert checked['frozenCommit'] == os.environ['HOME_IDENTITY_APP_SHA']
+          assert checked['frozenTree'] == os.environ['HOME_IDENTITY_APP_TREE']
+          assert checked['frozenFiles'] == 328
+          freeze_config = Path('.github/scripts/source_freeze.py').read_text()
+          tag = re.search(r"^FROZEN_TAG = '([^']+)'$", freeze_config, re.M)[1]
+          ref = 'refs/tags/' + tag
+          local = subprocess.check_output(['git', 'rev-parse', ref + '^{commit}'], text=True).strip()
+          remote = subprocess.check_output(['git', 'ls-remote', 'origin', ref, ref + '^{}'], text=True)
+          remote_refs = dict(line.split()[::-1] for line in remote.splitlines())
+          assert local == remote_refs.get(ref + '^{}', remote_refs.get(ref)) == checked['frozenCommit']
+          PY
+          python tests/source-freeze.test.py
+          git worktree add --detach "$RUNNER_TEMP/home-coverage-app" "$HOME_IDENTITY_APP_SHA"
+      - name: Reproduce the exact sealed reviewed artifact
+        run: |
+          set -eu
+          npm install --global --ignore-scripts npm@11.19.1
+          test "$(node --version)" = 'v22.19.0'
+          test "$(npm --version)" = '11.19.1'
+          python -m pip install --disable-pip-version-check requests brotli
+          cd "$RUNNER_TEMP/home-coverage-app"
+          test "$(git rev-parse HEAD)" = "$HOME_IDENTITY_APP_SHA"
+          npm ci
+          npm run build:entity-reviewed
+      - name: Verify frozen bytes, approved preview and machine distributions
+        run: python .github/scripts/publish_home_coverage.py prepare "$RUNNER_TEMP/home-coverage-app"
+      - name: Cut over the reviewed website and verify public delivery
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 884d1d90bd1fb6ecca14992c6c60d677
+        run: python .github/scripts/publish_home_coverage.py publish "$RUNNER_TEMP/home-coverage-app"
+      - name: Record public deployment receipts
+        if: always()
+        run: |
+          for receipt in deployment-before deployment-after publication rollback rollback-skipped edge-convergence public-verification-retries; do
+            file="$RUNNER_TEMP/home-coverage-production-evidence/$receipt.json"
+            if test -f "$file"; then
+              printf '\n%s\n' "$receipt"
+              cat "$file"
+            fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: homepage-coverage-production-evidence
+          path: ${{ runner.temp }}/home-coverage-production-evidence/
+          if-no-files-found: warn
