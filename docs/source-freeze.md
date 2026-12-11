@@ -2,6 +2,21 @@
 
 **Authoritative website source:** GitHub `main` in `medicaldoctor91/doctor-ghezelbaash`.
 
+## HTML conditional response checkpoint
+
+- The application commit is `db3e88c89d0e39931bd87d1cf7f7a2420737e203` and its exact Git tree is `362ee3596015987520164e14b3a97e4924c0ee94`.
+- The checkpoint covers 328 application files excluding the four freeze-management files. Its tag is `source-frozen-html-etag-db3e88c8`.
+- For the 72 canonical HTML routes, restore the representation's ETag and Cache-Control on native 304 responses. Preserve strong validators for identity delivery and weak validators for negotiated edge compression. Preserve the published HTML, graph bytes, and existing asset range behavior.
+- [Cloudflare Pages preview validation](https://github.com/medicaldoctor91/doctor-ghezelbaash/actions/runs/48715958210) checks exact ETags for identity, gzip and Brotli delivery.
+- Production cutover uses the verified website artifact and preserves the published Hugging Face, Kaggle and Zenodo references. Record production verification after cutover.
+
+## Initial HTML conditional response preview checkpoint
+
+- The preview application commit is `ee1f6eb436f4ab31006f0e8e13f1b5ffb5b99658` and its exact Git tree is `9f540a945e2a19f74752de99958efcaad873d196`.
+- The historical tag `source-frozen-html-etag-ee1f6eb4` pins the 328 application files.
+- The [initial Cloudflare Pages preview](https://github.com/medicaldoctor91/doctor-ghezelbaash/actions/runs/48714884001) exercised native header restoration. Exact compressed-validator checks subsequently found that compressed 200 responses use weak ETags, while the restored 304 supplied the strong ETag.
+- This checkpoint was used for preview evaluation only.
+
 ## Homepage profile and canonical graph checkpoint
 
 - Application commit: `38f93e2f32e62f23d6daae06c5cd16e9ddc5d035`

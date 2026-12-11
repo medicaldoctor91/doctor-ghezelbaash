@@ -164,8 +164,11 @@ def validate_delivery(root, origin, graph):
     assert eligibility['status'] == 'configured-for-cloudflare-pages'
     assert eligibility['algorithm'] == 'sha-256'
     assert worker_paths <= set(eligibility['eligible'])
-    assert set(eligibility['eligible']) <= set(routes['include']) and '/fact-map.json' in routes['include']
-    worker_paths = set(routes['include']) & set(eligibility['eligible'])
+    def routed(path):
+        return any(path == rule or rule.endswith('*') and path.startswith(rule[:-1])
+                   for rule in routes['include'])
+    worker_paths = {path for path in eligibility['eligible'] if routed(path)}
+    assert worker_paths == set(eligibility['eligible']) and routed('/fact-map.json')
     static_digests = 0
     for path, metadata in eligibility['eligible'].items():
         body = (root / path.lstrip('/')).read_bytes()

@@ -3,6 +3,13 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {sha256Hex} from './lib/hash.mjs';
 
+// Keep Pages' 100-rule budget without invoking the Function across the whole
+// site. The Worker itself still checks exact registered asset and HTML paths.
+const routePrefixes=[
+ '/media/brand/','/media/images/clinic/','/media/images/physician/','/media/posters/','/media/videos/',
+ '/aesthetic-','/botox','/thread-lift',
+];
+
 export function mediaWorkerPaths(source){
  const paths=[...new Set(source.graph['@graph'].flatMap(node=>{
   if(![].concat(node['@type']??[]).includes('MediaObject')||typeof node.contentUrl!=='string')return [];
@@ -25,7 +32,15 @@ export async function renderMediaWorker({distDir,source}){
   types.set(name,mediaType);
  }
  const paths=[...types.keys()].sort();
- assert.ok(paths.length<=100,'Pages allows at most 100 Worker route rules');
+ const htmlPaths=manifest?source.routes.resources.map(({path})=>path):[];
+ const include=new Set([...paths,...htmlPaths]);
+ if(manifest)for(const prefix of routePrefixes){
+  const matching=[...include].filter(name=>name.startsWith(prefix));
+  if(matching.length<2)continue;
+  for(const name of matching)include.delete(name);
+  include.add(prefix+'*');
+ }
+ assert.ok(include.size<=100,'Pages allows at most 100 Worker route rules');
  const media={};
  for(const name of paths){
   if(name==='/integrity-manifest.json'){
@@ -46,7 +61,7 @@ export async function renderMediaWorker({distDir,source}){
  const headers=blocks.get('/*');assert(headers,'The range Worker requires global header policy');
  const pathHeaders=Object.fromEntries(paths.filter(name=>blocks.has(name)).map(name=>[name,blocks.get(name)]));
  const runtime=await fs.readFile(new URL('./lib/media-range-worker.mjs',import.meta.url),'utf8');
- return {worker:runtime+`\nexport default createMediaRangeWorker(${JSON.stringify(media)},${JSON.stringify({headers,pathHeaders})});\n`,routes:JSON.stringify({version:1,include:paths,exclude:[]},null,2)+'\n',media};
+ return {worker:runtime+`\nexport default createMediaRangeWorker(${JSON.stringify(media)},${JSON.stringify({headers,pathHeaders,htmlPaths})});\n`,routes:JSON.stringify({version:1,include:[...include].sort(),exclude:[]},null,2)+'\n',media};
 }
 export async function materializeMediaWorker(options){
  const output=await renderMediaWorker(options);
