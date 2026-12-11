@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {parse} from 'parse5';
 import {serializeHomepageIdentityGraph} from '../src/lib/homepage-identity-jsonld.mjs';
+import {truthText} from '../src/lib/search-contract.mjs';
 
 const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
 const exported=JSON.parse(readFileSync(new URL('../dist/graph.jsonld',import.meta.url),'utf8'));
@@ -29,15 +30,75 @@ test('homepage publishes one active physician profile and preserves the complete
   assert.equal(search.parentNode?.tagName,'head');
   assert.ok(search.sourceCodeLocation.endOffset<=firstOpen,
     'the complete Search profile precedes the canonical data script');
-  assert.deepEqual(JSON.parse(contents(search)),{
+  const origin='https://www.ghezelbaash.ir';
+  const canonical=new Map(exported['@graph'].map(node=>[node['@id'],node]));
+  const home=canonical.get(origin+'/webpage');
+  const physician=canonical.get(home.mainEntity['@id']);
+  const website=canonical.get(home.isPartOf['@id']);
+  const clinic=canonical.get(physician.practicesAt['@id']);
+  const address=canonical.get(clinic.address['@id']);
+  const dataset=canonical.get(origin+'/graph.jsonld/dataset');
+  const download=canonical.get(origin+'/graph.jsonld/download');
+  const portrait=canonical.get(physician.image[0]['@id']);
+  assert.ok(physician.workLocation.some(ref=>ref['@id']===clinic['@id']));
+  assert.ok(physician.subjectOf.some(ref=>ref['@id']===dataset['@id']));
+  assert.ok(dataset.distribution.some(ref=>ref['@id']===download['@id']));
+  const searchDocument=JSON.parse(contents(search));
+  const {alternateName,sameAs,...searchPerson}=searchDocument.mainEntity;
+  const expectedNames=['Mohammad Saeed Ghezelbash','Saeed Ghezelbash'];
+  assert.deepEqual([...alternateName].sort(),expectedNames);
+  assert.ok(expectedNames.every(name=>physician.alternateName.includes(name)));
+  const identityLinks=[
+    'https://membersearch.irimc.org/member/profile?id=9efaaf28-52ff-49ad-8d45-be6e48c4fa3e',
+    'https://orcid.org/0009-0001-9346-8475',
+    'https://www.wikidata.org/entity/Q140287622',
+  ];
+  assert.deepEqual([...sameAs].sort(),identityLinks);
+  assert.ok(identityLinks.every(link=>physician.sameAs.includes(link)));
+  assert.deepEqual({...searchDocument,mainEntity:searchPerson},{
     '@context':'https://schema.org',
     '@type':'ProfilePage',
-    '@id':'https://www.ghezelbaash.ir/webpage',
-    url:'https://www.ghezelbaash.ir/',
+    '@id':home['@id'],
+    url:home.url,
+    isPartOf:{
+      '@type':'WebSite',
+      '@id':website['@id'],
+      name:website.name,
+      url:website.url,
+      publisher:website.publisher,
+      alternateName:website.alternateName,
+    },
     mainEntity:{
       '@type':'Person',
-      '@id':'https://www.ghezelbaash.ir/#saeed-ghezelbash',
-      name:'دکتر سعید قزلباش',
+      '@id':physician['@id'],
+      name:truthText(physician.name,'fa-IR'),
+      url:physician.url,
+      image:portrait.contentUrl,
+      owns:physician.owns.find(ref=>ref['@id']===clinic['@id']),
+      workLocation:{
+        '@type':clinic['@type'],
+        '@id':clinic['@id'],
+        name:truthText(clinic.name,'fa-IR'),
+        url:clinic.url,
+        telephone:clinic.telephone,
+        owner:clinic.owner,
+        address,
+      },
+      subjectOf:{
+        '@type':'Dataset',
+        '@id':dataset['@id'],
+        name:dataset.name,
+        description:dataset.description,
+        license:dataset.license,
+        creator:dataset.creator,
+        url:dataset.url,
+        distribution:{
+          '@type':'DataDownload',
+          '@id':download['@id'],
+          contentUrl:download.contentUrl,
+          encodingFormat:download.encodingFormat,
+        },
+      },
     },
   });
 
@@ -85,6 +146,9 @@ test('the profile, complete canonical data and visible physician evidence fit in
   collectPrefix(criticalContent);
   const completeGraph=elements.find(node=>node.tagName==='script'&&attr(node,'id')==='canonical-entity-graph');
   assert.deepEqual(JSON.parse(contents(completeGraph)),transformed);
+  const discovery=elements.find(node=>node.tagName==='link'&&attr(node,'rel')==='describedby'&&
+    attr(node,'href')==='/graph.jsonld'&&attr(node,'type')==='application/ld+json');
+  assert.ok(discovery,'The full graph download remains discoverable in the crawl prefix');
   function fitsWithClosingTag(node) {
     const end=node?.sourceCodeLocation?.endTag?.endOffset;
     return Number.isInteger(end)&&byteSize(html.slice(0,end))<budget;

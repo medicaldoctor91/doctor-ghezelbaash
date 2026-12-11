@@ -11,7 +11,7 @@ import { parse, parseFragment, serialize, serializeOuter } from "parse5";
 import { createHash } from "node:crypto";
 import { deriveRoutingRows, renderRobotsTxt } from "../lib/delivery-output.mjs";
 import {projectHomeGraph} from "../lib/home-projection.mjs";
-import {renderCompactMachineDiscoveryLinks} from "../lib/home-graph-discovery.mjs";
+import {projectHomeProfileJsonld, renderCompactMachineDiscoveryLinks} from "../lib/home-graph-discovery.mjs";
 import {serializeInlineJsonLd, mediaPixelQuantity} from "../lib/jsonld.mjs";
 import {serializeHomepageIdentityGraph} from "../lib/homepage-identity-jsonld.mjs";
 import {renderEntityHomeEvidence} from "../lib/entity-home-evidence.mjs";
@@ -5372,15 +5372,9 @@ export function compileCanonicalSource() {
      attr(preloadNode,'imagesrcset')!==portraitSrcset||attr(preloadNode,'imagesizes')!==portraitSizes||
      attr(preloadNode,'href')!==portraitSrcset.split(',')[0]?.trim().split(/\s+/)[0])
     throw new Error('Authored responsive image preload disagrees with the visible portrait; refusing reorder');
-  // Search receives the visible physician profile. Machine readers can still
-  // recover the complete RDF from this data block or /graph.jsonld.
-  const homeProfile = {
-    '@context':'https://schema.org',
-    '@type':'ProfilePage',
-    '@id':page['@id'],
-    url:homeUrl,
-    mainEntity:{'@type':'Person','@id':person['@id'],name:local(person.name,'fa-IR')},
-  };
+  // Publish the linked identities and the complete Dataset's download URL
+  // in Search JSON-LD while preserving the canonical RDF in the Reader.
+  const homeProfile = projectHomeProfileJsonld(homeGraph, base);
   const homeProfileScript='<script id="homepage-profile-jsonld" type="application/ld+json">'+json(homeProfile)+'</script>';
   const canonicalGraphText=serializeHomepageIdentityGraph(homeGraph);
   const canonicalDataScript='<script id="canonical-entity-graph" type="application/json">'+canonicalGraphText+'</script>';

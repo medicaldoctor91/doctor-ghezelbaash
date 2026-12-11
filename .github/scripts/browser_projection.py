@@ -298,7 +298,7 @@ def validate_home_projection(graph_path, blocks, html, *, allow_legacy_full_grap
     if full['id'] == HOME_PROFILE_SCRIPT_ID:
         assert not allow_legacy_full_graph and historical_policy is None, (
             'Archived formats require their original projection contract')
-        return _validate_current_home_profile_jsonld(graph, parser)
+        return _validate_current_home_profile_jsonld(graph, parser, allow_minimal=True)
     # Preserve the earlier active and archived formats in their existing checks.
     if full['id'] == 'canonical-entity-graph':
         assert historical_policy is None, 'Archived formats require their original projection contract'
@@ -509,7 +509,82 @@ def require_current_active_head_jsonld(graph_path, html):
     return proof
 
 
-def _validate_current_home_profile_jsonld(graph, parser):
+def _enriched_home_profile(nodes, home, person, minimal):
+    """Independently select the reviewed claims from canonical RDF nodes."""
+    origin = home['url'].rstrip('/')
+    person_id = person['@id']
+    physician = {'@id': person_id}
+    clinic_id = origin + '/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah'
+    dataset_id = origin + '/graph.jsonld/dataset'
+    download_id = origin + '/graph.jsonld/download'
+
+    def require_ref(node, key, target):
+        assert {'@id': target} in _values(node.get(key)), ('Missing canonical reference', key, target)
+
+    website = nodes[origin + '/website']
+    image = nodes[home['image']['@id']]
+    clinic = nodes[clinic_id]
+    address = nodes[clinic['address']['@id']]
+    dataset = nodes[dataset_id]
+    download = nodes[download_id]
+    require_ref(home, 'isPartOf', website['@id'])
+    require_ref(website, 'publisher', person_id)
+    require_ref(person, 'image', image['@id'])
+    require_ref(person, 'owns', clinic_id)
+    require_ref(person, 'workLocation', clinic_id)
+    require_ref(clinic, 'owner', person_id)
+    require_ref(person, 'subjectOf', dataset_id)
+    require_ref(dataset, 'creator', person_id)
+    require_ref(dataset, 'distribution', download_id)
+    assert website['@type'] == 'WebSite'
+    assert image['encodingFormat'] == 'image/jpeg'
+    assert {'PhysiciansOffice', 'LocalBusiness'} <= set(_values(clinic['@type']))
+    assert address['@type'] == 'PostalAddress'
+    assert 'Dataset' in _values(dataset['@type']) and 'DataDownload' in _values(download['@type'])
+
+    names = ['Mohammad Saeed Ghezelbash', 'Saeed Ghezelbash']
+    assert all(name in person['alternateName'] for name in names)
+    same_as = []
+    for prefix in ('https://membersearch.irimc.org/member/profile?',
+                   'https://orcid.org/', 'https://www.wikidata.org/entity/'):
+        matches = [url for url in person['sameAs'] if url.startswith(prefix)]
+        assert len(matches) == 1, ('Canonical identity link is missing or ambiguous', prefix)
+        same_as.append(matches[0])
+
+    return {
+        **minimal,
+        'isPartOf': {
+            '@id': website['@id'], '@type': 'WebSite',
+            'name': _localized(website['name']), 'url': website['url'],
+            'publisher': physician, 'alternateName': website['alternateName'],
+        },
+        'mainEntity': {
+            **minimal['mainEntity'],
+            'url': person['url'], 'alternateName': names, 'image': image['contentUrl'],
+            'sameAs': same_as, 'owns': {'@id': clinic_id},
+            'workLocation': {
+                '@id': clinic_id, '@type': clinic['@type'],
+                'name': _localized(clinic['name']), 'url': clinic['url'],
+                'telephone': clinic['telephone'], 'owner': physician,
+                'address': {key: _localized(address[key]) for key in (
+                    '@id', '@type', 'streetAddress', 'addressLocality', 'addressRegion',
+                    'postalCode', 'addressCountry',
+                )},
+            },
+            'subjectOf': {
+                '@id': dataset_id, '@type': 'Dataset',
+                'name': _localized(dataset['name']), 'description': _localized(dataset['description']),
+                'url': dataset['url'], 'creator': physician, 'license': dataset['license'],
+                'distribution': {
+                    '@id': download_id, '@type': 'DataDownload',
+                    'contentUrl': download['contentUrl'], 'encodingFormat': download['encodingFormat'],
+                },
+            },
+        },
+    }
+
+
+def _validate_current_home_profile_jsonld(graph, parser, *, allow_minimal=False):
     payload = parser.html.encode('utf-8')
     assert len(parser.search) == 1 and parser.script_ids.count(HOME_PROFILE_SCRIPT_ID) == 1, (
         'Homepage must contain exactly one active ProfilePage JSON-LD script')
@@ -536,15 +611,19 @@ def _validate_current_home_profile_jsonld(graph, parser):
     assert person and 'Person' in _values(person.get('@type')), 'Canonical homepage physician missing'
     name = _localized(person.get('name'))
     assert isinstance(name, str) and name.strip(), 'Canonical physician display name missing'
-    expected_profile = {
+    minimal_profile = {
         '@context': 'https://schema.org', '@type': 'ProfilePage',
         '@id': home['@id'], 'url': home['url'],
         'mainEntity': {'@type': 'Person', '@id': person_id, 'name': name},
     }
-    assert profile['document'] == expected_profile, 'Google ProfilePage differs from canonical homepage identity'
+    historical_minimal = allow_minimal and profile['document'] == minimal_profile
+    if not historical_minimal:
+        assert profile['document'] == _enriched_home_profile(nodes, home, person, minimal_profile), (
+            'Google ProfilePage differs from canonical homepage identity')
     _require_full_rdf_serialization(graph, full['document'], inline=full['text'])
     return {
         'status': 'PASS', 'nodes': len(nodes),
+        'profileVariant': 'historical-minimal' if historical_minimal else 'enriched',
         'profileGraphStorage': 'application/ld+json#' + HOME_PROFILE_SCRIPT_ID,
         'profileGraphEndByte': profile['end'],
         'canonicalGraphStorage': 'application/json#canonical-entity-graph',

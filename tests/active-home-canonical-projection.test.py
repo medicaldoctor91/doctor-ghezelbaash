@@ -1,4 +1,5 @@
 """The Search profile and the unchanged full canonical RDF must both survive."""
+from copy import deepcopy
 import json
 import re
 import subprocess
@@ -12,6 +13,7 @@ from browser_projection import (
     HEAD_PAYLOAD_BUDGET,
     require_current_active_head_jsonld,
     require_current_home_profile_jsonld,
+    validate_home_html,
 )
 
 dist = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'dist'
@@ -19,6 +21,7 @@ graph_path = dist / 'graph.jsonld'
 html = (dist / 'index.html').read_bytes()
 proof = require_current_home_profile_jsonld(graph_path, html)
 assert proof['status'] == 'PASS' and proof['nodes'] == 1916
+assert proof['profileVariant'] == 'enriched'
 assert proof['profileGraphStorage'] == 'application/ld+json#homepage-profile-jsonld'
 assert proof['canonicalGraphStorage'] == 'application/json#canonical-entity-graph'
 assert proof['profileGraphEndByte'] < proof['canonicalGraphEndByte'] < HEAD_PAYLOAD_BUDGET
@@ -37,6 +40,11 @@ def reject(graph, candidate, reason):
         assert reason in str(error), (reason, str(error))
     else:
         raise AssertionError('Validator accepted a broken homepage: ' + reason)
+
+
+def with_profile(document):
+    encoded = json.dumps(document, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c').encode()
+    return html.replace(profile[0], profile[0].replace(profile[1], encoded, 1), 1)
 
 
 modified = json.loads(graph_path.read_text())
@@ -62,6 +70,39 @@ cases = (
 for candidate, reason in cases:
     assert candidate != html, reason
     reject(graph_path, candidate, reason)
+
+profile_document = json.loads(profile[1])
+minimal_profile = {key: profile_document[key] for key in ('@context', '@type', '@id', 'url')}
+minimal_profile['mainEntity'] = {key: profile_document['mainEntity'][key] for key in ('@type', '@id', 'name')}
+minimal_html = with_profile(minimal_profile)
+assert validate_home_html(graph_path, minimal_html)['profileVariant'] == 'historical-minimal'
+reject(graph_path, minimal_html, 'differs from canonical homepage identity')
+
+changed_identity_claims = (
+    (('isPartOf', 'publisher', '@id'), 'https://www.ghezelbaash.ir/#different-physician'),
+    (('mainEntity', 'sameAs'), list(reversed(profile_document['mainEntity']['sameAs']))),
+    (('mainEntity', 'workLocation', 'address', 'postalCode'), '0000000000'),
+    (('mainEntity', 'subjectOf', 'description'), 'Shortened dataset description'),
+    (('mainEntity', 'subjectOf', 'distribution', 'encodingFormat'), 'text/turtle'),
+)
+for claim_path, wrong_value in changed_identity_claims:
+    wrong_profile = deepcopy(profile_document)
+    claim = wrong_profile
+    for key in claim_path[:-1]:
+        claim = claim[key]
+    claim[claim_path[-1]] = wrong_value
+    reject(graph_path, with_profile(wrong_profile), 'differs from canonical homepage identity')
+
+partial_profile = deepcopy(profile_document)
+del partial_profile['isPartOf']
+partial_html = with_profile(partial_profile)
+reject(graph_path, partial_html, 'differs from canonical homepage identity')
+try:
+    validate_home_html(graph_path, partial_html)
+except AssertionError as error:
+    assert 'differs from canonical homepage identity' in str(error), str(error)
+else:
+    raise AssertionError('Generic validation accepted a partially modified current profile')
 
 legacy_serializer = """
 import fs from 'node:fs';
