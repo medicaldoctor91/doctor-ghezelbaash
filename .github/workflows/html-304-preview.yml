@@ -1,0 +1,88 @@
+name: Preview HTML conditional-response repair
+on:
+  push:
+    branches: [codex/etag-preview-20261211]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ghezelbaash-html-304-preview
+  cancel-in-progress: false
+jobs:
+  preview:
+    if: github.repository == 'medicaldoctor91/doctor-ghezelbaash' && github.actor == 'medicaldoctor91'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ARCHIVE_SOURCE_COMMIT: eafb138d596a91504ed0af66e2557f52848e36b6
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version-file: .nvmrc, cache: npm}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/download-artifact@v4
+        with:
+          name: frozen-mutable-candidate
+          run-id: 48701311321
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/reviewed-publication
+      - name: Prepare the reviewed website with the proposed delivery controls
+        run: |
+          npm ci
+          python -m pip install requests
+          cd "$RUNNER_TEMP/reviewed-publication"
+          echo 'c00f903350e1a170b569d207431b763af38dfae3b8f891949781b41d70a5de12  candidate.tar.gz' | sha256sum --check
+          cd "$GITHUB_WORKSPACE"
+          mkdir dist
+          tar -xzf "$RUNNER_TEMP/reviewed-publication/candidate.tar.gz" --strip-components=2 -C dist --wildcards 'mutable-release/website/*'
+          cp dist/integrity-manifest.json "$RUNNER_TEMP/before-integrity.json"
+          node --input-type=module -e "import {SOURCE} from './src/canonical/source.mjs'; import {materializeMediaWorker} from './build/materialize-media-worker.mjs'; await materializeMediaWorker({distDir:'dist',source:SOURCE})"
+          python - <<'PY'
+          from hashlib import sha256
+          import json,os
+          from pathlib import Path
+          root=Path('dist')
+          manifest=json.loads(Path(os.environ['RUNNER_TEMP'],'before-integrity.json').read_bytes())
+          controls={'/_worker.js','/_routes.json'}
+          actual={ '/' + p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file() }
+          assert actual==set(manifest['files'])|{'/integrity-manifest.json'}
+          for name,record in manifest['files'].items():
+              data=(root/name.lstrip('/')).read_bytes()
+              digest=sha256(data).hexdigest()
+              if name in controls:
+                  record.update(bytes=len(data),sha256=digest)
+              else:
+                  assert len(data)==record['bytes'] and digest==record['sha256'],name
+          root.joinpath('integrity-manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
+          PY
+          node --test tests/media-range-worker.test.mjs
+      - name: Deploy to a nonproduction Pages branch
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 884d1d90bd1fb6ecca14992c6c60d677
+        run: |
+          set -o pipefail
+          npx --yes wrangler@4.171.0 pages deploy dist --project-name=doctor-ghezelbaash --branch=html-304-preview --commit-hash="$GITHUB_SHA" --commit-message='Preview HTML conditional response repair' --commit-dirty=false | tee "$RUNNER_TEMP/pages-deploy.log"
+          python - <<'PY'
+          import os,re
+          from pathlib import Path
+          p=Path(os.environ['RUNNER_TEMP'])
+          match=re.search(r'Take a peek over at (https://[a-f0-9]+\.doctor-ghezelbaash\.pages\.dev)',p.joinpath('pages-deploy.log').read_text())
+          assert match,'No deployment-specific Pages preview URL was returned'
+          p.joinpath('etag-preview-url.txt').write_text(match[1]+'\n')
+          PY
+      - name: Verify the preview responses
+        run: |
+          preview="$(cat "$RUNNER_TEMP/etag-preview-url.txt")"
+          echo "Testing $preview"
+          python .github/scripts/verify_conditional_delivery.py dist "$preview" > "$RUNNER_TEMP/etag-preview-results.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: etag-preview-verification
+          path: |
+            ${{ runner.temp }}/etag-preview-url.txt
+            ${{ runner.temp }}/etag-preview-results.json
+          if-no-files-found: warn
