@@ -2,6 +2,15 @@
 
 **Authoritative website source:** GitHub `main` in `medicaldoctor91/doctor-ghezelbaash`.
 
+## HTML conditional response checkpoint
+
+- Application commit: `ee1f6eb436f4ab31006f0e8e13f1b5ffb5b99658`
+- Exact Git tree: `9f540a945e2a19f74752de99958efcaad873d196`
+- Application files excluding the four freeze-management files: 328
+- Scope: restore the representation's ETag and Cache-Control on native HTML 304 responses across the 72 canonical routes. Preserve the published HTML and graph bytes, existing asset range handling, and immutable archive.
+- Validation: the worker and delivery tests passed, along with an [exact-release Cloudflare Pages preview](https://github.com/medicaldoctor91/doctor-ghezelbaash/actions/runs/48714884001) using only the revised Pages controls and their integrity inventory entries.
+- Production cutover uses the verified website artifact and preserves the published Hugging Face, Kaggle and Zenodo references. Record production verification after cutover.
+
 ## Homepage profile and canonical graph checkpoint
 
 - Application commit: `38f93e2f32e62f23d6daae06c5cd16e9ddc5d035`
