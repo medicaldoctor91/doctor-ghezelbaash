@@ -3,7 +3,7 @@ from argparse import ArgumentParser
 from datetime import datetime, timezone
 from hashlib import sha256
 from pathlib import Path
-from time import sleep
+from time import monotonic, sleep
 import json
 import os
 import re
@@ -173,6 +173,51 @@ def wait_manifest(expected):
     raise RuntimeError('Production integrity manifest did not converge')
 
 
+def wait_for_home_revalidation(current):
+    """Allow Cloudflare edge convergence while requiring exact final validators."""
+    deadline = monotonic() + 120
+    receipt = OUT / 'edge-convergence.json'
+    observations = json.loads(receipt.read_text()) if receipt.exists() else []
+    consecutive = 0
+    with requests.Session() as session:
+        session.headers.update({'Accept-Encoding': 'identity', 'Cache-Control': 'no-cache'})
+        while monotonic() < deadline:
+            require(deployment() == current, 'Canonical deployment changed during edge convergence')
+            try:
+                full = session.get(SITE + '/', timeout=(6, 12))
+                tag = full.headers.get('ETag')
+                observation = {
+                    'status': full.status_code, 'sha256': digest(full.content),
+                    'etag': tag, 'cacheControl': full.headers.get('Cache-Control'),
+                    'ray': full.headers.get('CF-Ray'),
+                }
+                matched = False
+                if full.status_code == 200 and observation['sha256'] == APPROVED_HOME and tag:
+                    conditional = session.get(SITE + '/', headers={'If-None-Match': tag}, timeout=(6, 12))
+                    observation.update({
+                        'conditionalStatus': conditional.status_code,
+                        'conditionalETag': conditional.headers.get('ETag'),
+                        'conditionalSize': len(conditional.content),
+                        'conditionalSHA256': digest(conditional.content),
+                        'conditionalRay': conditional.headers.get('CF-Ray'),
+                    })
+                    matched = (conditional.status_code == 304 and not conditional.content and
+                               conditional.headers.get('ETag') == tag and
+                               conditional.headers.get('Cache-Control') == full.headers.get('Cache-Control') and
+                               'Content-Digest' not in conditional.headers)
+            except requests.RequestException as exc:
+                observation = {'requestError': type(exc).__name__}
+                matched = False
+            consecutive = consecutive + 1 if matched else 0
+            observation['consecutiveExactPairs'] = consecutive
+            observations.append(observation)
+            record('edge-convergence.json', observations)
+            if consecutive == 3:
+                return
+            sleep(6)
+    raise RuntimeError('Production homepage did not converge on exact 304 responses')
+
+
 def run_public_checks(app, dist):
     verify_env = {key: value for key, value in os.environ.items() if key != 'CLOUDFLARE_API_TOKEN'}
     script_dir = Path(__file__).resolve().parent
@@ -188,6 +233,21 @@ def run_public_checks(app, dist):
     projection = verify_projection(app, observed)
     parity = verify_graph_parity()
     return projection, parity
+
+
+def verify_after_cutover(app, dist, current):
+    failures = []
+    for attempt in range(1, 4):
+        require(deployment() == current, 'Canonical deployment changed before public checks')
+        try:
+            return run_public_checks(app, dist)
+        except (RuntimeError, subprocess.CalledProcessError, requests.RequestException) as exc:
+            failures.append({'attempt': attempt, 'error': type(exc).__name__, 'detail': str(exc)})
+            record('public-verification-retries.json', failures)
+            if attempt == 3:
+                raise
+            sleep(15)
+            wait_for_home_revalidation(current)
 
 
 def publish(app):
@@ -217,7 +277,8 @@ def publish(app):
         require(candidate_deployment(current), 'Canonical deployment does not match the job-owned candidate')
         candidate_id = current['id']
         record('deployment-after.json', current)
-        projection, parity = run_public_checks(app, dist)
+        wait_for_home_revalidation(current)
+        projection, parity = verify_after_cutover(app, dist, current)
         require(deployment() == current, 'Canonical deployment changed during verification')
         require(digest(read(SITE + '/integrity-manifest.json')) == APPROVED_MANIFEST, 'Manifest changed during verification')
         record('publication.json', {'status': 'PASS', 'before': before, 'current': current,

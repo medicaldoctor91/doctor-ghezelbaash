@@ -77,6 +77,16 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: 884d1d90bd1fb6ecca14992c6c60d677
         run: python .github/scripts/publish_home_identity.py publish "$RUNNER_TEMP/home-identity-app"
+      - name: Record public deployment receipts
+        if: always()
+        run: |
+          for receipt in deployment-before deployment-after publication rollback edge-convergence; do
+            file="$RUNNER_TEMP/home-identity-production-evidence/$receipt.json"
+            if test -f "$file"; then
+              printf '\n%s\n' "$receipt"
+              cat "$file"
+            fi
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
