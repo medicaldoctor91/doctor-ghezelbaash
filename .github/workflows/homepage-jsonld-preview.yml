@@ -1,0 +1,59 @@
+name: Preview expanded homepage JSON-LD
+on:
+  push:
+    branches: [codex/homepage-jsonld-preview-ops-20261211]
+permissions:
+  contents: read
+concurrency:
+  group: doctor-ghezelbaash-publication
+  cancel-in-progress: false
+jobs:
+  preview:
+    if: github.repository == 'medicaldoctor91/doctor-ghezelbaash' && github.actor == 'medicaldoctor91'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      ARCHIVE_SOURCE_COMMIT: eafb138d596a91504ed0af66e2557f52848e36b6
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          ref: 9035e13ef4ad91a5691bd1b389da0e6b2eb4eafa
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: {node-version-file: candidate/.nvmrc, cache: npm, cache-dependency-path: candidate/package-lock.json}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Reproduce the exact approved preview artifact
+        working-directory: candidate
+        run: |
+          test "$(git rev-parse HEAD)" = 9035e13ef4ad91a5691bd1b389da0e6b2eb4eafa
+          test "$(git rev-parse HEAD^{tree})" = d7238cdbba5ed7902b68d8ea3b9df205eb377cf3
+          npm install --global --ignore-scripts npm@11.19.1
+          test "$(node --version)" = v22.19.0
+          test "$(npm --version)" = 11.19.1
+          npm ci
+          npm run build:entity-reviewed
+          python -m pip install --disable-pip-version-check requests brotli
+      - name: Deploy the exact artifact to a nonproduction Pages branch
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 884d1d90bd1fb6ecca14992c6c60d677
+        run: python .github/scripts/preview_homepage_jsonld.py candidate
+      - name: Verify exact preview inventory and HTTP delivery
+        run: |
+          p="$RUNNER_TEMP/homepage-jsonld-preview"
+          preview="$(python -c 'import json,os,pathlib; print(json.loads((pathlib.Path(os.environ["RUNNER_TEMP"])/"homepage-jsonld-preview"/"preview.json").read_text())["previewURL"])')"
+          python .github/scripts/verify_unchanged_delivery.py candidate/dist "$preview" --report "$p/preview-inventory.json"
+          python candidate/.github/scripts/verify_conditional_delivery.py candidate/dist "$preview" > "$p/preview-http-delivery.json"
+          cat "$p/preview.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: expanded-homepage-jsonld-preview-evidence
+          path: ${{ runner.temp }}/homepage-jsonld-preview/
+          if-no-files-found: warn
