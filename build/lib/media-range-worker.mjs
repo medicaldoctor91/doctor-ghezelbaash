@@ -1,5 +1,32 @@
 // Sealed range and conditional responses for registered static assets and resources.
+async function restoreHtml304Headers(request,response,assets){
+ if(response.status!==304)return response;
+ const missing=['ETag','Cache-Control'].filter(name=>!response.headers.has(name));
+ if(!missing.length)return response;
+
+ // Pages can omit these headers on a native 304. Ask for the same
+ // representation without preconditions and without transferring its body.
+ const probeHeaders=new Headers(request.headers);
+ for(const name of ['If-Match','If-None-Match','If-Modified-Since','If-Unmodified-Since','If-Range','Range']){
+  probeHeaders.delete(name);
+ }
+ let current;
+ try{
+  current=await assets.fetch(new Request(request,{method:'HEAD',headers:probeHeaders}));
+ }catch{
+  return response;
+ }
+ if(current.status!==200||!current.headers.get('Content-Type')?.toLowerCase().startsWith('text/html'))return response;
+ const headers=new Headers(response.headers);
+ for(const name of missing){
+  const value=current.headers.get(name);
+  if(value!==null)headers.set(name,value);
+ }
+ return new Response(null,{status:304,headers});
+}
+
 export function createMediaRangeWorker(media,policy={}){
+ const htmlPaths=new Set(policy.htmlPaths??[]);
  const discard=response=>{response.body?.cancel().catch(()=>{});};
  const rangeFor=(value,size)=>{
   const match=/^bytes=(\d*)-(\d*)$/i.exec(value?.trim()??'');
@@ -13,7 +40,15 @@ export function createMediaRangeWorker(media,policy={}){
  return {async fetch(request,env,ctx){
   const url=new URL(request.url);
   let meta=media[url.pathname];
-  if(!meta||!['GET','HEAD'].includes(request.method))return env.ASSETS.fetch(request);
+  const isRead=request.method==='GET'||request.method==='HEAD';
+  if(!meta||!isRead){
+   const response=await env.ASSETS.fetch(request);
+   if(isRead&&htmlPaths.has(url.pathname)&&
+      (request.headers.has('If-None-Match')||request.headers.has('If-Modified-Since'))){
+    return restoreHtml304Headers(request,response,env.ASSETS);
+   }
+   return response;
+  }
   const cache=meta.runtimeIdentity?null:globalThis.caches?.default;
   let key,asset;
   if(cache){

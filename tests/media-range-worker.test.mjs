@@ -56,6 +56,59 @@ test('nonmedia and non-GET/HEAD requests delegate unchanged',async()=>{
  const w=createMediaRangeWorker(media,policy);for(const req of [new Request('https://www.ghezelbaash.ir/'),new Request(url,{method:'POST'})]){let seen;const response=new Response('delegated');assert.equal(await w.fetch(req,{ASSETS:{fetch(r){seen=r;return response;}}}),response);assert.equal(seen,req);}
 });
 
+test('native HTML 304 recovers missing response headers from a body-free request with the same negotiation',async()=>{
+ const htmlWorker=createMediaRangeWorker({}, {htmlPaths:['/botox']});
+ const address='https://www.ghezelbaash.ir/botox?lang=fa';
+ for(const [method,encoding,expectedETag] of [['GET','br','W/"deployment-tag"'],['HEAD','identity','"deployment-tag"']]){
+  const request=new Request(address,{method,headers:{
+   'Accept-Encoding':encoding,'Accept-Language':'fa','If-None-Match':expectedETag,
+   'If-Modified-Since':'Wed, 21 Oct 2026 00:00:00 GMT','Range':'bytes=0-99',
+  }});
+  let fetches=0;
+  const response=await htmlWorker.fetch(request,{ASSETS:{fetch(input){
+   if(++fetches===1){
+    assert.equal(input,request);
+    return new Response(null,{status:304,headers:{Vary:'Accept-Encoding','Content-Signal':'search=yes'}});
+   }
+   assert.equal(input.method,'HEAD');assert.equal(input.url,address);
+   assert.equal(input.headers.get('Accept-Encoding'),encoding);
+   assert.equal(input.headers.get('Accept-Language'),'fa');
+   for(const name of ['If-None-Match','If-Modified-Since','Range'])assert.equal(input.headers.get(name),null);
+   return new Response(null,{headers:{'Content-Type':'text/html; charset=utf-8',ETag:expectedETag,
+    'Cache-Control':'public, max-age=0, must-revalidate','Content-Length':'90','X-Unrelated':'do not copy'}});
+  }}});
+  assert.equal(fetches,2);assert.equal(response.status,304);assert.equal(response.body,null);
+  assert.equal(response.headers.get('ETag'),expectedETag);
+  assert.equal(response.headers.get('Cache-Control'),'public, max-age=0, must-revalidate');
+  assert.equal(response.headers.get('Content-Signal'),'search=yes');assert.equal(response.headers.get('Vary'),'Accept-Encoding');
+  assert.equal(response.headers.get('Content-Length'),null);assert.equal(response.headers.get('X-Unrelated'),null);
+ }
+});
+
+test('HTML repair leaves successful, redirected, out-of-scope and complete native responses alone',async()=>{
+ const base='https://www.ghezelbaash.ir';
+ const htmlWorker=createMediaRangeWorker({}, {htmlPaths:['/botox']});
+ for(const [pathname,method,status,headers,conditional] of [
+  ['/botox','GET',200,{},true],['/botox','GET',308,{location:base+'/botox'},true],
+  ['/botox','POST',304,{},true],['/botox.html','GET',304,{},true],['/botox-other','GET',304,{},true],
+  ['/botox','GET',304,{},false],['/botox','GET',304,{ETag:'"current"','Cache-Control':'public'},true],
+ ]){
+  const request=new Request(base+pathname,{method,headers:conditional?{'If-None-Match':'"current"'}:{}});
+  const asset=new Response(status===200?'pass through':null,{status,headers});
+  const result=await htmlWorker.fetch(request,{ASSETS:{fetch(input){assert.equal(input,request);return asset;}}});
+  assert.equal(result,asset);
+ }
+});
+
+test('failed HTML header probes preserve the original native 304 without guessing validators',async()=>{
+ const worker=createMediaRangeWorker({}, {htmlPaths:['/']});
+ const condition=new Request('https://www.ghezelbaash.ir/',{headers:{'If-Modified-Since':'Wed, 21 Oct 2026 00:00:00 GMT'}});
+ for(const probe of [()=>new Response(null,{status:502}),()=>{throw new Error('temporary failure');}]){
+  const asset=new Response(null,{status:304,headers:{Vary:'Accept-Encoding'}});
+  assert.equal(await worker.fetch(condition,{ASSETS:{fetch(request){return request===condition?asset:probe();}}}),asset);
+ }
+});
+
 test('sealed portrait ranges and release resources use representation-specific headers', async () => {
  const fs = await import('node:fs/promises');
  const dist = new URL('../dist/',import.meta.url);
@@ -88,4 +141,10 @@ test('sealed portrait ranges and release resources use representation-specific h
   assert.equal(unchanged.headers.get('Content-Digest'),null,name);
   assert.equal((await unchanged.arrayBuffer()).byteLength,0,name);
  }
+ const {SOURCE}=await import('../src/canonical/source.mjs');
+ const includes=pathname=>routes.some(route=>route.endsWith('*')?pathname.startsWith(route.slice(0,-1)):pathname===route);
+ assert.ok(routes.length<=100);
+ assert.ok(!routes.includes('/*'));
+ for(const {path} of SOURCE.routes.resources)assert.ok(includes(path),`HTML Worker route ${path}`);
+ for(const name of Object.keys(manifest.eligible))assert.ok(includes(name),`Existing Worker route ${name}`);
 });
