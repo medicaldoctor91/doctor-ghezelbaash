@@ -2,6 +2,14 @@
 
 **Authoritative website source:** GitHub `main` in `medicaldoctor91/doctor-ghezelbaash`.
 
+## Homepage physician, practice and website checkpoint
+
+- Application commit `0ccc679a725fcc472f6f9322efbb3724cf016a0c` and exact tree `9372518379ff4250fd5000a837ee2101c86bb47c`.
+- This owner-approved checkpoint covers 328 application files excluding the four freeze-management files. Its tag is `source-frozen-home-identity-0ccc679a`.
+- The active homepage JSON-LD links the existing physician, practice and site identifiers and the full graph download. Preserve the scientific graph and the published Hugging Face, Kaggle and Zenodo references.
+- The [candidate checks](https://github.com/medicaldoctor91/doctor-ghezelbaash/actions/runs/48786987111) passed. The reviewed website artifact has integrity manifest SHA-256 `7f5bb6c47e8f539960ba9c4131f4f3b0114e2d3fa7d5e6824e01549d9b628012`.
+- Promote the exact verified website bytes to Cloudflare Pages after the Freeze check passes on the reviewed main source. Record production verification after cutover.
+
 ## HTML conditional response checkpoint
 
 - The application commit is `db3e88c89d0e39931bd87d1cf7f7a2420737e203` and its exact Git tree is `362ee3596015987520164e14b3a97e4924c0ee94`.

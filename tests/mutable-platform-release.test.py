@@ -291,21 +291,21 @@ class FrozenHomeProjectionTests(unittest.TestCase):
   script = """
 import {SOURCE} from './src/canonical/source.mjs';
 import {serializeHomepageIdentityGraph} from './src/lib/homepage-identity-jsonld.mjs';
+import {projectHomeProfileJsonld} from './src/lib/home-graph-discovery.mjs';
 const graph=SOURCE.graph;
-console.log(JSON.stringify({graph,full:serializeHomepageIdentityGraph(graph)}));
+const profile=projectHomeProfileJsonld(graph,SOURCE.canonicalOrigin);
+console.log(JSON.stringify({graph,profile,full:serializeHomepageIdentityGraph(graph)}));
 """
   payload=json.loads(subprocess.check_output(['node','--input-type=module','-e',script],cwd=release.ROOT))
-  cls.graph,cls.full=payload['graph'],payload['full']
+  cls.graph,cls.profile,cls.full=payload['graph'],payload['profile'],payload['full']
  def fixture(self,root,*,mutation=None):
   website=root/'website';website.mkdir()
   release.dump(website/'graph.jsonld',self.graph)
   def dump(value):return json.dumps(value,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
-  home_id='https://www.ghezelbaash.ir/webpage'
-  person_id=next(node['mainEntity']['@id'] for node in self.graph['@graph'] if node['@id']==home_id)
-  names=next(node['name'] for node in self.graph['@graph'] if node['@id']==person_id)
-  name=next(item['@value'] for item in names if item['@language']=='fa')
-  profile={'@context':'https://schema.org','@type':'ProfilePage','@id':home_id,'url':'https://www.ghezelbaash.ir/',
-           'mainEntity':{'@type':'Person','@id':person_id,'name':name}}
+  profile=self.profile
+  if mutation=='legacy-minimal':
+   profile={key:self.profile[key] for key in ('@context','@type','@id','url')}
+   profile['mainEntity']={key:self.profile['mainEntity'][key] for key in ('@type','@id','name')}
   ld='<script id="homepage-profile-jsonld" type="application/ld+json">'+dump(profile)+'</script>'
   full=self.full
   if mutation=='mismatched':
@@ -327,15 +327,17 @@ console.log(JSON.stringify({graph,full:serializeHomepageIdentityGraph(graph)}));
    root=Path(folder);self.fixture(root)
    proof=release.guard_frozen_home_projection(root)
    self.assertEqual(proof['status'],'PASS')
+   self.assertEqual(proof['profileVariant'],'enriched')
    self.assertEqual(proof['canonicalGraphStorage'],'application/json#canonical-entity-graph')
    self.assertEqual(proof['profileGraphStorage'],'application/ld+json#homepage-profile-jsonld')
    self.assertEqual(proof['homepageSHA256'],release.sha(root/'website/index.html'))
    self.assertEqual(proof['canonicalGraphSHA256'],release.sha(root/'website/graph.jsonld'))
    self.assertEqual(json.loads((root/'frozen-home-projection.json').read_text()),proof)
- def test_wrong_storage_format_or_graph_drift_blocks_all_publication_operations(self):
+ def test_wrong_storage_format_or_identity_drift_blocks_all_publication_operations(self):
   plan={'candidateSchema':'mutable-distributions-4','archiveWrites':False,'archivePublicStatus':200,'hfRevision':'a'*40,'sourceCommit':'b'*40}
   for mutation,message in [('active-full','exactly one active ProfilePage'),('inert-body','must stay in HEAD'),
-                            ('mismatched','every original canonical entity')]:
+                            ('mismatched','every original canonical entity'),
+                            ('legacy-minimal','differs from canonical homepage identity')]:
    with self.subTest(mutation=mutation),tempfile.TemporaryDirectory() as folder:
     root=Path(folder);self.fixture(root,mutation=mutation)
     with contextlib.ExitStack() as stack:
