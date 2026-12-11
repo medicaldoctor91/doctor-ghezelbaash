@@ -1,4 +1,13 @@
 // Sealed range and conditional responses for registered static assets and resources.
+function acceptsEdgeCompression(acceptEncoding){
+ const preferences=new Map(acceptEncoding.toLowerCase().split(',').map(token=>{
+  const [coding,...parameters]=token.trim().split(';');
+  const quality=parameters.find(parameter=>/^\s*q\s*=/.test(parameter));
+  return [coding.trim(),quality===undefined?1:Number(quality.split('=')[1])];
+ }));
+ return ['br','gzip','zstd'].some(coding=>(preferences.get(coding)??preferences.get('*')??0)>0);
+}
+
 async function restoreHtml304Headers(request,response,assets){
  if(response.status!==304)return response;
  const missing=['ETag','Cache-Control'].filter(name=>!response.headers.has(name));
@@ -7,6 +16,8 @@ async function restoreHtml304Headers(request,response,assets){
  // Pages can omit these headers on a native 304. Ask for the same
  // representation without preconditions and without transferring its body.
  const probeHeaders=new Headers(request.headers);
+ const originalEncoding=request.cf?.clientAcceptEncoding;
+ if(originalEncoding!=null)probeHeaders.set('Accept-Encoding',originalEncoding);
  for(const name of ['If-Match','If-None-Match','If-Modified-Since','If-Unmodified-Since','If-Range','Range']){
   probeHeaders.delete(name);
  }
@@ -19,7 +30,14 @@ async function restoreHtml304Headers(request,response,assets){
  if(current.status!==200||!current.headers.get('Content-Type')?.toLowerCase().startsWith('text/html'))return response;
  const headers=new Headers(response.headers);
  for(const name of missing){
-  const value=current.headers.get(name);
+  let value=current.headers.get(name);
+  // Edge compression weakens the ETag of a 200 after the Worker returns.
+  // A bodyless 304 never goes through that weakening step.
+  if(name==='ETag'&&value?.startsWith('"')&&
+     acceptsEdgeCompression(probeHeaders.get('Accept-Encoding')??'')&&
+     !/(?:^|,)\s*no-transform\s*(?:,|$)/i.test(current.headers.get('Cache-Control')??'')){
+   value='W/'+value;
+  }
   if(value!==null)headers.set(name,value);
  }
  return new Response(null,{status:304,headers});
