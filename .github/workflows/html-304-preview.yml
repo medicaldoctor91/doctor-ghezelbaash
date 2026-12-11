@@ -31,7 +31,7 @@ jobs:
       - name: Prepare the reviewed website with the proposed delivery controls
         run: |
           npm ci
-          python -m pip install requests
+          python -m pip install requests brotli
           cd "$RUNNER_TEMP/reviewed-publication"
           echo 'c00f903350e1a170b569d207431b763af38dfae3b8f891949781b41d70a5de12  candidate.tar.gz' | sha256sum --check
           cd "$GITHUB_WORKSPACE"
@@ -78,6 +78,28 @@ jobs:
           preview="$(cat "$RUNNER_TEMP/etag-preview-url.txt")"
           echo "Testing $preview"
           python .github/scripts/verify_conditional_delivery.py dist "$preview" > "$RUNNER_TEMP/etag-preview-results.json"
+          python - "$preview" <<'PY'
+          import json,os,sys
+          from pathlib import Path
+          import requests
+          results=[]
+          for path,filename in [('/','index.html'),('/botox','botox.html')]:
+              for encoding in ['identity','gzip','br']:
+                  url=sys.argv[1]+path
+                  headers={'Accept-Encoding':encoding,'Cache-Control':'no-cache'}
+                  response=requests.get(url,headers=headers,timeout=30)
+                  tag=response.headers.get('ETag')
+                  assert response.status_code==200 and tag,(path,encoding,response.status_code,tag)
+                  assert response.content==Path('dist',filename).read_bytes(),(path,encoding)
+                  assert response.headers.get('Content-Encoding')==(None if encoding=='identity' else encoding),(path,encoding,response.headers.get('Content-Encoding'))
+                  for method in ('GET','HEAD'):
+                      conditional=requests.request(method,url,headers={**headers,'If-None-Match':tag},timeout=30)
+                      assert conditional.status_code==304 and not conditional.content,(path,encoding,method,conditional.status_code)
+                      assert conditional.headers.get('ETag')==tag,(path,encoding,method,tag,conditional.headers.get('ETag'))
+                      assert conditional.headers.get('Cache-Control')==response.headers.get('Cache-Control'),(path,encoding,method)
+                      results.append({'path':path,'encoding':encoding,'method':method,'status':304,'etag':tag})
+          Path(os.environ['RUNNER_TEMP'],'etag-encoding-results.json').write_text(json.dumps(results,indent=2)+'\n')
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -85,4 +107,5 @@ jobs:
           path: |
             ${{ runner.temp }}/etag-preview-url.txt
             ${{ runner.temp }}/etag-preview-results.json
+            ${{ runner.temp }}/etag-encoding-results.json
           if-no-files-found: warn
