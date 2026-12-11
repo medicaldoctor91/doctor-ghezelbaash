@@ -1,13 +1,18 @@
 """The Search profile and the unchanged full canonical RDF must both survive."""
 import json
 import re
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / '.github/scripts'))
-from browser_projection import HEAD_PAYLOAD_BUDGET, require_current_home_profile_jsonld
+from browser_projection import (
+    HEAD_PAYLOAD_BUDGET,
+    require_current_active_head_jsonld,
+    require_current_home_profile_jsonld,
+)
 
 dist = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'dist'
 graph_path = dist / 'graph.jsonld'
@@ -57,5 +62,20 @@ cases = (
 for candidate, reason in cases:
     assert candidate != html, reason
     reject(graph_path, candidate, reason)
+
+legacy_serializer = """
+import fs from 'node:fs';
+import {serializeGoogleCompatibleCanonicalGraph} from './src/lib/jsonld.mjs';
+const graph = JSON.parse(fs.readFileSync(0, 'utf8'));
+process.stdout.write(serializeGoogleCompatibleCanonicalGraph(graph,{compactHomepageReferences:true}));
+"""
+legacy_text = subprocess.check_output(['node', '--input-type=module', '-e', legacy_serializer],
+                                      cwd=ROOT, input=graph_path.read_bytes(), timeout=60)
+legacy_script = b'<script id="canonical-entity-graph" type="application/ld+json">' + legacy_text + b'</script>'
+legacy_html = html.replace(profile[0], b'', 1).replace(full[0], legacy_script, 1)
+legacy_proof = require_current_active_head_jsonld(graph_path, legacy_html)
+assert legacy_proof['status'] == 'PASS' and legacy_proof['nodes'] == proof['nodes']
+assert legacy_proof['canonicalGraphStorage'] == 'application/ld+json#canonical-entity-graph'
+reject(graph_path, legacy_html, 'exactly one active ProfilePage')
 
 print(json.dumps(proof))

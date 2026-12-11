@@ -432,7 +432,7 @@ def require_current_google_compatible_projection(graph_path, html):
 
 
 
-def _require_full_rdf_serialization(original, embedded, *, inline=None):
+def _require_full_rdf_serialization(original, embedded, *, inline=None, legacy_active=False):
     originals={node['@id'] for node in original['@graph']}
     embedded_ids={node['@id'] for node in embedded['@graph']}
     assert len(originals)==len(original['@graph'])>=1900
@@ -451,15 +451,19 @@ def _require_full_rdf_serialization(original, embedded, *, inline=None):
     script = """
 import fs from 'node:fs';
 import {serializeHomepageIdentityGraph} from './src/lib/homepage-identity-jsonld.mjs';
-import {serializeInlineJsonLd} from './src/lib/jsonld.mjs';
-const {graph,inline}=JSON.parse(fs.readFileSync(0,'utf8'));
+import {serializeGoogleCompatibleCanonicalGraph,serializeInlineJsonLd} from './src/lib/jsonld.mjs';
+const {graph,inline,legacyActive}=JSON.parse(fs.readFileSync(0,'utf8'));
+const expected = legacyActive
+  ? serializeGoogleCompatibleCanonicalGraph(graph,{compactHomepageReferences:true})
+  : serializeHomepageIdentityGraph(graph);
 process.stdout.write(JSON.stringify({
-  expected: JSON.parse(serializeHomepageIdentityGraph(graph)),
+  expected: JSON.parse(expected),
   compact: inline === null || serializeInlineJsonLd(JSON.parse(inline)) === inline,
 }));
 """
     expected=subprocess.run(['node','--input-type=module','-e',script],cwd=ROOT,
-                            input=json.dumps({'graph': original, 'inline': inline},ensure_ascii=False),text=True,
+                            input=json.dumps({'graph': original, 'inline': inline, 'legacyActive': legacy_active},
+                                             ensure_ascii=False),text=True,
                             capture_output=True,check=True,timeout=60)
     verification = json.loads(expected.stdout)
     # The standalone writer can reorder provenance keys when it makes the
@@ -486,7 +490,7 @@ def require_current_full_semantic_jsonld(graph_path, html):
     assert b'<script id="schema-core-mainentity" type="application/ld+json">' not in payload, (
         'Partial profile projection may not replace complete active graph')
     original = json.loads(Path(graph_path).read_text())
-    _require_full_rdf_serialization(original, full['document'])
+    _require_full_rdf_serialization(original, full['document'], legacy_active=True)
     return {'status':'PASS','nodes':len(original['@graph']),
             'canonicalGraphStorage':'application/ld+json#canonical-entity-graph',
             'canonicalGraphEndByte':full['end'],
