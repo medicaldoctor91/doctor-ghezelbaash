@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {parse} from 'parse5';
-import {serializeGoogleCompatibleCanonicalGraph} from '../src/lib/jsonld.mjs';
+import {serializeHomepageIdentityGraph} from '../src/lib/homepage-identity-jsonld.mjs';
 import {SOURCE} from '../src/canonical/source.mjs';
 import {physicianIdentityIds,resolvePhysicianPractice} from '../src/lib/physician-identity.mjs';
 import {assertBoundedSearchDocument,truthText} from '../src/lib/search-contract.mjs';
@@ -46,8 +46,8 @@ test('every built public HTML page preserves its author, main subject, localized
     const html=readFileSync(new URL('../dist/'+filename,import.meta.url),'utf8');
     const dom=parse(html),element=find(dom,node=>node.tagName==='html');
     const script=find(dom,node=>node.tagName==='script'&&attr(node,'id')===(home?'canonical-entity-graph':'schema-core-mainentity'));
-    assert.ok(script,resource.path+' emits the active Search document');
-    assert.equal(attr(script,'type'),'application/ld+json',resource.path);
+    assert.ok(script,resource.path+' emits the expected complete or focused graph');
+    assert.equal(attr(script,'type'),home?'application/json':'application/ld+json',resource.path);
     const raw=script.childNodes.map(node=>node.value??'').join(''),document=JSON.parse(raw);
     const actual=new Map(document['@graph'].map(node=>[node['@id'],node]));
     const pageId=home?origin+'/webpage':url+'#webpage';
@@ -56,7 +56,17 @@ test('every built public HTML page preserves its author, main subject, localized
     const sitemapRevision=home&&Date.parse(graphRevision)>Date.parse(authoredDate)?graphRevision:authoredDate;
     assert.equal(sitemapDates.get(url),sitemapRevision,resource.path+' sitemap records its last significant change');
     if(home) {
-      assert.deepEqual(document,JSON.parse(serializeGoogleCompatibleCanonicalGraph(SOURCE.graph,{compactHomepageReferences:true})),'homepage publishes the full canonical RDF graph');
+      assert.deepEqual(document,JSON.parse(serializeHomepageIdentityGraph(SOURCE.graph)),'homepage preserves every canonical RDF entity');
+      const search=find(dom,node=>node.tagName==='script'&&attr(node,'id')==='homepage-profile-jsonld');
+      assert.ok(search,'home has a separate active Search profile');
+      assert.equal(attr(search,'type'),'application/ld+json');
+      const searchDoc=JSON.parse(search.childNodes.map(node=>node.value??'').join(''));
+      assert.equal(searchDoc['@type'],'ProfilePage');
+      assert.equal(searchDoc['@id'],pageId);
+      assert.equal(searchDoc.url,url);
+      assert.equal(searchDoc.mainEntity['@type'],'Person');
+      assert.equal(searchDoc.mainEntity['@id'],personId);
+      assert.equal(searchDoc.mainEntity.name,truthText(canonical.get(personId).name,'fa-IR'));
       assert.equal([...dom.childNodes].filter(node=>node.tagName==='html').length,1);
       assert.equal(document['@graph'].filter(node=>node['@id']===personId).length,1,'the canonical physician is unique even when other Persons occur in the complete graph');
       const page=actual.get(origin+'/webpage'),person=actual.get(personId);

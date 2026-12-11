@@ -12,7 +12,8 @@ import { createHash } from "node:crypto";
 import { deriveRoutingRows, renderRobotsTxt } from "../lib/delivery-output.mjs";
 import {projectHomeGraph} from "../lib/home-projection.mjs";
 import {renderCompactMachineDiscoveryLinks} from "../lib/home-graph-discovery.mjs";
-import {serializeCanonicalGraph, serializeGoogleCompatibleCanonicalGraph, serializeInlineJsonLd, mediaPixelQuantity} from "../lib/jsonld.mjs";
+import {serializeInlineJsonLd, mediaPixelQuantity} from "../lib/jsonld.mjs";
+import {serializeHomepageIdentityGraph} from "../lib/homepage-identity-jsonld.mjs";
 import {renderEntityHomeEvidence} from "../lib/entity-home-evidence.mjs";
 import {physicianAuthoritySupplement} from "../lib/physician-authority-supplement.mjs";
 import {projectFocusedEvidence} from "../lib/focused-evidence.mjs";
@@ -2193,7 +2194,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
   window.addEventListener("popstate", window.pauseGuideScrollState);
   window.addEventListener("pagehide", () => { if (!scrollPaused) window.saveGuideScrollState(); });
   const yieldReader = () => globalThis.scheduler?.yield ? scheduler.yield() : new Promise(resolve => setTimeout(resolve, 0));
-  const fetchContent = async (path, { json = false, priority = "auto", signal } = {}) => {
+  const fetchContent = async (path, { json = false, fingerprint, priority = "auto", signal } = {}) => {
     const controller = new AbortController();
     const cancel = () => controller.abort();
     if (signal?.aborted) controller.abort();
@@ -2206,10 +2207,28 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
       });
       if (!response.ok) throw new Error("Page unavailable");
       if (response.url && new URL(response.url).origin !== origin) throw new Error("Unexpected resource origin");
+      if (fingerprint) {
+        // Match the SHA-256 prefix used to name the asset before interpreting its bytes.
+        const bytes = await response.arrayBuffer();
+        const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
+        const actual = Array.from(new Uint8Array(digest, 0, 6), byte => byte.toString(16).padStart(2, "0")).join("");
+        if (controller.signal.aborted || actual !== fingerprint) throw new Error("Guide resource hash mismatch");
+        return JSON.parse(new TextDecoder().decode(bytes));
+      }
       return json ? await response.json() : await response.text();
     } finally { clearTimeout(timeout); signal?.removeEventListener("abort", cancel); }
   };
   const fetchHtml = (path, signal) => fetchContent(path, {signal});
+  const readerFingerprint = (path, kind) => {
+    if (typeof path !== "string") return null;
+    const match = /^[/]assets[/](guide|guide-meta)[.]([a-f0-9]{12})[.]json$/.exec(path);
+    return match?.[1] === kind ? match[2] : null;
+  };
+  const fetchReaderContent = (path, kind, options = {}) => {
+    const fingerprint = readerFingerprint(path, kind);
+    if (!fingerprint) throw new Error("Guide resource unavailable");
+    return fetchContent(path, {...options, json:true, fingerprint});
+  };
   const snapshot = (doc, takeArticle = false) => {
     const article = doc.querySelector("article.medical-guide");
     const scope = doc.getElementById("guide-reader-scope");
@@ -2242,7 +2261,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
   }
   const initialState = snapshot(d);
   const canonicalOrigin = new URL(initialState.canonical?.getAttribute("href") || location.href, origin).origin;
-  const isPageDocument = (doc, path) => {
+  const isPageDocument = (doc, path, deferredHomeMetadata = false) => {
     const canonical = doc.head.querySelector('link[rel="canonical"]');
     if (!canonical || !doc.querySelector("article.medical-guide")) return false;
     try {
@@ -2253,11 +2272,19 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
       const boundary = value => value && Array.isArray(value.path) && value.path.length <= 64 &&
         value.path.every(index => Number.isInteger(index) && index >= 0) && Number.isInteger(value.offset) && value.offset >= 0;
       for (const script of doc.querySelectorAll('script[type="application/ld+json"],#canonical-entity-graph')) JSON.parse(script.textContent);
-      return url.origin === canonicalOrigin && keyFor(url.pathname) === path && !url.search && !url.hash &&
-        signature === initialState.sourceSignature &&
-        (path === "/" || scopeValue?.schemaVersion === 1 && scopeValue.sourceSignature === signature &&
-          boundary(scopeValue.insertion) && Array.isArray(scopeValue.ranges) && scopeValue.ranges.length > 0 &&
-          scopeValue.ranges.every(range => boundary(range.start) && boundary(range.end)));
+      if (url.origin !== canonicalOrigin || keyFor(url.pathname) !== path || url.search || url.hash ||
+        signature !== initialState.sourceSignature) return false;
+      if (path === "/") {
+        if (deferredHomeMetadata) return true;
+        const profiles = doc.querySelectorAll('script[type="application/ld+json"]');
+        const fullGraph = doc.getElementById("canonical-entity-graph");
+        return profiles.length === 1 && profiles[0].id === "homepage-profile-jsonld" &&
+          profiles[0].parentElement === doc.head && fullGraph?.type === "application/json" &&
+          fullGraph.parentElement === doc.head;
+      }
+      return scopeValue?.schemaVersion === 1 && scopeValue.sourceSignature === signature &&
+        boundary(scopeValue.insertion) && Array.isArray(scopeValue.ranges) && scopeValue.ranges.length > 0 &&
+        scopeValue.ranges.every(range => boundary(range.start) && boundary(range.end));
     } catch { return false; }
   };
   cache.set(keyFor(location.pathname), initialState);
@@ -2481,9 +2508,8 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
         if (!link.rel) link.removeAttribute("rel");
       }
     }
-    // Restore the entire active canonical RDF JSON-LD in HEAD on Home transitions.
-    if (state.canonicalGraphScript) d.head.append(state.canonicalGraphScript.cloneNode(true));
     for (const node of state.scripts) d.head.append(node.cloneNode(true));
+    if (state.canonicalGraphScript) d.head.append(state.canonicalGraphScript.cloneNode(true));
     const search = d.getElementById("guide-search"), ui = state.searchUi;
     if (search && ui) {
       for (const attr of ["aria-label","lang","dir","data-copy"]) {
@@ -2526,24 +2552,23 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
       const state = cache.get(key);
       if (state.sourceSignature !== initialState.sourceSignature) return null;
       if (mode === "expanded" && !await loadFullSource()) return null;
-      // Lazy Home payloads omit the discovery graph. Load its bounded head only
-      // for a real Home transition, never for a focused topic or Search query.
+      // Restore Home's profile and complete machine graph together after both validate.
       if (key === "/" && state.metadataPath && !state.canonicalGraphScript) {
-        const metadata = await fetchContent(state.metadataPath, {json:true, signal:controller.signal});
+        const metadata = await fetchReaderContent(state.metadataPath, "guide-meta", {signal:controller.signal});
+        const profile = metadata.scripts?.[0], fullGraph = metadata.canonicalGraph;
         if (metadata.schemaVersion !== 1 || metadata.sourceSignature !== state.sourceSignature ||
-          !Array.isArray(metadata.scripts) || metadata.scripts.length !== 0 ||
-          !metadata.canonicalGraph) return null;
-        state.scripts = metadata.scripts.map(({id,text}) => {
+          !Array.isArray(metadata.scripts) || metadata.scripts.length !== 1 ||
+          profile?.id !== "homepage-profile-jsonld" || typeof profile.text !== "string" ||
+          fullGraph?.id !== "canonical-entity-graph" || typeof fullGraph.text !== "string") return null;
+        const [profileScript, canonicalGraphScript] = [
+          [profile, "application/ld+json"], [fullGraph, "application/json"],
+        ].map(([{id,text},type]) => {
           JSON.parse(text);
-          const script = d.createElement("script"); script.type = "application/ld+json";
+          const script = d.createElement("script"); script.type = type;
           script.id = id; script.textContent = text; return script;
         });
-        if (metadata.canonicalGraph) {
-          JSON.parse(metadata.canonicalGraph.text);
-          const script = d.createElement("script"); script.type = "application/ld+json";
-          script.id = "canonical-entity-graph"; script.textContent = metadata.canonicalGraph.text;
-          state.canonicalGraphScript = script;
-        }
+        state.scripts = [profileScript];
+        state.canonicalGraphScript = canonicalGraphScript;
       }
       if (current !== ticket || controller.signal.aborted) return null;
       const unchanged = key === committedPath && mode === readerMode;
@@ -2607,10 +2632,9 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
         let home, metadataPath;
         const resourcePath = d.head.querySelector('meta[name="guide-reader-resource"]')?.content;
         try {
-          if (!/^[/]assets[/]guide[.][a-f0-9]{12}[.]json$/.test(resourcePath || "")) throw new Error("Guide unavailable");
-          const resource = await fetchContent(resourcePath, {json:true, priority:"low"});
+          const resource = await fetchReaderContent(resourcePath, "guide", {priority:"low"});
           if (resource.schemaVersion !== 1 || resource.sourceSignature !== initialState.sourceSignature ||
-            typeof resource.html !== "string" || !/^[/]assets[/]guide-meta[.][a-f0-9]{12}[.]json$/.test(resource.metadataPath))
+            typeof resource.html !== "string" || !readerFingerprint(resource.metadataPath, "guide-meta"))
             throw new Error("Guide source changed");
           await yieldReader();
           home = new DOMParser().parseFromString(resource.html, "text/html");
@@ -2618,7 +2642,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
         } catch {
           home = new DOMParser().parseFromString(await fetchHtml("/"), "text/html");
         }
-        if (!isPageDocument(home, "/")) throw new Error("Guide source changed");
+        if (!isPageDocument(home, "/", Boolean(metadataPath))) throw new Error("Guide source changed");
         homeState = snapshot(home, true); homeState.metadataPath = metadataPath;
         homeSource = homeState.article;
         cache.set("/", homeState);
@@ -5348,10 +5372,18 @@ export function compileCanonicalSource() {
      attr(preloadNode,'imagesrcset')!==portraitSrcset||attr(preloadNode,'imagesizes')!==portraitSizes||
      attr(preloadNode,'href')!==portraitSrcset.split(',')[0]?.trim().split(/\s+/)[0])
     throw new Error('Authored responsive image preload disagrees with the visible portrait; refusing reorder');
-  // Full canonical RDF (all vocabularies) is the FIRST JSON-LD script in the
-  // homepage HEAD. Nothing is filtered or reserialized as Schema.org-only.
-  const canonicalGraphText=serializeGoogleCompatibleCanonicalGraph(homeGraph,{compactHomepageReferences:true});
-  const canonicalDataScript='<script id="canonical-entity-graph" type="application/ld+json">'+canonicalGraphText+'</script>';
+  // Search receives the visible physician profile. Machine readers can still
+  // recover the complete RDF from this data block or /graph.jsonld.
+  const homeProfile = {
+    '@context':'https://schema.org',
+    '@type':'ProfilePage',
+    '@id':page['@id'],
+    url:homeUrl,
+    mainEntity:{'@type':'Person','@id':person['@id'],name:local(person.name,'fa-IR')},
+  };
+  const homeProfileScript='<script id="homepage-profile-jsonld" type="application/ld+json">'+json(homeProfile)+'</script>';
+  const canonicalGraphText=serializeHomepageIdentityGraph(homeGraph);
+  const canonicalDataScript='<script id="canonical-entity-graph" type="application/json">'+canonicalGraphText+'</script>';
   // Keep the document's UTF-8 declaration first for correct HTML decoding.
   // Prioritize the portrait, page identity and complete RDF within the crawl budget.
   const existingCharset = baseHead.match(/<meta\b[^>]*\bcharset\s*=\s*["']?utf-8["']?[^>]*>/i)?.[0];
@@ -5367,7 +5399,7 @@ export function compileCanonicalSource() {
   const remainingHead = (existingCharset ? baseHead.replace(existingCharset,'') : baseHead).replace(existingPortraitPreload,'').replace(earlyViewport,'');
   const rawHome = shell(firstHead + earlyViewport + `<link rel="stylesheet" href="${assets[0].path}">` + existingPortraitPreload +
     '<title>' + escape(title) + '</title>' + meta('description',description) + '<link rel="canonical" href="' + homeUrl + '">' +
-    socialMeta(title,description,homeUrl,'fa-IR','ProfilePage') + canonicalDataScript + remainingHead + meta('author',author) +
+    socialMeta(title,description,homeUrl,'fa-IR','ProfilePage') + homeProfileScript + canonicalDataScript + remainingHead + meta('author',author) +
     discoveryHead,bodyHtml);
   const stampedHome = readerScope.stampGuideSource(rawHome);
   // Internal entries need the authored article and compact Search interface,

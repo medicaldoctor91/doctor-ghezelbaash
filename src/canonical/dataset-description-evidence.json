@@ -1,0 +1,92 @@
+{
+  "https://www.ghezelbaash.ir/graph.jsonld/release-1-0-0": {
+    "description": "Edition 1.0.0 of Dr. Saeed Ghezelbash's public knowledge graph. Its historical software archive preserves the JSON-LD data.",
+    "source": "https://api.datacite.org/dois/10.5281/zenodo.18765169",
+    "role": "first_party_content_edition"
+  },
+  "https://www.ghezelbaash.ir/graph.jsonld/release-1-2-0": {
+    "description": "Version 1.2.0 of the Dr. Saeed Ghezelbash knowledge graph, with public identity records about the physician and his supporting clinic.",
+    "source": "https://api.datacite.org/dois/10.5281/zenodo.21905312",
+    "role": "first_party_content_edition"
+  },
+  "https://www.ghezelbaash.ir/graph.jsonld/release-1-2-1": {
+    "description": "Archived version 1.2.1 of the Dr. Saeed Ghezelbash knowledge graph, covering physician identity and the supporting clinic.",
+    "source": "https://api.datacite.org/dois/10.5281/zenodo.21910785",
+    "role": "first_party_content_edition"
+  },
+  "https://www.ghezelbaash.ir/graph.jsonld/release-1-2-2": {
+    "description": "Version 1.2.2 of the Dr. Saeed Ghezelbash knowledge graph. Its release documents JSON-LD, Croissant, DCAT and provenance interfaces.",
+    "source": "https://api.datacite.org/dois/10.5281/zenodo.21930954",
+    "role": "first_party_content_edition"
+  },
+  "https://www.ghezelbaash.ir/graph.jsonld/release-1-2-3": {
+    "description": "Preserved version 1.2.3 of the Dr. Saeed Ghezelbash knowledge graph, linking the physician and clinic to versioned metadata.",
+    "source": "https://api.datacite.org/dois/10.5281/zenodo.22032822",
+    "role": "first_party_content_edition"
+  },
+  "https://www.ghezelbaash.ir/graph.jsonld/release-1-2-4": {
+    "description": "Edition 1.2.4 of the physician-owned knowledge graph for Dr. Saeed Ghezelbash, with linked practice and archive metadata.",
+    "source": "https://api.datacite.org/dois/10.5281/zenodo.22131441",
+    "role": "first_party_content_edition"
+  },
+  "https://www.ghezelbaash.ir/graph.jsonld/release-1-2-5": {
+    "description": "Edition 1.2.5 of the Dr. Saeed Ghezelbash public knowledge graph, preserving a versioned description of the physician and clinic.",
+    "source": "https://api.datacite.org/dois/10.5281/zenodo.22216583",
+    "role": "first_party_content_edition"
+  },
+  "https://www.ghezelbaash.ir/graph.jsonld/release-1-2-6": {
+    "description": "Edition 1.2.6 of the Dr. Saeed Ghezelbash public knowledge graph, preserving a versioned description of the physician and clinic.",
+    "source": "https://api.datacite.org/dois/10.5281/zenodo.22651268",
+    "role": "first_party_content_edition"
+  },
+  "https://www.ghezelbaash.ir/graph.jsonld/release-1-3-0": {
+    "description": "Edition 1.3.0 of Dr. Saeed Ghezelbash's knowledge graph, with distinct records for the physician, clinic and dataset.",
+    "source": "https://api.datacite.org/dois/10.5281/zenodo.22663811",
+    "role": "first_party_content_edition"
+  },
+  "https://www.ghezelbaash.ir/graph.jsonld/release-1-3-1": {
+    "description": "Edition 1.3.1 of Dr. Saeed Ghezelbash's knowledge graph, with distinct records for the physician, clinic and dataset.",
+    "source": "https://api.datacite.org/dois/10.5281/zenodo.22832007",
+    "role": "first_party_content_edition"
+  },
+  "https://www.ghezelbaash.ir/graph.jsonld/release-1-3-2": {
+    "description": "Edition 1.3.2 of Dr. Saeed Ghezelbash's knowledge graph, with distinct records for the physician, clinic and dataset.",
+    "source": "https://api.datacite.org/dois/10.5281/zenodo.22837575",
+    "role": "first_party_content_edition"
+  },
+  "https://www.ghezelbaash.ir/graph.jsonld/release-1-3-3": {
+    "description": "The 1.3.3 preserved data edition includes RDF and JSON-LD graphs, provenance, validation shapes, fact tables and retrieval records.",
+    "source": "https://api.datacite.org/dois/10.5281/zenodo.22838416",
+    "role": "first_party_content_edition"
+  },
+  "https://www.ghezelbaash.ir/graph.jsonld/release-1-3-4": {
+    "description": "Graph content edition 1.3.4 covers professional identity, clinical education, source-linked answers and multilingual retrieval data.",
+    "source": "https://api.datacite.org/dois/10.5281/zenodo.23474664",
+    "role": "first_party_content_edition"
+  },
+  "https://www.ghezelbaash.ir/graph.jsonld/release-1-3-5": {
+    "description": "Graph content edition 1.3.5 of Dr. Saeed Ghezelbash's knowledge graph, with its archived distribution recorded under a separate DOI.",
+    "source": "https://api.datacite.org/dois/10.5281/zenodo.23965042",
+    "role": "first_party_content_edition"
+  },
+  "https://www.ghezelbaash.ir/graph.jsonld/release-1-3-6": {
+    "description": "Graph content edition 1.3.6 of Dr. Saeed Ghezelbash's public knowledge graph, identified as a member of the canonical release series.",
+    "source": "https://api.datacite.org/dois/10.5281/zenodo.24354791",
+    "role": "first_party_content_edition"
+  },
+  "https://doi.org/10.5281/zenodo.18765168": {
+    "description": "Collection of archived editions of Dr. Saeed Ghezelbash's public knowledge graph. Each exact archive has its own version DOI.",
+    "source": "https://api.datacite.org/dois/10.5281/zenodo.18765168",
+    "role": "collection"
+  },
+  "https://doi.org/10.5281/zenodo.23474664": {
+    "description": "Fixed Zenodo package 1.3.4+zenodo.3 for graph edition 1.3.4, covering physician identity, clinical education and multilingual retrieval.",
+    "source": "https://api.datacite.org/dois/10.5281/zenodo.23474664",
+    "role": "exact_historical_archive"
+  },
+  "https://doi.org/10.5281/zenodo.23965042": {
+    "description": "Fixed Zenodo package 1.3.5+zenodo.1 for graph edition 1.3.5, recording the source commit and pinned platform distributions.",
+    "source": "https://api.datacite.org/dois/10.5281/zenodo.23965042",
+    "role": "exact_historical_archive"
+  }
+}

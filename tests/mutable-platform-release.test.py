@@ -290,43 +290,54 @@ class FrozenHomeProjectionTests(unittest.TestCase):
   import subprocess
   script = """
 import {SOURCE} from './src/canonical/source.mjs';
-import {serializeGoogleCompatibleCanonicalGraph} from './src/lib/jsonld.mjs';
+import {serializeHomepageIdentityGraph} from './src/lib/homepage-identity-jsonld.mjs';
 const graph=SOURCE.graph;
-console.log(JSON.stringify({graph,active:JSON.parse(serializeGoogleCompatibleCanonicalGraph(graph,{compactHomepageReferences:true}))}));
+console.log(JSON.stringify({graph,full:serializeHomepageIdentityGraph(graph)}));
 """
   payload=json.loads(subprocess.check_output(['node','--input-type=module','-e',script],cwd=release.ROOT))
-  cls.graph,cls.active=payload['graph'],payload['active']
- def fixture(self,root,*,legacy=False,mismatched=False):
+  cls.graph,cls.full=payload['graph'],payload['full']
+ def fixture(self,root,*,mutation=None):
   website=root/'website';website.mkdir()
   release.dump(website/'graph.jsonld',self.graph)
   def dump(value):return json.dumps(value,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
-  if legacy:
-   # An otherwise valid old-format projection must be rejected for current 1.3.6.
-   ld='<script id="schema-core-mainentity" type="application/ld+json">'+dump({'@context':'https://schema.org','@type':'ProfilePage'})+'</script>'
-   inert='<script id="canonical-entity-graph" type="application/json">'+dump(self.graph)+'</script>'
-   html='<!doctype html><html><head>'+ld+'</head><body><p>Visible authored content</p>'+inert+'</body></html>'
-  else:
-   import copy
-   active=copy.deepcopy(self.active)
-   if mismatched:
-    active['@graph'].append({'@id':'https://www.ghezelbaash.ir/unauthorized-extra-node','@type':'Thing'})
-   ld='<script id="canonical-entity-graph" type="application/ld+json">'+dump(active)+'</script>'
-   html='<!doctype html><html><head><meta charset="utf-8"><title>Physician profile</title><meta name="description" content="Profile"><link rel="canonical" href="https://www.ghezelbaash.ir/">'+ld+'\n</head><body><p>Visible authored content</p></body></html>'
+  home_id='https://www.ghezelbaash.ir/webpage'
+  person_id=next(node['mainEntity']['@id'] for node in self.graph['@graph'] if node['@id']==home_id)
+  names=next(node['name'] for node in self.graph['@graph'] if node['@id']==person_id)
+  name=next(item['@value'] for item in names if item['@language']=='fa')
+  profile={'@context':'https://schema.org','@type':'ProfilePage','@id':home_id,'url':'https://www.ghezelbaash.ir/',
+           'mainEntity':{'@type':'Person','@id':person_id,'name':name}}
+  ld='<script id="homepage-profile-jsonld" type="application/ld+json">'+dump(profile)+'</script>'
+  full=self.full
+  if mutation=='mismatched':
+   payload=json.loads(full)
+   payload['@graph'].append({'@id':'https://www.ghezelbaash.ir/unauthorized-extra-node','@type':'Thing'})
+   full=dump(payload)
+  inert='<script id="canonical-entity-graph" type="application/json">'+full+'</script>'
+  if mutation=='active-full':
+   ld=''
+   inert=inert.replace('type="application/json"','type="application/ld+json"',1)
+  body='<body><p>Visible authored content</p>'
+  if mutation=='inert-body':
+   body+=inert
+   inert=''
+  html='<!doctype html><html><head><meta charset="utf-8"><title>Physician profile</title><meta name="description" content="Profile"><link rel="canonical" href="https://www.ghezelbaash.ir/">'+ld+inert+'\n</head>'+body+'</body></html>'
   (website/'index.html').write_text(html)
  def test_restored_home_is_rechecked_from_actual_bytes(self):
   with tempfile.TemporaryDirectory() as folder:
    root=Path(folder);self.fixture(root)
    proof=release.guard_frozen_home_projection(root)
    self.assertEqual(proof['status'],'PASS')
-   self.assertEqual(proof['canonicalGraphStorage'],'application/ld+json#canonical-entity-graph')
+   self.assertEqual(proof['canonicalGraphStorage'],'application/json#canonical-entity-graph')
+   self.assertEqual(proof['profileGraphStorage'],'application/ld+json#homepage-profile-jsonld')
    self.assertEqual(proof['homepageSHA256'],release.sha(root/'website/index.html'))
    self.assertEqual(proof['canonicalGraphSHA256'],release.sha(root/'website/graph.jsonld'))
    self.assertEqual(json.loads((root/'frozen-home-projection.json').read_text()),proof)
- def test_inert_format_or_embedded_graph_drift_blocks_all_publication_operations(self):
+ def test_wrong_storage_format_or_graph_drift_blocks_all_publication_operations(self):
   plan={'candidateSchema':'mutable-distributions-4','archiveWrites':False,'archivePublicStatus':200,'hfRevision':'a'*40,'sourceCommit':'b'*40}
-  for mutation,message in [('legacy','exactly one active full RDF'),('mismatched','every original canonical entity')]:
+  for mutation,message in [('active-full','exactly one active ProfilePage'),('inert-body','must stay in HEAD'),
+                            ('mismatched','every original canonical entity')]:
    with self.subTest(mutation=mutation),tempfile.TemporaryDirectory() as folder:
-    root=Path(folder);self.fixture(root,legacy=mutation=='legacy',mismatched=mutation=='mismatched')
+    root=Path(folder);self.fixture(root,mutation=mutation)
     with contextlib.ExitStack() as stack:
      stack.enter_context(patch.object(release,'load',side_effect=[plan,{'status':'PASS'}]))
      stack.enter_context(patch.object(release,'guard_frozen'));stack.enter_context(patch.object(release,'validate_reviewed_website'));stack.enter_context(patch.object(release,'guard_hf_git'))

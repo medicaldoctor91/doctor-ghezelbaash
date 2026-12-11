@@ -7,7 +7,7 @@ Run `python tests/reader-browser-regression.py --dist dist`; optional
 `--report /tmp/reader-browser-results.json` writes the detailed evidence.
 PLAYWRIGHT_CHROMIUM_EXECUTABLE selects an explicit browser executable.
 """
-import argparse,asyncio,json,mimetypes,os,re,shutil
+import argparse,asyncio,hashlib,json,mimetypes,os,re,shutil
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit,unquote
@@ -26,20 +26,77 @@ BASE='https://www.ghezelbaash.ir'
 GUIDE=re.compile(r'/assets/guide\.[a-f0-9]{12}\.json$')
 MANIFEST=re.compile(r'/assets/guide-search\.[a-f0-9]{12}\.json$')
 
-class HomeSearchInput(HTMLParser):
-    placeholder=None
-    def handle_starttag(self,tag,attrs):
-        values=dict(attrs)
-        if tag=='input' and values.get('id')=='guide-search-input':
-            self.placeholder=values.get('placeholder')
+HOME_GRAPH_ID = 'canonical-entity-graph'
+HOME_PROFILE_ID = 'homepage-profile-jsonld'
+HOME_SCRIPT_TYPES = {HOME_PROFILE_ID: 'application/ld+json', HOME_GRAPH_ID: 'application/json'}
 
-home_search=HomeSearchInput();home_search.feed((DIST/'index.html').read_text())
-assert home_search.placeholder,'Built homepage must declare its Search placeholder'
+
+class HomeDocument(HTMLParser):
+    def __init__(self, html):
+        super().__init__()
+        self.placeholder = None
+        self.in_head = False
+        self.script = None
+        self.scripts = []
+        self.payloads = {}
+        self.feed(html)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        if tag == 'head':
+            self.in_head = True
+        if tag == 'input' and values.get('id') == 'guide-search-input':
+            self.placeholder = values.get('placeholder')
+        if tag == 'script' and (values.get('type') == 'application/ld+json'
+                                or values.get('id') in HOME_SCRIPT_TYPES):
+            self.script = (values.get('id'), values.get('type'), self.in_head, [])
+
+    def handle_data(self, data):
+        if self.script is not None:
+            self.script[3].append(data)
+
+    def handle_endtag(self, tag):
+        if tag == 'head':
+            self.in_head = False
+        if tag != 'script' or self.script is None:
+            return
+        script_id, script_type, in_head, chunks = self.script
+        assert script_id not in self.payloads, f'Duplicate Home script: {script_id}'
+        payload = ''.join(chunks)
+        self.payloads[script_id] = payload
+        self.scripts.append({
+            'id': script_id, 'type': script_type, 'inHead': in_head,
+            'sha256': hashlib.sha256(payload.encode('utf-8')).hexdigest(),
+        })
+        self.script = None
+
+
+home_document = HomeDocument((DIST/'index.html').read_text(encoding='utf-8'))
+assert home_document.placeholder, 'Built homepage must declare its Search placeholder'
+assert {script['id']: script['type'] for script in home_document.scripts} == HOME_SCRIPT_TYPES
+assert all(script['inHead'] for script in home_document.scripts)
+profile_document = json.loads(home_document.payloads[HOME_PROFILE_ID])
+assert profile_document['@type'] == 'ProfilePage'
+assert profile_document['mainEntity']['@type'] == 'Person'
+assert profile_document['mainEntity']['@id'] == BASE + '/#saeed-ghezelbash'
+
+
+async def check_home_scripts(page):
+    scripts = await page.evaluate('''async () => Promise.all([
+        ...document.querySelectorAll('script[type="application/ld+json"],script#homepage-profile-jsonld,script#canonical-entity-graph')
+    ].map(async node => {
+        const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(node.textContent));
+        return {id: node.id, type: node.type, inHead: node.parentElement === document.head,
+            sha256: Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')};
+    }))''')
+    assert scripts == home_document.scripts, {'expected': home_document.scripts, 'actual': scripts}
+    return {script['id']: script['sha256'] for script in scripts}
 
 async def fixture(browser, *, delay=0, fail_guide=False, fail_home_fetch=False, fail_manifest=False, javascript=True):
     context=await browser.new_context(viewport={'width':390,'height':844},java_script_enabled=javascript)
     state={'requests':[],'errors':[],'failGuide':fail_guide,'failHomeFetch':fail_home_fetch,'failManifest':fail_manifest,
-           'unexpectedRequests':[],'delays':{},'failPaths':[],'corruptPaths':[]}
+           'unexpectedRequests':[],'delays':{},'failPaths':[],'corruptPaths':[],'appendLinefeedPaths':[]}
     page=await context.new_page()
     page.on('pageerror',lambda e:state['errors'].append(str(e)))
     async def route(request_route):
@@ -67,6 +124,8 @@ async def fixture(browser, *, delay=0, fail_guide=False, fail_home_fetch=False, 
             await request_route.fulfill(status=503,body='Fixture focused navigation unavailable');return
         mime={'.js':'text/javascript','.json':'application/json','.vtt':'text/vtt'}.get(file.suffix,mimetypes.guess_type(file.name)[0] or 'application/octet-stream')
         body=file.read_bytes()
+        if parsed.path in state['appendLinefeedPaths']:
+            body += b'\n'
         if parsed.path in state['corruptPaths'] and request.resource_type!='document':
             body=re.sub(rb'(<meta name="guide-source-signature" content=")[a-f0-9]{64}',rb'\g<1>'+b'0'*64,body)
         byte_range=request.headers.get('range')
@@ -422,11 +481,12 @@ async def main():
         await page.locator('[data-guide-expand]').click()
         assert await page.evaluate('window.completeGuideReady') is True
         await follow(page,'/');await committed(page,'/')
+        restored_home_scripts = await check_home_scripts(page)
         assert await page.locator('html').get_attribute('lang')=='fa-IR'
         assert await page.locator('meta[name="guide-search-resource"]').count()==1
         assert MANIFEST.search(await page.locator('meta[name="guide-search-resource"]').get_attribute('content'))
         assert await page.locator('#guide-search').get_attribute('lang')=='fa-IR'
-        assert await page.locator('#guide-search-input').get_attribute('placeholder')==home_search.placeholder
+        assert await page.locator('#guide-search-input').get_attribute('placeholder')==home_document.placeholder
         await check_quick_actions(page,'fa-IR','rtl',('تماس','چت با دکتر قزلباش','مسیریابی'))
         await page.keyboard.press('Control+k')
         assert await page.locator('#guide-search-input').evaluate('(n)=>n===document.activeElement')
@@ -436,17 +496,51 @@ async def main():
         await page.locator('#guide-search-input').press('Escape')
         assert await page.locator('#guide-search-input').input_value()==''
         assert await page.locator('#guide-search-results').is_hidden()
-        result['cases'].append({'name':'lazy Home restores native Search locale and multilingual result labels/shortcut','guideRequests':guide_count(state),'errors':state['errors']})
+        result['cases'].append({'name':'lazy Home restores Search locale and both Home scripts',
+                                'homeScriptSHA256':restored_home_scripts,
+                                'guideRequests':guide_count(state),'errors':state['errors']})
         assert not state['errors'] and not state['unexpectedRequests'];await ctx.close()
 
+        # The appended newline leaves the JSON data unchanged, but the raw
+        # bytes no longer belong to the requested content-addressed pathname.
+        guide_file = next((DIST/'assets').glob('guide.*.json'))
+        guide_path = '/assets/'+guide_file.name
+        metadata_path = json.loads(guide_file.read_bytes())['metadataPath']
+        metadata = json.loads((DIST/metadata_path.lstrip('/')).read_bytes())
+        assert metadata['canonicalGraph'] == {'id': HOME_GRAPH_ID, 'text': home_document.payloads[HOME_GRAPH_ID]}
+        assert metadata['scripts'] == [{'id': HOME_PROFILE_ID, 'text': home_document.payloads[HOME_PROFILE_ID]}]
+        for bad_path, fallback_type in [(guide_path, 'fetch'), (metadata_path, 'document')]:
+            ctx,page,state=await fixture(browser)
+            await ready(page,'/botox')
+            await page.evaluate('window.fixtureSession="focused-document"')
+            state['appendLinefeedPaths'].append(bad_path)
+            await page.locator('[data-guide-expand]').click()
+            assert await page.evaluate('window.completeGuideReady') is True
+            await follow(page,'/')
+            await page.wait_for_url(BASE+'/')
+            await committed(page,'/')
+            fallback_home_scripts = await check_home_scripts(page)
+            assert any(r['path'] == bad_path for r in state['requests'])
+            assert any(r['path'] == '/' and r['type'] == fallback_type for r in state['requests'])
+            assert any(r['path'] == metadata_path for r in state['requests']) == (bad_path == metadata_path)
+            assert await page.evaluate('window.fixtureSession') == ('focused-document' if fallback_type == 'fetch' else None)
+            assert not state['errors'] and not state['unexpectedRequests']
+            result['cases'].append({'name': 'Reader rejects raw bytes that do not match the asset name',
+                                    'path': bad_path, 'fallback': fallback_type,
+                                    'homeScriptSHA256': fallback_home_scripts})
+            await ctx.close()
+
         ctx,page,state=await fixture(browser);await ready(page,'/')
+        direct_home_scripts = await check_home_scripts(page)
         assert await page.evaluate('window.guideReaderState().fullSourceStatus')=='ready'
         assert await page.evaluate('window.guideReaderState().readerMode')=='focused'
         await follow(page,'/botox');await committed(page,'/botox')
+        assert await page.locator('script#homepage-profile-jsonld,script#canonical-entity-graph').count()==0
         assert await page.locator('[data-guide-reader]').count()==0
         assert await page.evaluate('window.guideReaderState().readerMode')=='focused'
         assert guide_count(state)==0
-        result['cases'].append({'name':'Home full source availability does not opt a topic into expanded mode','errors':state['errors']})
+        result['cases'].append({'name':'direct Home has both scripts; topic discards them without expanding',
+                                'homeScriptSHA256':direct_home_scripts,'errors':state['errors']})
         assert not state['errors'] and not state['unexpectedRequests'];await ctx.close()
 
         ctx,page,state=await fixture(browser);await ready(page,'/botox')

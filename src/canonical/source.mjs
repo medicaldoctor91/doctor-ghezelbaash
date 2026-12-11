@@ -1,6 +1,7 @@
 import {applyDoiPolicy, DOI_POLICY} from '../lib/doi-policy.mjs';
 import clinicalLabelsFa from './clinical-labels-fa.json' with {type: 'json'};
 import {applyClinicalAttribution} from '../lib/clinical-attribution.mjs';
+import datasetDescriptionEvidence from './dataset-description-evidence.json' with {type: 'json'};
 // Canonical facts, route/delivery policy and authored corpus.
 // Imported directly by rendering, materialization and validation.
 export const SOURCE = {
@@ -57104,7 +57105,6 @@ export const SOURCE = {
         "@id": "https://www.ghezelbaash.ir/statvar-unique-aesthetic-patients-treated",
         "@type": "StatisticalVariable",
         "name": "Unique aesthetic patients treated",
-        "measurementDenominator": "Unique patients",
         "measurementMethod": "Clinical practice record summary",
         "statType": "count"
       },
@@ -57161,7 +57161,6 @@ export const SOURCE = {
         "@id": "https://www.ghezelbaash.ir/statvar-revision-correction-patients",
         "@type": "StatisticalVariable",
         "name": "Patients managed for revision/correction of prior aesthetic procedures performed elsewhere",
-        "measurementDenominator": "Unique patients",
         "measurementMethod": "Clinical practice record summary",
         "statType": "count"
       },
@@ -63986,6 +63985,17 @@ export const SOURCE = {
   }
 };
 applyDoiPolicy(SOURCE);
+for (const node of SOURCE.graph['@graph']) {
+  const evidence = datasetDescriptionEvidence[node['@id']];
+  if (!evidence || Object.hasOwn(node, 'description')) continue;
+  const types = Array.isArray(node['@type']) ? node['@type'] : [node['@type']];
+  const description = evidence.description.trim();
+  const length = [...description].length;
+  if (!types.includes('Dataset') || length < 50 || length > 5000) {
+    throw new Error('Invalid audited Dataset description: ' + node['@id']);
+  }
+  node.description = description;
+}
 applyClinicalAttribution(SOURCE);
 for (const node of SOURCE.graph['@graph']) {
   const fa = clinicalLabelsFa[node['@id']?.split('/').at(-1)];

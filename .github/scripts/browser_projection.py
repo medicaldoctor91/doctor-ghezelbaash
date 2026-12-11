@@ -1,8 +1,8 @@
 """Validate the published homepage projection without weakening historical contracts.
 
-Published historical archives retain their explicit bounded/inert formats.
-The current 1.3.6 website publishes one complete canonical graph as active
-JSON-LD in the HEAD before the 2 MB crawl boundary, with no duplicate scripts.
+Published historical archives retain their explicit delivery formats.
+The current website puts a bounded ProfilePage in active JSON-LD and the
+complete canonical RDF serialization in a separate inert HEAD script.
 """
 import json
 import hashlib
@@ -14,6 +14,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CRAWL_PREFIX_BYTES = 2_000_000
 HEADER_RESERVE_BYTES = 8_192
+HEAD_PAYLOAD_BUDGET = CRAWL_PREFIX_BYTES - HEADER_RESERVE_BYTES - 32 * 1024
+HOME_PROFILE_SCRIPT_ID = 'homepage-profile-jsonld'
 MAX_SEARCH_BYTES = 128 * 1024
 MAX_SEARCH_NODES = 512
 MAX_EXPANDED_COPIES = 5_000
@@ -63,6 +65,7 @@ class _InlineDocuments(HTMLParser):
             self.line_offsets.append(self.line_offsets[-1] + len(line))
         self.search = []
         self.canonical = []
+        self.script_ids = []
         self.capture = None
         self.in_head = False
         self.in_body = False
@@ -86,6 +89,7 @@ class _InlineDocuments(HTMLParser):
             if self.canonical_seen and self.in_body and not self.hidden_depth and tag in {'img', 'video', 'iframe', 'input', 'button'}:
                 self.visible_after_canonical = True
             return
+        self.script_ids.append(attrs.get('id'))
         kind = ('search' if attrs.get('type') == 'application/ld+json' else
                 'canonical' if attrs.get('type') == 'application/json' and attrs.get('id') == 'canonical-entity-graph' else None)
         if kind:
@@ -290,10 +294,12 @@ def validate_home_projection(graph_path, blocks, html, *, allow_legacy_full_grap
     parser.feed(parser.html)
     assert len(blocks) == 1 and len(parser.search) == 1, 'Homepage must contain one recognized search JSON-LD document'
     assert [item['document'] for item in parser.search] == blocks, 'Parsed homepage search JSON-LD differs from supplied blocks'
-    # New production format: one *active*, complete JSON-LD document, as the
-    # first canonical schema script in HEAD. The old inert and historical
-    # projection checks below remain intact and are not loosened.
     full = parser.search[0]
+    if full['id'] == HOME_PROFILE_SCRIPT_ID:
+        assert not allow_legacy_full_graph and historical_policy is None, (
+            'Archived formats require their original projection contract')
+        return _validate_current_home_profile_jsonld(graph, parser)
+    # Preserve the earlier active and archived formats in their existing checks.
     if full['id'] == 'canonical-entity-graph':
         assert historical_policy is None, 'Archived formats require their original projection contract'
         assert not parser.canonical, 'Duplicate inert canonical graph alongside the active graph'
@@ -426,14 +432,45 @@ def require_current_google_compatible_projection(graph_path, html):
 
 
 
-def require_current_full_semantic_jsonld(graph_path, html):
-    """Primary contract: all canonical RDF in one active JSON-LD HEAD script.
+def _require_full_rdf_serialization(original, embedded, *, inline=None):
+    originals={node['@id'] for node in original['@graph']}
+    embedded_ids={node['@id'] for node in embedded['@graph']}
+    assert len(originals)==len(original['@graph'])>=1900
+    assert len(embedded_ids)==len(embedded['@graph']) and embedded_ids==originals, (
+        'Embedded RDF must include every original canonical entity exactly once')
+    assert original['@context'].get('@vocab')=='https://schema.org/'
+    iri_terms=[
+      'image','url','sameAs','contentUrl','serviceUrl','dayOfWeek',
+      'additionalType','codeRepository','target','hasMap','license',
+      'measuredProperty','procedureType','thumbnailUrl','acquireLicensePage',
+      'eventAttendanceMode','isBasedOn','inDefinedTermSet'
+    ]
+    for key in iri_terms:
+        assert original['@context'].get(key)=={'@type':'@id'},key
+        assert key not in embedded['@context'],'Coercion reintroduced: '+key
+    script = """
+import fs from 'node:fs';
+import {serializeHomepageIdentityGraph} from './src/lib/homepage-identity-jsonld.mjs';
+import {serializeInlineJsonLd} from './src/lib/jsonld.mjs';
+const {graph,inline}=JSON.parse(fs.readFileSync(0,'utf8'));
+process.stdout.write(JSON.stringify({
+  expected: JSON.parse(serializeHomepageIdentityGraph(graph)),
+  compact: inline === null || serializeInlineJsonLd(JSON.parse(inline)) === inline,
+}));
+"""
+    expected=subprocess.run(['node','--input-type=module','-e',script],cwd=ROOT,
+                            input=json.dumps({'graph': original, 'inline': inline},ensure_ascii=False),text=True,
+                            capture_output=True,check=True,timeout=60)
+    verification = json.loads(expected.stdout)
+    # The standalone writer can reorder provenance keys when it makes the
+    # `at` alias. Compare structure across formats, and encoding within HEAD.
+    assert embedded == verification['expected'], (
+        'Embedded full graph differs from deterministic lossless RDF serializer')
+    assert verification['compact'], 'Embedded full RDF must use compact inline JSON encoding'
 
-    Unlike Schema.org-only projections, every authored entity survives. Eighteen
-    coercion definitions are replaced with explicit @id objects in the
-    serialization; the standalone canonical file remains byte-identical.
-    """
-    import re
+
+def require_current_full_semantic_jsonld(graph_path, html):
+    """Preserve the strict one-active-script check for the original active-graph release."""
     payload = html if isinstance(html,bytes) else html.encode('utf8')
     parser = _InlineDocuments(payload.decode('utf8'))
     parser.feed(parser.html)
@@ -448,35 +485,9 @@ def require_current_full_semantic_jsonld(graph_path, html):
     assert payload.index(b'<body') > full['end'], 'RDF must be received before text'
     assert b'<script id="schema-core-mainentity" type="application/ld+json">' not in payload, (
         'Partial profile projection may not replace complete active graph')
-    original=json.loads(Path(graph_path).read_text())
-    active=full['document']
-    originals={node['@id'] for node in original['@graph']}
-    active_ids={node['@id'] for node in active['@graph']}
-    assert len(originals)==len(original['@graph'])>=1900
-    assert len(active_ids)==len(active['@graph']) and active_ids==originals, (
-        'Active JSON-LD must include every original canonical entity exactly once')
-    assert original['@context'].get('@vocab')=='https://schema.org/'
-    iri_terms=[
-      'image','url','sameAs','contentUrl','serviceUrl','dayOfWeek',
-      'additionalType','codeRepository','target','hasMap','license',
-      'measuredProperty','procedureType','thumbnailUrl','acquireLicensePage',
-      'eventAttendanceMode','isBasedOn','inDefinedTermSet'
-    ]
-    for key in iri_terms:
-        assert original['@context'].get(key)=={'@type':'@id'},key
-        assert key not in active['@context'],'Coercion reintroduced: '+key
-    script = """
-import fs from 'node:fs';
-import {serializeGoogleCompatibleCanonicalGraph} from './src/lib/jsonld.mjs';
-const graph=JSON.parse(fs.readFileSync(0,'utf8'));
-process.stdout.write(serializeGoogleCompatibleCanonicalGraph(graph,{compactHomepageReferences:true}));
-"""
-    expected=subprocess.run(['node','--input-type=module','-e',script],cwd=ROOT,
-                            input=json.dumps(original,ensure_ascii=False),text=True,
-                            capture_output=True,check=True,timeout=60)
-    assert active==json.loads(expected.stdout), (
-        'Active full graph differs from deterministic lossless RDF serializer')
-    return {'status':'PASS','nodes':len(originals),
+    original = json.loads(Path(graph_path).read_text())
+    _require_full_rdf_serialization(original, full['document'])
+    return {'status':'PASS','nodes':len(original['@graph']),
             'canonicalGraphStorage':'application/ld+json#canonical-entity-graph',
             'canonicalGraphEndByte':full['end'],
             'criticalReserveBytes':CRAWL_PREFIX_BYTES-full['end'],
@@ -484,13 +495,7 @@ process.stdout.write(serializeGoogleCompatibleCanonicalGraph(graph,{compactHomep
 
 
 def require_current_active_head_jsonld(graph_path, html):
-    """Mandatory 1.3.6 release gate, not an archive-format compatibility validator.
-
-    Fail closed if the current release reverts to bounded search JSON-LD,
-    inert BODY JSON, duplicate JSON-LD, or an embedded graph not identical to
-    the stand-alone graph.jsonld. Historical archive validation deliberately
-    keeps its separate version-specific contracts.
-    """
+    """Apply the original 1.3.6 active-graph release gate without accepting later variants."""
     proof = require_current_full_semantic_jsonld(graph_path, html)
     assert proof['status'] == 'PASS', 'Current homepage projection failed'
     assert proof['canonicalGraphStorage'] == 'application/ld+json#canonical-entity-graph', (
@@ -498,3 +503,55 @@ def require_current_active_head_jsonld(graph_path, html):
     assert proof['canonicalGraphEndByte'] + 4_096 < CRAWL_PREFIX_BYTES, (
         '1.3.6 full JSON-LD overran the 2 MB HTML-first budget')
     return proof
+
+
+def _validate_current_home_profile_jsonld(graph, parser):
+    payload = parser.html.encode('utf-8')
+    assert len(parser.search) == 1 and parser.script_ids.count(HOME_PROFILE_SCRIPT_ID) == 1, (
+        'Homepage must contain exactly one active ProfilePage JSON-LD script')
+    assert len(parser.canonical) == 1 and parser.script_ids.count('canonical-entity-graph') == 1, (
+        'Homepage must contain exactly one inert canonical-entity-graph script')
+    profile, full = parser.search[0], parser.canonical[0]
+    assert profile['id'] == HOME_PROFILE_SCRIPT_ID and profile['inHead'] and not profile['inBody'], (
+        'The Google ProfilePage must be published in HEAD with its canonical script ID')
+    assert full['inHead'] and not full['inBody'], 'The inert canonical-entity-graph must stay in HEAD'
+    assert profile['end'] <= full['start'], (
+        'The Google ProfilePage must precede the complete canonical graph')
+    assert full['end'] < HEAD_PAYLOAD_BUDGET, 'The complete canonical graph must fit the homepage byte budget'
+    assert full['end'] <= payload.find(b'</head>') < payload.find(b'<body'), (
+        'Both scripts must finish before the body')
+    for marker in (b'<title>', b'<meta name="description"', b'<link rel="canonical"'):
+        assert 0 < payload.find(marker) < profile['start'], 'Essential page metadata must precede the scripts'
+
+    nodes = {node['@id']: node for node in graph['@graph']}
+    home = next((node for node in nodes.values()
+                 if {'ProfilePage', 'MedicalWebPage'} <= set(_values(node.get('@type')))), None)
+    assert home and isinstance(home.get('url'), str), 'Canonical homepage identity missing'
+    person_id = home.get('mainEntity', {}).get('@id')
+    person = nodes.get(person_id)
+    assert person and 'Person' in _values(person.get('@type')), 'Canonical homepage physician missing'
+    name = _localized(person.get('name'))
+    assert isinstance(name, str) and name.strip(), 'Canonical physician display name missing'
+    expected_profile = {
+        '@context': 'https://schema.org', '@type': 'ProfilePage',
+        '@id': home['@id'], 'url': home['url'],
+        'mainEntity': {'@type': 'Person', '@id': person_id, 'name': name},
+    }
+    assert profile['document'] == expected_profile, 'Google ProfilePage differs from canonical homepage identity'
+    _require_full_rdf_serialization(graph, full['document'], inline=full['text'])
+    return {
+        'status': 'PASS', 'nodes': len(nodes),
+        'profileGraphStorage': 'application/ld+json#' + HOME_PROFILE_SCRIPT_ID,
+        'profileGraphEndByte': profile['end'],
+        'canonicalGraphStorage': 'application/json#canonical-entity-graph',
+        'canonicalGraphEndByte': full['end'],
+        'criticalReserveBytes': CRAWL_PREFIX_BYTES - full['end'],
+        'htmlBytes': len(payload), 'crawlPrefixBytes': CRAWL_PREFIX_BYTES,
+    }
+
+
+def require_current_home_profile_jsonld(graph_path, html):
+    """Validate the exact Search ProfilePage and independently complete, inert HEAD RDF."""
+    parser = _InlineDocuments(html.decode('utf-8') if isinstance(html, bytes) else html)
+    parser.feed(parser.html)
+    return _validate_current_home_profile_jsonld(json.loads(Path(graph_path).read_text()), parser)
