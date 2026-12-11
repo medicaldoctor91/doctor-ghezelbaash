@@ -17,20 +17,15 @@ jobs:
       ASTRO_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@v4
-        with: {persist-credentials: false}
-      - uses: actions/checkout@v4
-        with:
-          ref: 9035e13ef4ad91a5691bd1b389da0e6b2eb4eafa
-          path: candidate
-          fetch-depth: 0
-          persist-credentials: false
+        with: {fetch-depth: 0, persist-credentials: false}
       - uses: actions/setup-node@v4
-        with: {node-version-file: candidate/.nvmrc, cache: npm, cache-dependency-path: candidate/package-lock.json}
+        with: {node-version-file: .nvmrc, cache: npm}
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - name: Reproduce the exact approved preview artifact
-        working-directory: candidate
         run: |
+          git worktree add --detach "$RUNNER_TEMP/homepage-jsonld-preview-app" 9035e13ef4ad91a5691bd1b389da0e6b2eb4eafa
+          cd "$RUNNER_TEMP/homepage-jsonld-preview-app"
           test "$(git rev-parse HEAD)" = 9035e13ef4ad91a5691bd1b389da0e6b2eb4eafa
           test "$(git rev-parse HEAD^{tree})" = d7238cdbba5ed7902b68d8ea3b9df205eb377cf3
           npm install --global --ignore-scripts npm@11.19.1
@@ -43,13 +38,14 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: 884d1d90bd1fb6ecca14992c6c60d677
-        run: python .github/scripts/preview_homepage_jsonld.py candidate
+        run: python .github/scripts/preview_homepage_jsonld.py "$RUNNER_TEMP/homepage-jsonld-preview-app"
       - name: Verify exact preview inventory and HTTP delivery
         run: |
           p="$RUNNER_TEMP/homepage-jsonld-preview"
+          app="$RUNNER_TEMP/homepage-jsonld-preview-app"
           preview="$(python -c 'import json,os,pathlib; print(json.loads((pathlib.Path(os.environ["RUNNER_TEMP"])/"homepage-jsonld-preview"/"preview.json").read_text())["previewURL"])')"
-          python .github/scripts/verify_unchanged_delivery.py candidate/dist "$preview" --report "$p/preview-inventory.json"
-          python candidate/.github/scripts/verify_conditional_delivery.py candidate/dist "$preview" > "$p/preview-http-delivery.json"
+          python .github/scripts/verify_unchanged_delivery.py "$app/dist" "$preview" --report "$p/preview-inventory.json"
+          python "$app/.github/scripts/verify_conditional_delivery.py" "$app/dist" "$preview" > "$p/preview-http-delivery.json"
           cat "$p/preview.json"
       - uses: actions/upload-artifact@v4
         if: always()
