@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {parse} from 'parse5';
 import {serializeHomepageIdentityGraph} from '../src/lib/homepage-identity-jsonld.mjs';
+import {serializeInlineJsonLd} from '../src/lib/jsonld.mjs';
 import {truthText} from '../src/lib/search-contract.mjs';
 
 const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
@@ -44,18 +45,27 @@ test('homepage publishes one active physician profile and preserves the complete
   assert.ok(physician.subjectOf.some(ref=>ref['@id']===dataset['@id']));
   assert.ok(dataset.distribution.some(ref=>ref['@id']===download['@id']));
   const searchDocument=JSON.parse(contents(search));
-  const {alternateName,sameAs,...searchPerson}=searchDocument.mainEntity;
+  const {name,description,inLanguage,dateModified,mentions,mainEntity:publishedPerson,isPartOf:publishedSite,...searchPage}=searchDocument;
+  const {inLanguage:siteLanguage,...searchSite}=publishedSite;
+  const {alternateName,sameAs,givenName,familyName,honorificPrefix,jobTitle,knowsLanguage,identifier,hasCredential,
+    description:personDescription,workLocation:publishedClinic,subjectOf:publishedDataset,...searchPerson}=publishedPerson;
+  const {geo,email,openingHours,openingHoursSpecification,hasMap,identifier:clinicIdentifiers,...searchClinic}=publishedClinic;
+  const {version,isAccessibleForFree,alternateName:datasetNames,inLanguage:datasetLanguage,distribution,...searchDataset}=publishedDataset;
   const expectedNames=['Mohammad Saeed Ghezelbash','Saeed Ghezelbash'];
-  assert.deepEqual([...alternateName].sort(),expectedNames);
-  assert.ok(expectedNames.every(name=>physician.alternateName.includes(name)));
+  assert.deepEqual(new Set(alternateName),new Set(physician.alternateName));
+  assert.equal(alternateName.length,new Set(alternateName).size);
+  assert.ok(expectedNames.every(value=>alternateName.includes(value)));
   const identityLinks=[
     'https://membersearch.irimc.org/member/profile?id=9efaaf28-52ff-49ad-8d45-be6e48c4fa3e',
     'https://orcid.org/0009-0001-9346-8475',
     'https://www.wikidata.org/entity/Q140287622',
   ];
-  assert.deepEqual([...sameAs].sort(),identityLinks);
-  assert.ok(identityLinks.every(link=>physician.sameAs.includes(link)));
-  assert.deepEqual({...searchDocument,mainEntity:searchPerson},{
+  assert.deepEqual(new Set(sameAs),new Set(physician.sameAs));
+  assert.equal(sameAs.length,new Set(sameAs).size);
+  assert.ok(identityLinks.every(link=>sameAs.includes(link)));
+  assert.deepEqual({...searchPage,isPartOf:searchSite,mainEntity:{
+    ...searchPerson,workLocation:searchClinic,subjectOf:{...searchDataset,distribution:distribution[0]},
+  }},{
     '@context':'https://schema.org',
     '@type':'ProfilePage',
     '@id':home['@id'],
@@ -101,6 +111,65 @@ test('homepage publishes one active physician profile and preserves the complete
       },
     },
   });
+
+  const select=(node,keys)=>Object.fromEntries(keys.filter(key=>Object.hasOwn(node,key)).map(key=>[key,node[key]]));
+  const propertyValues=refs=>refs.map(ref=>canonical.get(ref['@id'])).filter(node=>node?.['@type']==='PropertyValue')
+    .map(node=>select(node,['@id','@type','name','propertyID','value','url']));
+  const linkedUrls=new Set(nodes.filter(node=>node.tagName==='a'&&attr(node,'href'))
+    .map(node=>new URL(attr(node,'href'),home.url).href));
+  assert.deepEqual({name,description,inLanguage,dateModified},{
+    name:home.name,description:home.description,inLanguage:home.inLanguage,dateModified:home.dateModified['@value'],
+  });
+  assert.deepEqual(siteLanguage,website.inLanguage);
+  for(const [key,value] of Object.entries({givenName,familyName,honorificPrefix,jobTitle}))
+    assert.equal(value,truthText(physician[key],'fa-IR'),key);
+  assert.equal(personDescription,home.description);
+  assert.deepEqual(knowsLanguage,physician.knowsLanguage);
+  assert.deepEqual(identifier,propertyValues(physician.identifier));
+  assert.ok(identifier.some(item=>item.propertyID==='Iran Medical Council code'&&item.value==='167430'));
+  assert.ok(identifier.some(item=>item.propertyID==='ORCID'&&item.value==='0009-0001-9346-8475'));
+  const md=canonical.get(origin+'/credential-doctor-of-medicine');
+  assert.deepEqual(hasCredential,{...select(md,['@id','@type']),name:truthText(md.name,'fa-IR')});
+
+  const coordinates=canonical.get(clinic.geo['@id']);
+  assert.deepEqual(geo,{
+    ...select(coordinates,['@id','@type']),
+    latitude:Number(coordinates.latitude['@value']),longitude:Number(coordinates.longitude['@value']),
+  });
+  assert.equal(email,clinic.email);
+  assert.equal(openingHours,clinic.openingHours);
+  assert.deepEqual(openingHoursSpecification,clinic.openingHoursSpecification.map(ref=>
+    select(canonical.get(ref['@id']),['@id','@type','dayOfWeek','opens','closes'])));
+  assert.deepEqual(hasMap,clinic.hasMap.filter(url=>linkedUrls.has(url)));
+  assert.deepEqual(clinicIdentifiers,propertyValues(clinic.identifier));
+
+  assert.deepEqual({version,isAccessibleForFree,alternateName:datasetNames,inLanguage:datasetLanguage},
+    select(dataset,['version','isAccessibleForFree','alternateName','inLanguage']));
+  const additionalDownloads=dataset.distribution.map(ref=>canonical.get(ref['@id'])).filter(node=>
+    node['@id']!==download['@id']&&[node['@type']].flat().includes('DataDownload')&&
+    node.contentUrl?.startsWith(origin+'/')&&typeof node.encodingFormat==='string'&&linkedUrls.has(node.contentUrl));
+  assert.deepEqual(distribution.slice(1),additionalDownloads.map(node=>({
+    ...select(node,['@id','name','contentUrl','encodingFormat']),'@type':'DataDownload',
+  })));
+  for(const path of ['/graph.jsonld','/graph.ttl','/entity-facts.csv']){
+    assert.ok(distribution.some(node=>node.contentUrl===origin+path),path);
+    assert.ok(linkedUrls.has(origin+path),path+' remains linked on Home');
+  }
+
+  const paperIds=['/article-omega-3-bipolar-i-2016','/article-mdd-attachment-dissociation-trauma-2021']
+    .map(path=>origin+path);
+  assert.deepEqual(new Set(mentions.map(paper=>paper['@id'])),new Set(paperIds));
+  assert.equal(mentions.length,paperIds.length);
+  for(const paper of mentions){
+    const authored=canonical.get(paper['@id']);
+    assert.ok([authored.author].flat().some(ref=>ref['@id']===physician['@id']));
+    assert.ok(paper.sameAs.some(url=>url.startsWith('https://pubmed.ncbi.nlm.nih.gov/')&&linkedUrls.has(url)));
+    assert.deepEqual(paper,{
+      ...select(authored,['@id','@type','name','headline','url','sameAs','author']),
+      datePublished:authored.datePublished?.['@value']??authored.datePublished,
+      identifier:propertyValues(authored.identifier),
+    });
+  }
 
   const profile=nodes.find(node=>attr(node,'itemtype')==='https://schema.org/ProfilePage');
   const mainEntity=nodes.find(node=>attr(node,'itemprop')==='mainEntity');
@@ -174,8 +243,12 @@ test('progressive reader can restore the same active profile and full canonical 
   const metadataText=readFileSync(new URL('../dist'+reader.metadataPath,import.meta.url),'utf8');
   const metadata=JSON.parse(metadataText);
   assert.ok(byteSize(metadataText)<2_000_000-8_192-32*1024);
-  assert.equal(metadata.canonicalGraph.id,'canonical-entity-graph');
-  assert.equal(metadata.canonicalGraph.text,contents(full[0]),'Home and Reader have byte-identical graph payloads');
+  assert.equal(metadata.schemaVersion,2);
+  assert.deepEqual(metadata.canonicalGraph,{
+    id:'canonical-entity-graph',document:transformed,
+  });
+  assert.equal(serializeInlineJsonLd(metadata.canonicalGraph.document),contents(full[0]),
+    'Reader restores the full canonical graph byte for byte');
   assert.deepEqual(metadata.scripts,[{id:'homepage-profile-jsonld',text:contents(ldScripts[0])}],
     'Reader restores exactly the same Search script');
   const jsRef=html.match(/<script id="site-runtime" defer src="([^"]+)"/);

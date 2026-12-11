@@ -3,6 +3,8 @@ import {resolvePhysicianPractice} from './physician-identity.mjs';
 const values=value=>Array.isArray(value)?value:value==null?[]:[value];
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const persianName=node=>values(node?.name).find(name=>name?.['@language']==='fa')?.['@value'];
+const select=(node,keys)=>Object.fromEntries(keys.filter(key=>Object.hasOwn(node,key)).map(key=>[key,node[key]]));
+const literal=value=>value?.['@value']??value;
 
 function canonicalDataset(canonical,origin) {
   const dataset=canonical.get(origin+'/graph.jsonld/dataset');
@@ -104,6 +106,72 @@ export function projectHomeProfileJsonld(graph,origin) {
       subjectOf:projectHomeDataset(canonical,origin,physician),
     },
   };
+}
+
+/**
+ * Include canonical descriptions, identifiers and public downloads that
+ * describe this profile. Clinical and off-page inventories stay with their own
+ * focused pages and the complete RDF distribution.
+ */
+export function projectExpandedHomeProfileJsonld(graph,origin,links) {
+  const profile=projectHomeProfileJsonld(graph,origin);
+  const byId=new Map(graph['@graph'].map(node=>[node['@id'],node]));
+  const {mainEntity:person,isPartOf:site}=profile;
+  const {workLocation:practice,subjectOf:dataset}=person;
+  const home=byId.get(profile['@id']);
+  const physician=byId.get(person['@id']);
+  const clinic=byId.get(practice['@id']);
+  const canonicalSite=byId.get(site['@id']);
+  const canonicalDataset=byId.get(dataset['@id']);
+  const resolve=refs=>values(refs).map(ref=>byId.get(ref['@id'])).filter(Boolean);
+  const propertyValues=refs=>resolve(refs).filter(node=>node['@type']==='PropertyValue')
+    .map(node=>select(node,['@id','@type','name','propertyID','value','url']));
+  const isLinked=url=>typeof url==='string'&&links.has(new URL(url,origin).href);
+
+  Object.assign(profile,select(home,['name','description','inLanguage']));
+  if(['xsd:dateTime','http://www.w3.org/2001/XMLSchema#dateTime'].includes(home.dateModified?.['@type']))
+    profile.dateModified=literal(home.dateModified);
+  Object.assign(site,select(canonicalSite,['inLanguage']));
+  for(const key of ['givenName','familyName','honorificPrefix','jobTitle']){
+    const value=values(physician[key]).find(entry=>entry?.['@language']==='fa');
+    if(value)person[key]=value['@value'];
+  }
+  Object.assign(person,{
+    alternateName:[...new Set([...person.alternateName,...physician.alternateName])],
+    sameAs:[...new Set([...person.sameAs,...physician.sameAs])],
+    description:home.description,
+    knowsLanguage:physician.knowsLanguage,
+    identifier:propertyValues(physician.identifier),
+  });
+  const md=resolve(physician.hasCredential).find(node=>node['@id']===origin+'/credential-doctor-of-medicine');
+  if(md)person.hasCredential={'@id':md['@id'],'@type':md['@type'],name:persianName(md)};
+
+  const geo=byId.get(clinic.geo?.['@id']);
+  const latitude=Number(literal(geo?.latitude)), longitude=Number(literal(geo?.longitude));
+  if(!Number.isFinite(latitude)||Math.abs(latitude)>90||!Number.isFinite(longitude)||Math.abs(longitude)>180)
+    throw new Error('Invalid canonical practice coordinates');
+  Object.assign(practice,select(clinic,['email','openingHours']),{
+    geo:{'@id':geo['@id'],'@type':geo['@type'],latitude,longitude},
+    openingHoursSpecification:resolve(clinic.openingHoursSpecification)
+      .map(node=>select(node,['@id','@type','dayOfWeek','opens','closes'])),
+    hasMap:values(clinic.hasMap).filter(isLinked),
+    identifier:propertyValues(clinic.identifier),
+  });
+
+  const graphDownload=dataset.distribution;
+  Object.assign(dataset,select(canonicalDataset,['version','isAccessibleForFree','alternateName','inLanguage']));
+  dataset.distribution=[graphDownload,...resolve(canonicalDataset.distribution)
+    .filter(node=>node['@id']!==graphDownload['@id']&&values(node['@type']).includes('DataDownload')&&
+      typeof node.contentUrl==='string'&&node.contentUrl.startsWith(origin+'/')&&
+      typeof node.encodingFormat==='string'&&isLinked(node.contentUrl))
+    .map(node=>({...select(node,['@id','name','contentUrl','encodingFormat']),'@type':'DataDownload'}))];
+
+  profile.mentions=graph['@graph'].filter(node=>
+    values(node['@type']).includes('ScholarlyArticle')&&values(node.author).some(author=>author['@id']===person['@id'])&&
+    values(node.sameAs).some(url=>typeof url==='string'&&url.startsWith('https://pubmed.ncbi.nlm.nih.gov/')&&isLinked(url)))
+    .map(node=>({...select(node,['@id','@type','name','headline','url','sameAs','author']),
+      datePublished:literal(node.datePublished),identifier:propertyValues(node.identifier)}));
+  return profile;
 }
 
 /**

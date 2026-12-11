@@ -93,7 +93,8 @@ async def check_home_scripts(page):
     assert scripts == home_document.scripts, {'expected': home_document.scripts, 'actual': scripts}
     return {script['id']: script['sha256'] for script in scripts}
 
-async def fixture(browser, *, delay=0, fail_guide=False, fail_home_fetch=False, fail_manifest=False, javascript=True):
+async def fixture(browser, *, delay=0, fail_guide=False, fail_home_fetch=False, fail_manifest=False,
+                  javascript=True, responses=None):
     context=await browser.new_context(viewport={'width':390,'height':844},java_script_enabled=javascript)
     state={'requests':[],'errors':[],'failGuide':fail_guide,'failHomeFetch':fail_home_fetch,'failManifest':fail_manifest,
            'unexpectedRequests':[],'delays':{},'failPaths':[],'corruptPaths':[],'appendLinefeedPaths':[]}
@@ -114,6 +115,9 @@ async def fixture(browser, *, delay=0, fail_guide=False, fail_home_fetch=False, 
                 await request_route.fulfill(status=503,body='Fixture Guide unavailable');return
         if parsed.path=='/' and request.resource_type!='document' and state['failHomeFetch']:
             await request_route.fulfill(status=503,body='Fixture Home fallback unavailable');return
+        if responses and parsed.path in responses:
+            body, mime=responses[parsed.path]
+            await request_route.fulfill(status=200,body=body,content_type=mime);return
         rel=unquote(parsed.path).lstrip('/')
         file=DIST/rel if rel else DIST/'index.html'
         if not file.is_file() and not Path(rel).suffix:file=DIST/(rel+'.html')
@@ -505,9 +509,13 @@ async def main():
         # bytes no longer belong to the requested content-addressed pathname.
         guide_file = next((DIST/'assets').glob('guide.*.json'))
         guide_path = '/assets/'+guide_file.name
-        metadata_path = json.loads(guide_file.read_bytes())['metadataPath']
+        guide = json.loads(guide_file.read_bytes())
+        metadata_path = guide['metadataPath']
         metadata = json.loads((DIST/metadata_path.lstrip('/')).read_bytes())
-        assert metadata['canonicalGraph'] == {'id': HOME_GRAPH_ID, 'text': home_document.payloads[HOME_GRAPH_ID]}
+        assert metadata['schemaVersion'] == 2
+        assert metadata['canonicalGraph'] == {
+            'id': HOME_GRAPH_ID, 'document': json.loads(home_document.payloads[HOME_GRAPH_ID]),
+        }
         assert metadata['scripts'] == [{'id': HOME_PROFILE_ID, 'text': home_document.payloads[HOME_PROFILE_ID]}]
         for bad_path, fallback_type in [(guide_path, 'fetch'), (metadata_path, 'document')]:
             ctx,page,state=await fixture(browser)
@@ -529,6 +537,37 @@ async def main():
                                     'path': bad_path, 'fallback': fallback_type,
                                     'homeScriptSHA256': fallback_home_scripts})
             await ctx.close()
+
+        legacy_metadata = {
+            **metadata, 'schemaVersion': 1,
+            'canonicalGraph': {'id': HOME_GRAPH_ID, 'text': home_document.payloads[HOME_GRAPH_ID]},
+        }
+        legacy_meta_body = json.dumps(legacy_metadata, ensure_ascii=False, separators=(',', ':')).encode()
+        legacy_meta_path = '/assets/guide-meta.' + hashlib.sha256(legacy_meta_body).hexdigest()[:12] + '.json'
+        legacy_guide_body = json.dumps({**guide, 'metadataPath': legacy_meta_path}, ensure_ascii=False,
+                                      separators=(',', ':')).encode()
+        legacy_guide_path = '/assets/guide.' + hashlib.sha256(legacy_guide_body).hexdigest()[:12] + '.json'
+        focused_html = (DIST/'botox.html').read_bytes()
+        assert focused_html.count(guide_path.encode()) == 1
+        ctx,page,state=await fixture(browser,responses={
+            '/botox': (focused_html.replace(guide_path.encode(), legacy_guide_path.encode()), 'text/html'),
+            legacy_guide_path: (legacy_guide_body, 'application/json'),
+            legacy_meta_path: (legacy_meta_body, 'application/json'),
+        })
+        await ready(page,'/botox')
+        await page.evaluate('window.fixtureSession="legacy-metadata"')
+        await page.locator('[data-guide-expand]').click()
+        await page.locator('html[data-reader-mode="expanded"]').wait_for(state='attached')
+        await follow(page,'/');await committed(page,'/')
+        legacy_home_scripts = await check_home_scripts(page)
+        assert await page.evaluate('window.fixtureSession') == 'legacy-metadata'
+        assert any(r['path'] == legacy_guide_path for r in state['requests'])
+        assert any(r['path'] == legacy_meta_path for r in state['requests'])
+        assert not any(r['path'] == '/' for r in state['requests'])
+        assert not state['errors'] and not state['unexpectedRequests']
+        result['cases'].append({'name': 'content-addressed version 1 metadata restores exact Home scripts',
+                                'homeScriptSHA256': legacy_home_scripts})
+        await ctx.close()
 
         ctx,page,state=await fixture(browser);await ready(page,'/')
         direct_home_scripts = await check_home_scripts(page)

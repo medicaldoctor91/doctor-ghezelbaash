@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urljoin
 
 ROOT = Path(__file__).resolve().parents[2]
 CRAWL_PREFIX_BYTES = 2_000_000
@@ -66,6 +67,7 @@ class _InlineDocuments(HTMLParser):
         self.search = []
         self.canonical = []
         self.script_ids = []
+        self.body_links = set()
         self.capture = None
         self.in_head = False
         self.in_body = False
@@ -85,6 +87,10 @@ class _InlineDocuments(HTMLParser):
             self.in_body = True
         if tag in {'script', 'style', 'template'}:
             self.hidden_depth += 1
+        if tag == 'a' and self.in_body and not self.hidden_depth:
+            href = attrs.get('href') or ''
+            if href.startswith(('https://', 'http://')) or (href.startswith('/') and not href.startswith('//')):
+                self.body_links.add(href)
         if tag != 'script':
             if self.canonical_seen and self.in_body and not self.hidden_depth and tag in {'img', 'video', 'iframe', 'input', 'button'}:
                 self.visible_after_canonical = True
@@ -298,7 +304,7 @@ def validate_home_projection(graph_path, blocks, html, *, allow_legacy_full_grap
     if full['id'] == HOME_PROFILE_SCRIPT_ID:
         assert not allow_legacy_full_graph and historical_policy is None, (
             'Archived formats require their original projection contract')
-        return _validate_current_home_profile_jsonld(graph, parser, allow_minimal=True)
+        return _validate_current_home_profile_jsonld(graph, parser, allow_historical=True)
     # Preserve the earlier active and archived formats in their existing checks.
     if full['id'] == 'canonical-entity-graph':
         assert historical_policy is None, 'Archived formats require their original projection contract'
@@ -584,7 +590,91 @@ def _enriched_home_profile(nodes, home, person, minimal):
     }
 
 
-def _validate_current_home_profile_jsonld(graph, parser, *, allow_minimal=False):
+def _expand_home_profile(nodes, home, physician, profile, links):
+    """Compare the additional active claims against authored nodes and body links."""
+    person, site = profile['mainEntity'], profile['isPartOf']
+    practice, dataset = person['workLocation'], person['subjectOf']
+    clinic = nodes[practice['@id']]
+    canonical_dataset = nodes[dataset['@id']]
+
+    def select(node, keys):
+        return {key: node[key] for key in keys if key in node}
+
+    def resolve(refs):
+        for ref in _values(refs):
+            node = nodes.get(ref['@id'])
+            if node is not None:
+                yield node
+
+    def identifiers(refs):
+        return [select(node, ('@id', '@type', 'name', 'propertyID', 'value', 'url'))
+                for node in resolve(refs) if node['@type'] == 'PropertyValue']
+
+    def literal(value):
+        return value.get('@value', value) if isinstance(value, dict) else value
+
+    def linked(url):
+        return isinstance(url, str) and urljoin(home['url'], url) in links
+
+    profile.update(select(home, ('name', 'description', 'inLanguage')))
+    date_modified = home.get('dateModified')
+    datetime_types = {'xsd:dateTime', 'http://www.w3.org/2001/XMLSchema#dateTime'}
+    if isinstance(date_modified, dict) and date_modified.get('@type') in datetime_types:
+        profile['dateModified'] = literal(date_modified)
+    site.update(select(nodes[site['@id']], ('inLanguage',)))
+    for key in ('givenName', 'familyName', 'honorificPrefix', 'jobTitle'):
+        persian = next((value['@value'] for value in _values(physician.get(key))
+                        if isinstance(value, dict) and value.get('@language') == 'fa'), None)
+        if persian is not None:
+            person[key] = persian
+    for key in ('alternateName', 'sameAs'):
+        person[key] = list(dict.fromkeys([*person[key], *physician[key]]))
+    person.update(description=home['description'], knowsLanguage=physician['knowsLanguage'],
+                  identifier=identifiers(physician.get('identifier')))
+    for credential in resolve(physician.get('hasCredential')):
+        if credential['@id'] == home['url'] + 'credential-doctor-of-medicine':
+            person['hasCredential'] = {**select(credential, ('@id', '@type')),
+                                       'name': _localized(credential['name'])}
+            break
+
+    geo = nodes[clinic['geo']['@id']]
+    latitude, longitude = (float(literal(geo[key])) for key in ('latitude', 'longitude'))
+    assert abs(latitude) <= 90 and abs(longitude) <= 180, 'Invalid canonical practice coordinates'
+    practice.update({
+        **select(clinic, ('email', 'openingHours')),
+        'geo': {**select(geo, ('@id', '@type')), 'latitude': latitude, 'longitude': longitude},
+        'openingHoursSpecification': [
+            select(node, ('@id', '@type', 'dayOfWeek', 'opens', 'closes'))
+            for node in resolve(clinic.get('openingHoursSpecification'))
+        ],
+        'hasMap': [url for url in _values(clinic.get('hasMap')) if linked(url)],
+        'identifier': identifiers(clinic.get('identifier')),
+    })
+
+    graph_download = dataset['distribution']
+    assert linked(graph_download['contentUrl']), 'The canonical Dataset download must be linked in the homepage body'
+    dataset.update(select(canonical_dataset, ('version', 'isAccessibleForFree', 'alternateName', 'inLanguage')))
+    dataset['distribution'] = [graph_download, *(
+        {**select(node, ('@id', 'name', 'contentUrl', 'encodingFormat')), '@type': 'DataDownload'}
+        for node in resolve(canonical_dataset.get('distribution'))
+        if node['@id'] != graph_download['@id'] and 'DataDownload' in _values(node.get('@type'))
+        and isinstance(node.get('contentUrl'), str) and node['contentUrl'].startswith(home['url'])
+        and isinstance(node.get('encodingFormat'), str) and linked(node['contentUrl'])
+    )]
+    profile['mentions'] = [
+        {**select(node, ('@id', '@type', 'name', 'headline', 'url', 'sameAs', 'author')),
+         **({'datePublished': literal(node['datePublished'])} if 'datePublished' in node else {}),
+         'identifier': identifiers(node.get('identifier'))}
+        for node in nodes.values()
+        if 'ScholarlyArticle' in _values(node.get('@type'))
+        and {'@id': person['@id']} in _values(node.get('author'))
+        and any(isinstance(url, str) and url.startswith('https://pubmed.ncbi.nlm.nih.gov/') and linked(url)
+                for url in _values(node.get('sameAs')))
+    ]
+    return profile
+
+
+def _validate_current_home_profile_jsonld(graph, parser, *, allow_historical=False):
     payload = parser.html.encode('utf-8')
     assert len(parser.search) == 1 and parser.script_ids.count(HOME_PROFILE_SCRIPT_ID) == 1, (
         'Homepage must contain exactly one active ProfilePage JSON-LD script')
@@ -616,14 +706,21 @@ def _validate_current_home_profile_jsonld(graph, parser, *, allow_minimal=False)
         '@id': home['@id'], 'url': home['url'],
         'mainEntity': {'@type': 'Person', '@id': person_id, 'name': name},
     }
-    historical_minimal = allow_minimal and profile['document'] == minimal_profile
-    if not historical_minimal:
-        assert profile['document'] == _enriched_home_profile(nodes, home, person, minimal_profile), (
-            'Google ProfilePage differs from canonical homepage identity')
+    if allow_historical and profile['document'] == minimal_profile:
+        variant = 'historical-minimal'
+    else:
+        expected = _enriched_home_profile(nodes, home, person, minimal_profile)
+        if allow_historical and profile['document'] == expected:
+            variant = 'historical-enriched'
+        else:
+            links = {urljoin(home['url'], href) for href in parser.body_links}
+            expected = _expand_home_profile(nodes, home, person, expected, links)
+            assert profile['document'] == expected, 'Google ProfilePage differs from canonical homepage identity'
+            variant = 'expanded'
     _require_full_rdf_serialization(graph, full['document'], inline=full['text'])
     return {
         'status': 'PASS', 'nodes': len(nodes),
-        'profileVariant': 'historical-minimal' if historical_minimal else 'enriched',
+        'profileVariant': variant,
         'profileGraphStorage': 'application/ld+json#' + HOME_PROFILE_SCRIPT_ID,
         'profileGraphEndByte': profile['end'],
         'canonicalGraphStorage': 'application/json#canonical-entity-graph',

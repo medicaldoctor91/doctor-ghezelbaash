@@ -11,7 +11,7 @@ import { parse, parseFragment, serialize, serializeOuter } from "parse5";
 import { createHash } from "node:crypto";
 import { deriveRoutingRows, renderRobotsTxt } from "../lib/delivery-output.mjs";
 import {projectHomeGraph} from "../lib/home-projection.mjs";
-import {projectHomeProfileJsonld, renderCompactMachineDiscoveryLinks} from "../lib/home-graph-discovery.mjs";
+import {projectExpandedHomeProfileJsonld, renderCompactMachineDiscoveryLinks} from "../lib/home-graph-discovery.mjs";
 import {serializeInlineJsonLd, mediaPixelQuantity} from "../lib/jsonld.mjs";
 import {serializeHomepageIdentityGraph} from "../lib/homepage-identity-jsonld.mjs";
 import {renderEntityHomeEvidence} from "../lib/entity-home-evidence.mjs";
@@ -2556,12 +2556,21 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
       if (key === "/" && state.metadataPath && !state.canonicalGraphScript) {
         const metadata = await fetchReaderContent(state.metadataPath, "guide-meta", {signal:controller.signal});
         const profile = metadata.scripts?.[0], fullGraph = metadata.canonicalGraph;
-        if (metadata.schemaVersion !== 1 || metadata.sourceSignature !== state.sourceSignature ||
+        if (![1, 2].includes(metadata.schemaVersion) || metadata.sourceSignature !== state.sourceSignature ||
           !Array.isArray(metadata.scripts) || metadata.scripts.length !== 1 ||
           profile?.id !== "homepage-profile-jsonld" || typeof profile.text !== "string" ||
-          fullGraph?.id !== "canonical-entity-graph" || typeof fullGraph.text !== "string") return null;
+          fullGraph?.id !== "canonical-entity-graph") return null;
+        let graphText = fullGraph.text;
+        if (metadata.schemaVersion === 2) {
+          if (!Array.isArray(fullGraph.document?.["@graph"])) return null;
+          graphText = JSON.stringify(fullGraph.document)
+            .replaceAll("<", "\\\\u003c")
+            .replaceAll(String.fromCodePoint(0x2028), "\\\\u2028")
+            .replaceAll(String.fromCodePoint(0x2029), "\\\\u2029");
+        }
+        if (typeof graphText !== "string") return null;
         const [profileScript, canonicalGraphScript] = [
-          [profile, "application/ld+json"], [fullGraph, "application/json"],
+          [profile, "application/ld+json"], [{id:fullGraph.id,text:graphText}, "application/json"],
         ].map(([{id,text},type]) => {
           JSON.parse(text);
           const script = d.createElement("script"); script.type = type;
@@ -5374,7 +5383,12 @@ export function compileCanonicalSource() {
     throw new Error('Authored responsive image preload disagrees with the visible portrait; refusing reorder');
   // Publish the linked identities and the complete Dataset's download URL
   // in Search JSON-LD while preserving the canonical RDF in the Reader.
-  const homeProfile = projectHomeProfileJsonld(homeGraph, base);
+  const homeLinks=new Set();
+  walk(body,node=>{
+    const href=node.tagName==='a'&&attr(node,'href');
+    if(href&&/^(?:https?:\/\/|\/(?!\/))/.test(href))homeLinks.add(new URL(href,homeUrl).href);
+  });
+  const homeProfile = projectExpandedHomeProfileJsonld(homeGraph, base, homeLinks);
   const homeProfileScript='<script id="homepage-profile-jsonld" type="application/ld+json">'+json(homeProfile)+'</script>';
   const canonicalGraphText=serializeHomepageIdentityGraph(homeGraph);
   const canonicalDataScript='<script id="canonical-entity-graph" type="application/json">'+canonicalGraphText+'</script>';
@@ -5416,8 +5430,8 @@ export function compileCanonicalSource() {
   })), 'application/json; charset=utf-8');
   const lazySearchPointer = parseFragment(meta('guide-search-resource',searchAsset.path)).childNodes[0];
   lazySearchPointer.parentNode = readerHead; readerHead.childNodes.push(lazySearchPointer);
-  const metadataAsset = asset('guide-meta','json',JSON.stringify({schemaVersion:1,sourceSignature,
-    canonicalGraph:{id:'canonical-entity-graph',text:canonicalGraphText},
+  const metadataAsset = asset('guide-meta','json',JSON.stringify({schemaVersion:2,sourceSignature,
+    canonicalGraph:{id:'canonical-entity-graph',document:JSON.parse(canonicalGraphText)},
     scripts:readerHead.childNodes.filter(node=>node.tagName==='script'&&attr(node,'type')==='application/ld+json'&&attr(node,'id')!=='canonical-entity-graph')
       .map(node=>({id:attr(node,'id'),text:node.childNodes.map(child=>child.value??'').join('')}))}), 'application/json; charset=utf-8');
   readerHead.childNodes = readerHead.childNodes.filter(node=>node.tagName==='title'||node.tagName==='meta'||
