@@ -2,6 +2,14 @@
 
 **Authoritative website source:** GitHub `main` in `medicaldoctor91/doctor-ghezelbaash`.
 
+## Expanded homepage structured data checkpoint
+
+- Application commit `9035e13ef4ad91a5691bd1b389da0e6b2eb4eafa` and exact tree `d7238cdbba5ed7902b68d8ea3b9df205eb377cf3`.
+- This owner-approved checkpoint covers 328 application files excluding the four freeze-management files. Its tag is `source-frozen-home-coverage-9035e13e`.
+- The homepage has 495 active RDF statements, including all 46 statements in the prior profile. The complete canonical graph remains byte-identical. Reader metadata preserves the exact embedded graph and retains support for the earlier metadata format.
+- The [candidate checks](https://github.com/medicaldoctor91/doctor-ghezelbaash/actions/runs/48796334407) passed. The [Cloudflare preview](https://33b72677.doctor-ghezelbaash.pages.dev/) was verified against integrity manifest SHA-256 `e17975cdbfa072339b0efd7feb968c8fff62a4fecefa276d0b3a62a9b702668c`.
+- Promote the exact verified website bytes after the Freeze check passes on main. Preserve the scientific graph and published Hugging Face, Kaggle and Zenodo references.
+
 ## Homepage physician, practice and website checkpoint
 
 - Application commit `0ccc679a725fcc472f6f9322efbb3724cf016a0c` and exact tree `9372518379ff4250fd5000a837ee2101c86bb47c`.

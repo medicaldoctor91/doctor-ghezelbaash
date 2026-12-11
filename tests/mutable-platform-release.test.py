@@ -2,6 +2,7 @@
 import ast,importlib.util,json,sys,unittest,tempfile,contextlib
 from unittest.mock import Mock,patch
 from pathlib import Path
+from html import escape
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'.github/scripts'))
 import mutable_platform_release as release
 class Tests(unittest.TestCase):
@@ -291,13 +292,17 @@ class FrozenHomeProjectionTests(unittest.TestCase):
   script = """
 import {SOURCE} from './src/canonical/source.mjs';
 import {serializeHomepageIdentityGraph} from './src/lib/homepage-identity-jsonld.mjs';
-import {projectHomeProfileJsonld} from './src/lib/home-graph-discovery.mjs';
+import {projectExpandedHomeProfileJsonld,projectHomeProfileJsonld} from './src/lib/home-graph-discovery.mjs';
 const graph=SOURCE.graph;
-const profile=projectHomeProfileJsonld(graph,SOURCE.canonicalOrigin);
-console.log(JSON.stringify({graph,profile,full:serializeHomepageIdentityGraph(graph)}));
+const origin=SOURCE.canonicalOrigin;
+const links=[origin+'/graph.jsonld',origin+'/graph.ttl','https://pubmed.ncbi.nlm.nih.gov/27280013/'];
+const profile=projectExpandedHomeProfileJsonld(graph,origin,new Set(links));
+const historicalProfile=projectHomeProfileJsonld(graph,origin);
+console.log(JSON.stringify({graph,profile,historicalProfile,links,full:serializeHomepageIdentityGraph(graph)}));
 """
   payload=json.loads(subprocess.check_output(['node','--input-type=module','-e',script],cwd=release.ROOT))
   cls.graph,cls.profile,cls.full=payload['graph'],payload['profile'],payload['full']
+  cls.historical_profile,cls.links=payload['historicalProfile'],payload['links']
  def fixture(self,root,*,mutation=None):
   website=root/'website';website.mkdir()
   release.dump(website/'graph.jsonld',self.graph)
@@ -306,6 +311,8 @@ console.log(JSON.stringify({graph,profile,full:serializeHomepageIdentityGraph(gr
   if mutation=='legacy-minimal':
    profile={key:self.profile[key] for key in ('@context','@type','@id','url')}
    profile['mainEntity']={key:self.profile['mainEntity'][key] for key in ('@type','@id','name')}
+  if mutation=='legacy-enriched':
+   profile=self.historical_profile
   ld='<script id="homepage-profile-jsonld" type="application/ld+json">'+dump(profile)+'</script>'
   full=self.full
   if mutation=='mismatched':
@@ -316,7 +323,8 @@ console.log(JSON.stringify({graph,profile,full:serializeHomepageIdentityGraph(gr
   if mutation=='active-full':
    ld=''
    inert=inert.replace('type="application/json"','type="application/ld+json"',1)
-  body='<body><p>Visible authored content</p>'
+  links=self.links[:-1] if mutation=='unlinked-authorship' else self.links
+  body='<body><p>Visible authored content</p>'+''.join('<a href="'+escape(link)+'">Source</a>' for link in links)
   if mutation=='inert-body':
    body+=inert
    inert=''
@@ -327,7 +335,7 @@ console.log(JSON.stringify({graph,profile,full:serializeHomepageIdentityGraph(gr
    root=Path(folder);self.fixture(root)
    proof=release.guard_frozen_home_projection(root)
    self.assertEqual(proof['status'],'PASS')
-   self.assertEqual(proof['profileVariant'],'enriched')
+   self.assertEqual(proof['profileVariant'],'expanded')
    self.assertEqual(proof['canonicalGraphStorage'],'application/json#canonical-entity-graph')
    self.assertEqual(proof['profileGraphStorage'],'application/ld+json#homepage-profile-jsonld')
    self.assertEqual(proof['homepageSHA256'],release.sha(root/'website/index.html'))
@@ -337,7 +345,9 @@ console.log(JSON.stringify({graph,profile,full:serializeHomepageIdentityGraph(gr
   plan={'candidateSchema':'mutable-distributions-4','archiveWrites':False,'archivePublicStatus':200,'hfRevision':'a'*40,'sourceCommit':'b'*40}
   for mutation,message in [('active-full','exactly one active ProfilePage'),('inert-body','must stay in HEAD'),
                             ('mismatched','every original canonical entity'),
-                            ('legacy-minimal','differs from canonical homepage identity')]:
+                            ('legacy-minimal','differs from canonical homepage identity'),
+                            ('legacy-enriched','differs from canonical homepage identity'),
+                            ('unlinked-authorship','differs from canonical homepage identity')]:
    with self.subTest(mutation=mutation),tempfile.TemporaryDirectory() as folder:
     root=Path(folder);self.fixture(root,mutation=mutation)
     with contextlib.ExitStack() as stack:

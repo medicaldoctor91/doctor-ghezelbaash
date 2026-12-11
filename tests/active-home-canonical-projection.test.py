@@ -21,7 +21,7 @@ graph_path = dist / 'graph.jsonld'
 html = (dist / 'index.html').read_bytes()
 proof = require_current_home_profile_jsonld(graph_path, html)
 assert proof['status'] == 'PASS' and proof['nodes'] == 1916
-assert proof['profileVariant'] == 'enriched'
+assert proof['profileVariant'] == 'expanded'
 assert proof['profileGraphStorage'] == 'application/ld+json#homepage-profile-jsonld'
 assert proof['canonicalGraphStorage'] == 'application/json#canonical-entity-graph'
 assert proof['profileGraphEndByte'] < proof['canonicalGraphEndByte'] < HEAD_PAYLOAD_BUDGET
@@ -79,11 +79,16 @@ assert validate_home_html(graph_path, minimal_html)['profileVariant'] == 'histor
 reject(graph_path, minimal_html, 'differs from canonical homepage identity')
 
 changed_identity_claims = (
+    (('dateModified',), '2026-12-11T00:00:00Z'),
     (('isPartOf', 'publisher', '@id'), 'https://www.ghezelbaash.ir/#different-physician'),
     (('mainEntity', 'sameAs'), list(reversed(profile_document['mainEntity']['sameAs']))),
     (('mainEntity', 'workLocation', 'address', 'postalCode'), '0000000000'),
+    (('mainEntity', 'workLocation', 'openingHoursSpecification'), []),
+    (('mainEntity', 'workLocation', 'geo', 'latitude'), 0),
     (('mainEntity', 'subjectOf', 'description'), 'Shortened dataset description'),
-    (('mainEntity', 'subjectOf', 'distribution', 'encodingFormat'), 'text/turtle'),
+    (('mainEntity', 'subjectOf', 'distribution', 0, 'encodingFormat'), 'text/turtle'),
+    (('mainEntity', 'subjectOf', 'distribution'), profile_document['mainEntity']['subjectOf']['distribution'][:1]),
+    (('mentions', 0, 'author'), {'@id': 'https://www.ghezelbaash.ir/#different-physician'}),
 )
 for claim_path, wrong_value in changed_identity_claims:
     wrong_profile = deepcopy(profile_document)
@@ -106,13 +111,22 @@ else:
 
 legacy_serializer = """
 import fs from 'node:fs';
+import {projectHomeProfileJsonld} from './src/lib/home-graph-discovery.mjs';
 import {serializeGoogleCompatibleCanonicalGraph} from './src/lib/jsonld.mjs';
 const graph = JSON.parse(fs.readFileSync(0, 'utf8'));
-process.stdout.write(serializeGoogleCompatibleCanonicalGraph(graph,{compactHomepageReferences:true}));
+const homepage=graph['@graph'].find(node=>node['@type']?.includes('ProfilePage')&&node['@id'].endsWith('/webpage'));
+process.stdout.write(JSON.stringify({
+    historicalProfile:projectHomeProfileJsonld(graph,new URL(homepage.url).origin),
+    legacyGraph:serializeGoogleCompatibleCanonicalGraph(graph,{compactHomepageReferences:true}),
+}));
 """
-legacy_text = subprocess.check_output(['node', '--input-type=module', '-e', legacy_serializer],
-                                      cwd=ROOT, input=graph_path.read_bytes(), timeout=60)
-legacy_script = b'<script id="canonical-entity-graph" type="application/ld+json">' + legacy_text + b'</script>'
+historical = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', legacy_serializer],
+                                                cwd=ROOT, input=graph_path.read_bytes(), timeout=60))
+enriched_html = with_profile(historical['historicalProfile'])
+assert validate_home_html(graph_path, enriched_html)['profileVariant'] == 'historical-enriched'
+reject(graph_path, enriched_html, 'differs from canonical homepage identity')
+legacy_script = (b'<script id="canonical-entity-graph" type="application/ld+json">'
+                 + historical['legacyGraph'].encode() + b'</script>')
 legacy_html = html.replace(profile[0], b'', 1).replace(full[0], legacy_script, 1)
 legacy_proof = require_current_active_head_jsonld(graph_path, legacy_html)
 assert legacy_proof['status'] == 'PASS' and legacy_proof['nodes'] == proof['nodes']
