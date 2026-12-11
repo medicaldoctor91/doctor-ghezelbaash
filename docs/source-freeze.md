@@ -2,6 +2,15 @@
 
 **Authoritative website source:** GitHub `main` in `medicaldoctor91/doctor-ghezelbaash`.
 
+## Homepage profile and canonical graph checkpoint
+
+- Application commit: `38f93e2f32e62f23d6daae06c5cd16e9ddc5d035`
+- Exact Git tree: `271af2ce200e6c5977ca7bd86dd803ee6998639a`
+- Application files excluding the four freeze-management files: 328
+- Scope: render the canonical physician ProfilePage, retain the full RDF graph in its browser and standalone distributions, and preserve validation of published historical artifacts.
+- Candidate validation: [GitHub Actions run 48697566274](https://github.com/medicaldoctor91/doctor-ghezelbaash/actions/runs/48697566274). The rebuilt homepage is byte-identical to the HTML in the [Google Rich Results code test](https://search.google.com/test/rich-results/result?id=nkU0P36a7RHsaXGAi9rICg).
+- Deploy the exact artifact produced by the coordinated release preflight. Record external publication after verifying the live platform revisions.
+
 ## Focused Breadcrumb Search projection repair (approved application checkpoint)
 
 - Application commit: `a2d1e5102d377c56a82c4f51ab351de63d629921`

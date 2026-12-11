@@ -47,12 +47,17 @@ test('Entity Home has one visible, source-backed physician expertise evidence se
    'place authority evidence immediately after the physician entity hero');
 });
 
-test('stronger visible physician identity does not demote or duplicate all canonical RDF',()=>{
- const scripts=all(document,n=>n.tagName==='script'&&attr(n,'type')==='application/ld+json');
- assert.equal(scripts.length,1);
- assert.equal(id(scripts[0]),'canonical-entity-graph');
- assert.equal(scripts[0].parentNode?.tagName,'head');
- const graph=JSON.parse((scripts[0].childNodes||[]).map(n=>n.value||'').join(''));
+test('visible physician identity accompanies the active profile and complete canonical RDF',()=>{
+ const scripts=all(document,n=>n.tagName==='script');
+ const active=scripts.filter(n=>attr(n,'type')==='application/ld+json');
+ assert.equal(active.length,1);
+ assert.equal(id(active[0]),'homepage-profile-jsonld');
+ assert.equal(active[0].parentNode?.tagName,'head');
+ const full=scripts.filter(n=>id(n)==='canonical-entity-graph');
+ assert.equal(full.length,1);
+ assert.equal(attr(full[0],'type'),'application/json');
+ assert.equal(full[0].parentNode?.tagName,'head');
+ const graph=JSON.parse((full[0].childNodes||[]).map(n=>n.value||'').join(''));
  assert.equal(graph['@graph'].length,1916);
  const sourceIds=new Set(SOURCE.graph['@graph'].map(n=>n['@id']));
  assert.deepEqual(new Set(graph['@graph'].map(n=>n['@id'])),sourceIds);

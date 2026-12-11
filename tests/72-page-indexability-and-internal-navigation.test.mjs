@@ -62,8 +62,12 @@ test('72 canonical pages preserve SEO structure and sufficient meaningful intern
     assert.ok(scripts.length>=1,path+' has active JSON-LD');
     for(const script of scripts)assert.doesNotThrow(()=>JSON.parse(visibleText(script)),path+' parses as JSON-LD');
     const physicianProfile=path==='/'||path==='/saeed-ghezelbash-research-education-and-clinical-decisions';
-    const primaryGraph=JSON.parse(visibleText(scripts.find(script=>['canonical-entity-graph','schema-core-mainentity'].includes(attr(script,'id')))));
-    const primaryPage=primaryGraph['@graph'].find(node=>node['@id']===(path==='/'?origin+'/webpage':base+'#webpage'));
+    const homepage=path==='/';
+    const primaryScript=scripts.find(script=>attr(script,'id')===(homepage?'homepage-profile-jsonld':'schema-core-mainentity'));
+    assert.ok(primaryScript,path+' emits its primary Search schema');
+    const primaryDocument=JSON.parse(visibleText(primaryScript));
+    const primaryPage=homepage?primaryDocument:primaryDocument['@graph'].find(node=>node['@id']===base+'#webpage');
+    assert.equal(primaryPage?.['@id'],homepage?origin+'/webpage':base+'#webpage');
     const topics=[primaryPage.mainEntity].flat().map(topic=>topic['@id']??topic);
     assert.deepEqual(el('link').filter(n=>attr(n,'rel')==='about').map(n=>attr(n,'href')),
       topics,path+' declares its own primary subject');

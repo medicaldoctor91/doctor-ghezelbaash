@@ -2,28 +2,45 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {parse} from 'parse5';
-import {serializeCanonicalGraph,serializeGoogleCompatibleCanonicalGraph} from '../src/lib/jsonld.mjs';
+import {serializeHomepageIdentityGraph} from '../src/lib/homepage-identity-jsonld.mjs';
 
 const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
 const exported=JSON.parse(readFileSync(new URL('../dist/graph.jsonld',import.meta.url),'utf8'));
-const transformed=JSON.parse(serializeGoogleCompatibleCanonicalGraph(exported,{compactHomepageReferences:true}));
+const transformed=JSON.parse(serializeHomepageIdentityGraph(exported));
 const byteSize=text=>Buffer.byteLength(text,'utf8');
 const attr=(node,key)=>node?.attrs?.find(x=>x.name===key)?.value;
 const nodes=[];
 function collect(node){nodes.push(node);for(const child of node.childNodes??[])collect(child);}
-collect(parse(html));
+collect(parse(html,{sourceCodeLocationInfo:true}));
 const scripts=nodes.filter(n=>n.tagName==='script');
 const full=scripts.filter(n=>attr(n,'id')==='canonical-entity-graph');
 const contents=node=>(node.childNodes??[]).map(n=>n.value??'').join('');
 const ldScripts=scripts.filter(n=>attr(n,'type')==='application/ld+json');
-const firstOpen=html.indexOf('<script id="canonical-entity-graph" type="application/ld+json">');
-const fullEnd=html.indexOf('</script>',firstOpen)+'</script>'.length;
+const firstOpen=full[0]?.sourceCodeLocation?.startOffset;
+const fullEnd=full[0]?.sourceCodeLocation?.endOffset;
 
-test('homepage embeds the entire canonical RDF JSON-LD as the first standard schema script, inside HEAD',()=>{
+test('homepage publishes one active physician profile and preserves the complete canonical graph in HEAD',()=>{
   assert.equal(full.length,1,'exactly one complete canonical graph script');
-  assert.equal(attr(full[0],'type'),'application/ld+json');
+  assert.equal(attr(full[0],'type'),'application/json');
   assert.equal(full[0].parentNode?.tagName,'head');
-  assert.deepEqual(ldScripts,[full[0]],'homepage contains exactly one JSON-LD script');
+  assert.equal(ldScripts.length,1,'homepage publishes one active JSON-LD script');
+  const search=ldScripts[0];
+  assert.equal(attr(search,'id'),'homepage-profile-jsonld');
+  assert.equal(search.parentNode?.tagName,'head');
+  assert.ok(search.sourceCodeLocation.endOffset<=firstOpen,
+    'the complete Search profile precedes the canonical data script');
+  assert.deepEqual(JSON.parse(contents(search)),{
+    '@context':'https://schema.org',
+    '@type':'ProfilePage',
+    '@id':'https://www.ghezelbaash.ir/webpage',
+    url:'https://www.ghezelbaash.ir/',
+    mainEntity:{
+      '@type':'Person',
+      '@id':'https://www.ghezelbaash.ir/#saeed-ghezelbash',
+      name:'دکتر سعید قزلباش',
+    },
+  });
+
   const profile=nodes.find(node=>attr(node,'itemtype')==='https://schema.org/ProfilePage');
   const mainEntity=nodes.find(node=>attr(node,'itemprop')==='mainEntity');
   assert.equal(attr(profile,'itemid'),'https://www.ghezelbaash.ir/webpage');
@@ -34,8 +51,14 @@ test('homepage embeds the entire canonical RDF JSON-LD as the first standard sch
     attr(node,'content')==='دکتر سعید قزلباش'));
   const graph=JSON.parse(contents(full[0]));
   assert.ok(graph['@context']&&Array.isArray(graph['@graph']));
-  assert.equal(graph['@context'].site,'https://www.ghezelbaash.ir/');
-  assert.match(contents(full[0]),/"@id":"site:country-iran"/);
+  assert.equal(graph['@context']['@base'],'https://www.ghezelbaash.ir/');
+  assert.equal(graph['@context']['@vocab'],'https://schema.org/');
+  assert.equal(Object.keys(graph['@context']).length,13);
+  for (const key of ['@version','schema','site','kg','at','d','l','ip','p','dm','pid','ab','pub','ac','bf']) {
+    assert.ok(!Object.hasOwn(graph['@context'],key),'No legacy mapping: '+key);
+  }
+  assert.ok(Object.values(graph['@context']).every(value=>typeof value==='string'));
+  assert.deepEqual(new Set(graph['@graph'].map(node=>node['@id'])),new Set(exported['@graph'].map(node=>node['@id'])));
   assert.ok(graph['@graph'].length>=1900,'no missing canonical nodes');
   assert.deepEqual(graph,transformed,'every canonical entity must appear in the deterministic, semantics-preserving full JSON-LD serialization');
   assert.equal(graph['@graph'].length,exported['@graph'].length);
@@ -50,12 +73,11 @@ test('homepage embeds the entire canonical RDF JSON-LD as the first standard sch
   }
   assert.ok(fullEnd<html.indexOf('</head>'),'complete graph ends within HEAD');
   assert.ok(fullEnd<html.indexOf('<body'),'full graph precedes all visible text');
-  assert.ok(!/<script id="canonical-entity-graph" type="application\/json">/.test(html));
   for(const name of ['schema-core-mainentity','schema-physician-clinical-authority'])
     assert.equal(scripts.filter(node=>attr(node,'id')===name).length,0,
-      'homepage must not publish duplicate or partial JSON-LD projections');
+      'homepage must not publish a second Search projection');
 });
-test('complete JSON-LD and visible physician evidence fit with response headers and growth reserve',()=>{
+test('the profile, complete canonical data and visible physician evidence fit in the crawl prefix',()=>{
   const budget=2_000_000-8_192-32*1024;
   const criticalContent=parse(Buffer.from(html).subarray(0,budget).toString('utf8'));
   const elements=[];
@@ -63,8 +85,15 @@ test('complete JSON-LD and visible physician evidence fit with response headers 
   collectPrefix(criticalContent);
   const completeGraph=elements.find(node=>node.tagName==='script'&&attr(node,'id')==='canonical-entity-graph');
   assert.deepEqual(JSON.parse(contents(completeGraph)),transformed);
-  assert.ok(elements.some(node=>node.tagName==='h1'&&attr(node,'id')==='saeed-ghezelbash'));
-  const links=elements.filter(node=>node.tagName==='a').map(node=>attr(node,'href'));
+  function fitsWithClosingTag(node) {
+    const end=node?.sourceCodeLocation?.endTag?.endOffset;
+    return Number.isInteger(end)&&byteSize(html.slice(0,end))<budget;
+  }
+  assert.ok(fitsWithClosingTag(ldScripts[0]),'Search profile including raw closing tag fits');
+  assert.ok(fitsWithClosingTag(full[0]),'Complete canonical script including raw closing tag fits');
+  assert.ok(fitsWithClosingTag(nodes.find(node=>node.tagName==='h1'&&attr(node,'id')==='saeed-ghezelbash')),
+    'Visible heading and raw closing tag fit');
+  const links=nodes.filter(node=>node.tagName==='a'&&fitsWithClosingTag(node)).map(node=>attr(node,'href'));
   for(const href of [
     'https://membersearch.irimc.org/member/profile?id=9efaaf28-52ff-49ad-8d45-be6e48c4fa3e',
     'https://orcid.org/0009-0001-9346-8475',
@@ -73,20 +102,21 @@ test('complete JSON-LD and visible physician evidence fit with response headers 
   ]) assert.ok(links.includes(href),'visible evidence within the byte budget: '+href);
   assert.ok(byteSize(contents(full[0]))>1_000_000,'complete graph, not a tiny projection');
 });
-test('progressive reader can restore the canonical graph as a single standard HEAD script',()=>{
+test('progressive reader can restore the same active profile and full canonical data in HEAD',()=>{
   const readerMarker=html.match(/<meta name="guide-reader-resource" content="([^"]+)"/);
   assert.ok(readerMarker,'existing progressive reader pointer remains');
   const reader=JSON.parse(readFileSync(new URL('../dist'+readerMarker[1],import.meta.url),'utf8'));
   assert.ok(reader.metadataPath);
-  const metadata=JSON.parse(readFileSync(new URL('../dist'+reader.metadataPath,import.meta.url),'utf8'));
+  const metadataText=readFileSync(new URL('../dist'+reader.metadataPath,import.meta.url),'utf8');
+  const metadata=JSON.parse(metadataText);
+  assert.ok(byteSize(metadataText)<2_000_000-8_192-32*1024);
   assert.equal(metadata.canonicalGraph.id,'canonical-entity-graph');
-  assert.deepEqual(JSON.parse(metadata.canonicalGraph.text),transformed);
-  assert.equal(metadata.scripts.filter(x=>x.id==='canonical-entity-graph').length,0);
-  assert.deepEqual(metadata.scripts,[],'home route metadata must not restore duplicate schema projections');
+  assert.equal(metadata.canonicalGraph.text,contents(full[0]),'Home and Reader have byte-identical graph payloads');
+  assert.deepEqual(metadata.scripts,[{id:'homepage-profile-jsonld',text:contents(ldScripts[0])}],
+    'Reader restores exactly the same Search script');
   const jsRef=html.match(/<script id="site-runtime" defer src="([^"]+)"/);
   assert.ok(jsRef);
   const js=readFileSync(new URL('../dist'+jsRef[1],import.meta.url),'utf8');
-  assert.match(js,/script\.type = "application\/ld\+json";\s*script\.id = "canonical-entity-graph"/);
   assert.match(js,/if \(state\.canonicalGraphScript\) d\.head\.append/);
   assert.doesNotMatch(js,/if \(state\.canonicalGraphScript\) d\.body\.append/);
 });
@@ -122,6 +152,8 @@ test('homepage AVIF LCP preload exactly matches its authored responsive portrait
   const focused=readFileSync(new URL('../dist/filler.html',import.meta.url),'utf8');
   assert.doesNotMatch(focused,/<link\b[^>]*rel="preload"[^>]*as="image"/u,
     'focused pages must not fetch a homepage portrait they do not render');
+  assert.doesNotMatch(focused,/<script\b[^>]*id="(?:homepage-profile-jsonld|canonical-entity-graph)"/u,
+    'focused pages keep their own Search schema and do not inherit homepage-only data scripts');
 });
 
 test('viewport and complete social preview metadata precede the large graph, with no duplicates',()=>{

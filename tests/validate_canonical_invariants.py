@@ -73,12 +73,12 @@ def validate(root: Path):
     if not (root / "graph.jsonld").is_file() or not (root / "index.html").is_file():
         raise AssertionError(f"built dist is incomplete: {root}")
 
-    # The full canonical 1916-node RDF must be the single active homepage JSON-LD,
-    # located before any visible text and inside the Googlebot HTML retrieval window.
+    # Preserve the full canonical RDF and its separate bounded Search projection
+    # before visible text and inside the homepage byte budget.
     scripts = Path(__file__).resolve().parents[1] / ".github" / "scripts"
     sys.path.insert(0, str(scripts))
-    from browser_projection import require_current_full_semantic_jsonld
-    homepage_schema = require_current_full_semantic_jsonld(
+    from browser_projection import require_current_home_profile_jsonld
+    homepage_schema = require_current_home_profile_jsonld(
         root / "graph.jsonld", (root / "index.html").read_bytes())
 
     files = list(text_files(root))
@@ -163,6 +163,7 @@ def validate(root: Path):
         "solo_practice": True,
         "homepage_schema": {
             "storage": homepage_schema["canonicalGraphStorage"],
+            "profile_storage": homepage_schema["profileGraphStorage"],
             "nodes": homepage_schema["nodes"],
             "end_byte": homepage_schema["canonicalGraphEndByte"],
             "remaining_byte_reserve": homepage_schema["criticalReserveBytes"],
