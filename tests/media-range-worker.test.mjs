@@ -59,11 +59,15 @@ test('nonmedia and non-GET/HEAD requests delegate unchanged',async()=>{
 test('native HTML 304 recovers missing response headers from a body-free request with the same negotiation',async()=>{
  const htmlWorker=createMediaRangeWorker({}, {htmlPaths:['/botox']});
  const address='https://www.ghezelbaash.ir/botox?lang=fa';
- for(const [method,encoding,expectedETag] of [['GET','br','W/"deployment-tag"'],['HEAD','identity','"deployment-tag"']]){
+ for(const [method,encoding,expectedETag] of [
+  ['GET','br','W/"deployment-tag"'],['HEAD','gzip','W/"deployment-tag"'],
+  ['HEAD','identity','"deployment-tag"'],['GET','gzip;q=0, br;q=0, zstd;q=0','"deployment-tag"'],
+ ]){
   const request=new Request(address,{method,headers:{
-   'Accept-Encoding':encoding,'Accept-Language':'fa','If-None-Match':expectedETag,
+   'Accept-Encoding':'br, gzip','Accept-Language':'fa','If-None-Match':expectedETag,
    'If-Modified-Since':'Wed, 21 Oct 2026 00:00:00 GMT','Range':'bytes=0-99',
   }});
+  Object.defineProperty(request,'cf',{value:{clientAcceptEncoding:encoding}});
   let fetches=0;
   const response=await htmlWorker.fetch(request,{ASSETS:{fetch(input){
    if(++fetches===1){
@@ -74,7 +78,7 @@ test('native HTML 304 recovers missing response headers from a body-free request
    assert.equal(input.headers.get('Accept-Encoding'),encoding);
    assert.equal(input.headers.get('Accept-Language'),'fa');
    for(const name of ['If-None-Match','If-Modified-Since','Range'])assert.equal(input.headers.get(name),null);
-   return new Response(null,{headers:{'Content-Type':'text/html; charset=utf-8',ETag:expectedETag,
+   return new Response(null,{headers:{'Content-Type':'text/html; charset=utf-8',ETag:'"deployment-tag"',
     'Cache-Control':'public, max-age=0, must-revalidate','Content-Length':'90','X-Unrelated':'do not copy'}});
   }}});
   assert.equal(fetches,2);assert.equal(response.status,304);assert.equal(response.body,null);
