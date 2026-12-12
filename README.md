@@ -4,6 +4,8 @@ The files served by the site live in **`dist/`**. Edit them directly. The reposi
 
 Review the [physician profile and practice review](docs/active-graph.md) for the inline profile, linked edition, Reader format, fetch limits and search tradeoffs.
 
+The [13 December strengthening review](docs/strengthening-20261213.md) records the current homepage parsing fix, restored Dataset/profile coverage, deferred search delivery, conditional CORS, native compression, measured tradeoffs and inherited limitations. It supersedes earlier implementation descriptions where they differ.
+
 ## Check a checkout
 
 Use Python 3.12 and Node 24 as in CI. From the repository root run

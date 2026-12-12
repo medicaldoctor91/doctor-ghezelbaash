@@ -6,10 +6,10 @@ import re
 from urllib.parse import urljoin, urlsplit
 from lxml import html
 if __package__:
-    from .pages import ORIGIN, active_documents, require, sitemap, validate_html
+    from .pages import ORIGIN, active_documents, check_schema, require, sitemap, validate_html
     from .semantic import EmbeddedGraph, check_delivery, turtle
 else:
-    from pages import ORIGIN, active_documents, require, sitemap, validate_html
+    from pages import ORIGIN, active_documents, check_schema, require, sitemap, validate_html
     from semantic import EmbeddedGraph, check_delivery, turtle
 
 
@@ -42,14 +42,15 @@ def check(root, budget, headers):
     doc = html.document_fromstring(prefix)
     if doc.xpath('//body//script[@type="application/ld+json"]'):
         require(doc.xpath('//main/article/h1 | //main/article//h1'), "Missing heading before graph")
-        require(doc.xpath('//main/article//*[@itemprop and contains(concat(" ",@itemprop," ")," mainEntity ")]'),
-                "Missing profile microdata in fetch window")
         require(doc.xpath('//main/article//a[starts-with(@href,"tel:")]'), "Missing contact in fetch window")
     require(validate_html(doc, ORIGIN + "/"), "No indexable homepage in this window")
     require(active_documents(doc) == documents, "HTML parser did not receive the full graph")
     main = turtle(root, "graph.ttl")
     active, shortcuts = check_delivery(root, main, prefix)
     public = sitemap(root)
+    # The profile's identity, visible name and registration must survive the
+    # fetch; requiring a second markup format does not establish those facts.
+    check_schema(doc, ORIGIN + "/", public)
     destinations = {urlsplit(urljoin(ORIGIN + "/", href))._replace(query="", fragment="").geturl()
                     for href in doc.xpath("//body//a/@href")}
     linked = root / "graph.compact.jsonld"

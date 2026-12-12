@@ -22,6 +22,7 @@ def main():
         [py, "tools/verify_dist.py", "dist", *expected],
         [py, "tools/seal.py", "dist"],
         [py, "tools/check_dist_dependencies.py", "dist"],
+        [py, "tools/pin_reader_search.py", "dist"],
         [py, "tools/pages.py", "dist"] + (["--compare-visible", *prior] if prior else []),
         [py, "tools/relationships.py", "dist"],
         [py, "tools/microdata.py", "dist"],

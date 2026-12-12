@@ -1,0 +1,697 @@
+{
+  "description": "Identity and lexical-value coverage of the homepage Microdata removed after the Google mixed-format regression was reproduced. This is not a claim of raw RDF literal isomorphism; exact active RDF is checked against the scientific edition.",
+  "source_commit": "6706e9625fac4f26b667f42fe1fae74e36e4d71f",
+  "source_html_sha256": "57ce163cac7fb19c54313f527b1b0c92baee38238ae07829a355516a6102d4d8",
+  "claims": [
+    {
+      "subject": "https://www.ghezelbaash.ir/webpage",
+      "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "value": "https://schema.org/ProfilePage",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/webpage",
+      "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "value": "https://schema.org/MedicalWebPage",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/webpage",
+      "predicate": "https://schema.org/hasPart",
+      "value": "https://www.ghezelbaash.ir/aesthetic-guide-ckb-iq#webpage",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/webpage",
+      "predicate": "https://schema.org/hasPart",
+      "value": "https://www.ghezelbaash.ir/aesthetic-guide-en#webpage",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/webpage",
+      "predicate": "https://schema.org/hasPart",
+      "value": "https://www.ghezelbaash.ir/aesthetic-guide-ar-iq#webpage",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/webpage",
+      "predicate": "https://schema.org/hasPart",
+      "value": "https://www.ghezelbaash.ir/out-of-town-aesthetic-patients-iran#webpage",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/webpage",
+      "predicate": "https://schema.org/hasPart",
+      "value": "https://www.ghezelbaash.ir/choosing-an-aesthetic-doctor-in-kermanshah-and-iran#webpage",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/webpage",
+      "predicate": "https://schema.org/hasPart",
+      "value": "https://www.ghezelbaash.ir/thread-lift#webpage",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/webpage",
+      "predicate": "https://schema.org/hasPart",
+      "value": "https://www.ghezelbaash.ir/filler#webpage",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/webpage",
+      "predicate": "https://schema.org/hasPart",
+      "value": "https://www.ghezelbaash.ir/botox#webpage",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/webpage",
+      "predicate": "https://schema.org/hasPart",
+      "value": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah#webpage",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/webpage",
+      "predicate": "https://schema.org/mentions",
+      "value": "https://www.ghezelbaash.ir/article-mdd-attachment-dissociation-trauma-2021",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/webpage",
+      "predicate": "https://schema.org/mentions",
+      "value": "https://www.ghezelbaash.ir/article-omega-3-bipolar-i-2016",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/webpage",
+      "predicate": "https://schema.org/hasPart",
+      "value": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/webpage",
+      "predicate": "https://schema.org/hasPart",
+      "value": "https://www.ghezelbaash.ir/saeed-ghezelbash-clinic-contact-and-location#webpage",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/webpage",
+      "predicate": "https://schema.org/url",
+      "value": "https://www.ghezelbaash.ir/",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/webpage",
+      "predicate": "https://schema.org/inLanguage",
+      "value": "fa-IR",
+      "kind": "literal"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/webpage",
+      "predicate": "https://schema.org/name",
+      "value": "دکتر سعید قزلباش | پزشک زیبایی در کرمانشاه",
+      "kind": "literal"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/webpage",
+      "predicate": "https://schema.org/mainEntity",
+      "value": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/webpage",
+      "predicate": "https://schema.org/author",
+      "value": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/webpage",
+      "predicate": "https://schema.org/reviewedBy",
+      "value": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/webpage",
+      "predicate": "https://schema.org/publisher",
+      "value": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+      "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "value": "https://schema.org/Person",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+      "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "value": "https://schema.org/IndividualPhysician",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+      "predicate": "https://schema.org/image",
+      "value": "https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-master",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+      "predicate": "https://schema.org/practicesAt",
+      "value": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+      "predicate": "https://schema.org/workLocation",
+      "value": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+      "predicate": "https://schema.org/owns",
+      "value": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+      "predicate": "https://schema.org/sameAs",
+      "value": "https://www.instagram.com/doctor.ghezelbaash/",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+      "predicate": "https://schema.org/contactPoint",
+      "value": "https://www.ghezelbaash.ir/online-consultation-contact-point",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+      "predicate": "https://schema.org/hasCredential",
+      "value": "https://www.ghezelbaash.ir/irimc-credential-167430",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+      "predicate": "https://schema.org/sameAs",
+      "value": "https://www.wikidata.org/entity/Q140287622",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+      "predicate": "https://schema.org/url",
+      "value": "https://www.ghezelbaash.ir/",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+      "predicate": "https://schema.org/telephone",
+      "value": "+989308209494",
+      "kind": "literal"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+      "predicate": "https://schema.org/sameAs",
+      "value": "https://membersearch.irimc.org/member/profile?id=9efaaf28-52ff-49ad-8d45-be6e48c4fa3e",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+      "predicate": "https://schema.org/identifier",
+      "value": "https://www.ghezelbaash.ir/identifier-person-irimc",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+      "predicate": "https://schema.org/jobTitle",
+      "value": "پزشک زیبایی",
+      "kind": "literal"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+      "predicate": "https://schema.org/name",
+      "value": "دکتر سعید قزلباش",
+      "kind": "literal"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+      "predicate": "https://schema.org/sameAs",
+      "value": "https://profile.google.com/@doctor.ghezelbaash",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+      "predicate": "https://schema.org/sameAs",
+      "value": "https://nobatai.ir/doctors/dr-mohammad-saeed-ghazlbash",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+      "predicate": "https://schema.org/sameAs",
+      "value": "https://www.paziresh24.com/dr/%D8%AF%DA%A9%D8%AA%D8%B1-%D9%85%D8%AD%D9%85%D8%AF%D8%B3%D8%B9%DB%8C%D8%AF-%D9%82%D8%B2%D9%84%D8%A8%D8%A7%D8%B4-1/",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+      "predicate": "https://schema.org/mainEntityOfPage",
+      "value": "https://www.ghezelbaash.ir/webpage",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/identifier-person-irimc",
+      "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "value": "https://schema.org/PropertyValue",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/identifier-person-irimc",
+      "predicate": "https://schema.org/url",
+      "value": "https://membersearch.irimc.org/member/profile?id=9efaaf28-52ff-49ad-8d45-be6e48c4fa3e",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/identifier-person-irimc",
+      "predicate": "https://schema.org/value",
+      "value": "167430",
+      "kind": "literal"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/identifier-person-irimc",
+      "predicate": "https://schema.org/propertyID",
+      "value": "Iran Medical Council code",
+      "kind": "literal"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/irimc-credential-167430",
+      "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "value": "https://schema.org/EducationalOccupationalCredential",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/irimc-credential-167430",
+      "predicate": "https://schema.org/url",
+      "value": "https://membersearch.irimc.org/member/profile?id=9efaaf28-52ff-49ad-8d45-be6e48c4fa3e",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/irimc-credential-167430",
+      "predicate": "https://schema.org/name",
+      "value": "ثبت و پروانه طبابت نظام پزشکی ۱۶۷۴۳۰",
+      "kind": "literal"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/irimc-credential-167430",
+      "predicate": "https://schema.org/identifier",
+      "value": "167430",
+      "kind": "literal"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/online-consultation-contact-point",
+      "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "value": "https://schema.org/ContactPoint",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/online-consultation-contact-point",
+      "predicate": "https://schema.org/contactType",
+      "value": "appointment scheduling and reception",
+      "kind": "literal"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/online-consultation-contact-point",
+      "predicate": "https://schema.org/telephone",
+      "value": "+989308209494",
+      "kind": "literal"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah",
+      "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "value": "https://schema.org/PhysiciansOffice",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah",
+      "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "value": "https://schema.org/LocalBusiness",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah",
+      "predicate": "https://schema.org/contactPoint",
+      "value": "https://www.ghezelbaash.ir/online-consultation-contact-point",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah",
+      "predicate": "https://schema.org/owner",
+      "value": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah",
+      "predicate": "https://schema.org/founder",
+      "value": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah",
+      "predicate": "https://schema.org/address",
+      "value": "https://www.ghezelbaash.ir/clinic-postal-address",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah",
+      "predicate": "https://schema.org/hasMap",
+      "value": "https://www.google.com/maps?cid=12350483144643112463",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah",
+      "predicate": "https://schema.org/sameAs",
+      "value": "https://www.google.com/maps?cid=12350483144643112463",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah",
+      "predicate": "https://schema.org/openingHours",
+      "value": "Sa-Th 16:00-22:00",
+      "kind": "literal"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah",
+      "predicate": "https://schema.org/telephone",
+      "value": "+989308209494",
+      "kind": "literal"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah",
+      "predicate": "https://schema.org/url",
+      "value": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah",
+      "predicate": "https://schema.org/name",
+      "value": "کلینیک زیبایی دکتر سعید قزلباش",
+      "kind": "literal"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/clinic-postal-address",
+      "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "value": "https://schema.org/PostalAddress",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/clinic-postal-address",
+      "predicate": "https://schema.org/addressCountry",
+      "value": "IR",
+      "kind": "literal"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/clinic-postal-address",
+      "predicate": "https://schema.org/postalCode",
+      "value": "6714657412",
+      "kind": "literal"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/clinic-postal-address",
+      "predicate": "https://schema.org/addressLocality",
+      "value": "کرمانشاه",
+      "kind": "literal"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/clinic-postal-address",
+      "predicate": "https://schema.org/streetAddress",
+      "value": "میدان ۱۷ شهریور، ساختمان ویستا",
+      "kind": "literal"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-master",
+      "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "value": "https://schema.org/ImageObject",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-master",
+      "predicate": "https://schema.org/encodingFormat",
+      "value": "image/jpeg",
+      "kind": "literal"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-master",
+      "predicate": "https://schema.org/copyrightNotice",
+      "value": "© 2023 Saeed Ghezelbash",
+      "kind": "literal"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-master",
+      "predicate": "https://schema.org/creditText",
+      "value": "Saeed Ghezelbash / Dr. Saeed Ghezelbash Aesthetic Clinic",
+      "kind": "literal"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-master",
+      "predicate": "https://schema.org/about",
+      "value": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-master",
+      "predicate": "https://schema.org/creator",
+      "value": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-master",
+      "predicate": "https://schema.org/acquireLicensePage",
+      "value": "https://commons.wikimedia.org/wiki/File:Saeed-Ghezelbaash-physician-portrait.jpg",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-master",
+      "predicate": "https://schema.org/license",
+      "value": "https://creativecommons.org/licenses/by/4.0/",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-master",
+      "predicate": "https://schema.org/contentUrl",
+      "value": "https://www.ghezelbaash.ir/media/images/physician/master/saeed-ghezelbaash-physician-portrait.jpg",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/saeed-ghezelbash-clinic-contact-and-location#webpage",
+      "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "value": "https://schema.org/ContactPage",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/saeed-ghezelbash-clinic-contact-and-location#webpage",
+      "predicate": "https://schema.org/url",
+      "value": "https://www.ghezelbaash.ir/saeed-ghezelbash-clinic-contact-and-location",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
+      "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "value": "https://schema.org/WebPage",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
+      "predicate": "https://schema.org/url",
+      "value": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/article-omega-3-bipolar-i-2016",
+      "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "value": "https://schema.org/ScholarlyArticle",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/article-omega-3-bipolar-i-2016",
+      "predicate": "https://schema.org/author",
+      "value": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/article-omega-3-bipolar-i-2016",
+      "predicate": "https://schema.org/creditText",
+      "value": "Mohammad Saeed Ghezelbash — author 8 of 8.",
+      "kind": "literal"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/article-omega-3-bipolar-i-2016",
+      "predicate": "https://schema.org/datePublished",
+      "value": "2016-05-19",
+      "kind": "literal"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/article-omega-3-bipolar-i-2016",
+      "predicate": "https://schema.org/url",
+      "value": "https://doi.org/10.4103/2008-7802.182734",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/article-omega-3-bipolar-i-2016",
+      "predicate": "https://schema.org/name",
+      "value": "Effects of Omega-3 Supplement in the Treatment of Patients with Bipolar I Disorder",
+      "kind": "literal"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/article-omega-3-bipolar-i-2016",
+      "predicate": "https://schema.org/sameAs",
+      "value": "https://pubmed.ncbi.nlm.nih.gov/27280013/",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/article-mdd-attachment-dissociation-trauma-2021",
+      "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "value": "https://schema.org/ScholarlyArticle",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/article-mdd-attachment-dissociation-trauma-2021",
+      "predicate": "https://schema.org/author",
+      "value": "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/article-mdd-attachment-dissociation-trauma-2021",
+      "predicate": "https://schema.org/creditText",
+      "value": "Mohammad Saeed Ghezelbash — author 6 of 13.",
+      "kind": "literal"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/article-mdd-attachment-dissociation-trauma-2021",
+      "predicate": "https://schema.org/datePublished",
+      "value": "2021-09-06",
+      "kind": "literal"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/article-mdd-attachment-dissociation-trauma-2021",
+      "predicate": "https://schema.org/url",
+      "value": "https://doi.org/10.3390/healthcare9091169",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/article-mdd-attachment-dissociation-trauma-2021",
+      "predicate": "https://schema.org/name",
+      "value": "Individuals with Major Depressive Disorder Report High Scores of Insecure-Avoidant and Insecure-Anxious Attachment Styles, Dissociative Identity Symptoms, and Adult Traumatic Events",
+      "kind": "literal"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/article-mdd-attachment-dissociation-trauma-2021",
+      "predicate": "https://schema.org/sameAs",
+      "value": "https://pubmed.ncbi.nlm.nih.gov/34574943/",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah#webpage",
+      "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "value": "https://schema.org/MedicalWebPage",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah#webpage",
+      "predicate": "https://schema.org/url",
+      "value": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/botox#webpage",
+      "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "value": "https://schema.org/MedicalWebPage",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/botox#webpage",
+      "predicate": "https://schema.org/url",
+      "value": "https://www.ghezelbaash.ir/botox",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/filler#webpage",
+      "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "value": "https://schema.org/MedicalWebPage",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/filler#webpage",
+      "predicate": "https://schema.org/url",
+      "value": "https://www.ghezelbaash.ir/filler",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/thread-lift#webpage",
+      "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "value": "https://schema.org/MedicalWebPage",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/thread-lift#webpage",
+      "predicate": "https://schema.org/url",
+      "value": "https://www.ghezelbaash.ir/thread-lift",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/choosing-an-aesthetic-doctor-in-kermanshah-and-iran#webpage",
+      "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "value": "https://schema.org/MedicalWebPage",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/choosing-an-aesthetic-doctor-in-kermanshah-and-iran#webpage",
+      "predicate": "https://schema.org/url",
+      "value": "https://www.ghezelbaash.ir/choosing-an-aesthetic-doctor-in-kermanshah-and-iran",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/out-of-town-aesthetic-patients-iran#webpage",
+      "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "value": "https://schema.org/WebPage",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/out-of-town-aesthetic-patients-iran#webpage",
+      "predicate": "https://schema.org/url",
+      "value": "https://www.ghezelbaash.ir/out-of-town-aesthetic-patients-iran",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/aesthetic-guide-ar-iq#webpage",
+      "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "value": "https://schema.org/MedicalWebPage",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/aesthetic-guide-ar-iq#webpage",
+      "predicate": "https://schema.org/url",
+      "value": "https://www.ghezelbaash.ir/aesthetic-guide-ar-iq",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/aesthetic-guide-en#webpage",
+      "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "value": "https://schema.org/MedicalWebPage",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/aesthetic-guide-en#webpage",
+      "predicate": "https://schema.org/url",
+      "value": "https://www.ghezelbaash.ir/aesthetic-guide-en",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/aesthetic-guide-ckb-iq#webpage",
+      "predicate": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+      "value": "https://schema.org/MedicalWebPage",
+      "kind": "iri"
+    },
+    {
+      "subject": "https://www.ghezelbaash.ir/aesthetic-guide-ckb-iq#webpage",
+      "predicate": "https://schema.org/url",
+      "value": "https://www.ghezelbaash.ir/aesthetic-guide-ckb-iq",
+      "kind": "iri"
+    }
+  ]
+}

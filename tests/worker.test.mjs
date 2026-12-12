@@ -12,6 +12,7 @@ const json = path => JSON.parse(read(path));
 const hash = (data, format) => createHash('sha256').update(data).digest(format);
 const etag = data => '"' + hash(data, 'hex') + '"';
 const edgeTag = data => 'W/"' + hash(data, 'hex') + '-edge"';
+const nativeTag = (data, coding) => 'W/"' + hash(data, 'hex') + '-' + coding + '"';
 const digest = data => 'sha-256=:' + hash(data, 'base64') + ':';
 const lastModified = 'Wed, 21 Oct 2015 07:28:00 GMT';
 const manifest = '/integrity-manifest.json';
@@ -70,14 +71,125 @@ test('public data exposes validators and ranges, and only pins digests for ident
         await checkBody(res, data);
       } else {
         assert.equal(res.status, 200);
-        assert.doesNotMatch(res.headers.get('Cache-Control'), /no-transform/);
-        assert.equal(res.headers.get('ETag'), edgeTag(data));
+        const native = /\.(?:csv|jsonl)$/.test(path) && ['gzip', 'br'].includes(coding);
+        if (native) {
+          assert.equal(res.headers.get('Content-Encoding'), coding);
+          assert.match(res.headers.get('Cache-Control'), /no-transform/);
+        } else {
+          assert.equal(res.headers.has('Content-Encoding'), false);
+          assert.doesNotMatch(res.headers.get('Cache-Control'), /no-transform/);
+        }
+        assert.equal(res.headers.get('ETag'), native ? nativeTag(data, coding) : edgeTag(data));
         assert.ok(!res.headers.has('Content-Digest') && !res.headers.has('Content-Length'));
-        // The Worker returns the original stream. Compression runs downstream.
+        // Node's Response does not apply workerd's automatic content encoding.
+        // The native wire test checks the actual compressed transfer separately.
         assert.ok(Buffer.from(await res.arrayBuffer()).equals(data));
       }
     }
   }
+});
+
+test('native CSV and NDJSON compression respects coding preferences and never encodes identity ranges', async () => {
+  for (const path of ['/entity-facts.csv', '/clinical-passages.jsonl', '/enrichment/instruction_examples_fa_market_positioning.jsonl']) {
+    const data = read(path);
+    for (const [preference, coding] of [
+      ['gzip', 'gzip'], ['br', 'br'], ['gzip;q=0.8, br;q=0.2', 'gzip'],
+      ['gzip;q=0, br;q=0.4', 'br'], ['gzip;q=0, br;q=0, *;q=0.5', null],
+      ['*;q=0, gzip;q=0.3', 'gzip'], ['identity', null],
+    ]) {
+      const response = await get(path, { 'Accept-Encoding': preference });
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get('Content-Encoding'), coding);
+      assert.ok(Buffer.from(await response.arrayBuffer()).equals(data));
+      const head = await get(path, { 'Accept-Encoding': preference }, assets, 'HEAD');
+      assert.equal(head.headers.get('Content-Encoding'), coding);
+      assert.equal(head.body, null);
+    }
+    for (const coding of ['gzip', 'br']) {
+      const h = { 'Accept-Encoding': coding };
+      const partial = await get(path, { ...h, Range: 'bytes=3-39', 'If-Range': etag(data) });
+      assert.equal(partial.headers.has('Content-Encoding'), false);
+      await checkBody(partial, data.subarray(3, 40), 206);
+      const unsatisfied = await get(path, { ...h, Range: 'bytes=' + data.length + '-' });
+      assert.equal(unsatisfied.status, 416);
+      assert.equal(unsatisfied.headers.has('Content-Encoding'), false);
+      const fresh = await get(path, { ...h, 'If-None-Match': nativeTag(data, coding) });
+      assert.equal(fresh.status, 304);
+      assert.equal(fresh.headers.has('Content-Encoding'), false);
+      assert.equal(fresh.body, null);
+      assert.equal(fresh.headers.has('Content-Digest'), false);
+      const failed = await get(path, { ...h, 'If-Match': '"wrong"', 'If-None-Match': nativeTag(data, coding) });
+      assert.equal(failed.status, 412);
+      assert.equal(failed.headers.has('Content-Encoding'), false);
+      assert.equal(failed.body, null);
+      const noIdentity = await get(path, { ...h, 'Accept-Encoding': coding + ', identity;q=0', Range: 'bytes=3-39' });
+      assert.equal(noIdentity.status, 200);
+      assert.equal(noIdentity.headers.get('Content-Encoding'), coding);
+      assert.equal(noIdentity.headers.has('Content-Range'), false);
+      assert.ok(Buffer.from(await noIdentity.arrayBuffer()).equals(data));
+      for (const old of [edgeTag(data), nativeTag(data, coding === 'gzip' ? 'br' : 'gzip')]) {
+        const replacement = await get(path, { ...h, 'If-None-Match': old });
+        assert.equal(replacement.status, 200, 'a different coding must not merge metadata into cached bytes');
+        assert.equal(replacement.headers.get('ETag'), nativeTag(data, coding));
+        assert.equal(replacement.headers.get('Content-Encoding'), coding);
+        assert.ok(Buffer.from(await replacement.arrayBuffer()).equals(data));
+      }
+      const dated = await get(path, { ...h, 'If-Modified-Since': lastModified });
+      assert.equal(dated.status, 304);
+      assert.equal(dated.headers.has('Content-Encoding'), false);
+    }
+    // Real Pages ingress can discard q=0 exclusions and report no original.
+    // Preserve the previous edge fallback; never force br from a rewritten
+    // header when it might have been a zstd-only or empty client request.
+    for (const cf of [{ clientAcceptEncoding: null }, {}]) {
+      const request = new Request(origin + path, { headers: { 'Accept-Encoding': 'gzip, br' } });
+      request.cf = cf;
+      const ambiguous = await worker.fetch(request, { ASSETS: { fetch: assets } });
+      assert.equal(ambiguous.headers.has('Content-Encoding'), false);
+      assert.equal(ambiguous.headers.get('ETag'), edgeTag(data));
+      assert.ok(Buffer.from(await ambiguous.arrayBuffer()).equals(data));
+    }
+  }
+});
+
+test('CORS preflight permits only conditional GET and HEAD on explicitly public registered resources', async () => {
+  const [registry, policy] = JSON.parse('[' + read('/_worker.js').toString().match(/export default createMediaRangeWorker\(([\s\S]*)\);/)[1] + ']');
+  const paths = Object.keys(registry).filter(path => policy.pathHeaders?.[path]?.['Access-Control-Allow-Origin'] === '*');
+  assert.ok(paths.includes(manifest) && paths.includes('/answers.txt'));
+  const noOriginFetch = () => assert.fail('a valid preflight must not fetch or hash the asset');
+  for (const path of paths) for (const method of ['GET', 'HEAD']) {
+    const res = await get(path, {
+      Origin: 'https://reader.example',
+      'Access-Control-Request-Method': method,
+      'Access-Control-Request-Headers': 'If-None-Match, IF-MATCH, if-modified-since, If-Unmodified-Since, If-Range, Range',
+    }, noOriginFetch, 'OPTIONS');
+    assert.equal(res.status, 204, path);
+    assert.equal(res.body, null);
+    assert.equal(res.headers.get('Access-Control-Allow-Origin'), '*');
+    assert.equal(res.headers.get('Access-Control-Allow-Methods'), 'GET, HEAD');
+    assert.equal(res.headers.get('Access-Control-Allow-Headers'), 'if-none-match, if-match, if-modified-since, if-unmodified-since, if-range, range');
+    assert.equal(res.headers.get('Access-Control-Max-Age'), '600');
+    assert.equal(res.headers.has('Access-Control-Allow-Credentials'), false);
+    assert.equal(res.headers.get('Cache-Control'), 'no-store');
+    for (const field of ['Origin', 'Access-Control-Request-Method', 'Access-Control-Request-Headers']) assert.ok(res.headers.get('Vary').includes(field));
+  }
+  for (const [method, fields, status] of [['POST', 'if-match', 405], ['DELETE', '', 405], ['GET', 'authorization', 403], ['HEAD', 'if-none-match, x-private', 403], ['GET', 'if-match,,range', 403]]) {
+    const res = await get(manifest, { Origin: 'https://reader.example', 'Access-Control-Request-Method': method, 'Access-Control-Request-Headers': fields }, noOriginFetch, 'OPTIONS');
+    assert.equal(res.status, status);
+    assert.equal(res.headers.has('Access-Control-Allow-Methods'), false);
+    assert.equal(res.headers.has('Access-Control-Allow-Headers'), false);
+    assert.equal(res.headers.has('Access-Control-Allow-Credentials'), false);
+  }
+  let forwarded = 0;
+  const pass = () => { forwarded++; return new Response(null, { status: 405 }); };
+  for (const path of ['/', '/botox', video, '/not-a-registered-resource']) {
+    assert.equal((await get(path, { Origin: 'https://reader.example', 'Access-Control-Request-Method': 'GET', 'Access-Control-Request-Headers': 'if-none-match' }, pass, 'OPTIONS')).status, 405);
+  }
+  assert.equal((await get(manifest, {}, pass, 'OPTIONS')).status, 405);
+  assert.equal(forwarded, 5);
+  const preview = await worker.fetch(new Request('https://test.doctor-ghezelbaash.pages.dev' + manifest, { method: 'OPTIONS', headers: { Origin: 'null', 'Access-Control-Request-Method': 'GET' } }), { ASSETS: { fetch: noOriginFetch } });
+  assert.equal(preview.status, 204);
+  assert.equal(preview.headers.get('X-Robots-Tag'), 'noindex');
 });
 
 test('coding negotiation uses the original client preference and keeps strong validation byte-specific', async () => {
@@ -142,7 +254,7 @@ test('coding negotiation uses the original client preference and keeps strong va
 test('a conditional range cannot return an identity tag excluded by If-None-Match', async () => {
   // Cover sealed assets and the manifest, whose digest is computed on each read.
   for (const path of publicData) {
-    const data = read(path), strong = etag(data), edge = edgeTag(data);
+    const data = read(path), strong = etag(data), edge = /\.(?:csv|jsonl)$/.test(path) ? nativeTag(data, 'gzip') : edgeTag(data);
     const range = { 'Accept-Encoding': 'gzip', Range: 'bytes=1-80' };
     for (const headers of [
       { 'If-None-Match': strong },

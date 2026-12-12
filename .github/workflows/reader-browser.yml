@@ -5,6 +5,7 @@ on:
       - 'dist/**'
       - 'tests/browser_smoke.py'
       - 'tests/reader_mutation.py'
+      - 'tests/reader_delivery.py'
       - '.github/workflows/reader-browser.yml'
   push:
     branches: ['codex/direct-dist-20261212', 'codex/direct-reader-metadata-20261212']
@@ -12,6 +13,7 @@ on:
       - 'dist/**'
       - 'tests/browser_smoke.py'
       - 'tests/reader_mutation.py'
+      - 'tests/reader_delivery.py'
       - '.github/workflows/reader-browser.yml'
   workflow_dispatch:
 permissions:
@@ -47,9 +49,11 @@ jobs:
 
       - name: Exercise interchangeable metadata structures and invalid inputs
         # This fixture models the current Reader wire format only.
-        if: (github.head_ref || github.ref_name) == 'codex/direct-reader-metadata-20261212'
         run: |
           python tests/reader_mutation.py dist
           if test -d original/dist; then
             python tests/reader_mutation.py original/dist --observe
           fi
+
+      - name: Exercise lazy search delivery, SRI rejection and retry
+        run: python tests/reader_delivery.py dist --engines chromium --output /tmp/reader-delivery.json

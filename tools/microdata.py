@@ -47,9 +47,24 @@ def properties(scope, ids):
             stack.extend(element)
 
 
-def check(doc, url, named):
+def check(doc, url, named, *, scientific=None):
     ids = {e.get('id'): e for e in doc.xpath('//*[@id]')}
     scopes = doc.xpath('//*[@itemscope]')
+    if not scopes and url == pages.ORIGIN + '/' and scientific is not None:
+        # Google accepted the complete home document only after its redundant
+        # Microdata was removed. The scientific-backed JSON-LD remains active.
+        # This is a homepage-only alternative, not permission for empty markup.
+        require(not doc.xpath('//*[@itemprop or @itemref or @itemtype or @itemid]'),
+                'Orphan homepage Microdata property')
+        if __package__:
+            from .semantic import check_profile
+        else:
+            from semantic import check_profile
+        from lxml import etree
+        # XML serialization would escape '&' inside JSON-LD raw-text scripts.
+        check_profile(scientific, etree.tostring(doc, encoding='unicode', method='html'))
+        pages.check_schema(doc, url, {url})
+        return 0, 0
     require(scopes, 'Missing page Microdata')
     require(not doc.xpath('//*[@itemref or @itemtype or @itemid][not(@itemscope)]'),
             'Scope metadata outside itemscope')
@@ -102,6 +117,7 @@ def check(doc, url, named):
 def validate(root):
     total = Counter()
     published = pages.sitemap(root)
+    scientific = None
     for file in sorted(root.rglob('*.html')):
         url = pages.ORIGIN + pages.route(file.relative_to(root))
         if url not in published:
@@ -109,10 +125,18 @@ def validate(root):
         doc = pages.load_page(file)
         _, named = pages.collect_nodes(pages.active_documents(doc), url)
         try:
-            scopes, props = check(doc, url, named)
+            if url == pages.ORIGIN + '/' and not doc.xpath('//*[@itemscope]'):
+                if __package__:
+                    from .semantic import turtle
+                else:
+                    from semantic import turtle
+                scientific = turtle(root, 'graph.ttl')
+            scopes, props = check(doc, url, named, scientific=scientific)
         except (ValueError, KeyError) as err:
             raise ValueError(f'{url}: {err}') from err
         total.update(pages=1, scopes=scopes, properties=props)
+        if not scopes:
+            total.update(jsonld_profiles=1)
     require(total['pages'] == len(published), 'Missing Microdata page for sitemap entry')
     return dict(total)
 

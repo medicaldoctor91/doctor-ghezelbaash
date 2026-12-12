@@ -186,15 +186,18 @@ def address(value, base):
 
 
 def corpus_documents(documents):
-    """Identify the site's dataset by identity, independent of script IDs.
+    """Identify an inline scientific corpus, not merely its Dataset description.
 
     RDF equivalence of the entire document is checked in semantic.py. Only nodes
-    inside that document can describe other pages of the distributed guide.
+    inside a document containing the guide's Q&A can describe other pages of the
+    distributed guide. A small Dataset card must not bypass the linked edition's
+    full question/answer validation.
     """
     for document in documents:
         if isinstance(document, dict) and "@graph" in document and document.get("@context"):
             _, named = collect_nodes([document], ORIGIN + "/")
-            if "Dataset" in types(named.get(DATASET, {})):
+            if ("Dataset" in types(named.get(DATASET, {})) and
+                    any(types(node) & {"Question", "Answer"} for node in named.values())):
                 yield document, named
 
 
@@ -363,7 +366,8 @@ def check_reader_metadata(home, meta):
                      projection([direct[0][0]]) == projection([deferred[0][0]])),
                     "missing, duplicate or stale Reader dataset")
         else:
-            # Compact profiles have no Dataset. Require the home identity in
+            # Compact profiles may describe a Dataset without embedding its
+            # scientific corpus. Require the home identity in
             # both paths before comparing all claims, including supplements.
             for documents in (active, restored):
                 nodes, _ = collect_nodes(documents, ORIGIN + "/")
@@ -521,7 +525,8 @@ def validate(root, compare_visible=None):
     records = check_reader(root, home, ids)
     # Keep verifying every distributed question and its visible answer against
     # the complete guide, even though its profile no longer repeats the corpus.
-    if not list(corpus_documents(active_documents(home))):
+    linked_profile = home.xpath('//head/link[@rel="describedby" and @href="/graph.compact.jsonld"]')
+    if linked_profile or not list(corpus_documents(active_documents(home))):
         source = json.loads((root / "graph.compact.jsonld").read_bytes())
         require(list(corpus_documents([source])), "missing linked scientific edition")
         check_schema(home, ORIGIN + "/", public, metrics, source=[source])

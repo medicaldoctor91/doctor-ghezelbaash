@@ -12,7 +12,7 @@ import re
 from datetime import datetime, timezone
 import mimetypes
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 
 from playwright.sync_api import sync_playwright
 
@@ -84,6 +84,68 @@ def home_metadata(page):
                or (isinstance(person, str) and person in people) for person in subjects):
         raise AssertionError("Home has no active ProfilePage linked to a person")
     return sorted(fingerprints)
+
+
+def check_home_claims(page, doctor, office):
+    """Test the restored claims and visible contact UI, independent of Microdata.
+
+    URI strings and @id objects represent the same references when the graph's
+    local context coerces a property to @id. Semantic/RDF tests check coercion;
+    this browser check verifies that the Reader restores the actual declarations.
+    """
+    documents = page.locator('script[type="application/ld+json"]').evaluate_all(
+        'nodes => nodes.map(n => JSON.parse(n.textContent))')
+
+    def items(value):
+        return value if isinstance(value, list) else [value]
+
+    def nodes(value):
+        if isinstance(value, list):
+            for child in value:
+                yield from nodes(child)
+        elif isinstance(value, dict):
+            yield value
+            for key, child in value.items():
+                if key != '@context':
+                    yield from nodes(child)
+
+    def address(value):
+        raw = value.get('@id') if isinstance(value, dict) else value
+        return urljoin(ORIGIN+'/', raw) if isinstance(raw, str) else None
+
+    def references(node, prop):
+        return {address(value) for value in items(node.get(prop))} - {None}
+
+    def typed(node, kind):
+        return any(str(value).rsplit('/', 1)[-1].rsplit(':', 1)[-1] == kind
+                   for value in items(node.get('@type')))
+
+    entries = list(nodes(documents))
+    declarations = lambda identifier: [node for node in entries if address(node) == identifier]
+    claims = lambda identifier, prop: set().union(*(references(node, prop) for node in declarations(identifier)))
+    profiles = [node for node in entries if typed(node, 'ProfilePage') and
+                (ORIGIN+'/' in references(node, 'url') or address(node) == ORIGIN+'/')]
+    assert profiles and all(references(node, 'mainEntity') == {doctor} for node in profiles)
+    assert any(typed(node, 'Person') or typed(node, 'IndividualPhysician') for node in declarations(doctor))
+    assert any(typed(node, 'PhysiciansOffice') for node in declarations(office))
+    for prop in ('practicesAt', 'owns', 'workLocation'):
+        assert office in claims(doctor, prop), prop
+    for prop in ('owner', 'founder'):
+        assert claims(office, prop) == {doctor}, prop
+
+    phone = page.locator('main a[href^="tel:"]').first
+    assert phone.is_visible()
+    telephone = phone.get_attribute('href').removeprefix('tel:')
+    contacts = claims(doctor, 'contactPoint') & claims(office, 'contactPoint')
+    assert contacts, 'Physician and office lost their common contact channel'
+    assert any(typed(node, 'ContactPoint') and telephone in items(node.get('telephone'))
+               for identifier in contacts for node in declarations(identifier))
+    visible_pubmed = set(page.locator('main .entity-home-evidence a[href*="pubmed.ncbi"]').evaluate_all(
+        'nodes => nodes.map(n => n.href)'))
+    authored_pubmed = {link for node in entries if typed(node, 'ScholarlyArticle') and
+                      doctor in references(node, 'author') for link in references(node, 'sameAs')
+                      if 'pubmed.ncbi.nlm.nih.gov/' in link}
+    assert visible_pubmed and visible_pubmed <= authored_pubmed, 'Visible papers lost physician authorship'
 
 
 def exercise(browser, root, mobile, comparison_time=None):
@@ -270,19 +332,14 @@ def check_entity_navigation(browser, root):
                 assert page.evaluate('window.expandCompleteGuide()')
             assert page.evaluate('([path,mode])=>window.syncGuidePageState(path,{mode})', [path,mode])
             assert page.locator('link[rel=canonical]').get_attribute('href') == ORIGIN + path
-            subjects = page.locator('main article.medical-guide [itemprop~="mainEntity"]')
-            assert subjects.count() == 1 and subjects.first.get_attribute('itemid') == expected, path
             if mode == 'expanded':
                 assert page.locator('[data-guide-context]').count() > 0
                 assert not page.locator('[data-guide-context] :is([itemscope],[itemprop],[itemref])').count()
             if path == '/':
-                assert page.locator('script[type="application/ld+json"]').count() == 1
-                assert page.locator('main [itemprop~="practicesAt"]').get_attribute('itemid') == office
-                assert page.locator('main a[href^="tel:"]').first.is_visible()
-                assert page.locator('main [itemprop~="mentions"] a[href*="pubmed.ncbi"]').count() > 0
-                assert page.locator('main [itemprop~="contactPoint"] a[href^="tel:"], '
-                                    'main a[itemprop~="contactPoint"][href^="tel:"]').first.is_visible()
+                check_home_claims(page, doctor, office)
             else:
+                subjects = page.locator('main article.medical-guide [itemprop~="mainEntity"]')
+                assert subjects.count() == 1 and subjects.first.get_attribute('itemid') == expected, path
                 for role in ('founder', 'owner'):
                     assert page.locator(f'main [itemprop~="{role}"]').get_attribute('itemid') == doctor
                 if path == contact:
