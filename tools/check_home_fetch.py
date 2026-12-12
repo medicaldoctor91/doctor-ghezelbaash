@@ -1,15 +1,16 @@
-"""Check this single-graph layout against a configurable, offline HTTP byte budget."""
+"""Measure the home profile, linked edition and navigation inside a simulated fetch."""
 import argparse
 import json
 from pathlib import Path
 import re
+from urllib.parse import urljoin, urlsplit
 from lxml import html
 if __package__:
-    from .pages import ORIGIN, active_documents, corpus_documents, require, validate_html
-    from .semantic import EmbeddedGraph, check_embedded, turtle
+    from .pages import ORIGIN, active_documents, require, sitemap, validate_html
+    from .semantic import EmbeddedGraph, check_delivery, turtle
 else:
-    from pages import ORIGIN, active_documents, corpus_documents, require, validate_html
-    from semantic import EmbeddedGraph, check_embedded, turtle
+    from pages import ORIGIN, active_documents, require, sitemap, validate_html
+    from semantic import EmbeddedGraph, check_delivery, turtle
 
 
 def unique(pairs):
@@ -23,8 +24,7 @@ def check(root, budget, headers):
     content = (root / "index.html").read_bytes()
     full = html.document_fromstring(content.decode("utf-8"))
     documents = active_documents(full)
-    require(len(documents) == 1 and len(list(corpus_documents(documents))) == 1,
-            "Expected one active document carrying the complete dataset")
+    require(len(documents) == 1, "Expected one active profile document in this layout")
     chunk = content[:budget - headers]
     # Only a trailing partial UTF-8 character can be lost after full strict decoding.
     prefix = chunk.decode("utf-8", errors="ignore")
@@ -48,12 +48,23 @@ def check(root, budget, headers):
     require(validate_html(doc, ORIGIN + "/"), "No indexable homepage in this window")
     require(active_documents(doc) == documents, "HTML parser did not receive the full graph")
     main = turtle(root, "graph.ttl")
-    shortcuts = check_embedded(main, prefix)
+    active, shortcuts = check_delivery(root, main, prefix)
+    public = sitemap(root)
+    destinations = {urlsplit(urljoin(ORIGIN + "/", href))._replace(query="", fragment="").geturl()
+                    for href in doc.xpath("//body//a/@href")}
+    linked = root / "graph.compact.jsonld"
+    if linked.is_file():
+        require(len(content) <= budget - headers, "Incomplete home HTML in the simulated response")
+        require(linked.stat().st_size <= budget - headers, "Incomplete linked edition in its own response")
+        require(doc.xpath('//script[@src]') and doc.xpath('//main/article'), "Missing Reader or article")
     return dict(fetch_budget=budget, reserved_for_headers=headers, home_bytes=len(content),
                 script_open_offset=chunk.rindex(b"<", 0, start), json_bytes=len(data),
                 through_closing_tag=end, remaining_after_graph=budget-headers-end,
                 edition_triples=len(main), homepage_only_triples=len(shortcuts),
-                active_triples=len(main)+len(shortcuts),
+                active_triples=active, body_margin=budget-headers-len(content),
+                linked_edition_bytes=linked.stat().st_size if linked.is_file() else None,
+                sitemap_destinations=len(public & destinations), sitemap_pages=len(public),
+                paragraphs_in_window=len(doc.xpath("//body//p")), videos_in_window=len(doc.xpath("//video")),
                 links_in_window=len(doc.xpath("//body//a[@href]")),
                 total_links=len(full.xpath("//body//a[@href]")))
 

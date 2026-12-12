@@ -13,15 +13,19 @@ DOCTOR = pages.DOCTOR
 HOME = pages.ORIGIN + "/"
 
 
-def refs(node, key):
+def values(node, key):
     """Support the site's compact, explicitly prefixed and absolute properties."""
-    result = set()
     for prefix in ("", "schema:", "https://schema.org/", "http://schema.org/"):
-        for value in pages.as_list(node.get(prefix + key, [])):
-            if isinstance(value, dict):
-                value = value.get("@id", value.get("@value"))
-            require(value is not None, f"Missing value or identifier for {key}")
-            result.add(str(value))
+        yield from pages.as_list(node.get(prefix + key, []))
+
+
+def refs(node, key):
+    result = set()
+    for value in values(node, key):
+        if isinstance(value, dict):
+            value = value.get("@id", value.get("@value"))
+        require(value is not None, f"Missing value or identifier for {key}")
+        result.add(str(value))
     return result
 
 
@@ -31,7 +35,56 @@ def compare_fields(node, expected, fields):
                 f"{expected.get('@id')} has inconsistent {field}")
 
 
-def check_pair(named, graph, office):
+def owl_aliases(node):
+    return refs(node, "owl:sameAs") | refs(node, "http://www.w3.org/2002/07/owl#sameAs")
+
+
+def emails(node):
+    return {value.removeprefix("mailto:") for value in refs(node, "email")}
+
+
+def check_contacts(named, graph, entity, required):
+    """Keep anonymous online inquiries distinct from the shared reception point."""
+    expected = list(values(graph[entity], "contactPoint"))
+    allowed = {point["@id"] for point in expected if isinstance(point, dict) and "@id" in point}
+    inline = [point for point in expected if isinstance(point, dict) and "@id" not in point]
+    seen = set()
+    for point in values(named[entity], "contactPoint"):
+        require(isinstance(point, dict), f"Invalid contactPoint for {entity}")
+        if "@id" in point:
+            key = point["@id"]
+            require(key in allowed and key in named and key in graph, f"Unknown contactPoint {key}")
+            seen.add(key)
+            point, candidates = named[key], [graph[key]]
+            compare_fields(point, graph[key], ("telephone",))
+            require(emails(point) == emails(graph[key]), f"Inconsistent email for {key}")
+        else:
+            candidates = inline
+            require(emails(point) or refs(point, "url") or refs(point, "telephone"),
+                    f"Missing contactPoint destination for {entity}")
+        # Match all projected fields against a single supported channel. Do not
+        # assemble a new channel from individually valid but unrelated fields.
+        fields = ("telephone", "url", "faxNumber", "contactType", "availableLanguage", "sameAs")
+        require(any(pages.types(point) <= pages.types(source) and emails(point) <= emails(source)
+                    and all(refs(point, k) <= refs(source, k) for k in fields)
+                    for source in candidates), f"Unsupported contactPoint for {entity}")
+    require(required <= seen, f"Missing shared contactPoint for {entity}")
+
+
+def check_actions(named, graph, entity, links):
+    """A projected action must still reach the documented recipient and destination."""
+    allowed = refs(graph[entity], "potentialAction")
+    for action in values(named[entity], "potentialAction"):
+        key = action.get("@id") if isinstance(action, dict) else None
+        require(key in allowed and key in named and key in graph, f"Unknown potentialAction for {entity}")
+        node, source = named[key], graph[key]
+        require(pages.types(node) == pages.types(source), f"Inconsistent action type for {key}")
+        compare_fields(node, source, ("target", "recipient", "object"))
+        if links is not None and pages.types(node) & {"CommunicateAction", "ViewAction", "FollowAction"}:
+            require(refs(node, "target") & links, f"Missing action link for {key}")
+
+
+def check_pair(named, graph, office, links=None):
     doctor, practice = named.get(DOCTOR, {}), named.get(office, {})
     require("IndividualPhysician" in pages.types(doctor) and
             not pages.types(doctor) & {"Organization", "PhysiciansOffice", "LocalBusiness"},
@@ -54,29 +107,29 @@ def check_pair(named, graph, office):
         require(refs(node, "name") and refs(node, "name") <= refs(expected, "name"),
                 f"Unrecognized name for {entity}")
         compare_fields(node, expected, ("url", "telephone", "address"))
-        aliases = refs(node, "sameAs") | refs(node, "owl:sameAs")
-        other_aliases = (refs(named[other], "sameAs") | refs(named[other], "owl:sameAs")
-                         | refs(graph[other], "sameAs") | refs(graph[other], "url"))
+        require(emails(node) <= emails(expected), f"Unsupported email for {entity}")
+        aliases = refs(node, "sameAs") | owl_aliases(node)
+        other_aliases = (refs(named[other], "sameAs") | owl_aliases(named[other])
+                         | refs(graph[other], "sameAs") | owl_aliases(graph[other]) | refs(graph[other], "url"))
         require(not aliases & ({other} | other_aliases),
                 f"Conflicting sameAs for {entity}")
+        require(aliases <= (refs(expected, "sameAs") | owl_aliases(expected))
+                and owl_aliases(node) <= owl_aliases(expected), f"Unsupported sameAs for {entity}")
+        check_actions(named, graph, entity, links)
         ids = refs(node, "identifier")
         require(ids and ids <= refs(expected, "identifier"), f"Misassigned identifier for {entity}")
         for key in ids:
             compare_fields(named.get(key, {}), graph[key], ("propertyID", "value", "url"))
 
-    # The same reception point belongs to both projections. A physician may
-    # also have other, unshared contact channels in the full dataset.
-    points = {x.get("@id") for x in pages.as_list(doctor.get("contactPoint", []))
-              if isinstance(x, dict) and "@id" in x}
-    shared = {x.get("@id") for x in pages.as_list(graph[DOCTOR].get("contactPoint", []))
-              if isinstance(x, dict) and "@id" in x}
-    require(refs(practice, "contactPoint") & shared <= points <= shared,
-            "Inconsistent physician contactPoint")
+    reception = refs(graph[office], "contactPoint")
+    shared = reception & {point.get("@id") for point in values(graph[DOCTOR], "contactPoint")
+                          if isinstance(point, dict)}
+    check_contacts(named, graph, office, reception)
+    check_contacts(named, graph, DOCTOR, shared)
     compare_fields(practice, graph[office], ("hasMap", "location", "openingHours"))
     for key, fields in (
         ("geo", ("latitude", "longitude")),
         ("address", ("addressLocality", "addressRegion", "addressCountry", "streetAddress", "postalCode")),
-        ("contactPoint", ("email", "telephone")),
         ("openingHoursSpecification", ("dayOfWeek", "opens", "closes")),
     ):
         compare_fields(practice, graph[office], (key,))
@@ -142,7 +195,11 @@ def validate(root):
     checked = 0
     for file in root.rglob("*.html"):
         url = pages.ORIGIN + pages.route(file.relative_to(root))
-        _, named = pages.collect_nodes(pages.active_documents(pages.load_page(file)), url)
+        doc = pages.load_page(file)
+        _, named = pages.collect_nodes(pages.active_documents(doc), url)
+        links = {pages.address(href, url) for href in doc.xpath(
+            "//body//a[not(ancestor::template or ancestor-or-self::*[@hidden])]/@href"
+        )}
         try:
             for item in named.values():
                 if (url in refs(item, "url") and DOCTOR in refs(item, "author")
@@ -153,7 +210,7 @@ def validate(root):
                     check_subject(named, subjects[office][url])
                 if (office in named or office in refs(named.get(DOCTOR, {}), "practicesAt")
                         or url in subjects[office]):
-                    check_pair(named, graph, office)
+                    check_pair(named, graph, office, links)
                     checked += 1
         except (ValueError, KeyError) as error:
             raise ValueError(f"{url}: {error}") from error

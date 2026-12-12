@@ -1,0 +1,98 @@
+"""Page-specific identity and reciprocal navigation in the delivered site."""
+from copy import deepcopy
+import json
+from pathlib import Path
+import unittest
+from urllib.parse import urljoin
+
+from tools import microdata, pages, semantic
+from tools.relationships import DOCTOR, HOME, refs
+
+ROOT = Path(__file__).resolve().parents[1] / "dist"
+
+
+class ProfileDelivery(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.main = semantic.turtle(ROOT, "graph.ttl")
+        cls.body = (ROOT / "index.html").read_text(encoding="utf-8")
+        cls.doc = pages.load_page(ROOT / "index.html")
+        cls.data, = pages.active_documents(cls.doc)
+        cls.by_id = pages.collect_nodes([cls.data], HOME)[1]
+        cls.homepage, = refs(cls.by_id[DOCTOR], "mainEntityOfPage")
+
+    def test_exact_edition_and_supported_profile(self):
+        full = semantic.jsonld(ROOT, "graph.compact.jsonld")
+        self.assertTrue(semantic.isomorphic(self.main, full))
+        profile, _ = semantic.check_profile(self.main, self.body)
+        self.assertTrue((semantic.DOC, semantic.SC.practicesAt, None) in profile)
+        self.assertFalse(any(profile.subjects(semantic.RDF.type, semantic.SC.BreadcrumbList)))
+        self.assertTrue(self.doc.xpath('//head/link[@rel="describedby" and @href="/graph.compact.jsonld"]'))
+        self.assertTrue(self.doc.xpath('//body//a[@href="/graph.jsonld"]'))
+
+    def test_false_or_missing_identity_and_misattribution(self):
+        def changed(mutator):
+            payload = deepcopy(self.data)
+            nodes = {node["@id"]: node for node in payload["@graph"]}
+            mutator(nodes)
+            tag = '<script type="application/ld+json">' + json.dumps(payload) + '</script>'
+            with self.assertRaises(ValueError):
+                semantic.check_profile(self.main, '<head>' + tag + '</head>')
+
+        office, = refs(self.by_id[DOCTOR], "practicesAt")
+        paper = next(i for i, n in self.by_id.items() if "ScholarlyArticle" in pages.types(n))
+        changed(lambda g: g[DOCTOR].pop("owns"))
+        changed(lambda g: g[office].pop("owner"))
+        changed(lambda g: g[office].update(sameAs="https://example.org/not-the-practice"))
+        changed(lambda g: g[paper].update(author={"@id": DOCTOR}))
+        changed(lambda g: g[self.homepage].update(mainEntity={"@id": office}))
+
+    def test_reader_preserves_the_profile_without_requiring_an_inline_archive(self):
+        entry = {"document": deepcopy(self.data)}
+        meta = {"schemaVersion": 3, "scripts": [entry]}
+        pages.check_reader_metadata(self.doc, meta)
+        for node in entry["document"]["@graph"]:
+            if node["@id"] == DOCTOR:
+                node.pop("practicesAt")
+        with self.assertRaisesRegex(ValueError, "stale Reader"):
+            pages.check_reader_metadata(self.doc, meta)
+        meta["scripts"] = []
+        with self.assertRaisesRegex(ValueError, "Reader home subject"):
+            pages.check_reader_metadata(self.doc, meta)
+
+    def test_topic_hierarchy_reaches_the_same_author_in_both_formats(self):
+        public = pages.sitemap(ROOT)
+        profile = self.by_id[self.homepage]
+        for f in ROOT.rglob("*.html"):
+            url = pages.ORIGIN + pages.route(f.relative_to(ROOT))
+            if url == HOME or url not in public:
+                continue
+            doc = pages.load_page(f)
+            _, named = pages.collect_nodes(pages.active_documents(doc), url)
+            roots = [n for n in named.values() if url in refs(n, "url") and
+                     any(t.endswith("Page") for t in pages.types(n))]
+            for page in roots:
+                key = page["@id"]
+                if DOCTOR not in refs(page, "author") or self.homepage not in refs(page, "isPartOf"):
+                    continue
+                with self.subTest(page=url):
+                    self.assertIn(key, refs(profile, "hasPart"))
+                    self.assertIn(DOCTOR, refs(self.by_id[key], "author"))
+                    self.assertIn(self.homepage, refs(self.by_id[key], "isPartOf"))
+                    byline = doc.xpath('//article//a[@rel="author" and not(ancestor::a)]')
+                    self.assertTrue(any(urljoin(url, a.get("href")) == HOME and a.text_content().strip()
+                                        for a in byline))
+                    scopes = doc.xpath('//*[@itemid=$key and not(@itemprop)]', key=key)
+                    ids = {e.get("id"): e for e in doc.xpath("//*[@id]")}
+                    edges = {(k, microdata.value(e, url)) for scope in scopes
+                             for k, e in microdata.properties(scope, ids)}
+                    for edge, reverse in (("hasPart", "isPartOf"), ("isPartOf", "hasPart")):
+                        for peer in refs(page, edge) - {self.homepage}:
+                            target = named.get(peer, {})
+                            if not any(t.endswith("Page") for t in pages.types(target)):
+                                continue
+                            self.assertIn(key, refs(target, reverse))
+                            self.assertIn(DOCTOR, refs(target, "author"))
+                            self.assertIn((edge, peer), edges)
+                            links = {urljoin(url, h) for h in doc.xpath('//article//a/@href')}
+                            self.assertTrue(links & refs(target, "url"))

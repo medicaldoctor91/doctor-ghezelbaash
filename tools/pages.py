@@ -198,8 +198,8 @@ def corpus_documents(documents):
                 yield document, named
 
 
-def check_schema(doc, url, public, metrics=None):
-    documents = active_documents(doc)
+def check_schema(doc, url, public, metrics=None, *, source=None):
+    documents = active_documents(doc) if source is None else source
     nodes, by_id = collect_nodes(documents, url)
     pages = [n for n in nodes if any(t.endswith("Page") for t in types(n))
              and any(address(v, url) == url for v in as_list(n.get("url", n.get("@id", []))))]
@@ -357,10 +357,22 @@ def check_reader_metadata(home, meta):
                  and s.text and '"@graph"' in s.text)
         require(not any(corpus_documents(inert)), "duplicate inert Reader dataset")
         direct, deferred = (list(corpus_documents(x)) for x in (active, restored))
-        require(len(direct) == len(deferred) == 1 and
-                (direct[0][0] == deferred[0][0] or
-                 projection([direct[0][0]]) == projection([deferred[0][0]])),
-                "missing, duplicate or stale Reader dataset")
+        if direct or deferred:
+            require(len(direct) == len(deferred) == 1 and
+                    (direct[0][0] == deferred[0][0] or
+                     projection([direct[0][0]]) == projection([deferred[0][0]])),
+                    "missing, duplicate or stale Reader dataset")
+        else:
+            # Compact profiles have no Dataset. Require the home identity in
+            # both paths before comparing all claims, including supplements.
+            for documents in (active, restored):
+                nodes, _ = collect_nodes(documents, ORIGIN + "/")
+                profiles = [node for node in nodes if "ProfilePage" in types(node)
+                            and any(address(u, ORIGIN + "/") == ORIGIN + "/"
+                                    for u in as_list(node.get("url", [])))]
+                require(profiles and all({address(x, ORIGIN + "/")
+                        for x in as_list(node.get("mainEntity", []))} == {DOCTOR} for node in profiles),
+                        "missing or conflicting Reader home subject")
     else:
         graph = script_document(meta["canonicalGraph"])
         require(any(json.loads(s.text) == graph for s in home.xpath('//script[@type="application/json"]')),
@@ -383,7 +395,7 @@ def article_content(doc):
             block.drop_tree()
         result.append((article.text_content(), article.xpath(".//@id"),
                        [(element.tag, [element.get(k) for k in ("itemscope", "itemtype", "itemid",
-                                                                 "itemprop", "itemref", "content", "href")])
+                                                                 "itemprop", "itemref", "content", "href", "lang", "dir")])
                         for element in article.xpath('. | .//*[@itemscope or @itemprop or @itemref or @href]')]))
     return result
 
@@ -507,6 +519,12 @@ def validate(root, compare_visible=None):
     require(public <= indexed, f"missing or non-indexable sitemap pages: {public - indexed}")
     require(home is not None, "missing homepage")
     records = check_reader(root, home, ids)
+    # Keep verifying every distributed question and its visible answer against
+    # the complete guide, even though its profile no longer repeats the corpus.
+    if not list(corpus_documents(active_documents(home))):
+        source = json.loads((root / "graph.compact.jsonld").read_bytes())
+        require(list(corpus_documents([source])), "missing linked scientific edition")
+        check_schema(home, ORIGIN + "/", public, metrics, source=[source])
     return dict(html=len(files), sitemap=len(public), questions=questions, search_records=records,
                 corpus_questions=metrics["corpus_questions"],
                 internal_fragments=check_fragments(links, ids), duplicate_titles=sum(n > 1 for n in titles.values()),

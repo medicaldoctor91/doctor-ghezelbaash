@@ -250,19 +250,88 @@ def data_union(root, main):
     return main
 
 
+def check_profile(main, html):
+    """Check all RDF in the compact projection. Only paper coauthors are blank nodes."""
+    reader = EmbeddedGraph()
+    reader.feed(html)
+    reader.close()
+    require(len(reader.documents) == 1, "Missing or duplicate active profile graph")
+    profile = local_jsonld(reader.documents[0], SITE)
+    allowed = set(profile_links(main))
+    extras = set()
+    for s, p, obj in profile:
+        if isinstance(s, BNode) or isinstance(obj, BNode):
+            continue
+        if (s, p, obj) not in main:
+            require((s, p, obj) in allowed, f"Unsupported profile claim {s} {p} {obj}")
+            extras.add((s, p, obj))
+
+    def anonymous_authors(graph):
+        # Blank labels cannot be compared across serializations. Compare each
+        # cited paper's entire author list, including named and unnamed people.
+        result = Graph()
+        for paper in profile.subjects(RDF.type, SC.ScholarlyArticle):
+            for author in graph.objects(paper, SC.author):
+                result.add((paper, SC.author, author))
+                if isinstance(author, BNode):
+                    for statement in graph.triples((author, None, None)):
+                        result.add(statement)
+        return result
+
+    authors = anonymous_authors(profile)
+    require(isomorphic(authors, anonymous_authors(main)), "Different paper authors")
+    require(all(t in authors for t in profile if any(isinstance(v, BNode) for v in t)),
+            "Unverified anonymous profile claim")
+    home = URIRef(str(SITE))
+    roots = {s for s in profile.subjects(SC.url, home) if (s, RDF.type, SC.ProfilePage) in profile}
+    require(len(roots) == 1, "Expected a unique homepage profile")
+    page = roots.pop()
+    require(set(profile.objects(page, SC.mainEntity)) == {DOC}
+            and (DOC, SC.mainEntityOfPage, page) in profile
+            and (DOC, RDF.type, SC.Person) in profile, "Wrong homepage subject")
+    for role in (SC.author, SC.publisher, SC.reviewedBy):
+        require((page, role, DOC) in profile, f"Missing physician {role}")
+    for entity in main.objects(DOC, SC.owns):
+        if (entity, SC.owner, DOC) in main:
+            require((DOC, SC.owns, entity) in profile and (entity, SC.owner, DOC) in profile,
+                    f"Missing reciprocal ownership {entity}")
+    for service in profile.subjects(RDF.type, SC.Service):
+        require((service, SC.provider, DOC) in profile, f"Missing physician provider {service}")
+        for channel in main.objects(service, SC.availableChannel):
+            require((service, SC.availableChannel, channel) in profile and
+                    (channel, SC.providesService, service) in profile, "Missing service channel")
+            for place in main.objects(channel, SC.serviceLocation):
+                require((channel, SC.serviceLocation, place) in profile, "Missing service location")
+    return profile, extras
+
+
+def check_delivery(root, main, html):
+    """Support complete inline editions and a focused profile with linked RDF."""
+    from lxml import html as markup
+    doc = markup.document_fromstring(html)
+    linked = {x.get("href") for x in doc.xpath('//head/link[@rel="describedby"]')}
+    if "/graph.compact.jsonld" not in linked:
+        extras = check_embedded(main, html)
+        return len(main) + len(extras), extras
+    require("/graph.jsonld" in linked, "Missing canonical edition")
+    require(isomorphic(main, jsonld(root, "graph.compact.jsonld")), "Compact RDF differs from edition")
+    profile, extras = check_profile(main, html)
+    return len(profile), extras
+
+
 def validate_dist(root):
     main = turtle(root, "graph.ttl")
     # RDFLib normalizes typed literals (e.g. double 4.98E0 vs 4.98). Blank-node
     # labels are scoped to each serialization so compare graph isomorphism.
     require(isomorphic(main, jsonld(root, "graph.jsonld")), "JSON-LD and Turtle differ")
     require(isomorphic(main, csv_graph(root / "entity-facts.csv")), "CSV and Turtle differ")
-    extras = check_embedded(main, (root / "index.html").read_text(encoding="utf-8"))
+    delivered, extras = check_delivery(root, main, (root / "index.html").read_text(encoding="utf-8"))
     check_catalogs(main)
     count = len(main)
     union = data_union(root, main)
     conforms, _, report = shape_result(union, turtle(root, "shapes.ttl"))
     require(conforms, str(report)[:4000])
-    print(f"PASS: {count} RDF triples across JSON-LD, Turtle, CSV and homepage. "
+    print(f"PASS: {count} RDF triples across JSON-LD, Turtle and CSV. {delivered} homepage triples. "
           f"{len(extras)} additional supported homepage statements. "
           f"Catalogs consistent. SHACL conforms on {len(union)} data union triples.")
 

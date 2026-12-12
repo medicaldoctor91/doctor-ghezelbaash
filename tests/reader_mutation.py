@@ -208,6 +208,53 @@ def exercise(browser, root, candidate, case, observe=False):
     finally:
         context.close()
 
+def article_variant(body, destination, case, root):
+    """Keep the received HTML intact except for the graph under test."""
+    tags = re.compile(rb'<script\b[^>]*type="application/ld\+json"[^>]*>(.*?)</script>', re.S)
+    if case == 'missing':
+        return tags.sub(b'', body)
+    if case == 'swapped':
+        # Same physician and same office, different canonical page.
+        contact = (root / 'saeed-ghezelbash-clinic-contact-and-location.html').read_bytes()
+        foreign = b''.join(tag.group() for tag in tags.finditer(contact))
+        assert foreign
+        return tags.sub(b'', body).replace(b'</head>', foreign + b'</head>')
+
+    def script(doc):
+        data = encode(doc).replace(b'<', b'\\u003c')
+        return b'<script type="application/ld+json">' + data + b'</script>'
+
+    for tag in tags.finditer(body):
+        doc = json.loads(tag[1])
+        for page in doc['@graph']:
+            if (page.get('url') != ORIGIN + destination or 'mainEntity' not in page
+                    or 'author' not in page):
+                continue
+            if case == 'wrong-subject':
+                page['mainEntity'] = page['author']
+            elif case == 'wrong-author':
+                page['author'] = {'@id': '/#someone-else'}
+            elif case == 'conflicting-reviewer':
+                alternate = {'@context': doc['@context'], '@id': page['@id'],
+                             'reviewedBy': {'@id': '/#someone-else'}}
+                return body[:tag.end()] + script(alternate) + body[tag.end():]
+            elif case == 'split':
+                # Preserve the declarations in two anonymous scripts. Use a
+                # fragment on the article and a root-relative physician ID.
+                doc['@context'] = [doc['@context'], {'@base': ORIGIN + destination}]
+                page['@id'] = page['@id'].removeprefix(ORIGIN + destination)
+                page['url'] = destination
+                part = {'@id': page['@id'], 'author': page.pop('author'),
+                        'mainEntity': page.pop('mainEntity')}
+                part['author']['@id'] = part['author']['@id'].removeprefix(ORIGIN)
+                extra = {'@context': doc['@context'], '@graph': [part]}
+                return body[:tag.start()] + script(extra) + script(doc) + body[tag.end():]
+            else:
+                raise ValueError(case)
+            return body[:tag.start()] + script(doc) + body[tag.end():]
+    raise AssertionError(f'No primary page in {destination}')
+
+
 def exercise_delivery(browser, root, candidate=None):
     """Distinguish crawler prefixes from complete, cacheable Reader transactions."""
     old_reader = next(root.glob('assets/reader.*.js'))
@@ -223,9 +270,14 @@ def exercise_delivery(browser, root, candidate=None):
     payload = encode(broken)
     broken_path = '/assets/guide.' + hashlib.sha256(payload).hexdigest()[:12] + '.json'
     for case in ('prefix', 'stale-search', 'short-home', 'short-article',
-                 'partial-status', 'range-header', 'short-deferred', 'short-fallback'):
+                 'partial-status', 'range-header', 'short-deferred', 'short-fallback',
+                 'article-missing', 'article-swapped', 'article-wrong-author',
+                 'article-wrong-subject', 'article-conflicting-reviewer'):
         errors, requests = [], []
         destination = '/filler' if case == 'short-article' else '/'
+        if case.startswith('article-'):
+            destination = ('/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah'
+                           if case == 'article-swapped' else '/acne-scars')
         expanding = case in ('short-deferred', 'short-fallback')
         retry = False
 
@@ -258,6 +310,12 @@ def exercise_delivery(browser, root, candidate=None):
                 body = body.replace(integrity(old_reader.read_bytes()), integrity(reader))
                 if path == '/' and case == 'prefix':
                     body = body[:2_000_000]
+                elif path == destination and case.startswith('article-'):
+                    # The retry for one case is a semantically equivalent layout.
+                    if not retry:
+                        body = article_variant(body, path, case.removeprefix('article-'), root)
+                    elif case == 'article-missing':
+                        body = article_variant(body, path, 'split', root)
                 elif path == destination and not retry:
                     if case in ('short-home', 'short-article', 'short-fallback', 'short-deferred'):
                         end = body.rindex(b'</article>')
@@ -305,6 +363,7 @@ def exercise_delivery(browser, root, candidate=None):
                         window.guideReaderState().committedPath,
                         document.querySelector('link[rel=canonical]').href,
                         document.querySelector('main h1').textContent,
+                        document.querySelector('main article').getAttribute('itemid'),
                         [...document.querySelectorAll('script[type="application/ld+json"]')].map(s => s.textContent)
                     ]""")
                 original = identity()
@@ -323,6 +382,13 @@ def exercise_delivery(browser, root, candidate=None):
                 assert (guide_path if expanding else destination) in requests, case
                 target = initial if expanding else destination
                 assert page.locator('link[rel=canonical]').get_attribute('href') == ORIGIN+target, case
+                if case.startswith('article-'):
+                    restored = page.eval_on_selector_all('script[type="application/ld+json"]',
+                        'nodes=>nodes.map(s=>JSON.parse(s.textContent))')
+                    assert any(node.get('url') in (target, ORIGIN+target)
+                               for doc in restored for node in doc['@graph']), case
+                    if case == 'article-missing':
+                        assert len(restored) >= 2, 'Reader lost the split subject'
                 if expanding:
                     assert page.evaluate('window.guideReaderState().readerMode') == 'expanded', case
             assert not errors, errors

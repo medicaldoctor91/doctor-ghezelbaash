@@ -44,6 +44,7 @@
     "/filler*",
     "/fonts/vazirmatn-nl-wght.woff2",
     "/general-*",
+    "/graph.compact.jsonld",
     "/graph.jsonld",
     "/graph.ttl",
     "/hair-loss*",

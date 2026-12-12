@@ -288,7 +288,13 @@ def check_entity_navigation(browser, root):
                 if path == contact:
                     offer = page.locator('main [itemprop~="offers"]')
                     assert offer.locator('[itemprop="price"]').get_attribute('content') == '0'
-                    assert page.locator('main [itemprop~="provider"]').get_attribute('itemid') == doctor
+                    providers = page.locator('main [itemprop~="provider"]')
+                    assert set(providers.evaluate_all("nodes => nodes.map(n => n.getAttribute('itemid'))")) == {doctor}
+                    for service in ('aesthetic-medical-consultation', 'free-online-aesthetic-initial-consultation'):
+                        scope = page.locator(f'main [itemid="{ORIGIN}/{service}"]')
+                        assert scope.locator('[itemprop~="provider"]').get_attribute('itemid') == doctor
+                    for prop in ('owns', 'practicesAt', 'workLocation'):
+                        assert page.locator(f'main a[itemprop~="{prop}"]').get_attribute('itemid') == office
                 else:
                     image = page.locator('main figure[itemprop~="primaryImageOfPage"]')
                     assert image.locator('[itemprop="creator"]').get_attribute('itemid') == doctor

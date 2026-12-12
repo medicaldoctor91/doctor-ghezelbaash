@@ -38,6 +38,62 @@ class Relationships(unittest.TestCase):
     def test_localized_subset_with_shared_reception(self):
         self.check()
 
+    def test_equivalent_links_and_localized_names(self):
+        self.edition[DOCTOR]["email"] = ["mailto:doctor@example.org", "office@example.org"]
+        self.active[DOCTOR]["email"] = "doctor@example.org"
+        self.active[DOCTOR]["name"] = list(reversed(self.edition[DOCTOR]["name"]))
+        self.active[DOCTOR]["sameAs"] = {"@id": self.edition[DOCTOR]["sameAs"]}
+        self.active[OFFICE]["schema:contactPoint"] = self.active[OFFICE].pop("contactPoint")
+        self.check()
+
+    def test_unrelated_destinations_cannot_be_added_to_a_valid_profile(self):
+        unknown = "https://example.org/unrelated"
+        for entity, field, addition in (
+            (DOCTOR, "sameAs", unknown), (OFFICE, "https://schema.org/sameAs", {"@id": unknown}),
+            (DOCTOR, "http://www.w3.org/2002/07/owl#sameAs", "https://example.org/person"),
+            (DOCTOR, "contactPoint", {"@type": "ContactPoint", "telephone": "+11111111111"}),
+            (DOCTOR, "contactPoint", unknown), (POINT, "url", unknown),
+            (DOCTOR, "potentialAction", {"@type": "CommunicateAction", "target": unknown}),
+            (DOCTOR, "email", "unknown@example.org"), (OFFICE, "email", "unknown@example.org"),
+        ):
+            with self.subTest(entity=entity, field=field, addition=addition):
+                projected = deepcopy(self.active)
+                item = projected[entity]
+                item[field] = ([item[field]] if field in item else []) + [addition]
+                with self.assertRaises(ValueError):
+                    check_pair(projected, self.edition, OFFICE)
+
+    def test_anonymous_contact_must_match_one_documented_channel(self):
+        first = {"@type": "ContactPoint", "url": "https://example.org/chat",
+                 "email": "chat@example.org", "availableLanguage": ["fa", "en"]}
+        second = {"@type": "ContactPoint", "url": "https://example.org/contact",
+                  "email": "help@example.org"}
+        self.edition[DOCTOR]["contactPoint"] = [{"@id": POINT}, first, second]
+        self.check()  # A projection may omit both online contacts.
+        online = {**first, "availableLanguage": "fa"}
+        self.active[DOCTOR]["contactPoint"] = [online, {"@id": POINT}]
+        self.check()
+        online["email"] = second["email"]
+        with self.assertRaisesRegex(ValueError, "contactPoint"):
+            self.check()
+
+    def test_action_preserves_roles_and_reachable_destination(self):
+        key, target = HOME + "book", "https://example.org/book"
+        action = {"@id": key, "@type": "CommunicateAction", "target": target,
+                  "recipient": {"@id": DOCTOR}, "object": {"@id": HOME + "online"}}
+        self.edition[key] = action
+        self.edition[DOCTOR]["potentialAction"] = {"@id": key}
+        self.check()  # A page need not publish every supported action.
+        self.active[DOCTOR]["potentialAction"] = {"@id": key}
+        self.active[key] = {**action, "target": {"@id": target}}
+        check_pair(self.active, self.edition, OFFICE, links={target})
+        with self.assertRaisesRegex(ValueError, "action link"):
+            check_pair(self.active, self.edition, OFFICE, links={HOME})
+        for field, value in (("target", "https://example.org/other"), ("recipient", {"@id": OFFICE}),
+                             ("object", {"@id": HOME + "onsite"}), ("@type", "FollowAction")):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                check_pair({**self.active, key: {**action, field: value}}, self.edition, OFFICE)
+
     def test_shared_reception_does_not_imply_shared_identity(self):
         self.active[DOCTOR]["sameAs"] = "https://example.org/other"
         self.active[OFFICE]["sameAs"] = {"@id": "https://example.org/other"}

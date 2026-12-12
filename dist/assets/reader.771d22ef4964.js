@@ -255,17 +255,16 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     if (!fingerprint) throw new Error("Guide resource unavailable");
     return fetchContent(path, {...options, json:true, fingerprint});
   };
-  // Match the profile on any page of the Reader, including split and embedded
-  // declarations. Validation of all other claims belongs to the release checks.
-  const homeProfile = (documents, base) => {
-    const list = value => value == null ? [] : [].concat(value);
-    const address = (value, root) => {
-      const id = value?.["@id"] ?? value;
-      if (typeof id !== "string") return null;
-      try { return new URL(id, root).href; } catch { return null; }
-    };
-    const doctor = base + "#saeed-ghezelbash", pages = new Map();
-    let person = false;
+  // Resolve the site's compact JSON-LD across scripts and nested declarations.
+  // Full vocabulary and evidence validation belongs to the release checks.
+  const list = value => value == null ? [] : [].concat(value);
+  const address = (value, root) => {
+    const id = value?.["@id"] ?? value;
+    if (typeof id !== "string") return null;
+    try { return new URL(id, root).href; } catch { return null; }
+  };
+  const schemaType = t => String(t).replace(/^(?:https?:\/\/schema\.org\/|schema:)/, "");
+  const declarations = (documents, base, inspect) => {
     const visit = (node, root) => {
       if (!node || typeof node !== "object") return;
       if (Array.isArray(node)) { for (const child of node) visit(child, root); return; }
@@ -273,20 +272,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
         if (ctx && typeof ctx === "object" && "@base" in ctx)
           root = address(ctx["@base"], root) ?? undefined;
       }
-      // Avoid resolving every bare IRI reference in the full graph.
-      if (node["@type"] || node.url || node.mainEntity) {
-        const types = list(node["@type"]).map(t => String(t).replace(/^(?:https?:\/\/schema\.org\/|schema:)/, ""));
-        const id = node["@id"] != null ? address(node, root) : null;
-        if (id === doctor && (types.includes("Person") || types.includes("IndividualPhysician"))) person = true;
-        if (types.includes("ProfilePage") || node.url || node.mainEntity) {
-          const key = id ?? Symbol();
-          const view = pages.get(key) ?? {profile:false, home:false, subjects:[]};
-          if (types.includes("ProfilePage")) view.profile = true;
-          if (list(node.url ?? node["@id"]).some(value => address(value?.["@value"] ?? value, root) === base)) view.home = true;
-          for (const value of list(node.mainEntity)) view.subjects.push(address(value, root));
-          pages.set(key, view);
-        }
-      }
+      inspect(node, root);
       for (const key in node) {
         if (key !== "@context" && key !== "@value" && typeof node[key] === "object") visit(node[key], root);
       }
@@ -295,6 +281,26 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
       if (!document?.["@context"]) return false;
       visit(document, base);
     }
+    return true;
+  };
+  const homeProfile = (documents, base) => {
+    const doctor = base + "#saeed-ghezelbash", pages = new Map();
+    let person = false;
+    if (!declarations(documents, base, (node, root) => {
+      // Avoid resolving every bare IRI reference in the full graph.
+      if (!node["@type"] && !node.url && !node.mainEntity) return;
+      const types = list(node["@type"]).map(schemaType);
+      const id = node["@id"] != null ? address(node, root) : null;
+      if (id === doctor && (types.includes("Person") || types.includes("IndividualPhysician"))) person = true;
+      if (types.includes("ProfilePage") || node.url || node.mainEntity) {
+        const key = id ?? Symbol();
+        const view = pages.get(key) ?? {profile:false, home:false, subjects:[]};
+        if (types.includes("ProfilePage")) view.profile = true;
+        if (list(node.url ?? node["@id"]).some(value => address(value?.["@value"] ?? value, root) === base)) view.home = true;
+        for (const value of list(node.mainEntity)) view.subjects.push(address(value, root));
+        pages.set(key, view);
+      }
+    })) return false;
     let matched = false;
     for (const view of pages.values()) {
       if (!view.profile || !view.home) continue;
@@ -302,6 +308,59 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
       matched = true;
     }
     return matched && person;
+  };
+  const validArticleScripts = (scripts, article, url) => {
+    const page = address(article.getAttribute("itemid"), url);
+    if (!page || !scripts.length) return false;
+    const active = [], ids = new Set(), types = new Map();
+    for (const script of scripts) {
+      if (script.hasAttribute("src") || (script.id && ids.has(script.id))) return false;
+      if (script.id) ids.add(script.id);
+      active.push(...[].concat(JSON.parse(script.textContent)));
+    }
+    const roles = ["mainEntity", "author", "reviewedBy", "publisher"];
+    const claims = Object.fromEntries([...roles, "url"].map(key => [key, new Set()]));
+    if (!declarations(active, url, (node, root) => {
+      const id = address(node["@id"], root);
+      if (!id) return;
+      if (node["@type"]) {
+        if (!types.has(id)) types.set(id, new Set());
+        for (const type of list(node["@type"])) types.get(id).add(schemaType(type));
+      }
+      if (id !== page) return;
+      for (const key of Object.keys(claims))
+        for (const value of list(node[key])) claims[key].add(address(value?.["@value"] ?? value, root));
+    })) return false;
+    // Distinguish two pages about the same entity, such as practice and contact.
+    if (!claims.url.size && page === url) claims.url.add(page);
+    if (claims.url.size !== 1 || !claims.url.has(url)) return false;
+    const kinds = types.get(page);
+    if (!kinds || ![...kinds].some(t => t.endsWith("Page"))) return false;
+    const doctor = canonicalOrigin + "/#saeed-ghezelbash";
+    const physician = types.get(doctor);
+    const medical = kinds.has("MedicalWebPage");
+    if (medical || claims.author.size || claims.reviewedBy.size) {
+      if (!physician?.has("Person") && !physician?.has("IndividualPhysician")) return false;
+      if ((medical || claims.author.size) && !claims.author.has(doctor)) return false;
+      if ((medical || claims.reviewedBy.size) && !claims.reviewedBy.has(doctor)) return false;
+    }
+    if ((medical || kinds.has("ProfilePage")) && !claims.mainEntity.size) return false;
+    for (const role of roles) {
+      const expected = new Set();
+      for (const item of article.querySelectorAll('[itemprop~="' + role + '"]')) {
+        // A video publisher or a paper's author is not the page author.
+        if (item.parentElement.closest("[itemscope]") !== article) continue;
+        const id = address(item.getAttribute("itemid"), url);
+        if (!id || !types.has(id)) return false;
+        if (role === "mainEntity" && !item.getAttribute("itemtype")?.split(/\s+/)
+          .some(type => types.get(id).has(schemaType(type)))) return false;
+        expected.add(id);
+      }
+      const actual = claims[role];
+      if (!expected.size && role !== "mainEntity") continue;
+      if (expected.size !== actual.size || [...expected].some(id => !actual.has(id))) return false;
+    }
+    return true;
   };
   // Earlier releases paired the profile with a separate inert graph. The
   // current graph is itself active JSON-LD and travels with other scripts.
@@ -330,7 +389,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
   };
   const snapshot = (doc, takeArticle = false) => {
     const article = doc.querySelector("article.medical-guide");
-    // The full graph follows the profile in the streamed HTML. Keep it outside
+    // The profile graph follows the introduction in the streamed HTML. Keep it outside
     // the editable article before taking a snapshot or resolving Range paths.
     for (const data of doc.querySelectorAll('main article > script[type="application/ld+json"]'))
       doc.head.append(data);
@@ -368,7 +427,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
   const isPageDocument = (doc, path, deferredHomeMetadata = false) => {
     const canonical = doc.head.querySelector('link[rel="canonical"]');
     const article = doc.querySelector("article.medical-guide");
-    if (!canonical || !article) return false;
+    if (!canonical || !article || doc.head.querySelectorAll('link[rel="canonical"]').length !== 1) return false;
     // DOMParser closes a truncated article at EOF. Both direct and deferred
     // documents carry the localized Reader controls after the article, in
     // either order. Require them before caching or adopting the article.
@@ -391,8 +450,8 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
         if (deferredHomeMetadata) return !graphs.length && !scripts.length;
         return graphs.length <= 1 && validHomeScripts(scripts, graphs[0]);
       }
-      for (const script of scripts) JSON.parse(script.textContent);
-      return scopeValue?.schemaVersion === 1 && scopeValue.sourceSignature === signature &&
+      return validArticleScripts(scripts, article, url.href) &&
+        scopeValue?.schemaVersion === 1 && scopeValue.sourceSignature === signature &&
         boundary(scopeValue.insertion) && Array.isArray(scopeValue.ranges) && scopeValue.ranges.length > 0 &&
         scopeValue.ranges.every(range => boundary(range.start) && boundary(range.end));
     } catch { return false; }

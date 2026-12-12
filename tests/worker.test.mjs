@@ -47,16 +47,42 @@ async function checkBody(response, expected, status = 200) {
   assert.ok(Buffer.from(await response.arrayBuffer()).equals(expected), 'body mismatch');
 }
 
-test('full graph has the verified digest, media type, CORS and canonical URL', async () => {
-  const graph = read('/graph.jsonld');
-  const res = await get('/graph.jsonld?test=1');
-  assert.match(res.headers.get('Content-Type'), /^application\/ld\+json\b/);
-  assert.equal(res.headers.get('ETag'), etag(graph));
-  assert.equal(res.headers.get('Access-Control-Allow-Origin'), '*');
-  assert.match(res.headers.get('Link'), /<https:\/\/www\.ghezelbaash\.ir\/graph\.jsonld>; rel=canonical/);
-  assert.match(res.headers.get('Cache-Control'), /must-revalidate/);
-  assert.equal(res.headers.get('X-Content-Type-Options'), 'nosniff');
-  await checkBody(res, graph);
+const graphs = ['/graph.jsonld', '/graph.compact.jsonld'];
+
+test('graph serializations share one canonical URL and link to each other with distinct validators', async () => {
+  for (const path of graphs) {
+    const graph = read(path);
+    const other = graphs.find(item => item !== path);
+    // The alternate represents the same facts, but its bytes cannot validate this response.
+    const res = await get(path + '?test=1', { 'If-None-Match': etag(read(other)) });
+    assert.match(res.headers.get('Content-Type'), /^application\/ld\+json\b/);
+    assert.equal(res.headers.get('ETag'), etag(graph));
+    assert.equal(res.headers.get('Access-Control-Allow-Origin'), '*');
+    const exposed = res.headers.get('Access-Control-Expose-Headers').toLowerCase().split(/,\s*/);
+    for (const field of ['link', 'content-digest', 'etag']) assert.ok(exposed.includes(field));
+    const links = res.headers.get('Link').split(/,\s*(?=<)/);
+    assert.deepEqual(links.filter(item => item.includes('rel=canonical')),
+      ['<' + origin + '/graph.jsonld>; rel=canonical']);
+    assert.ok(links.includes('<' + other + '>; rel=alternate; type="application/ld+json"'));
+    assert.match(res.headers.get('Cache-Control'), /must-revalidate/);
+    assert.equal(res.headers.get('X-Content-Type-Options'), 'nosniff');
+    await checkBody(res, graph);
+    const unchanged = await get(path, { 'If-None-Match': etag(graph) });
+    assert.equal(unchanged.status, 304);
+    assert.equal(unchanged.headers.has('Content-Digest'), false);
+    assert.equal(unchanged.headers.get('Link'), res.headers.get('Link'));
+  }
+});
+
+test('compact graph partial responses have their own digest and reject a substituted full edition', async () => {
+  const path = '/graph.compact.jsonld';
+  const graph = read(path);
+  const slice = await get(path, { Range: 'bytes=0-31', 'If-Range': etag(graph) });
+  assert.equal(slice.headers.get('Content-Range'), 'bytes 0-31/' + graph.length);
+  await checkBody(slice, graph.subarray(0, 32), 206);
+  const wrong = await get(path, {}, () => new Response(read('/graph.jsonld')));
+  assert.equal(wrong.status, 502);
+  assert.equal(wrong.headers.get('Cache-Control'), 'no-store');
 });
 
 test('manifest computes identity from the bytes returned on each read', async () => {
@@ -186,12 +212,18 @@ test('native complete 304 is preserved, non-HTML probes cannot supply a validato
 });
 
 test('preview responses stay noindex and production responses permit graph indexing', async () => {
-  for (const host of ['doctor-ghezelbaash.pages.dev', 'test.doctor-ghezelbaash.pages.dev']) {
-    const res = await get('https://' + host + '/graph.jsonld', {}, assets, 'HEAD');
-    assert.equal(res.headers.get('X-Robots-Tag'), 'noindex');
+  for (const path of graphs) {
+    for (const host of ['doctor-ghezelbaash.pages.dev', 'test.doctor-ghezelbaash.pages.dev']) {
+      const res = await get('https://' + host + path, {}, assets, 'HEAD');
+      assert.equal(res.status, 200);
+      assert.equal(res.headers.get('X-Robots-Tag'), 'noindex');
+    }
+    const res = await get(path, {}, assets, 'HEAD');
+    assert.equal(res.status, 200);
+    assert.doesNotMatch(res.headers.get('X-Robots-Tag') ?? '', /\bnoindex\b/);
+    assert.equal(res.headers.get('Content-Length'), String(read(path).length));
+    assert.equal(res.headers.has('Content-Digest'), false);
   }
-  const res = await get('/graph.jsonld', {}, assets, 'HEAD');
-  assert.doesNotMatch(res.headers.get('X-Robots-Tag') ?? '', /\bnoindex\b/);
 });
 
 test('cached video is keyed by its digest and cannot bypass preview or range policy', async t => {
