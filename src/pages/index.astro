@@ -5473,7 +5473,10 @@ export function compileCanonicalSource() {
   const article = htmlContract.inspectHtml(home).guideArticles[0], location = article.sourceCodeLocation;
   const homePrefix = home.slice(0,location.startOffset), homeSuffix = home.slice(location.endOffset).replace(canonicalDataScript,'');
   const render = path => {
-    if (path === '/') return home;
+    if (path === '/') {
+      const domainVerification = meta('facebook-domain-verification', 'ya0t8nh9fwjgyo35wv0fw6y6l4hf6p');
+      return home.replace('<title>', domainVerification + '<title>');
+    }
     const record = recordByPath.get(path);
     if (!record) throw new Error('Unpublished canonical route: ' + path);
     const physicianProfile = record.pagePurpose === 'professional-biography';
