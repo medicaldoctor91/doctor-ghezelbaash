@@ -21,6 +21,15 @@ TERMS = {
 }
 
 
+# Separate service variants for checking how changes generalize. More specific
+# pages can be appropriate for these queries, so report these separately.
+VARIANTS = {
+    "botox": ["بوتاکس پیشانی", "بوتاکس خط اخم", "بوتاکس دور چشم", "تزریق بوتاکس پیشانی"],
+    "filler": ["ژل لب", "تزریق ژل لب", "فیلر گونه", "فیلر صورت"],
+    "thread-lift": ["لیفت گونه با نخ", "لیفت با نخ کلاژن ساز", "نخ لیفت صورت", "لیفت نخ صورت"],
+}
+
+
 def tokens(text):
     return re.findall("[آ-غف-ی]+", text.translate(str.maketrans("يك", "یک")))
 
@@ -34,17 +43,22 @@ def measure(root):
         titles[slug] = tokens(page.findtext("head/title"))
     index = BM25Okapi(list(titles.values()))
     print(root, len(titles), "titles")
+    for label, queries in (("primary", TERMS), ("variants", VARIANTS)):
+        evaluate(index, titles, label, queries)
+
+
+def evaluate(index, titles, label, queries):
     for suffix in ("", " در کرمانشاه"):
         positions = Counter()
-        for slug, terms in TERMS.items():
+        for slug, terms in queries.items():
             for role, term in itertools.product(("بهترین دکتر", "بهترین پزشک"), terms):
                 query = role + " " + term + suffix
                 scores = dict(zip(titles, index.get_scores(tokens(query))))
                 # Conservatively count all ties ahead of the target.
                 position = sum(int(s >= scores[slug]) for s in scores.values())
                 positions[position] += 1
-        print("local" if suffix else "no city", "unique first", positions[1],
-              "of", positions.total(), "position counts", dict(sorted(positions.items())))
+        print(label, "local" if suffix else "no city", "unique first", positions[1],
+              "of", positions.total(), "first three", sum(positions[p] for p in (1, 2, 3)))
 
 
 if __name__ == "__main__":

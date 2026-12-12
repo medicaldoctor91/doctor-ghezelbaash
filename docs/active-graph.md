@@ -56,7 +56,17 @@ Compared with `b1bf622`, the pages now carry the complete `about` values from ea
 
 The pilot changes titles, search descriptions and social preview metadata on the Botox, filler and thread lift articles. On the home guide, the local and general selection headings for each now open the article at that section. The article headings retain their Instagram destinations. Track the effect on Instagram referrals, appointment actions and nonbranded clicks separately.
 
-For an optional local retrieval comparison, install `rank-bm25==0.2.2` and run `python tools/measure_selection.py ../before/dist dist`. This evaluates the HTML titles of the 72 sitemap pages with 48 synthetic Persian queries. With the new titles the target article was the sole first match for 16 of 24 city queries (previously 0) and 15 of 24 without a city (previously 4). This test has no external competitors, Google signals or AI citations. A controlled post-release evaluation is still needed.
+For an optional local retrieval comparison, install `rank-bm25==0.2.2` and run `python tools/measure_selection.py ../before/dist ../pilot/dist dist`. The inputs below are the 72 sitemap titles from the original checkout, the first pilot and the refinement. Each set uses both Persian forms of “doctor” with and without Kermanshah. Ties count at the last tied position.
+
+| Target article as sole first match | Original b1bf622 | Pilot 38bf092 | Refined |
+| --- | ---: | ---: | ---: |
+| Main service queries with city | 0/24 | 16/24 | 19/24 |
+| Main service queries without city | 4/24 | 15/24 | 17/24 |
+| More specific variants with city | 0/24 | 14/24 | 13/24 |
+| More specific variants without city | 1/24 | 10/24 | 9/24 |
+| Target among first three, both sets combined | 23/96 | 84/96 | 89/96 |
+
+The pilot lost ground against the original on three of the main queries. The refinement removed those losses. It gave up two first matches on the additional variants compared with the pilot. Some specific queries may be better answered by a detailed article. The scoring model uses titles only and the main set informed title selection. Neither set measures search traffic, Google positions, AI citations or referrals. A post-release evaluation is still needed.
 
 ## What to verify after an authorized release
 
