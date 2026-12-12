@@ -8,11 +8,11 @@ The home response opens with the physician, booking information and topic naviga
 - The office uses `https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah`. The practice and contact pages describe the same office. Wherever the office points to its primary page, a local reference supplies the page URL, the office as subject and the physician as author and publisher. The physician owns it and practices there. The office identifies its owner and founder. The office map identifier stays on the office. Its reception point is shared with the physician.
 - A service identifies the person as provider. The in-person channel identifies the practice as its location. The zero-price offer on the contact page belongs to the initial online assessment. A treatment mentioned for education alone does not establish that it is offered.
 - The home page identifies all guide pages via `hasPart`. Each child refers back to the guide. For nested topics the linked parent and child name one another in JSON-LD and Microdata. References to other pages in their navigation carry the destination URL and retain the page's actual role.
-- Primary evidence, provenance, all questions, service and offer records remain in the full scientific edition. The full graph also preserves material that contextualizes the entire site, including historical records and breadcrumbs for individual pages. The profile omits unrelated page trails, self-reviews and historical measurements. Individual pages carry their own detail.
+- Primary evidence, provenance, the attested question set, service and offer records remain in the full scientific edition. The full graph also preserves material that contextualizes the entire site, including historical records and breadcrumbs for individual pages. The profile omits unrelated page trails, self-reviews and historical measurements. Individual pages carry their own detail.
 
 ## Distribution and validation
 
-The original `/graph.jsonld`, `/graph.ttl`, `/entity-facts.csv`, archive records and attestations are unchanged. The additional `/graph.compact.jsonld` uses the full edition’s RDF with local context definitions and an explicit base. Preserve that context and base during extraction. Both encodings identify the original as canonical. The HTML head links to both using `describedby`. The two JSON-LD resources advertise each other through HTTP Link headers. Accessing a linked file requires a separate request. Search engines may choose to ignore it. The profile itself is present without any follow-up request or JavaScript.
+The current JSON-LD, Turtle and CSV add two physician profile links to the previous distribution. The historical archive records, DOI bindings and clinical attestations are unchanged. The additional `/graph.compact.jsonld` uses the full edition’s RDF with local context definitions and an explicit base. Preserve that context and base during extraction. Both encodings identify the original as canonical. The HTML head links to both using `describedby`. The two JSON-LD resources advertise each other through HTTP Link headers. Accessing a linked file requires a separate request. Search engines may choose to ignore it. The profile itself is present without any follow-up request or JavaScript.
 
 The read-only semantic checks compare both full encodings, Turtle and CSV, including anonymous nodes. They also check every inline statement against the edition and its supported profile shortcuts. The four additional statements use the home description, primary portrait URL and two papers coauthored by the physician. The test compares complete author lists, including other researchers. The question and answer checks use the linked edition against the full visible guide and test the structured questions on their own pages. Changes to the edition require refreshing the linked encoding and reviewing the profile.
 
@@ -32,21 +32,31 @@ These values describe this revision. The simulation reserves 50,000 bytes for he
 
 | Measure | Previous | Current |
 | --- | ---: | ---: |
-| Home HTML bytes | 3,532,080 | 1,939,093 |
-| Home HTML bytes with gzip level 9 | 648,075 | 434,215 |
-| Last byte through the inline script closing tag | 1,693,771 | 100,784 |
-| Active home RDF statements | 26,986 | 871 |
-| Full scientific edition RDF statements | 26,982 | 26,982 |
-| Smallest linked full JSON-LD bytes | 2,030,302 | 1,652,546 |
+| Home HTML bytes | 3,532,080 | 1,939,414 |
+| Home HTML bytes with gzip level 9 | 648,075 | 434,386 |
+| Last byte through the inline script closing tag | 1,693,771 | 101,248 |
+| Active home RDF statements | 26,986 | 873 |
+| Full scientific edition RDF statements | 26,982 | 26,984 |
+| Smallest linked full JSON-LD bytes | 2,030,302 | 1,652,749 |
 | Paragraphs within 1,950,000 bytes | 448 | 3,324 |
 | Body anchors within that window | 140 | 880 |
 | Sitemap destinations within that window | 42 | 72 |
 | Video elements within that window | 0 | 4 |
 | Internal pages with direct author anchors to home | 63 | 71 |
 | Pages resolving the office page ID to its URL, subject and author | 2 | 72 |
-| Verified Microdata property occurrences | 2,072 | 2,652 |
+| Verified Microdata property occurrences | 2,072 | 3,275 |
 
-The remaining home margin is 10,907 bytes after reserving the simulated headers. Recheck it when editing. The separate compact edition adds one file to the distribution. Ordinary page loads do not depend on downloading it. The 125 question and answer pairs remain visible in the full guide and marked up on the corresponding pages.
+The remaining home margin is 10,586 bytes after reserving the simulated headers. Recheck it when editing. The separate compact edition adds one file to the distribution. Ordinary page loads do not depend on downloading it. The 125 attested question and answer pairs remain visible in the guide. Individual pages now also identify six previously published paragraphs as editorial answers, bringing page-local coverage to 131 pairs.
+
+## Physician selection pilot, 12 December 2026
+
+Compared with `b1bf622`, the pages now carry the complete `about` values from each of the 125 published questions and answers. Treat the two sets separately. Multilingual answers may have additional subjects. The six other pairs preserve existing paragraph IDs and use the exact visible answer. They do not inherit approval from the scientific corpus. The seven questions focused on Kermanshah and their answers use [spatialCoverage](https://schema.org/spatialCoverage) for the city. This describes the geographic focus of a passage. The in-person service channel continues to identify the office.
+
+[The Paziresh24 profile](https://www.paziresh24.com/dr/%D8%AF%DA%A9%D8%AA%D8%B1-%D9%85%D8%AD%D9%85%D8%AF%D8%B3%D8%B9%DB%8C%D8%AF-%D9%82%D8%B2%D9%84%D8%A8%D8%A7%D8%B4-1/) and [the NobatAI profile](https://nobatai.ir/doctors/dr-mohammad-saeed-ghazlbash) both identified the physician by name, registration 167430 and the Vista building in Kermanshah when checked. Use these as identity references for the physician only. This check covers identity alone. It does not import provider ratings, qualifications, reviews or the platforms’ service claims. The historical evidence snapshot remains as recorded.
+
+The pilot changes titles, search descriptions and social preview metadata on the Botox, filler and thread lift articles. On the home guide, the local and general selection headings for each now open the article at that section. The article headings retain their Instagram destinations. Track the effect on Instagram referrals, appointment actions and nonbranded clicks separately.
+
+For an optional local retrieval comparison, install `rank-bm25==0.2.2` and run `python tools/measure_selection.py ../before/dist dist`. This evaluates the HTML titles of the 72 sitemap pages with 48 synthetic Persian queries. With the new titles the target article was the sole first match for 16 of 24 city queries (previously 0) and 15 of 24 without a city (previously 4). This test has no external competitors, Google signals or AI citations. A controlled post-release evaluation is still needed.
 
 ## What to verify after an authorized release
 

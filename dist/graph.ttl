@@ -2837,6 +2837,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/sameAs> <https://huggingface.co/Ghezelbaash> .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/sameAs> <https://linktr.ee/Doctor.ghezelbaash> .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/sameAs> <https://membersearch.irimc.org/member/profile?id=9efaaf28-52ff-49ad-8d45-be6e48c4fa3e> .
+<https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/sameAs> <https://nobatai.ir/doctors/dr-mohammad-saeed-ghazlbash> .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/sameAs> <https://openalex.org/A5146521397> .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/sameAs> <https://orcid.org/0009-0001-9346-8475> .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/sameAs> <https://profile.google.com/@doctor.ghezelbaash> .
@@ -2845,6 +2846,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/sameAs> <https://www.instagram.com/doctor.ghezelbaash/> .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/sameAs> <https://www.kaggle.com/saeedghezelbash> .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/sameAs> <https://www.linkedin.com/in/saeed-ghezelbash-93310a96> .
+<https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/sameAs> <https://www.paziresh24.com/dr/%D8%AF%DA%A9%D8%AA%D8%B1-%D9%85%D8%AD%D9%85%D8%AF%D8%B3%D8%B9%DB%8C%D8%AF-%D9%82%D8%B2%D9%84%D8%A8%D8%A7%D8%B4-1/> .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/sameAs> <https://www.pinterest.com/qezelbaash/> .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/sameAs> <https://www.researchgate.net/profile/Saeed-Ghezelbash-2> .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/sameAs> <https://www.semanticscholar.org/author/-/3786699> .

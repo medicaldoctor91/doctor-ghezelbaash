@@ -23,7 +23,7 @@
   prov:wasDerivedFrom <https://www.ghezelbaash.ir/project-github-source> ;
   prov:wasDerivedFrom <https://www.ghezelbaash.ir/webpage> ;
   dcterms:provenance <https://www.ghezelbaash.ir/provenance/source-of-truth-v15-max> .
-<https://www.ghezelbaash.ir/graph.jsonld/dataset> void:triples 26982 ; void:dataDump <https://www.ghezelbaash.ir/graph.jsonld>, <https://www.ghezelbaash.ir/graph.ttl> ; void:vocabulary <https://schema.org/>, <http://www.w3.org/ns/prov#>, <http://www.w3.org/ns/shacl#> .
+<https://www.ghezelbaash.ir/graph.jsonld/dataset> void:triples 26984 ; void:dataDump <https://www.ghezelbaash.ir/graph.jsonld>, <https://www.ghezelbaash.ir/graph.ttl> ; void:vocabulary <https://schema.org/>, <http://www.w3.org/ns/prov#>, <http://www.w3.org/ns/shacl#> .
 <https://www.ghezelbaash.ir/graph.jsonld/dataset> dcat:distribution <https://www.ghezelbaash.ir/graph.jsonld/download> .
 <https://www.ghezelbaash.ir/graph.jsonld/download> a dcat:Distribution, prov:Entity ; dcat:downloadURL <https://www.ghezelbaash.ir/graph.jsonld> ; dcat:mediaType <https://www.iana.org/assignments/media-types/application/ld+json> ; dcat:version "1.3.6" ; prov:wasDerivedFrom <https://www.ghezelbaash.ir/graph.jsonld/dataset> .
 <https://www.ghezelbaash.ir/graph.jsonld/dataset> dcat:distribution <https://www.ghezelbaash.ir/graph.ttl/download> .
