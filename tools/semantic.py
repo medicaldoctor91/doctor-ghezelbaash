@@ -43,11 +43,18 @@ def local_jsonld(text, base):
 
 
 class EmbeddedGraph(HTMLParser):
-    """Collect closed, inline, active JSON-LD only in the explicit document head."""
+    """Collect closed inline JSON-LD in the head or the primary article after its title.
+
+    A body script in a footer, template, or secondary article is not evidence of
+    early delivery. The fetch probe separately checks completeness in a byte window.
+    """
     def __init__(self):
         super().__init__()
         self.documents = []
         self.head = False
+        self.main = False
+        self.article = 0
+        self.titled = False
         self.inert = 0
         self.current = None
 
@@ -60,7 +67,13 @@ class EmbeddedGraph(HTMLParser):
             self.head = True
         if tag == "body":
             self.head = False
-        if tag == "script" and self.head:
+        if tag == "main":
+            self.main = True
+        if tag == "article" and self.main:
+            self.article += 1
+            if self.article == 1:
+                self.titled = False
+        if tag == "script" and (self.head or (self.main and self.article == 1 and self.titled)):
             attrs = dict(attrs)
             media = (attrs.get("type") or "").partition(";")[0].strip().lower()
             if media == "application/ld+json" and "src" not in attrs:
@@ -75,6 +88,13 @@ class EmbeddedGraph(HTMLParser):
             self.inert = max(0, self.inert - 1)
         elif not self.inert and tag == "head":
             self.head = False
+        elif not self.inert and tag == "h1" and self.article == 1:
+            self.titled = True
+        elif not self.inert and tag == "article":
+            self.article = max(0, self.article - 1)
+        elif not self.inert and tag == "main":
+            self.main = False
+            self.article = 0
         elif tag == "script" and self.current is not None:
             self.documents.append("".join(self.current))
             self.current = None
@@ -119,7 +139,7 @@ def check_embedded(main, html):
             candidate.remove(triple)
         if len(candidate) == len(main) and isomorphic(main, candidate):
             matches.append(extras)
-    require(len(matches) == 1, "Missing, duplicate or inconsistent active homepage graph in head")
+    require(len(matches) == 1, "Missing, duplicate or inconsistent active homepage graph")
     return matches[0]
 
 

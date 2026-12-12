@@ -327,6 +327,10 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
   };
   const snapshot = (doc, takeArticle = false) => {
     const article = doc.querySelector("article.medical-guide");
+    // The full graph follows the profile in the streamed HTML. Keep it outside
+    // the editable article before taking a snapshot or resolving Range paths.
+    for (const data of doc.querySelectorAll('main article > script[type="application/ld+json"]'))
+      doc.head.append(data);
     const scope = doc.getElementById("guide-reader-scope");
     const copy = node => node && d.importNode(node, true);
     const scripts = [...doc.querySelectorAll('script[type="application/ld+json"]')].map(copy);
@@ -436,7 +440,12 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     if (primary.id) seen.add(primary.id);
     for (const fragment of [before, after]) {
       // Context is visible source content, never another page's discovery graph.
-      for (const script of fragment.querySelectorAll("script")) script.remove();
+      for (const script of fragment.querySelectorAll("script,meta[itemprop],link[itemprop]")) script.remove();
+      // Only the current primary page can own structured claims. A Range may
+      // split a profile or leave an itemref pointing to a different page.
+      const attributes = ["itemscope","itemprop","itemref","itemtype","itemid"];
+      for (const element of fragment.querySelectorAll("[itemscope],[itemprop],[itemref],[itemtype],[itemid]"))
+        for (const key of attributes) element.removeAttribute(key);
       for (const link of fragment.querySelectorAll('a[rel~="me"]')) {
         link.relList.remove("me");
         if (!link.rel) link.removeAttribute("rel");

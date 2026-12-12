@@ -31,7 +31,7 @@ def check(root, budget, headers):
     reader = EmbeddedGraph()
     reader.feed(prefix)
     reader.close()
-    require(len(reader.documents) == 1, "The fetch window has no closed JSON-LD in head")
+    require(len(reader.documents) == 1, "The fetch window has no closed primary JSON-LD")
     raw = reader.documents[0]
     require(json.loads(raw, object_pairs_hook=unique) == documents[0], "Truncated or different graph")
     data = raw.encode("utf-8")
@@ -40,6 +40,11 @@ def check(root, budget, headers):
     require(closing, "Missing closing tag")
     end = start + len(data) + closing.end()
     doc = html.document_fromstring(prefix)
+    if doc.xpath('//body//script[@type="application/ld+json"]'):
+        require(doc.xpath('//main/article/h1 | //main/article//h1'), "Missing heading before graph")
+        require(doc.xpath('//main/article//*[@itemprop and contains(concat(" ",@itemprop," ")," mainEntity ")]'),
+                "Missing profile microdata in fetch window")
+        require(doc.xpath('//main/article//a[starts-with(@href,"tel:")]'), "Missing contact in fetch window")
     require(validate_html(doc, ORIGIN + "/"), "No indexable homepage in this window")
     require(active_documents(doc) == documents, "HTML parser did not receive the full graph")
     main = turtle(root, "graph.ttl")

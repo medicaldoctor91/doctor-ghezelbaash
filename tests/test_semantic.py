@@ -184,6 +184,13 @@ class PublishedSemantics(unittest.TestCase):
         data = g.serialize(format="json-ld")
         tag = f'<script id="new-name" type="application/ld+json; charset=UTF-8">{data}</script>'
         check_embedded(g, f"<head>{tag}</head>")
+        lead = "<head></head><body><main><article><header><h1>Example</h1></header>"
+        check_embedded(g, lead + tag + "</article></main></body>")
+        for broken in (tag[:-1], tag * 2, "<template>" + tag + "</template>",
+                       "</article></main><footer>" + tag + "</footer>",
+                       tag.replace("Example", "Wrong subject")):
+            with self.assertRaisesRegex(ValueError, "homepage graph"):
+                check_embedded(g, lead + broken)
         for wrong in [tag.replace("Example", "Other"), tag * 2,
                       tag.replace("ld+json", "json"),
                       tag.replace("<script", '<script src="graph.jsonld"'),

@@ -7,6 +7,7 @@ import argparse
 import json
 import re
 from collections import Counter
+from copy import deepcopy
 from fnmatch import fnmatchcase
 from pathlib import Path
 from urllib.parse import quote, unquote, urljoin, urlsplit
@@ -372,7 +373,19 @@ def article_content(doc):
     if not articles:
         articles = doc.xpath("//article[not(ancestor::article)]")
     require(articles, "missing Reader article content")
-    return [(a.text_content(), a.xpath(".//@id")) for a in articles]
+    # Inline discovery data lives separately in the deferred Reader. Compare it
+    # with check_reader_metadata, and compare the article exactly as snapshot()
+    # sees it after lifting the JSON-LD into the head.
+    result = []
+    for article in articles:
+        article = deepcopy(article)
+        for block in article.xpath('.//script[@type="application/ld+json"]'):
+            block.drop_tree()
+        result.append((article.text_content(), article.xpath(".//@id"),
+                       [(element.tag, [element.get(k) for k in ("itemscope", "itemtype", "itemid",
+                                                                 "itemprop", "itemref", "content", "href")])
+                        for element in article.xpath('. | .//*[@itemscope or @itemprop or @itemref or @href]')]))
+    return result
 
 
 def check_reader(root, home, ids):

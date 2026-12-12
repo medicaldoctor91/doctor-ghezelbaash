@@ -1,6 +1,8 @@
 # Experimental branch candidate · 2026-12-12
 
-The [active graph candidate](https://github.com/medicaldoctor91/doctor-ghezelbaash/commit/09351355d19ce0e18438e0f705f250c7fef32fc7) on [the Reader branch](https://github.com/medicaldoctor91/doctor-ghezelbaash/pull/521) builds on `ee325bd7d30fa7d5b0dd0b9931a9c626ee35e775`. The branch carries the original experiment's exact distribution. Its manifest SHA-256 is `28ad27d005a72120b234389c3d6186014d617a606445e56f6d9f505726e98574`. This review does not deploy to Cloudflare. The migration notes describe earlier revisions and their measurements.
+The [active graph candidate](https://github.com/medicaldoctor91/doctor-ghezelbaash/commit/09351355d19ce0e18438e0f705f250c7fef32fc7) on [the Reader branch](https://github.com/medicaldoctor91/doctor-ghezelbaash/pull/521) builds on `ee325bd7d30fa7d5b0dd0b9931a9c626ee35e775`. That earlier checkpoint has manifest SHA-256 `28ad27d005a72120b234389c3d6186014d617a606445e56f6d9f505726e98574`. This review does not deploy to Cloudflare. The migration notes describe earlier revisions and their measurements.
+
+The [subsequent profile and practice revision](active-graph.md) supersedes its delivery order and adds page-specific data. The previous checkpoint and scientific edition remain available.
 
 ## What to review
 

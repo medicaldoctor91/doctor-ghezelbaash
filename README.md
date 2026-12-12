@@ -2,7 +2,7 @@
 
 The files served by the site live in **`dist/`**. Edit them directly. The repository also contains inspection tools, regression tests and historical evidence. There is no site build step. Only `dist/` goes to Cloudflare Pages.
 
-Review the [single active graph experiment](docs/active-graph.md) for the current homepage layout, Reader format, partial-fetch test and search tradeoffs.
+Review the [physician profile and practice review](docs/active-graph.md) for the current homepage layout, Reader format, partial-fetch test and search tradeoffs.
 
 ## Check a checkout
 
@@ -26,7 +26,7 @@ The browser test intercepts requests and serves the checked-out bytes locally. T
 2. Edit related representations directly. For a page change inspect canonical URLs, sitemap, language, active JSON-LD, links and Reader entries. For a graph edit reconcile the complete homepage copy, JSON-LD, Turtle, CSV, service catalogs, provenance, evidence and relevant dataset metadata. Keep the scientific edition independent of the website review date in `release-provenance.json`.
 3. For a renamed asset, update all references, its fingerprint and SRI. For a route or policy edit, check `_routes.json`, `_redirects`, `_headers` and the Worker registry together. Only register assets that use that runtime. The manifest has runtime identity to avoid a checksum cycle.
 4. Inspect pending measurements with `python tools/seal.py dist`. Exit code 1 indicates stale or invalid data. After reviewing changes, run `python tools/seal.py dist --write` to update measured sizes, digests, registry entries and manifest membership. It does not create pages, infer claims or repair broken routes. Review the resulting Git diff.
-5. Run the checks above. For changes preserving the same HTML routes and visible text, use `python tools/validate.py --compare-visible ../before/dist` and `python tests/browser_smoke.py dist --compare ../before/dist`. For an intentional route change use `python tools/quality.py dist --previous ../before/dist` and review added, removed and changed content. Browser checks sample critical flows. Assess any other affected interactive states explicitly.
+5. Run the checks above. For changes preserving the same HTML routes and visible text, use `python tools/validate.py --compare-visible ../before/dist` and `python tests/browser_smoke.py dist --compare ../before/dist`. For an intentional route change use `python tools/quality.py dist --previous ../before/dist` and review added, removed and changed content. Browser checks sample critical flows. A comparison also checks the CSS-rendered text of shared HTML routes at mobile and desktop widths with disclosures open. Assess any other affected interactive states explicitly.
 
 ## What the checks establish
 
@@ -34,11 +34,12 @@ The browser test intercepts requests and serves the checked-out bytes locally. T
 | --- | --- |
 | verify_dist, seal, check_dist_dependencies | Payload membership and sizes, catalog checksums, fixed and runtime identities, local resources, SRI, hashed assets and Worker policy |
 | pages, evidence | Languages, canonicals, sitemap, structured claims, text and anchor links, clinical passage and evidence links, author and review scope, archive bindings |
+| relationships, microdata | Check practice ownership and location, distinct person and office identities, and the page-specific Microdata values against the active JSON-LD |
 | semantic | RDF equivalence across JSON-LD, Turtle, CSV and the active homepage after accounting for directly supported profile additions, catalog relationships and SHACL with DCAT, VoID and provenance |
 | worker.test.mjs, browser_smoke.py | HTTP behavior, preview indexing, video ranges, caching, mobile and desktop search, navigation and metadata restoration |
 | quality | Descriptive metrics, byte offsets and optional differences. The byte window is a diagnostic, not proof of crawler behavior or a ranking claim. |
 | compare_shapes | Controlled, in-memory comparison of two policies. Only used to assess this migration. |
-| reader.test.mjs | Optional unit probe of the current ranking functions via `node --test tests/reader.test.mjs`. Replace this adapter if the internal API changes. Browser behavior remains the acceptance test. |
+| reader.test.mjs | Unit probe of the current ranking functions via `node --test tests/reader.test.mjs`. Replace this adapter if the internal API changes. Browser behavior remains the acceptance test. |
 
 The validation tools read the current wire formats. A different serialization or runtime may require adapting a parser along with the edit. The acceptance criterion is the underlying behavior or claim. See [migration evidence and release procedure](docs/migration.md).
 

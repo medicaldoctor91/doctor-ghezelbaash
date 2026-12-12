@@ -1188,7 +1188,7 @@ nav:where(:not(.quick-actions)) {
   min-width: 0;
   border-bottom: 1px solid rgb(216 229 223 / 0.72);
 }
-#aesthetic-medicine-table-of-contents a {
+#aesthetic-medicine-table-of-contents li > :is(a,.toc-pair) {
   display: grid;
   grid-template-columns: 1.72rem minmax(0, 1fr);
   gap: 0.62rem;
@@ -1207,7 +1207,7 @@ nav:where(:not(.quick-actions)) {
     transform 150ms ease,
     background-color 150ms ease;
 }
-#aesthetic-medicine-table-of-contents a::before {
+#aesthetic-medicine-table-of-contents li > :is(a,.toc-pair)::before {
   content: counter(toc, decimal-leading-zero);
   display: grid;
   place-items: center;
@@ -1222,7 +1222,7 @@ nav:where(:not(.quick-actions)) {
   font-weight: 800;
   line-height: 1;
 }
-#aesthetic-medicine-table-of-contents a:hover {
+#aesthetic-medicine-table-of-contents li > :is(a,.toc-pair):hover {
   transform: translateX(-2px);
   background: linear-gradient(90deg, transparent, rgb(232 244 240 / 0.5));
 }
@@ -1323,7 +1323,7 @@ address {
     grid-template-columns: 1fr;
     gap: 0;
   }
-  #aesthetic-medicine-table-of-contents a {
+  #aesthetic-medicine-table-of-contents li > :is(a,.toc-pair) {
     min-height: 3.1rem;
     padding-block: 0.52rem;
     font-size: 0.88rem;
@@ -1950,4 +1950,17 @@ table[tabindex]:focus-visible{outline:3px solid var(--focus-ring);outline-offset
   }
   .medical-guide:not(.guide-context) video { scroll-margin-block-start: 16rem; }
   .quick-actions__item { white-space: normal; line-height: 1.25; }
+}
+
+/* The two related destinations share the existing label and a single list number. */
+#aesthetic-medicine-table-of-contents .toc-pair a {
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+  text-decoration-color: rgb(10 107 88 / .42);
+}
+#aesthetic-medicine-table-of-contents .toc-pair a:is(:hover,:focus-visible) {
+  color: var(--accent-strong);
+  text-decoration-color: currentColor;
 }

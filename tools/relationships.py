@@ -1,0 +1,135 @@
+"""Audit the site's JSON-LD projections against the current scientific edition."""
+import argparse
+import json
+from pathlib import Path
+
+if __package__:
+    from . import pages
+else:
+    import pages
+
+require = pages.require
+DOCTOR = pages.DOCTOR
+HOME = pages.ORIGIN + "/"
+
+
+def refs(node, key):
+    """Support the site's compact, explicitly prefixed and absolute properties."""
+    result = set()
+    for prefix in ("", "schema:", "https://schema.org/", "http://schema.org/"):
+        for value in pages.as_list(node.get(prefix + key, [])):
+            if isinstance(value, dict):
+                value = value.get("@id", value.get("@value"))
+            require(value is not None, f"Missing value or identifier for {key}")
+            result.add(str(value))
+    return result
+
+
+def compare_fields(node, expected, fields):
+    for field in fields:
+        require(refs(node, field) == refs(expected, field),
+                f"{expected.get('@id')} has inconsistent {field}")
+
+
+def check_pair(named, graph, office):
+    doctor, practice = named.get(DOCTOR, {}), named.get(office, {})
+    require("IndividualPhysician" in pages.types(doctor) and
+            not pages.types(doctor) & {"Organization", "PhysiciansOffice", "LocalBusiness"},
+            "Missing physician or ambiguous physician type")
+    require("PhysiciansOffice" in pages.types(practice) and
+            not pages.types(practice) & {"Person", "IndividualPhysician"},
+            "Missing office or ambiguous practice type")
+    require(not (refs(doctor, "worksFor") & {office} or DOCTOR in refs(practice, "employee")),
+            "Ownership does not establish employment")
+    for field in ("owns", "practicesAt", "workLocation"):
+        require(office in refs(doctor, field) <= refs(graph[DOCTOR], field),
+                f"Missing or unsupported physician {field}")
+    compare_fields(practice, graph[office], ("owner", "founder", "mainEntityOfPage"))
+    require(DOCTOR in refs(practice, "owner"), "Missing reciprocal ownership")
+
+    # A person and a practice can share a phone number or a handle. An identifier
+    # is scoped by its issuer. Compare its record, not just its string value.
+    for entity, other in ((DOCTOR, office), (office, DOCTOR)):
+        node, expected = named[entity], graph[entity]
+        require(refs(node, "name") and refs(node, "name") <= refs(expected, "name"),
+                f"Unrecognized name for {entity}")
+        compare_fields(node, expected, ("url", "telephone", "address"))
+        aliases = refs(node, "sameAs") | refs(node, "owl:sameAs")
+        other_aliases = (refs(named[other], "sameAs") | refs(named[other], "owl:sameAs")
+                         | refs(graph[other], "sameAs") | refs(graph[other], "url"))
+        require(not aliases & ({other} | other_aliases),
+                f"Conflicting sameAs for {entity}")
+        ids = refs(node, "identifier")
+        require(ids and ids <= refs(expected, "identifier"), f"Misassigned identifier for {entity}")
+        for key in ids:
+            compare_fields(named.get(key, {}), graph[key], ("propertyID", "value", "url"))
+
+    # The same reception point belongs to both projections. A physician may
+    # also have other, unshared contact channels in the full dataset.
+    points = {x.get("@id") for x in pages.as_list(doctor.get("contactPoint", []))
+              if isinstance(x, dict) and "@id" in x}
+    shared = {x.get("@id") for x in pages.as_list(graph[DOCTOR].get("contactPoint", []))
+              if isinstance(x, dict) and "@id" in x}
+    require(refs(practice, "contactPoint") & shared <= points <= shared,
+            "Inconsistent physician contactPoint")
+    compare_fields(practice, graph[office], ("hasMap", "location", "openingHours"))
+    for key, fields in (
+        ("geo", ("latitude", "longitude")),
+        ("address", ("addressLocality", "addressRegion", "addressCountry", "streetAddress", "postalCode")),
+        ("contactPoint", ("email", "telephone")),
+        ("openingHoursSpecification", ("dayOfWeek", "opens", "closes")),
+    ):
+        compare_fields(practice, graph[office], (key,))
+        for link in refs(practice, key):
+            require(link in named, f"Unresolved practice {key}")
+            compare_fields(named[link], graph[link], fields)
+
+
+def subject_pages(graph, office):
+    """Use declared identities and canonical URLs, not slugs or document order."""
+    return {url: node for node in graph.values()
+            if any(t.endswith("Page") for t in pages.types(node))
+            and refs(node, "mainEntity") & {DOCTOR, office}
+            for url in refs(node, "url")}
+
+
+def check_subject(named, reference):
+    key = reference["@id"]
+    page = named.get(key, {})
+    require(pages.types(reference) <= pages.types(page), f"Missing or incorrect page type for {key}")
+    compare_fields(page, reference, ("url", "mainEntity"))
+    for node in named.values():
+        if (any(t.endswith("Page") for t in pages.types(node))
+                and refs(node, "url") & refs(reference, "url") and "mainEntity" in node):
+            compare_fields(node, reference, ("mainEntity",))
+
+
+def validate(root):
+    source = json.loads((root / "graph.jsonld").read_bytes())
+    _, graph = pages.collect_nodes([source], HOME)
+    doctor = graph[DOCTOR]
+    offices = refs(doctor, "owns") & refs(doctor, "practicesAt")
+    require(offices, "No physician-owned practice in the published graph")
+    subjects = {office: subject_pages(graph, office) for office in offices}
+    checked = 0
+    for file in root.rglob("*.html"):
+        url = pages.ORIGIN + pages.route(file.relative_to(root))
+        _, named = pages.collect_nodes(pages.active_documents(pages.load_page(file)), url)
+        try:
+            for office in offices:
+                if url in subjects[office]:
+                    check_subject(named, subjects[office][url])
+                if (office in named or office in refs(named.get(DOCTOR, {}), "practicesAt")
+                        or url in subjects[office]):
+                    check_pair(named, graph, office)
+                    checked += 1
+        except (ValueError, KeyError) as error:
+            raise ValueError(f"{url}: {error}") from error
+    require(checked, "No active practice projections found")
+    return checked
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("dist", type=Path)
+    print(f"Verified {validate(cli.parse_args().dist)} physician/practice projections.")
