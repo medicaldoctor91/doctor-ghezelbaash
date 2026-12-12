@@ -2,6 +2,10 @@
 /index/ / 301
 /website /graph.jsonld 200
 /webpage /graph.jsonld 200
+/video-jalupro-vs-profhilo /graph.jsonld 200
+/video-kurdish-patient-experience /graph.jsonld 200
+/video-subcision-technique /graph.jsonld 200
+/video-thread-lift-workshop /graph.jsonld 200
 /irimc-credential-167430 /graph.jsonld 200
 /procedure-botulinum-toxin-aesthetic-treatment /graph.jsonld 200
 /procedure-facial-and-lip-dermal-filler /graph.jsonld 200

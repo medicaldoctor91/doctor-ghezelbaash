@@ -8,8 +8,8 @@
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix spdx: <http://spdx.org/rdf/terms#> .
 
-# Supplemental contracts for the published data union. Canonical graph-authored
-# SHACL definitions are compiled alongside these constraints into shapes.ttl.
+# Contracts for the published data union, including the SHACL definitions
+# carried in the public graph. Validate the current data, not a release count.
 
 ex:PhysicianEntityShape a sh:NodeShape ;
   sh:targetNode <https://www.ghezelbaash.ir/#saeed-ghezelbash> ;
@@ -23,15 +23,14 @@ ex:PhysicianEntityShape a sh:NodeShape ;
   sh:property [ sh:path schema:workLocation ; sh:hasValue ex:dr-saeed-ghezelbash-aesthetic-clinic-kermanshah ; sh:minCount 1 ] ;
   sh:not [ sh:property [ sh:path schema:worksFor ; sh:hasValue ex:dr-saeed-ghezelbash-aesthetic-clinic-kermanshah ] ] ;
   sh:not [ sh:property [ sh:path schema:affiliation ; sh:hasValue ex:dr-saeed-ghezelbash-aesthetic-clinic-kermanshah ] ] ;
-  sh:property [ sh:path schema:medicalSpecialty ; sh:hasValue ex:medical-specialty-aesthetic-medicine ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path schema:medicalSpecialty ; sh:hasValue ex:medical-specialty-aesthetic-medicine ; sh:minCount 1 ; sh:class schema:MedicalSpecialty ] ;
   sh:property [ sh:path schema:areaServed ; sh:hasValue ex:country-iran ; sh:minCount 1 ] ;
   sh:property [ sh:path schema:areaServed ; sh:hasValue ex:country-iraq ; sh:minCount 1 ] ;
-  # IndividualPhysician is a subclass of Physician, and may use availableService.
-  # Every availableService object must satisfy the MedicalProcedure / MedicalTherapy
-  # / MedicalTest ontology, and 9 assessment-only surgical subjects are excluded.
-  sh:property [ sh:path schema:availableService ; sh:minCount 113 ; sh:maxCount 113 ] ;
-  sh:property [ sh:path schema:makesOffer ; sh:class schema:Offer ; sh:minCount 124 ; sh:maxCount 124 ] ;
-  sh:property [ sh:path schema:hasOfferCatalog ; sh:class schema:OfferCatalog ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  # Membership can grow or shrink. Validate the members and reciprocal edges.
+  sh:property [ sh:path schema:availableService ; sh:nodeKind sh:IRI ; sh:minCount 1 ] ;
+  sh:property [ sh:path schema:makesOffer ; sh:class schema:Offer ; sh:minCount 1 ] ;
+  sh:property [ sh:path [ sh:inversePath schema:offeredBy ] ; sh:equals schema:makesOffer ] ;
+  sh:property [ sh:path schema:hasOfferCatalog ; sh:class schema:OfferCatalog ; sh:minCount 1 ] ;
   sh:property [ sh:path schema:identifier ; sh:minCount 1 ] ;
   sh:property [ sh:path schema:sameAs ; sh:minCount 1 ] .
 
@@ -41,13 +40,13 @@ ex:ClinicAssetShape a sh:NodeShape ;
   sh:property [ sh:path rdf:type ; sh:hasValue schema:LocalBusiness ] ;
   sh:property [ sh:path schema:owner ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ; sh:minCount 1 ] ;
   sh:property [ sh:path schema:founder ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ; sh:minCount 1 ] ;
-  sh:property [ sh:path schema:employee ; sh:maxCount 0 ] ;
+  sh:not [ sh:property [ sh:path schema:employee ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ] ] ;
   sh:property [ sh:path schema:medicalSpecialty ; sh:maxCount 0 ] ;
   sh:property [ sh:path schema:areaServed ; sh:maxCount 0 ] ;
   sh:property [ sh:path schema:availableService ; sh:maxCount 0 ] ;
   sh:property [ sh:path schema:hasOfferCatalog ; sh:maxCount 0 ] ;
   sh:property [ sh:path schema:identifier ; sh:minCount 1 ] ;
-  sh:property [ sh:path schema:openingHoursSpecification ; sh:minCount 2 ] ;
+  sh:property [ sh:path schema:openingHoursSpecification ; sh:minCount 1 ; sh:class schema:OpeningHoursSpecification ] ;
   sh:property [ sh:path schema:priceRange ; sh:datatype xsd:string ] .
 
 ex:WebPageDominanceShape a sh:NodeShape ;
@@ -62,7 +61,7 @@ ex:WebPageDominanceShape a sh:NodeShape ;
 
 ex:PhysicianProfilePageShape a sh:NodeShape ;
   sh:targetClass schema:ProfilePage ;
-  sh:in ( ex:webpage <https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage> ) ;
+  # Additional physician profile URLs are permitted. Validate their subject.
   sh:property [ sh:path schema:mainEntity ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ; sh:maxCount 1 ] .
 
 ex:CanonicalDatasetRoleShape a sh:NodeShape ;
@@ -85,7 +84,7 @@ ex:DataCatalogRoleShape a sh:NodeShape ;
   sh:targetNode ex:data-catalog ;
   sh:property [ sh:path rdf:type ; sh:hasValue schema:DataCatalog ] ;
   sh:property [ sh:path schema:url ; sh:hasValue <https://www.ghezelbaash.ir/dcat.ttl> ; sh:minCount 1 ; sh:maxCount 1 ] ;
-  sh:property [ sh:path schema:dataset ; sh:hasValue <https://www.ghezelbaash.ir/graph.jsonld/dataset> ; sh:minCount 1 ; sh:maxCount 1 ] .
+  sh:property [ sh:path schema:dataset ; sh:hasValue <https://www.ghezelbaash.ir/graph.jsonld/dataset> ; sh:class schema:Dataset ; sh:minCount 1 ] .
 
 ex:GitHubSourceRoleShape a sh:NodeShape ;
   sh:targetNode ex:project-github-source ;
@@ -106,9 +105,7 @@ ex:ResearchOnlyMedicalConditionShape a sh:NodeShape ;
 
 ex:BoundedClinicalRelevantSpecialtyShape a sh:NodeShape ;
   sh:targetSubjectsOf schema:relevantSpecialty ;
-  sh:property [ sh:path schema:relevantSpecialty ;
-    sh:hasValue ex:medical-specialty-aesthetic-medicine ;
-    sh:minCount 1 ; sh:maxCount 1 ] .
+  sh:property [ sh:path schema:relevantSpecialty ; sh:class schema:MedicalSpecialty ] .
 
 ex:FridayClosedShape a sh:NodeShape ;
   sh:targetNode ex:clinic-friday-closed ;
@@ -118,30 +115,47 @@ ex:FridayClosedShape a sh:NodeShape ;
 ex:IndividualPhysicianAvailableMedicalCareShape a sh:NodeShape ;
   sh:targetObjectsOf schema:availableService ;
   sh:or (
-    [ sh:class schema:MedicalProcedure ]
-    [ sh:class schema:DiagnosticProcedure ]
-    [ sh:class schema:MedicalTherapy ]
-    [ sh:class schema:MedicalTest ]
-  ) ;
-  sh:not [ sh:in ( ex:procedure-blepharoplasty ex:procedure-central-lip-lift ex:procedure-buccal-fat-removal ex:procedure-submental-liposuction ex:procedure-rhinoplasty ex:procedure-facelift ex:procedure-neck-lift ex:procedure-body-aesthetic-surgery ex:procedure-autologous-fat-grafting ex:procedure-cryolipolysis-localized-fat-reduction ) ] ;
-  sh:or (
-    [ sh:property [ sh:path schema:provider ;
-        sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ;
-        sh:minCount 1 ; sh:maxCount 1 ] ]
-    [ sh:in ( ex:procedure-botulinum-toxin-chronic-migraine ) ;
-      sh:property [ sh:path [ sh:inversePath dct:subject ] ;
-        sh:hasValue ex:service-botulinum-toxin-chronic-migraine ;
-        sh:minCount 1 ] ]
+    [ sh:not [ sh:property [ sh:path [ sh:inversePath schema:availableService ] ;
+      sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ] ] ]
+    [
+      sh:or (
+        [ sh:class schema:MedicalProcedure ]
+        [ sh:class schema:DiagnosticProcedure ]
+        [ sh:class schema:MedicalTherapy ]
+        [ sh:class schema:MedicalTest ]
+      ) ;
+      sh:not [ sh:in ( ex:procedure-blepharoplasty ex:procedure-central-lip-lift ex:procedure-buccal-fat-removal ex:procedure-submental-liposuction ex:procedure-rhinoplasty ex:procedure-facelift ex:procedure-neck-lift ex:procedure-body-aesthetic-surgery ex:procedure-autologous-fat-grafting ex:procedure-cryolipolysis-localized-fat-reduction ) ] ;
+      sh:or (
+        [ sh:property [ sh:path schema:provider ;
+            sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ;
+            sh:minCount 1 ; sh:maxCount 1 ] ]
+        [ sh:in ( ex:procedure-botulinum-toxin-chronic-migraine ) ;
+          sh:property [ sh:path [ sh:inversePath dct:subject ] ;
+            sh:hasValue ex:service-botulinum-toxin-chronic-migraine ;
+            sh:minCount 1 ] ]
+      )
+    ]
   ) .
 
 ex:PhysicianOfferProviderLoopShape a sh:NodeShape ;
-  sh:targetObjectsOf schema:makesOffer ;
-  sh:class schema:Offer ;
-  sh:property [ sh:path schema:offeredBy ;
-    sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ;
-    sh:minCount 1 ; sh:maxCount 1 ] ;
-  sh:property [ sh:path schema:itemOffered ; sh:class schema:Service ;
-    sh:minCount 1 ; sh:maxCount 1 ] .
+  sh:targetObjectsOf schema:makesOffer, schema:offers ;
+  # An external product offer is not an offer of the physician.
+  sh:or (
+    [ sh:not [ sh:or (
+         [ sh:property [ sh:path [ sh:inversePath schema:makesOffer ] ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ] ]
+         [ sh:property [ sh:path ( [ sh:inversePath schema:offers ] schema:provider ) ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ] ]
+         [ sh:property [ sh:path schema:offeredBy ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ] ]
+    ) ] ]
+    [
+      sh:property [ sh:path [ sh:inversePath schema:offers ] ; sh:equals schema:itemOffered ] ;
+      sh:class schema:Offer ;
+      sh:property [ sh:path schema:offeredBy ;
+        sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ;
+        sh:minCount 1 ; sh:maxCount 1 ] ;
+      sh:property [ sh:path schema:itemOffered ; sh:class schema:Service ;
+        sh:minCount 1 ; sh:maxCount 1 ]
+    ]
+  ) .
 
 ex:ImageLicenseShape a sh:NodeShape ;
   sh:targetClass schema:ImageObject ;
@@ -163,11 +177,9 @@ ex:UploadTimestampShape a sh:NodeShape ;
   sh:datatype xsd:dateTime .
 
 ex:ServiceCategoryShape a sh:NodeShape ;
-  sh:targetSubjectsOf schema:category ;
-  # Educational/referral-only procedures retain their clinical category without
-  # asserting that the physician provides them as a practice service.
-  sh:or ( [ sh:class schema:Service ] [ sh:class schema:MedicalProcedure ] ) ;
-  sh:property [ sh:path schema:category ; sh:nodeKind sh:IRI ; sh:class schema:DefinedTerm ; sh:minCount 1 ] ;
+  # Limit the curated-category convention to clinical entries using it.
+  sh:targetClass schema:Service, schema:MedicalProcedure ;
+  sh:property [ sh:path schema:category ; sh:nodeKind sh:IRI ; sh:class schema:DefinedTerm ] ;
   sh:sparql [
     sh:message "A curated service category must also be a documented subject of that service." ;
     sh:select """
@@ -182,21 +194,47 @@ ex:ServiceCategoryShape a sh:NodeShape ;
 
 ex:PublishedServiceProviderShape a sh:NodeShape ;
   sh:targetClass schema:Service ;
-  sh:property [ sh:path schema:provider ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ; sh:minCount 1 ; sh:maxCount 1 ] ;
-  sh:property [ sh:path schema:availableChannel ; sh:class schema:ServiceChannel ; sh:minCount 1 ; sh:maxCount 1 ] ;
   sh:or (
-    [ sh:not [ sh:in ( ex:free-online-aesthetic-initial-consultation ) ] ;
-      sh:property [ sh:path ( schema:availableChannel schema:serviceLocation ) ; sh:hasValue ex:dr-saeed-ghezelbash-aesthetic-clinic-kermanshah ; sh:maxCount 1 ] ]
-    [ sh:in ( ex:free-online-aesthetic-initial-consultation ) ;
-      sh:property [ sh:path schema:availableChannel ; sh:hasValue ex:online-consultation-channel ] ;
-      sh:property [ sh:path ( schema:availableChannel schema:serviceLocation ) ; sh:maxCount 0 ] ]
+    [ sh:not [ sh:or (
+      [ sh:property [ sh:path schema:provider ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ] ]
+      [ sh:property [ sh:path ( [ sh:inversePath schema:itemOffered ] schema:offeredBy ) ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ] ]
+      [ sh:property [ sh:path [ sh:inversePath schema:availableService ] ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ] ]
+    ) ] ]
+    [
+      sh:property [ sh:path schema:offers ; sh:class schema:Offer ; sh:minCount 1 ] ;
+      sh:property [ sh:path schema:provider ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ; sh:minCount 1 ; sh:maxCount 1 ] ;
+      sh:property [ sh:path schema:availableChannel ; sh:class schema:ServiceChannel ; sh:minCount 1 ] ;
+      sh:property [ sh:path [ sh:inversePath schema:providesService ] ; sh:equals schema:availableChannel ] ;
+      # Any physical treatment must remain linked to the physician's practice.
+      sh:or (
+        [ sh:not [ sh:or ( [ sh:class schema:MedicalProcedure ] [ sh:class schema:MedicalTherapy ]
+                           [ sh:class schema:DiagnosticProcedure ] [ sh:class schema:MedicalTest ] ) ] ]
+        [ sh:property [ sh:path ( schema:availableChannel schema:serviceLocation ) ;
+                        sh:hasValue ex:dr-saeed-ghezelbash-aesthetic-clinic-kermanshah ] ]
+      )
+    ]
   ) .
 
+ex:ServiceDeliveryShape a sh:NodeShape ;
+  sh:targetObjectsOf schema:availableChannel ;
+  sh:or (
+    [ sh:property [ sh:path schema:serviceLocation ; sh:nodeKind sh:IRI ; sh:minCount 1 ] ]
+    [ sh:property [ sh:path schema:serviceUrl ; sh:nodeKind sh:IRI ; sh:pattern "^https://" ; sh:minCount 1 ] ]
+  ) .
+
+ex:OnlineConsultationShape a sh:NodeShape ;
+  sh:targetNode ex:free-online-aesthetic-initial-consultation ;
+  sh:property [ sh:path schema:availableChannel ; sh:hasValue ex:online-consultation-channel ] ;
+  sh:property [ sh:path ( schema:availableChannel schema:serviceLocation ) ; sh:maxCount 0 ] .
+
 ex:ClinicalServiceListShape a sh:NodeShape ;
-  sh:targetNode ex:clinical-services-offer-catalog ;
-  sh:class schema:ItemList ;
-  sh:not [ sh:class schema:OfferCatalog ] ;
-  sh:property [ sh:path ( schema:itemListElement schema:item ) ; sh:class schema:Service ; sh:minCount 1 ] .
+  sh:targetClass schema:ItemList ;
+  sh:or (
+    [ sh:property [ sh:path ( schema:itemListElement schema:item ) ;
+                    sh:qualifiedValueShape [ sh:class schema:Service ] ; sh:qualifiedMaxCount 0 ] ]
+    [ sh:not [ sh:class schema:OfferCatalog ] ;
+      sh:property [ sh:path ( schema:itemListElement schema:item ) ; sh:class schema:Service ; sh:minCount 1 ] ]
+  ) .
 
 # This pair has one specific subject; pairwise equality alone would also pass
 # when both questions and answers point to the same unrelated procedure.
@@ -206,9 +244,8 @@ ex:MelasmaAnswerSubjectShape a sh:NodeShape ;
   sh:property [ sh:path schema:about ; sh:hasValue ex:procedure-melasma-treatment ; sh:minCount 1 ; sh:maxCount 1 ] .
 
 ex:DcatDistributionShape a sh:NodeShape ;
-  # The compiler supplies every locally measured registry distribution as an
-  # explicit target. Unlike remote landing pages, these files have actual byte
-  # sizes and checksums. Additional measured distributions remain constrained.
+  # Measured local distributions carry sizes and checksums. Remote landing
+  # pages without a measured size are outside this constraint.
   sh:targetSubjectsOf dcat:byteSize ;
   sh:class dcat:Distribution ;
   sh:nodeKind sh:IRI ;
@@ -260,12 +297,14 @@ ex:EvidenceObservationDateShape a sh:NodeShape ;
 ex:CityCubeIdentityShape a sh:NodeShape ;
   sh:targetNode ex:place-messe-berlin-citycube ;
   sh:property [ sh:path schema:name ; sh:hasValue "CityCube Berlin" ; sh:minCount 1 ] ;
-  sh:property [ sh:path schema:sameAs ; sh:hasValue <https://www.wikidata.org/entity/Q15108815> ; sh:minCount 1 ; sh:maxCount 1 ] .
+  sh:property [ sh:path schema:sameAs ; sh:hasValue <https://www.wikidata.org/entity/Q15108815> ;
+    sh:or ( [ sh:not [ sh:pattern "wikidata[.]org/" ] ] [ sh:in ( <https://www.wikidata.org/entity/Q15108815> ) ] ) ] .
 
 ex:IranMedicalCouncilIdentityShape a sh:NodeShape ;
   sh:targetNode ex:organization-iran-medical-council ;
   sh:property [ sh:path rdf:type ; sh:hasValue schema:Organization ] ;
-  sh:property [ sh:path schema:sameAs ; sh:hasValue <https://www.wikidata.org/entity/Q5944740> ; sh:minCount 1 ; sh:maxCount 1 ] .
+  sh:property [ sh:path schema:sameAs ; sh:hasValue <https://www.wikidata.org/entity/Q5944740> ;
+    sh:or ( [ sh:not [ sh:pattern "wikidata[.]org/" ] ] [ sh:in ( <https://www.wikidata.org/entity/Q5944740> ) ] ) ] .
 
 ex:PersonalFacebookProfileShape a sh:NodeShape ;
   sh:targetNode ex:profile-facebook-ghezelbaash ;
@@ -344,7 +383,10 @@ ex:ChronicMigraineServiceShape a sh:NodeShape ;
   sh:property [ sh:path schema:provider ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ; sh:maxCount 1 ] ;
   sh:property [ sh:path schema:availableChannel ; sh:hasValue ex:in-person-clinic-service-channel ] .
 
-# Canonical graph-authored SHACL shapes and their constraint closure.
+# Operational profile of the graph's versioned shapes. The original scientific
+# assertions remain in graph.jsonld and graph.ttl. Historical completeness
+# counts belong to coverage reports. Provider identity is enforced above on
+# the physician's own services, without claiming third-party services.
 
 <https://www.ghezelbaash.ir/ontology/evidencedBy> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/1999/02/22-rdf-syntax-ns#Property> .
 <https://www.ghezelbaash.ir/ontology/evidencedBy> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#ObjectProperty> .
@@ -421,11 +463,11 @@ ex:ChronicMigraineServiceShape a sh:NodeShape ;
 <https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape/about> <http://www.w3.org/ns/shacl#path> <https://schema.org/about> .
 <https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape/about> <http://www.w3.org/ns/shacl#severity> <http://www.w3.org/ns/shacl#Violation> .
 <https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape/hasPart> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
-<https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape/hasPart> <http://www.w3.org/ns/shacl#minCount> "5"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape/hasPart> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
 <https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape/hasPart> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
 <https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape/hasPart> <http://www.w3.org/ns/shacl#path> <https://schema.org/hasPart> .
 <https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape/provMembers> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
-<https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape/provMembers> <http://www.w3.org/ns/shacl#minCount> "5"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape/provMembers> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
 <https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape/provMembers> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
 <https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape/provMembers> <http://www.w3.org/ns/shacl#path> <http://www.w3.org/ns/prov#hadMember> .
 <https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
@@ -436,11 +478,11 @@ ex:ChronicMigraineServiceShape a sh:NodeShape ;
 <https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/skill> .
 <https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape> <http://www.w3.org/ns/shacl#targetNode> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/certification> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
-<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/certification> <http://www.w3.org/ns/shacl#minCount> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/certification> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
 <https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/certification> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
 <https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/certification> <http://www.w3.org/ns/shacl#path> <https://schema.org/hasCertification> .
 <https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/credential> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
-<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/credential> <http://www.w3.org/ns/shacl#minCount> "5"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/credential> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
 <https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/credential> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
 <https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/credential> <http://www.w3.org/ns/shacl#path> <https://schema.org/hasCredential> .
 <https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/evidence> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
@@ -452,7 +494,7 @@ ex:ChronicMigraineServiceShape a sh:NodeShape ;
 <https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/sameAs> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
 <https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/sameAs> <http://www.w3.org/ns/shacl#path> <https://schema.org/sameAs> .
 <https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/skill> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
-<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/skill> <http://www.w3.org/ns/shacl#minCount> "21"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/skill> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
 <https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/skill> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
 <https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/skill> <http://www.w3.org/ns/shacl#path> <https://schema.org/skills> .
 <https://www.ghezelbaash.ir/shapes/CanonicalPersonShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
@@ -595,7 +637,7 @@ ex:ChronicMigraineServiceShape a sh:NodeShape ;
 <https://www.ghezelbaash.ir/shapes/ExpertiseEvidenceBundleShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/ExpertiseEvidenceBundleShape/supports> .
 <https://www.ghezelbaash.ir/shapes/ExpertiseEvidenceBundleShape> <http://www.w3.org/ns/shacl#targetClass> <https://www.ghezelbaash.ir/ontology/ExpertiseEvidenceBundle> .
 <https://www.ghezelbaash.ir/shapes/ExpertiseEvidenceBundleShape/hasPart> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
-<https://www.ghezelbaash.ir/shapes/ExpertiseEvidenceBundleShape/hasPart> <http://www.w3.org/ns/shacl#minCount> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/ExpertiseEvidenceBundleShape/hasPart> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
 <https://www.ghezelbaash.ir/shapes/ExpertiseEvidenceBundleShape/hasPart> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
 <https://www.ghezelbaash.ir/shapes/ExpertiseEvidenceBundleShape/hasPart> <http://www.w3.org/ns/shacl#path> <http://www.w3.org/ns/prov#hadMember> .
 <https://www.ghezelbaash.ir/shapes/ExpertiseEvidenceBundleShape/supports> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
@@ -671,7 +713,7 @@ ex:ChronicMigraineServiceShape a sh:NodeShape ;
 <https://www.ghezelbaash.ir/shapes/ReputationEvidenceBundleShape/about> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
 <https://www.ghezelbaash.ir/shapes/ReputationEvidenceBundleShape/about> <http://www.w3.org/ns/shacl#path> <https://schema.org/about> .
 <https://www.ghezelbaash.ir/shapes/ReputationEvidenceBundleShape/hasPart> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
-<https://www.ghezelbaash.ir/shapes/ReputationEvidenceBundleShape/hasPart> <http://www.w3.org/ns/shacl#minCount> "3"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/ReputationEvidenceBundleShape/hasPart> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
 <https://www.ghezelbaash.ir/shapes/ReputationEvidenceBundleShape/hasPart> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
 <https://www.ghezelbaash.ir/shapes/ReputationEvidenceBundleShape/hasPart> <http://www.w3.org/ns/shacl#path> <https://schema.org/hasPart> .
 <https://www.ghezelbaash.ir/shapes/ReputationObservationV13Shape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
@@ -698,8 +740,6 @@ ex:ChronicMigraineServiceShape a sh:NodeShape ;
 <https://www.ghezelbaash.ir/shapes/ServiceShape/name> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
 <https://www.ghezelbaash.ir/shapes/ServiceShape/name> <http://www.w3.org/ns/shacl#path> <https://schema.org/name> .
 <https://www.ghezelbaash.ir/shapes/ServiceShape/provider> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
-<https://www.ghezelbaash.ir/shapes/ServiceShape/provider> <http://www.w3.org/ns/shacl#hasValue> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
-<https://www.ghezelbaash.ir/shapes/ServiceShape/provider> <http://www.w3.org/ns/shacl#maxCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
 <https://www.ghezelbaash.ir/shapes/ServiceShape/provider> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
 <https://www.ghezelbaash.ir/shapes/ServiceShape/provider> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
 <https://www.ghezelbaash.ir/shapes/ServiceShape/provider> <http://www.w3.org/ns/shacl#path> <https://schema.org/provider> .

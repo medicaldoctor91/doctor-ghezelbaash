@@ -30,6 +30,50 @@
   Access-Control-Expose-Headers: Link, Content-Signal
   Cross-Origin-Resource-Policy: cross-origin
 
+/video-jalupro-vs-profhilo
+  ! Cache-Control
+  ! Link
+  Cache-Control: public, max-age=0, must-revalidate
+  Cloudflare-CDN-Cache-Control: no-store
+  Content-Type: application/ld+json; profile="https://www.w3.org/TR/json-ld11/"
+  Link: <https://www.ghezelbaash.ir/graph.jsonld>; rel=canonical, <https://www.ghezelbaash.ir/video-jalupro-vs-profhilo>; rel=about, <https://www.ghezelbaash.ir/video-saeed-ghezelbash-jalupro-vs-profhilo>; rel=related; type="text/html"
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Link, Content-Signal
+  Cross-Origin-Resource-Policy: cross-origin
+
+/video-kurdish-patient-experience
+  ! Cache-Control
+  ! Link
+  Cache-Control: public, max-age=0, must-revalidate
+  Cloudflare-CDN-Cache-Control: no-store
+  Content-Type: application/ld+json; profile="https://www.w3.org/TR/json-ld11/"
+  Link: <https://www.ghezelbaash.ir/graph.jsonld>; rel=canonical, <https://www.ghezelbaash.ir/video-kurdish-patient-experience>; rel=about, <https://www.ghezelbaash.ir/video-saeed-ghezelbash-kurdish-patient-review>; rel=related; type="text/html"
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Link, Content-Signal
+  Cross-Origin-Resource-Policy: cross-origin
+
+/video-subcision-technique
+  ! Cache-Control
+  ! Link
+  Cache-Control: public, max-age=0, must-revalidate
+  Cloudflare-CDN-Cache-Control: no-store
+  Content-Type: application/ld+json; profile="https://www.w3.org/TR/json-ld11/"
+  Link: <https://www.ghezelbaash.ir/graph.jsonld>; rel=canonical, <https://www.ghezelbaash.ir/video-subcision-technique>; rel=about, <https://www.ghezelbaash.ir/video-saeed-ghezelbash-subcision-technique>; rel=related; type="text/html"
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Link, Content-Signal
+  Cross-Origin-Resource-Policy: cross-origin
+
+/video-thread-lift-workshop
+  ! Cache-Control
+  ! Link
+  Cache-Control: public, max-age=0, must-revalidate
+  Cloudflare-CDN-Cache-Control: no-store
+  Content-Type: application/ld+json; profile="https://www.w3.org/TR/json-ld11/"
+  Link: <https://www.ghezelbaash.ir/graph.jsonld>; rel=canonical, <https://www.ghezelbaash.ir/video-thread-lift-workshop>; rel=about, <https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop>; rel=related; type="text/html"
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Link, Content-Signal
+  Cross-Origin-Resource-Policy: cross-origin
+
 /graph.ttl
   ! Cache-Control
   ! Link

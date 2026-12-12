@@ -184,6 +184,16 @@ def exercise(browser, root, mobile, comparison_time=None):
         activate(expand)
         main.get_by_role("link", name=re.compile("بازگشت به مقاله")).first.wait_for()
         author = main.locator(f'a[href="{ORIGIN}/"], a[href="/"]').filter(has_text="قزلباش").first
+        # Expansion restores the prior reading position asynchronously. Wait
+        # until the page is idle before scrolling a different link into view.
+        page.evaluate("() => window.completeGuideReady ?? document.fonts.ready")
+        author.evaluate("link => link.scrollIntoView({block: 'center', behavior: 'instant'})")
+        page.wait_for_function("""() => {
+            const a = document.querySelector('main a[rel~="author"]');
+            if (!a) return true;
+            const b = a.getBoundingClientRect();
+            return !a.closest('[aria-busy="true"]') && b.width > 0;
+        }""")
         activate(author)
         snapshots["article_to_home"] = state("/")
         if home_metadata(page) != original:

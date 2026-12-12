@@ -1,19 +1,30 @@
 {
-  "sourceCommit": "9035e13ef4ad91a5691bd1b389da0e6b2eb4eafa",
-  "releaseDate": "2026-11-19",
-  "packageLockSha256": "e5c9e42a9d2b85f5c15244ecbe63ac8c20f437e28a7f4ad5e5fe78d78215e4b6",
-  "node": "22.19.0",
-  "sbom": {
-    "path": "/sbom.cdx.json",
-    "format": "CycloneDX",
-    "specVersion": "1.5"
+  "releaseDate": "2026-12-12",
+  "sourceMode": "direct-dist",
+  "editableRoot": "dist/",
+  "artifactIdentity": "/integrity-manifest.json",
+  "revisionBinding": "The publication receipt binds the manifest SHA-256 to the reviewed Git commit. No self-referential commit ID is embedded.",
+  "derivedFrom": {
+    "productionDeployment": "9d6b775e-136e-43d8-9602-669be0464d83",
+    "manifestSha256": "e17975cdbfa072339b0efd7feb968c8fff62a4fecefa276d0b3a62a9b702668c",
+    "applicationCommit": "9035e13ef4ad91a5691bd1b389da0e6b2eb4eafa",
+    "approvedMain": "514411ea70f5c0530be53ae7deb0f8d281f05a3f",
+    "datasetEdition": "2026-11-19",
+    "packageLockSha256": "e5c9e42a9d2b85f5c15244ecbe63ac8c20f437e28a7f4ad5e5fe78d78215e4b6",
+    "node": "22.19.0",
+    "sbom": {
+      "path": "/sbom.cdx.json",
+      "format": "CycloneDX",
+      "specVersion": "1.5",
+      "scope": "Original pre-build dependencies of the captured site. No generator is used by the direct distribution."
+    }
   },
   "contentDigest": {
     "status": "configured-for-cloudflare-pages",
     "algorithm": "sha-256",
     "eligibleResources": 61,
     "headerRulesPath": "/_headers",
-    "liveVerification": "release-workflow"
+    "liveVerification": "required-after-deploy"
   },
   "doiPolicy": {
     "schemaVersion": "1.0",

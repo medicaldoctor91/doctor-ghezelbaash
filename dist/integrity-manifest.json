@@ -1,27 +1,7 @@
 {
   "algorithm": "sha256",
-  "releaseDate": "2026-11-19",
+  "releaseDate": "2026-12-12",
   "files": {
-    "/_headers": {
-      "bytes": 17653,
-      "mediaType": "application/octet-stream",
-      "sha256": "c82779b4f0310f66c3b3b267208324bd89c30c898cbb335756a774b2f43bcebe"
-    },
-    "/_redirects": {
-      "bytes": 98238,
-      "mediaType": "application/octet-stream",
-      "sha256": "0679f13c2586c34c4e94163c870aadd0786093b2b87d8db7cd73e329a7a06937"
-    },
-    "/_routes.json": {
-      "bytes": 3451,
-      "mediaType": "application/json",
-      "sha256": "fb5e61db1b8318f69faedd702121fa94fca96ebfa3d5012827e6bee7aa4f24dd"
-    },
-    "/_worker.js": {
-      "bytes": 42761,
-      "mediaType": "text/javascript",
-      "sha256": "5600fa880e1f3feec2721d76ed51dc4d50259b1a7e114e53ccc9017707a6f975"
-    },
     "/.well-known/security.txt": {
       "bytes": 159,
       "mediaType": "text/plain",
@@ -36,6 +16,26 @@
       "bytes": 2233,
       "mediaType": "text/html",
       "sha256": "5b9f7014b75a811060dd9e32c8639a9b8c812d5a38298d33243e89e5e9f009a5"
+    },
+    "/_headers": {
+      "bytes": 20057,
+      "mediaType": "application/octet-stream",
+      "sha256": "adbdfb33859b7099a5910392928836bc54f2e58aa588d0c0524141aad6008e48"
+    },
+    "/_redirects": {
+      "bytes": 98426,
+      "mediaType": "application/octet-stream",
+      "sha256": "ce56b012dddd1250e023ee9521725ffe8ecd8b83fec7cab99ecad86175e5aa80"
+    },
+    "/_routes.json": {
+      "bytes": 3451,
+      "mediaType": "application/json",
+      "sha256": "fb5e61db1b8318f69faedd702121fa94fca96ebfa3d5012827e6bee7aa4f24dd"
+    },
+    "/_worker.js": {
+      "bytes": 42761,
+      "mediaType": "text/javascript",
+      "sha256": "03021f4919dab0081a045542266a58ba4388f64714bc712e8f2f2ea3838388da"
     },
     "/acne-pigmentation-and-scars.html": {
       "bytes": 112958,
@@ -225,17 +225,17 @@
     "/croissant.json": {
       "bytes": 14818,
       "mediaType": "application/ld+json",
-      "sha256": "28dbe762af2ce2379cf236cb1841aae81abe002f4598f936b099b49e7762b00e"
+      "sha256": "1d96edc98cde3ed27adab4c20d67c9549da73c0bc1f6be42cd7df26d491b33da"
     },
     "/datapackage.json": {
-      "bytes": 17304,
+      "bytes": 17317,
       "mediaType": "application/json",
-      "sha256": "1a2b37fb48ee550ea333d0137e9d8ba705e0f79a8e2483f314042b3ed1f5618d"
+      "sha256": "b356527ff87bfeb9d1865833531f65bb39bd108bcc70371c8b1ccf8f5c7fc6a5"
     },
     "/dcat.ttl": {
       "bytes": 18207,
       "mediaType": "text/turtle",
-      "sha256": "72a99a81340b6f7fc058068a3524c41ad927ed6622d881c3537eaf101d8704d2"
+      "sha256": "adcc2e7a45638fcdb75b98734250167dea72d245ea215aa15a9e6f12d03c69b0"
     },
     "/diagnosis-before-aesthetic-treatment-selection.html": {
       "bytes": 88042,
@@ -798,9 +798,9 @@
       "sha256": "9a17de0a00bd46cd2443229c040d9d0dc62114989c41952431e59b5d4969fb35"
     },
     "/release-provenance.json": {
-      "bytes": 8642,
+      "bytes": 9324,
       "mediaType": "application/json",
-      "sha256": "7f14813f9b1e5a6ccfbe0c4051c2543fdaee64b9db30728b129742110fe8686c"
+      "sha256": "039f0f72736219dd7723c4816b501a455c5f519a414a8cb9ae8bb96375c8f966"
     },
     "/robots.txt": {
       "bytes": 156,
@@ -828,9 +828,9 @@
       "sha256": "82afe4674808618e11869fa304b5960bb05ce609761dc5404fd41f0e8c06883f"
     },
     "/shapes.ttl": {
-      "bytes": 112085,
+      "bytes": 114125,
       "mediaType": "text/turtle",
-      "sha256": "7d705243e3d5721d68d9fcdbf9993aee81815996d99e7ae2836bbedd42d53d9f"
+      "sha256": "36fdc8bf60b9f9464ffe89d3410675872a5211c7438666d1ca427bc31ac6b3fc"
     },
     "/site.webmanifest": {
       "bytes": 2082,
