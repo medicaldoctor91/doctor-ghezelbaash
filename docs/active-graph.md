@@ -5,7 +5,7 @@ The home response opens with the physician, booking information and topic naviga
 ## Reading the graph
 
 - The person uses `https://www.ghezelbaash.ir/#saeed-ghezelbash`. The homepage and biography share that subject. A clinical article retains its own subject. Its author link leads to the physician.
-- The office uses `https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah`. The practice and contact pages describe the same office. The physician owns it and practices there. The office identifies its owner and founder. The office map identifier stays on the office. Its reception point is shared with the physician.
+- The office uses `https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah`. The practice and contact pages describe the same office. Wherever the office points to its primary page, a local reference supplies the page URL, the office as subject and the physician as author and publisher. The physician owns it and practices there. The office identifies its owner and founder. The office map identifier stays on the office. Its reception point is shared with the physician.
 - A service identifies the person as provider. The in-person channel identifies the practice as its location. The zero-price offer on the contact page belongs to the initial online assessment. A treatment mentioned for education alone does not establish that it is offered.
 - The home page identifies all guide pages via `hasPart`. Each child refers back to the guide. For nested topics the linked parent and child name one another in JSON-LD and Microdata. References to other pages in their navigation carry the destination URL and retain the page's actual role.
 - Primary evidence, provenance, all questions, service and offer records remain in the full scientific edition. The full graph also preserves material that contextualizes the entire site, including historical records and breadcrumbs for individual pages. The profile omits unrelated page trails, self-reviews and historical measurements. Individual pages carry their own detail.
@@ -32,10 +32,10 @@ These values describe this revision. The simulation reserves 50,000 bytes for he
 
 | Measure | Previous | Current |
 | --- | ---: | ---: |
-| Home HTML bytes | 3,532,080 | 1,939,026 |
-| Home HTML bytes with gzip level 9 | 648,075 | 434,214 |
-| Last byte through the inline script closing tag | 1,693,771 | 100,717 |
-| Active home RDF statements | 26,986 | 870 |
+| Home HTML bytes | 3,532,080 | 1,939,093 |
+| Home HTML bytes with gzip level 9 | 648,075 | 434,215 |
+| Last byte through the inline script closing tag | 1,693,771 | 100,784 |
+| Active home RDF statements | 26,986 | 871 |
 | Full scientific edition RDF statements | 26,982 | 26,982 |
 | Smallest linked full JSON-LD bytes | 2,030,302 | 1,652,546 |
 | Paragraphs within 1,950,000 bytes | 448 | 3,324 |
@@ -43,9 +43,10 @@ These values describe this revision. The simulation reserves 50,000 bytes for he
 | Sitemap destinations within that window | 42 | 72 |
 | Video elements within that window | 0 | 4 |
 | Internal pages with direct author anchors to home | 63 | 71 |
+| Pages resolving the office page ID to its URL, subject and author | 2 | 72 |
 | Verified Microdata property occurrences | 2,072 | 2,652 |
 
-The remaining home margin is 10,974 bytes after reserving the simulated headers. Recheck it when editing. The separate compact edition adds one file to the distribution. Ordinary page loads do not depend on downloading it. The 125 question and answer pairs remain visible in the full guide and marked up on the corresponding pages.
+The remaining home margin is 10,907 bytes after reserving the simulated headers. Recheck it when editing. The separate compact edition adds one file to the distribution. Ordinary page loads do not depend on downloading it. The 125 question and answer pairs remain visible in the full guide and marked up on the corresponding pages.
 
 ## What to verify after an authorized release
 

@@ -38,6 +38,28 @@ class Relationships(unittest.TestCase):
     def test_localized_subset_with_shared_reception(self):
         self.check()
 
+    def test_resolved_office_page_and_personal_service_provider(self):
+        page, service, offer = OFFICE + "#page", HOME + "service", HOME + "offer"
+        self.edition[OFFICE]["mainEntityOfPage"] = {"@id": page}
+        self.edition[page] = {"@id": page, "@type": "MedicalWebPage", "url": OFFICE,
+                              "author": DOCTOR, "publisher": DOCTOR, "mainEntity": OFFICE}
+        self.edition[service] = {"@id": service, "@type": "Service", "provider": DOCTOR}
+        self.edition[offer] = {"@id": offer, "@type": "Offer", "offeredBy": DOCTOR}
+        self.active = deepcopy(self.edition)
+        self.active[page]["@type"] = "WebPage"
+        self.check()
+        for key, prop, wrong in ((page, "url", HOME), (page, "mainEntity", DOCTOR),
+                                 (page, "author", OFFICE), (page, "publisher", OFFICE),
+                                 (service, "provider", OFFICE), (offer, "offeredBy", OFFICE)):
+            with self.subTest(key=key, field=prop), self.assertRaises(ValueError):
+                self.active = deepcopy(self.edition)
+                self.active[key][prop] = wrong
+                self.check()
+        self.active = deepcopy(self.edition)
+        self.active.pop(page)
+        with self.assertRaisesRegex(ValueError, "Unresolved office page"):
+            self.check()
+
     def test_equivalent_links_and_localized_names(self):
         self.edition[DOCTOR]["email"] = ["mailto:doctor@example.org", "office@example.org"]
         self.active[DOCTOR]["email"] = "doctor@example.org"

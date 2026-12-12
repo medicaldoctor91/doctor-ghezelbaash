@@ -100,6 +100,24 @@ def check_pair(named, graph, office, links=None):
     compare_fields(practice, graph[office], ("owner", "founder", "mainEntityOfPage"))
     require(DOCTOR in refs(practice, "owner"), "Missing reciprocal ownership")
 
+    # Resolve the practice document independently of the current article and
+    # keep the care provider distinct from the office and its page.
+    for key in refs(practice, "mainEntityOfPage"):
+        page = named.get(key, {})
+        source = graph.get(key, {})
+        require(any(kind.endswith("Page") for kind in pages.types(page))
+                and office in refs(page, "mainEntity"), f"Unresolved office page {key}")
+        compare_fields(page, source, ("url", "mainEntity", "author", "publisher"))
+    for key, node in named.items():
+        for kind, field in (("Service", "provider"), ("Offer", "offeredBy")):
+            if kind not in pages.types(node):
+                continue
+            documented = refs(graph.get(key, {}), field)
+            if DOCTOR in documented:
+                compare_fields(node, graph[key], (field,))
+            elif refs(node, field) & {office, DOCTOR}:
+                require(refs(node, field) <= documented, f"Unverified {field} at {key}")
+
     # A person and a practice can share a phone number or a handle. An identifier
     # is scoped by its issuer. Compare its record, not just its string value.
     for entity, other in ((DOCTOR, office), (office, DOCTOR)):
