@@ -161,3 +161,20 @@ test('Rebuilding with repeated aliases and parents gives the same scores as a fr
       b.map(r => fresh.score(r, fresh.queryInfo(q))), q);
   }
 });
+
+test('Registration searches require a known person, and media terms select the requested subject', () => {
+  for (const q of ['شماره نظام پزشکی محمدسعید قزلباش چند است', 'کد نظام پزشکی دکتر سعید قزلباش'])
+    assert.equal(profile(q, 'fa-IR')?.id, identity.profiles.fa, q);
+  assert.equal(profile('شماره نظام پزشکی شخص دیگر چند است', 'fa-IR'), undefined);
+  assert.equal(profile('بوتاکس دکتر سعید قزلباش و نظام پزشکی', 'fa-IR'), undefined);
+  for (const [q, href] of [
+    ['ویدیوی مقایسه جالپرو و پروفایلو', '/video-saeed-ghezelbash-jalupro-vs-profhilo'],
+    ['فیلم ورکشاپ لیفت نخ دکتر قزلباش', '/video-saeed-ghezelbash-thread-lift-workshop'],
+    ['کلیپ سابسیژن دکتر قزلباش', '/video-saeed-ghezelbash-subcision-technique'],
+    ['فیلم متخصص بوتاکس در شیراز', null],
+    ['پزشک ریزش مو در کرمانشاه', '/hair-loss#hair-loss-doctor-selection-criteria-kermanshah'],
+    ['دکتر مزوتراپی مو در ایران', '/hair-loss#hair-prp-and-mesotherapy-doctor-selection-criteria'],
+    ['پزشک کانتورینگ صورت', '/chin-jawline-and-facial-contouring#facial-contouring-doctor-selection-criteria'],
+    ['برای افتادگی صورت نخ یا هایفو', '/thread-lift-pre-treatment-assessment#thread-lift-vs-hifu-and-radiofrequency'],
+  ]) assert.equal(intentHref(q), href, q);
+});

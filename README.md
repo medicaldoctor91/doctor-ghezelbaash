@@ -47,3 +47,5 @@ The validation tools read the current wire formats. A different serialization or
 ## Experimental branch checks
 
 See [the branch review](docs/local-review.md) for the Reader, Worker and policy changes. Run `python3 tools/delivery_metrics.py dist` for crawl and route measurements and `node tests/range_matrix.mjs` for the additional conditional-request checks. Run `python3 tests/reader_mutation.py dist` with Playwright Chromium to check partial HTML, stale search data and valid and invalid metadata variants.
+
+See the [Reader and delivery review](docs/reader-and-delivery.md) for reproducing the two-version search comparison and interpreting compressed response integrity.

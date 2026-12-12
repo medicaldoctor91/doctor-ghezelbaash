@@ -119,9 +119,14 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
 function detectGuideIntent(text, entity) {
   const words = new Set(text.split(" "));
   const any = (...terms) => terms.some(term => words.has(term));
-  // Keep explicit media searches in the lexical index, including the
-  // physician's byline. A speaker's name is not a request for a provider.
-  if (any("فیلم", "ویدیو", "ویدئو", "کلیپ", "video")) return null;
+  // Resolve only the requested media subject. Otherwise leave the ranking
+  // to the index so that a speaker's name does not imply a provider search.
+  if (/(?:^| )(?:فیلم|ویدیو|ویدئو|کلیپ|video)(?:ی|ها|های)?(?: |$)/u.test(text)) {
+    if (any("جالپرو", "jalupro") && any("پروفایلو", "profhilo")) return "video-saeed-ghezelbash-jalupro-vs-profhilo";
+    if (any("سابسیژن", "subcision")) return "video-saeed-ghezelbash-subcision-technique";
+    if (any("نخ") && any("ورکشاپ", "کارگاه")) return "video-saeed-ghezelbash-thread-lift-workshop";
+    return null;
+  }
   const botox = any("بوتاکس", "بوتولینوم"), filler = any("ژل", "فیلر");
   const thread = any("نخ") && !text.includes("نخ مایع");
   const jalupro = any("جالپرو", "jalupro"), profhilo = any("پروفایلو", "profhilo");
@@ -169,11 +174,11 @@ function detectGuideIntent(text, entity) {
   if (filler && any("اصلاح") && any("بد", "نامناسب", "خراب")) return "filler-correction-without-overfilling";
   if (/اصلاح|ترمیم|نتیجه نامطلوب/u.test(text)) return "revision";
   if (botox && any("سردرد") && any("بعد", "پس")) return "headache-after-botox";
-  if (botox && any("میگرن") && /پیشانی|پیشونی/u.test(text) && /فرق|تفاوت|مقایسه/u.test(text))
+  if (botox && any("میگرن") && /پیشانی|پیشونی/u.test(text) && /فرق|تفاوت|مقایسه|یکی|همان|همون/u.test(text))
     return "migraine-botox-vs-cosmetic-forehead-botox";
   if (botox && /میگرن|سردرد/u.test(text))
     return text.includes("درمان میگرن") ? "migraine-botox-candidacy" : "migraine-botox";
-  if (booster && filler && !botox && !thread && /فرق|تفاوت|مقایسه|حجم/u.test(text) &&
+  if (booster && filler && !botox && !thread && /فرق|تفاوت|مقایسه|حجم|پر (کردن|می ?کن|شدن)/u.test(text) &&
       !/عوارض|خطر|درد|عارضه|حساسیت|منع|ممنوع|ورم|التهاب|باردار|شیرده|مراقبت/u.test(text)) return "filler-vs-skin-booster";
   if ([botox, filler, thread, booster].filter(Boolean).length > 1) return null;
   if (filler && (text.includes("حل کردن") || (selection && /هیالاز|هیالورونیداز|تخلیه/u.test(text))))
@@ -213,7 +218,11 @@ function detectGuideIntent(text, entity) {
     return "sculptra-hyaluronidase-reversibility-limitations";
   if (/اسکین ?بوستر/u.test(text) && !provider && /چیست|چیه|چه کاری|کاربرد/u.test(text)) return "skin-booster-treatment-category";
   if (provider && !botox && !filler && !thread && !booster) {
-    if (/پی ?آر ?پی|prp/u.test(text) && any("مو", "موی")) return "hair-prp-and-mesotherapy-doctor-selection-criteria";
+    if (any("مو", "موی")) {
+      if (/پی ?آر ?پی|prp|مزوتراپی/u.test(text)) return "hair-prp-and-mesotherapy-doctor-selection-criteria";
+      if (local && any("ریزش")) return "hair-loss-doctor-selection-criteria-kermanshah";
+    }
+    if (any("کانتورینگ", "کانتور") && any("صورت", "چهره")) return "facial-contouring-doctor-selection-criteria";
     if (local && text.includes("جای جوش")) return "acne-scar-doctor-selection-criteria-kermanshah";
     if (local && (any("غبغب") || /زاویه( سازی)? فک/u.test(text))) return "jawline-and-submental-doctor-selection-criteria-kermanshah";
     if (/جای جوش|آکنه/u.test(text)) return "acne-pigmentation-scar-doctor-selection-criteria";
@@ -221,6 +230,8 @@ function detectGuideIntent(text, entity) {
   if (any("درمان", "درمانی")) return null;
   if (thread && any("آپتوس", "aptos") && any("سیلوئت", "silhouette")) return "aptos-vs-silhouette-diagnosis-before-brand";
   if (thread && !provider) {
+    if (any("هایفو", "hifu") && any("افتادگی", "شلی") && !any("جراحی", "rf"))
+      return "thread-lift-vs-hifu-and-radiofrequency";
     const cog = /کاگ|خاردار/u.test(text);
     if (cog && /برشی|قالبی/u.test(text)) return "cut-vs-molded-cog-thread-design";
     if (cog && /مخروط/u.test(text)) return "cone-threads-vs-cog-threads";
@@ -265,7 +276,10 @@ function detectGuideIntent(text, entity) {
 
 const guideIdentitySearchResult = function guideIdentitySearchResult(records, query, identity, language, normalize) {
 	if (!identity) return void 0;
-	if (!identity.identifiers.some((identifier) => normalize(identifier) === query.original) && !query.entityOnly) return void 0;
+	// Match an explicit registration lookup after removing a known name.
+	// Keep service questions and unrelated names out of the identity shortcut.
+	const registration = query.entity && /^(?:شماره |کد )?نظام پزشکی(?: (?:چند|چنده|چیست|چیه)(?: است)?)?$/u.test(query.phrase);
+	if (!registration && !identity.identifiers.some((identifier) => normalize(identifier) === query.original) && !query.entityOnly) return void 0;
 	const heading = identity.profiles[language.split("-")[0]] ?? identity.profiles.fa;
 	return records.find((record) => record.id === heading);
 };
