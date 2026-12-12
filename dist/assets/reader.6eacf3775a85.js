@@ -252,10 +252,66 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     if (!fingerprint) throw new Error("Guide resource unavailable");
     return fetchContent(path, {...options, json:true, fingerprint});
   };
+  // Recognize the separate inert graph by content. Script IDs are presentation
+  // details. Leave unrelated application/json (including Reader scope) alone.
+  const graphNodes = doc => [...doc.head.querySelectorAll('script[type="application/json"]')].filter(node => {
+    // Fast path for the captured graph. Do not parse its entire payload on boot.
+    if (node.id === "canonical-entity-graph") return true;
+    if (!node.textContent.includes('"@graph"')) return false;
+    try {
+      const data = JSON.parse(node.textContent);
+      return data?.["@context"] && Array.isArray(data["@graph"]) && data["@graph"].length;
+    } catch { return false; }
+  });
+  const validHomeScripts = (scripts, graph) => {
+    if (!graph || graph.type !== "application/json") return false;
+    const ids = new Set();
+    const iri = value => value?.["@id"] ?? value;
+    const list = value => value == null ? [] : [].concat(value);
+    const absolute = value => {
+      try { return new URL(iri(value), canonicalOrigin + "/").href; }
+      catch { return null; }
+    };
+    // A named node can be described across multiple JSON-LD documents.
+    const projections = [new Map(), new Map()];
+    for (const script of [...scripts, graph]) {
+      if (script.hasAttribute("src") || (script.id && ids.has(script.id))) return false;
+      if (script.id) ids.add(script.id);
+      const data = JSON.parse(script.textContent);
+      const inert = script === graph;
+      if (inert && (!Array.isArray(data?.["@graph"]) || !data["@graph"].length)) return false;
+      const projection = projections[Number(inert)];
+      for (const item of list(data)) {
+        if (!item?.["@context"]) return false;
+        for (const node of item["@graph"] ?? [item]) {
+          if (typeof node !== "object" || node === null) return false;
+          if (!node.url && !node.mainEntity &&
+            !list(node["@type"]).some(t => String(t).endsWith("ProfilePage"))) continue;
+          const id = node["@id"] ? absolute(node) : Symbol();
+          const view = projection.get(id) ?? {profile:false, home:false, subjects:[]};
+          if (list(node["@type"]).some(t => /^(?:https?:\/\/schema\.org\/|schema:)?ProfilePage$/.test(t))) view.profile = true;
+          if (list(node.url).some(value => absolute(value) === canonicalOrigin + "/")) view.home = true;
+          if (node.mainEntity) view.subjects.push(...list(node.mainEntity));
+          projection.set(id, view);
+        }
+      }
+    }
+    return projections.every(projection => {
+      let matched = false;
+      for (const view of projection.values()) {
+        if (!view.profile || !view.home) continue;
+        if (!view.subjects.length || !view.subjects.every(value =>
+          absolute(value) === canonicalOrigin + "/#saeed-ghezelbash")) return false;
+        matched = true;
+      }
+      return matched;
+    });
+  };
   const snapshot = (doc, takeArticle = false) => {
     const article = doc.querySelector("article.medical-guide");
     const scope = doc.getElementById("guide-reader-scope");
     const copy = node => node && d.importNode(node, true);
+    const scripts = [...doc.querySelectorAll('script[type="application/ld+json"]')].map(copy);
     return {
       title: doc.title,
       lang: doc.documentElement.getAttribute("lang"),
@@ -270,8 +326,8 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
       canonical: copy(doc.head.querySelector('link[rel="canonical"]')),
       alternates: [...doc.head.querySelectorAll('link[rel="alternate"][hreflang]')].map(copy),
       identityLinks: [...doc.head.querySelectorAll('link[rel="about"],link[rel="me"]')].map(copy),
-      scripts: [...doc.querySelectorAll('script[type="application/ld+json"]')].filter(node=>node.id!=="canonical-entity-graph").map(copy),
-      canonicalGraphScript: copy(doc.getElementById("canonical-entity-graph")),
+      scripts,
+      canonicalGraphScript: copy(graphNodes(doc)[0]),
       searchUi: copy(doc.getElementById("guide-search")),
       quickActionsUi: copy(doc.querySelector(".quick-actions")),
     };
@@ -294,17 +350,15 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
       const scopeValue = scope && JSON.parse(scope.textContent);
       const boundary = value => value && Array.isArray(value.path) && value.path.length <= 64 &&
         value.path.every(index => Number.isInteger(index) && index >= 0) && Number.isInteger(value.offset) && value.offset >= 0;
-      for (const script of doc.querySelectorAll('script[type="application/ld+json"],#canonical-entity-graph')) JSON.parse(script.textContent);
+      const scripts = [...doc.querySelectorAll('script[type="application/ld+json"]')];
       if (url.origin !== canonicalOrigin || keyFor(url.pathname) !== path || url.search || url.hash ||
         signature !== initialState.sourceSignature) return false;
       if (path === "/") {
-        if (deferredHomeMetadata) return true;
-        const profiles = doc.querySelectorAll('script[type="application/ld+json"]');
-        const fullGraph = doc.getElementById("canonical-entity-graph");
-        return profiles.length === 1 && profiles[0].id === "homepage-profile-jsonld" &&
-          profiles[0].parentElement === doc.head && fullGraph?.type === "application/json" &&
-          fullGraph.parentElement === doc.head;
+        const graphs = graphNodes(doc);
+        if (deferredHomeMetadata) return !graphs.length && !scripts.length;
+        return graphs.length === 1 && validHomeScripts(scripts, graphs[0]);
       }
+      for (const script of scripts) JSON.parse(script.textContent);
       return scopeValue?.schemaVersion === 1 && scopeValue.sourceSignature === signature &&
         boundary(scopeValue.insertion) && Array.isArray(scopeValue.ranges) && scopeValue.ranges.length > 0 &&
         scopeValue.ranges.every(range => boundary(range.start) && boundary(range.end));
@@ -522,7 +576,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     for (const node of d.head.querySelectorAll('meta[name="description"],meta[name="author"],meta[property^="og:"],meta[property^="profile:"],meta[name^="twitter:"],meta[name="guide-source-signature"],meta[name="guide-search-resource"],#guide-reader-scope,link[rel="canonical"],link[rel="alternate"][hreflang]')) node.remove();
     for (const node of d.head.querySelectorAll('link[rel="about"],link[rel="me"]')) node.remove();
     for (const node of d.querySelectorAll('script[type="application/ld+json"]')) node.remove();
-    d.getElementById("canonical-entity-graph")?.remove();
+    for (const node of graphNodes(d)) node.remove();
     for (const node of [...state.metas, state.sourceMarker, state.searchMarker, state.scopeScript, state.canonical, ...state.alternates, ...state.identityLinks].filter(Boolean))
       d.head.append(node.cloneNode(true));
     if (!state.identityLinks.some(link => link.rel === "me")) {
@@ -578,11 +632,9 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
       // Restore Home's profile and complete machine graph together after both validate.
       if (key === "/" && state.metadataPath && !state.canonicalGraphScript) {
         const metadata = await fetchReaderContent(state.metadataPath, "guide-meta", {signal:controller.signal});
-        const profile = metadata.scripts?.[0], fullGraph = metadata.canonicalGraph;
+        const fullGraph = metadata.canonicalGraph;
         if (![1, 2].includes(metadata.schemaVersion) || metadata.sourceSignature !== state.sourceSignature ||
-          !Array.isArray(metadata.scripts) || metadata.scripts.length !== 1 ||
-          profile?.id !== "homepage-profile-jsonld" || typeof profile.text !== "string" ||
-          fullGraph?.id !== "canonical-entity-graph") return null;
+          !Array.isArray(metadata.scripts) || !fullGraph) return null;
         let graphText = fullGraph.text;
         if (metadata.schemaVersion === 2) {
           if (!Array.isArray(fullGraph.document?.["@graph"])) return null;
@@ -591,15 +643,17 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
             .replaceAll(String.fromCodePoint(0x2028), "\\u2028")
             .replaceAll(String.fromCodePoint(0x2029), "\\u2029");
         }
-        if (typeof graphText !== "string") return null;
-        const [profileScript, canonicalGraphScript] = [
-          [profile, "application/ld+json"], [{id:fullGraph.id,text:graphText}, "application/json"],
-        ].map(([{id,text},type]) => {
-          JSON.parse(text);
+        const dataScript = ({id,text}, type) => {
+          if (typeof text !== "string" || (id != null && typeof id !== "string"))
+            throw new Error("Invalid Reader metadata");
           const script = d.createElement("script"); script.type = type;
-          script.id = id; script.textContent = text; return script;
-        });
-        state.scripts = [profileScript];
+          if (id) script.id = id;
+          script.textContent = text; return script;
+        };
+        const scripts = metadata.scripts.map(item => dataScript(item, "application/ld+json"));
+        const canonicalGraphScript = dataScript({id:fullGraph.id,text:graphText}, "application/json");
+        if (!validHomeScripts(scripts, canonicalGraphScript)) return null;
+        state.scripts = scripts;
         state.canonicalGraphScript = canonicalGraphScript;
       }
       if (current !== ticket || controller.signal.aborted) return null;

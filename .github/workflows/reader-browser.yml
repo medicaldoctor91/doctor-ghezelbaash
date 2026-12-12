@@ -4,12 +4,14 @@ on:
     paths:
       - 'dist/**'
       - 'tests/browser_smoke.py'
+      - 'tests/reader_mutation.py'
       - '.github/workflows/reader-browser.yml'
   push:
-    branches: ['codex/direct-dist-20261212']
+    branches: ['codex/direct-dist-20261212', 'codex/direct-reader-metadata-20261212']
     paths:
       - 'dist/**'
       - 'tests/browser_smoke.py'
+      - 'tests/reader_mutation.py'
       - '.github/workflows/reader-browser.yml'
   workflow_dispatch:
 permissions:
@@ -29,7 +31,7 @@ jobs:
           python -m pip install playwright==1.62.0
           python -m playwright install --with-deps --only-shell chromium
       - name: Compare with original Pages capture during migration only
-        if: github.ref == 'refs/heads/codex/direct-dist-20261212' || github.head_ref == 'codex/direct-dist-20261212'
+        if: contains(fromJSON('["codex/direct-dist-20261212","codex/direct-reader-metadata-20261212"]'), github.head_ref || github.ref_name)
         uses: actions/checkout@v6
         with:
           ref: 12eeae102e7668550f5928b9a4dee3d35d6f224f
@@ -41,4 +43,11 @@ jobs:
             python tests/browser_smoke.py dist --compare original/dist
           else
             python tests/browser_smoke.py dist
+          fi
+
+      - name: Exercise interchangeable metadata structures and invalid inputs
+        run: |
+          python tests/reader_mutation.py dist
+          if test -d original/dist; then
+            python tests/reader_mutation.py original/dist --observe
           fi
