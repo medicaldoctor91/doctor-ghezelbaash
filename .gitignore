@@ -1,9 +1,9 @@
-node_modules/
-dist/
-.astro/
-.DS_Store
 __pycache__/
 *.pyc
-
-# Internal audit output belongs outside the source tree.
-/reports/
+.wrangler/
+node_modules/
+dependency-check.json
+# dist/ is intentionally tracked and is never ignored.
+.venv/
+.pytest_cache/
+coverage/

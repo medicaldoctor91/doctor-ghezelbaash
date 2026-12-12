@@ -1,0 +1,313 @@
+{
+  "status": "configured-for-cloudflare-pages",
+  "algorithm": "sha-256",
+  "headerRulesPath": "/_headers",
+  "liveVerification": "required-after-deploy",
+  "eligible": {
+    "/apple-touch-icon.png": {
+      "bytes": 18660,
+      "sha256": "71a26e240d0ecda5d5fabb647ca39da2181794953f15a26aa6feea5bf77ee650",
+      "contentDigest": "sha-256=:caJuJA0OzaXV+rtkfKOdohgXlJU/FaJqpv7qW/d+5lA=:"
+    },
+    "/favicon.png": {
+      "bytes": 9235,
+      "sha256": "3b55e07d34deace0d927754c8c9e7a15956bd97fbb4415290062f4523b116143",
+      "contentDigest": "sha-256=:O1XgfTTerODZJ3VMjJ56FZVr2X+7RBUpAGL0UjsRYUM=:"
+    },
+    "/fonts/vazirmatn-nl-wght.woff2": {
+      "bytes": 47972,
+      "sha256": "cdef5578ea583313cbea060a14aa107955a99717a861971b860cb564dfe1bbf5",
+      "contentDigest": "sha-256=:ze9VeOpYMxPL6gYKFKoQeVWplxeoYZcbhgy1ZN/hu/U=:"
+    },
+    "/media/brand/doctor-ghezelbaash-symbol-192.png": {
+      "bytes": 9235,
+      "sha256": "3b55e07d34deace0d927754c8c9e7a15956bd97fbb4415290062f4523b116143",
+      "contentDigest": "sha-256=:O1XgfTTerODZJ3VMjJ56FZVr2X+7RBUpAGL0UjsRYUM=:"
+    },
+    "/media/brand/doctor-ghezelbaash-symbol-512.png": {
+      "bytes": 14641,
+      "sha256": "42612d6184ed983967c1d172341870b1b035c1e4194f0c5d9fca159f2707fcf1",
+      "contentDigest": "sha-256=:QmEtYYTtmDlnwdFyNBhwsbA1weQZTwxdn8oVnycH/PE=:"
+    },
+    "/media/brand/doctor-ghezelbaash-symbol-maskable-512.png": {
+      "bytes": 24259,
+      "sha256": "0859af2e0d9b8f917faa83a6585f5aed8d5743a693cd94d3d4b6cab532995ad9",
+      "contentDigest": "sha-256=:CFmvLg2bj5F/qoOmWF9a7Y1XQ6aTzZTT1LbKtTKZWtk=:"
+    },
+    "/media/images/clinic/ghezelbash-clinic-interior-kermanshah-16x9.webp": {
+      "bytes": 58010,
+      "sha256": "1c8cf47170215f6bfeb1701be58b157264fa23f303f2915dbf5d6502e43f7f70",
+      "contentDigest": "sha-256=:HIz0cXAhX2v+sXAb5YsVcmT6I/MD8pFdv11lAuQ/f3A=:"
+    },
+    "/media/images/clinic/ghezelbash-clinic-interior-kermanshah-1x1.webp": {
+      "bytes": 66728,
+      "sha256": "3bf7a3083ee9fb330b4e1000de634a81aa23ebb03dc500c02b724d6d7fff6c40",
+      "contentDigest": "sha-256=:O/ejCD7p+zMLThAA3mNKgaoj67A9xQDAK3JNbX//bEA=:"
+    },
+    "/media/images/clinic/ghezelbash-clinic-interior-kermanshah-4x3.webp": {
+      "bytes": 59894,
+      "sha256": "a73e2b1cde35b74dc0b64da02cf804367934073833b0d08fc20fb577ce4ddadc",
+      "contentDigest": "sha-256=:pz4rHN41t03Atk2gLPgENnk0BzgzsNCPwg+1d85N2tw=:"
+    },
+    "/media/images/clinic/ghezelbash-clinic-interior-kermanshah-640.avif": {
+      "bytes": 22167,
+      "sha256": "c856b9f10cd83666f7f65e4edd068d317d59f344c7d275ddc3bf6b4fb9922916",
+      "contentDigest": "sha-256=:yFa58QzYNmb39l5O3QaNMX1Z80TH0nXdw79rT7mSKRY=:"
+    },
+    "/media/images/clinic/ghezelbash-clinic-interior-kermanshah-640.webp": {
+      "bytes": 44618,
+      "sha256": "c26f7db4982a3807db3114ee755b1889db8abb32ccfe04c260d7b6b4db0750da",
+      "contentDigest": "sha-256=:wm99tJgqOAfbMRTudVsYiduKuzLM/gTCYNe2tNsHUNo=:"
+    },
+    "/media/images/clinic/ghezelbash-clinic-interior-kermanshah-960.avif": {
+      "bytes": 29279,
+      "sha256": "a71d05e8a072024e074e2f3a724acfd867d4ea04911c9b4c1d0da17e395aea23",
+      "contentDigest": "sha-256=:px0F6KByAk4HTi86ckrP2GfU6gSRHJtMHQ2hfjla6iM=:"
+    },
+    "/media/images/clinic/ghezelbash-clinic-interior-kermanshah-960.webp": {
+      "bytes": 67354,
+      "sha256": "63d4010576cb6f067d7724200c45b02967adde7321d233c8562bb173171a8859",
+      "contentDigest": "sha-256=:Y9QBBXbLbwZ9dyQgDEWwKWet3nMh0jPIViuxcxcaiFk=:"
+    },
+    "/media/images/clinic/ghezelbash-clinic-reception-kermanshah-16x9.webp": {
+      "bytes": 56254,
+      "sha256": "1ee123845ab5d2702a1ceecc04cc50423602fcc9552daba09552a6fe1cba7ee4",
+      "contentDigest": "sha-256=:HuEjhFq10nAqHO7MBMxQQjYC/MlVLauglVKm/hy6fuQ=:"
+    },
+    "/media/images/clinic/ghezelbash-clinic-reception-kermanshah-1x1.webp": {
+      "bytes": 80050,
+      "sha256": "04ad33d2000c1ee19baba80eec14ae70cc87a29f84746fa223cbe3a1595e2307",
+      "contentDigest": "sha-256=:BK0z0gAMHuGbq6gO7BSucMyHop+EdG+iI8vjoVleIwc=:"
+    },
+    "/media/images/clinic/ghezelbash-clinic-reception-kermanshah-4x3.webp": {
+      "bytes": 63734,
+      "sha256": "6d8a4a4189af439fb8444212e211654f76e81b7d6e6a903199f09bd08dd0e855",
+      "contentDigest": "sha-256=:bYpKQYmvQ5+4REIS4hFlT3boG31uapAxmfCb0I3Q6FU=:"
+    },
+    "/media/images/clinic/ghezelbash-clinic-reception-kermanshah-640.avif": {
+      "bytes": 29549,
+      "sha256": "600831159be9b3c55ebffaab0b16ed67792f6f00e95c0d5f6e6d0210bb23a961",
+      "contentDigest": "sha-256=:YAgxFZvps8Vev/qrCxbtZ3kvbwDpXA1fbm0CELsjqWE=:"
+    },
+    "/media/images/clinic/ghezelbash-clinic-reception-kermanshah-640.webp": {
+      "bytes": 73796,
+      "sha256": "57c8ffe2f77b66051d9bb65c7b83f64d3fc3c1ae9dcab61345c2b2c16043a500",
+      "contentDigest": "sha-256=:V8j/4vd7ZgUdm7Zce4P2TT/Dwa6dyrYTRcKywWBDpQA=:"
+    },
+    "/media/images/clinic/ghezelbash-clinic-reception-kermanshah-864.avif": {
+      "bytes": 37538,
+      "sha256": "c839d5928f375761982f807bd1644c8618ba9922b9a46f530e02ea5446a8b2e9",
+      "contentDigest": "sha-256=:yDnVko83V2GYL4B70WRMhhi6mSK5pG9TDgLqVEaosuk=:"
+    },
+    "/media/images/clinic/ghezelbash-clinic-reception-kermanshah-864.webp": {
+      "bytes": 104268,
+      "sha256": "b50f67c70e14d775a229129cc49ecbb0289ba5f169a586e07a9ec6d7cab477a4",
+      "contentDigest": "sha-256=:tQ9nxw4U13WiKRKcxJ7LsCibpfFppYbgep7G18q0d6Q=:"
+    },
+    "/media/images/physician/derived/saeed-ghezelbaash-portrait-1200x1200.jpg": {
+      "bytes": 109501,
+      "sha256": "91df19269f18e70d78b4b7a6914367a57cbd33e457037ab4e4918184558fcd96",
+      "contentDigest": "sha-256=:kd8ZJp8Y5w14tLemkUNnpXy9M+RXA3q05JGBhFWPzZY=:"
+    },
+    "/media/images/physician/derived/saeed-ghezelbaash-portrait-1200x675.jpg": {
+      "bytes": 72882,
+      "sha256": "a3f28a24eeb68972aa91aff0eca616834c5aa6842b2dfe910c664121b12912b7",
+      "contentDigest": "sha-256=:o/KKJO62iXKqka/w7KYWg0xapoQrLf6RDGZBIbEpErc=:"
+    },
+    "/media/images/physician/derived/saeed-ghezelbaash-portrait-1200x900.jpg": {
+      "bytes": 86196,
+      "sha256": "f3fd3a31e46c9a7573aba3eebb7877a10de8590cb77631bf87c5b8751fa5eefa",
+      "contentDigest": "sha-256=:8/06MeRsmnVzq6Puu3h3oQ3oWQy3djG/h8W4dR+l7vo=:"
+    },
+    "/media/images/physician/derived/saeed-ghezelbaash-social-1200x630.jpg": {
+      "bytes": 69394,
+      "sha256": "f2de734ff4f62759b38bb05f664de003da0e233fce8e51d3a746b34fdca6833a",
+      "contentDigest": "sha-256=:8t5zT/T2J1mzi7BfZk3gA9oOIz/OjlHTp0azT9ymgzo=:"
+    },
+    "/media/images/physician/master/saeed-ghezelbaash-in-clinical-office.jpg": {
+      "bytes": 348781,
+      "sha256": "d6c3fad100ca817027800c6ff881c6eb0b168b827b3a2e66c354c39f888308bd",
+      "contentDigest": "sha-256=:1sP60QDKgXAngAxv+IHG6wsWi4J7Oi5mw1TDn4iDCL0=:"
+    },
+    "/media/images/physician/master/saeed-ghezelbaash-in-clinical-office.webp": {
+      "bytes": 552992,
+      "sha256": "61fb9216411e398ca6568c83b4c7da46fdfca2329ad48710e024095aabf7261c",
+      "contentDigest": "sha-256=:YfuSFkEeOYymVoyDtMfaRv38ojKa1IcQ4CQJWqv3Jhw=:"
+    },
+    "/media/images/physician/master/saeed-ghezelbaash-physician-portrait.jpg": {
+      "bytes": 287381,
+      "sha256": "91ead39aa0d26022f2f64a86ca6c6876927ff83f550603b670e5151cd68a3f68",
+      "contentDigest": "sha-256=:kerTmqDSYCLy9kqGymxodpJ/+D9VBgO2cOUVHNaKP2g=:"
+    },
+    "/media/images/physician/master/saeed-ghezelbaash-physician-portrait.webp": {
+      "bytes": 434898,
+      "sha256": "4922bba29be36b7bbd80bc8db65e23eb1a2625a03974f5411a810aa6c05e648d",
+      "contentDigest": "sha-256=:SSK7opvja3u9gLyNtl4j6xomJaA5dPVBGoEKpsBeZI0=:"
+    },
+    "/media/images/physician/master/saeed-ghezelbaash-with-clinical-team.jpg": {
+      "bytes": 378109,
+      "sha256": "0ca2cf266ccbccbc1aa3a7deb276dd25b132e2246efc285842b1a0cab23aa9f5",
+      "contentDigest": "sha-256=:DKLPJmzLzLwao6fesnbdJbEy4iRu/ChYQrGgyrI6qfU=:"
+    },
+    "/media/images/physician/master/saeed-ghezelbaash-with-clinical-team.webp": {
+      "bytes": 639888,
+      "sha256": "ecfe2a621fdecb13342a456504c741a742f6c6992203c12e797495afd441d93f",
+      "contentDigest": "sha-256=:7P4qYh/eyxM0KkVlBMdBp0L2xpkiA8EueXSVr9RB2T8=:"
+    },
+    "/media/images/physician/saeed-ghezelbash-clinical-examination-1600.avif": {
+      "bytes": 25911,
+      "sha256": "b224c91d5cba2a530f01c9893cba1faad82e71360ff06dc2207c6a66dc86c0c2",
+      "contentDigest": "sha-256=:siTJHVy6KlMPAcmJPLofqtgucTYP8G3CIHxqZtyGwMI=:"
+    },
+    "/media/images/physician/saeed-ghezelbash-clinical-examination-1600.webp": {
+      "bytes": 66082,
+      "sha256": "e31a4e7db538da15864cba87a4eaf248b97770ac81b30a5bb596a67188aed04d",
+      "contentDigest": "sha-256=:4xpOfbU42hWGTLqHpOrySLl3cKyBswpbtZamcYiu0E0=:"
+    },
+    "/media/images/physician/saeed-ghezelbash-clinical-examination-960.avif": {
+      "bytes": 20135,
+      "sha256": "725a42827965d82cf7c15b65168caf36222f48e41ac00caff124a7201cc37b0b",
+      "contentDigest": "sha-256=:clpCgnll2Cz3wVtlFoyvNiIvSOQawAyv8SSnIBzDews=:"
+    },
+    "/media/images/physician/saeed-ghezelbash-clinical-examination-960.webp": {
+      "bytes": 39160,
+      "sha256": "ee71f67f4fa99e85c648f6042ff74afa4b22865a3aedc84004ac76863254edcd",
+      "contentDigest": "sha-256=:7nH2f0+pnoXGSPYEL/dK+ksihlo67chABKx2hjJU7c0=:"
+    },
+    "/media/images/physician/saeed-ghezelbash-in-clinical-office-delivery-640.avif": {
+      "bytes": 16989,
+      "sha256": "0d267f1331409e751e739a9f5fe49b71f9edebe8ffe49db5282c39141c81d7f3",
+      "contentDigest": "sha-256=:DSZ/EzFAnnUec5qfX+Sbcfnt6+j/5J21KCw5FByB1/M=:"
+    },
+    "/media/images/physician/saeed-ghezelbash-in-clinical-office-delivery-640.webp": {
+      "bytes": 28608,
+      "sha256": "3ef75ad1b84fc72c6bc2e5af26970059aef84a94ca9fba50b4beb569cc8ecd87",
+      "contentDigest": "sha-256=:Pvda0bhPxyxrwuWvJpcAWa74SpTKn7pQtL61acyOzYc=:"
+    },
+    "/media/images/physician/saeed-ghezelbash-portrait-1600.avif": {
+      "bytes": 21578,
+      "sha256": "75fc75537a3b9589f39bc520844e457b5571be385c67b05c2bb020533cd9048a",
+      "contentDigest": "sha-256=:dfx1U3o7lYnzm8UghE5Fe1VxvjhcZ7BcK7AgUzzZBIo=:"
+    },
+    "/media/images/physician/saeed-ghezelbash-portrait-1600.webp": {
+      "bytes": 52066,
+      "sha256": "4a98e8621f1db1a2d241bafef7a5b3208107fb20941ed844d0ac12f9fd666d02",
+      "contentDigest": "sha-256=:SpjoYh8dsaLSQbr+96WzIIEH+yCUHthE0KwS+f1mbQI=:"
+    },
+    "/media/images/physician/saeed-ghezelbash-portrait-768.avif": {
+      "bytes": 9372,
+      "sha256": "e9ff8624723da5db5cc3e6c403373ec8d87f78e961f73f86244964e516e56323",
+      "contentDigest": "sha-256=:6f+GJHI9pdtcw+bEAzc+yNh/eOlh9z+GJElk5RblYyM=:"
+    },
+    "/media/images/physician/saeed-ghezelbash-portrait-768.webp": {
+      "bytes": 18522,
+      "sha256": "d11aad26e8b16ea8e6eda2b890417ea77d1edbd6d007619790f24fe535ccce5b",
+      "contentDigest": "sha-256=:0RqtJuixbqjm7aK4kEF+p30e29bQB2GXkPJP5TXMzls=:"
+    },
+    "/media/images/physician/saeed-ghezelbash-portrait-960.avif": {
+      "bytes": 16799,
+      "sha256": "abde9c5ed375941f4123c9cf9f03b4870d51dd0b8716f177daf463385b7656d4",
+      "contentDigest": "sha-256=:q96cXtN1lB9BI8nPnwO0hw1R3QuHFvF32vRjOFt2VtQ=:"
+    },
+    "/media/images/physician/saeed-ghezelbash-portrait-960.webp": {
+      "bytes": 31304,
+      "sha256": "637a6fbe30a3921e903e80a3ba6606153c7d870d9550e78509aa1e701439258d",
+      "contentDigest": "sha-256=:Y3pvvjCjkh6QPoCjumYGFTx9hw2VUOeFCaoecBQ5JY0=:"
+    },
+    "/media/images/physician/saeed-ghezelbash-portrait-delivery-640.webp": {
+      "bytes": 22548,
+      "sha256": "5c350c081420120f06737bfac53fe353933f6002c39dba7256c962972c7f3325",
+      "contentDigest": "sha-256=:XDUMCBQgEg8Gc3v6xT/jU5M/YALDnbpyVslilyx/MyU=:"
+    },
+    "/media/images/physician/saeed-ghezelbash-with-clinic-team-1600.avif": {
+      "bytes": 28732,
+      "sha256": "7e730a155505c0595bea9cf0a1be5a1c36f8201d794a46a741973a3470ab4700",
+      "contentDigest": "sha-256=:fnMKFVUFwFlb6pzwob5aHDb4IB15SkanQZc6NHCrRwA=:"
+    },
+    "/media/images/physician/saeed-ghezelbash-with-clinic-team-1600.webp": {
+      "bytes": 73776,
+      "sha256": "307433442210a818045281310ba32a3b616380e073ab8f6c834236d6de1ec535",
+      "contentDigest": "sha-256=:MHQzRCIQqBgEUoExC6MqO2FjgOBzq49sg0I21t4exTU=:"
+    },
+    "/media/images/physician/saeed-ghezelbash-with-clinic-team-960.avif": {
+      "bytes": 21521,
+      "sha256": "390e8740882a45f85f6c6611e9bc783f75f86a761a8f43e66c60b783a224733b",
+      "contentDigest": "sha-256=:OQ6HQIgqRfhfbGYR6bx4P3X4anYaj0PmbGC3g6Ikczs=:"
+    },
+    "/media/images/physician/saeed-ghezelbash-with-clinic-team-960.webp": {
+      "bytes": 44108,
+      "sha256": "9e99a17fdc43444c4428506e53039362fabf354281c41a668f4ca5db2c4599b5",
+      "contentDigest": "sha-256=:npmhf9xDRExEKFBuUwOTYvq/NUKBxBpmj0yl2yxFmbU=:"
+    },
+    "/media/images/physician/saeed-ghezelbash-with-clinic-team-delivery-640.avif": {
+      "bytes": 18139,
+      "sha256": "829fe780aff13de71221140fe8034fb6eeb9eb3231254aa8ddcf78ba288632de",
+      "contentDigest": "sha-256=:gp/ngK/xPecSIRQP6ANPtu656zIxJUqo3c94uiiGMt4=:"
+    },
+    "/media/images/physician/saeed-ghezelbash-with-clinic-team-delivery-640.webp": {
+      "bytes": 30648,
+      "sha256": "85e2f8c7e5d66eb21b3eba4c0959e3be6624da753a8f4b35f12eb76d63384b88",
+      "contentDigest": "sha-256=:heL4x+XWbrIbPrpMCVnjvmYk2nU6j0s18S63bWM4S4g=:"
+    },
+    "/media/posters/education/saeed-ghezelbash-jalupro-vs-profhilo.webp": {
+      "bytes": 91618,
+      "sha256": "1d1c99aa1bf129c05d8b3371bd3dabbb7ef53854514de774bf86207be553899d",
+      "contentDigest": "sha-256=:HRyZqhvxKcBdizNxvT2ru371OFRRTed0v4Yge+VTiZ0=:"
+    },
+    "/media/posters/education/saeed-ghezelbash-subcision-technique.webp": {
+      "bytes": 75996,
+      "sha256": "9cb6520c1ca29ea4d7fcb94a8e903b32a4f0114fae79f7936dc8170a3ada786f",
+      "contentDigest": "sha-256=:nLZSDByinqTX/LlKjpA7MqTwEU+uefeTbcgXCjraeG8=:"
+    },
+    "/media/posters/education/saeed-ghezelbash-thread-lift-workshop.webp": {
+      "bytes": 109594,
+      "sha256": "eff4e3b822ff2ae11027d39df5c110c22b2a075c5819ad174415b32d07fd8c08",
+      "contentDigest": "sha-256=:7/TjuCL/KuEQJ9Od9cEQwisqB1xYGa0XRBWzLQf9jAg=:"
+    },
+    "/media/posters/testimonials/saeed-ghezelbash-kurdish-patient-review.webp": {
+      "bytes": 37726,
+      "sha256": "ac9353dcde1372c7076f23a666c6d15090e12d0589afec2c514574b94540f924",
+      "contentDigest": "sha-256=:rJNT3N4TcscHbyOmZsbRUJDhLQWJr+wsUUV0uUVA+SQ=:"
+    },
+    "/media/videos/education/saeed-ghezelbash-jalupro-vs-profhilo.mp4": {
+      "bytes": 3812039,
+      "sha256": "bdadae8d26cae37e8330352c6bc87d763b7f48cf4d62d008d586e8216ff255f1",
+      "contentDigest": "sha-256=:va2ujSbK436DMDUsa8h9djt/SM9NYtAI1YboIW/yVfE=:"
+    },
+    "/media/videos/education/saeed-ghezelbash-jalupro-vs-profhilo.webm": {
+      "bytes": 1586652,
+      "sha256": "e2c3b1488f57af632adb0ee71abb374a7bdeb5f2c014e2a49900ee36a2bcefa0",
+      "contentDigest": "sha-256=:4sOxSI9Xr2Mq2w7nGrs3SnvetfLAFOKkmQDuNqK876A=:"
+    },
+    "/media/videos/education/saeed-ghezelbash-subcision-technique.mp4": {
+      "bytes": 3191562,
+      "sha256": "00b6767efbbae93f02aefc3f7a7c5cfa2818934a9d36eea174b3dd55af5d3a2d",
+      "contentDigest": "sha-256=:ALZ2fvu66T8Crvw/enxc+igYk0qdNu6hdLPdVa9dOi0=:"
+    },
+    "/media/videos/education/saeed-ghezelbash-subcision-technique.webm": {
+      "bytes": 1324957,
+      "sha256": "5a1a267156fdae78db72aacd5f49701189e523a1889d52f074cb7c57dfd7a186",
+      "contentDigest": "sha-256=:WhomcVb9rnjbcqrNX0lwEYnlI6GInVLwdMt8V9/XoYY=:"
+    },
+    "/media/videos/education/saeed-ghezelbash-thread-lift-workshop.mp4": {
+      "bytes": 4600265,
+      "sha256": "2c89afd43b73d169b3df972196d75a1278dabfb596a21ad3b3222663acb12791",
+      "contentDigest": "sha-256=:LImv1Dtz0Wmz35chltdaEnjav7WWohrTsyImY6yxJ5E=:"
+    },
+    "/media/videos/education/saeed-ghezelbash-thread-lift-workshop.webm": {
+      "bytes": 2062340,
+      "sha256": "c4849f04d15ea0d85158501fd51b298dae7d8774564476f202845f49cb871ede",
+      "contentDigest": "sha-256=:xISfBNFeoNhRWFAf1Rspja59h3RWRHbyAoRfScuHHt4=:"
+    },
+    "/media/videos/testimonials/saeed-ghezelbash-kurdish-patient-review.mp4": {
+      "bytes": 1673689,
+      "sha256": "22a180232482bc1cd59b4dfdd0412b2d9e77eef0aaebc1ecda28127a34e5dc9a",
+      "contentDigest": "sha-256=:IqGAIySCvBzVm0390EErLZ537vCq68Hs2igSejTl3Jo=:"
+    },
+    "/media/videos/testimonials/saeed-ghezelbash-kurdish-patient-review.webm": {
+      "bytes": 666680,
+      "sha256": "d6b0dfc0737e756d0cb75a0afa7c717bd22c1ae0c8136b299d6581afde6ef539",
+      "contentDigest": "sha-256=:1rDfwHN+dW0Mt1oK+nxxe9IsGuDIE2spnWWBr95u9Tk=:"
+    }
+  }
+}

@@ -1,0 +1,959 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix schema: <https://schema.org/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix ex: <https://www.ghezelbaash.ir/> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix spdx: <http://spdx.org/rdf/terms#> .
+
+# Contracts for the published data union, including the SHACL definitions
+# carried in the public graph. Validate the current data, not a release count.
+
+ex:PhysicianEntityShape a sh:NodeShape ;
+  sh:targetNode <https://www.ghezelbaash.ir/#saeed-ghezelbash> ;
+  sh:property [ sh:path rdf:type ; sh:hasValue schema:Person ] ;
+  sh:property [ sh:path rdf:type ; sh:hasValue schema:IndividualPhysician ] ;
+  sh:property [ sh:path schema:url ; sh:hasValue <https://www.ghezelbaash.ir/> ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path schema:mainEntityOfPage ; sh:hasValue ex:webpage ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path schema:name ; sh:minCount 1 ] ;
+  sh:property [ sh:path schema:owns ; sh:hasValue ex:dr-saeed-ghezelbash-aesthetic-clinic-kermanshah ; sh:minCount 1 ] ;
+  sh:property [ sh:path schema:practicesAt ; sh:hasValue ex:dr-saeed-ghezelbash-aesthetic-clinic-kermanshah ; sh:minCount 1 ] ;
+  sh:property [ sh:path schema:workLocation ; sh:hasValue ex:dr-saeed-ghezelbash-aesthetic-clinic-kermanshah ; sh:minCount 1 ] ;
+  sh:not [ sh:property [ sh:path schema:worksFor ; sh:hasValue ex:dr-saeed-ghezelbash-aesthetic-clinic-kermanshah ] ] ;
+  sh:not [ sh:property [ sh:path schema:affiliation ; sh:hasValue ex:dr-saeed-ghezelbash-aesthetic-clinic-kermanshah ] ] ;
+  sh:property [ sh:path schema:medicalSpecialty ; sh:hasValue ex:medical-specialty-aesthetic-medicine ; sh:minCount 1 ; sh:class schema:MedicalSpecialty ] ;
+  sh:property [ sh:path schema:areaServed ; sh:hasValue ex:country-iran ; sh:minCount 1 ] ;
+  sh:property [ sh:path schema:areaServed ; sh:hasValue ex:country-iraq ; sh:minCount 1 ] ;
+  # Membership can grow or shrink. Validate the members and reciprocal edges.
+  sh:property [ sh:path schema:availableService ; sh:nodeKind sh:IRI ; sh:minCount 1 ] ;
+  sh:property [ sh:path schema:makesOffer ; sh:class schema:Offer ; sh:minCount 1 ] ;
+  sh:property [ sh:path [ sh:inversePath schema:offeredBy ] ; sh:equals schema:makesOffer ] ;
+  sh:property [ sh:path schema:hasOfferCatalog ; sh:class schema:OfferCatalog ; sh:minCount 1 ] ;
+  sh:property [ sh:path schema:identifier ; sh:minCount 1 ] ;
+  sh:property [ sh:path schema:sameAs ; sh:minCount 1 ] .
+
+ex:ClinicAssetShape a sh:NodeShape ;
+  sh:targetNode ex:dr-saeed-ghezelbash-aesthetic-clinic-kermanshah ;
+  sh:property [ sh:path rdf:type ; sh:hasValue schema:PhysiciansOffice ] ;
+  sh:property [ sh:path rdf:type ; sh:hasValue schema:LocalBusiness ] ;
+  sh:property [ sh:path schema:owner ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ; sh:minCount 1 ] ;
+  sh:property [ sh:path schema:founder ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ; sh:minCount 1 ] ;
+  sh:not [ sh:property [ sh:path schema:employee ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ] ] ;
+  sh:property [ sh:path schema:medicalSpecialty ; sh:maxCount 0 ] ;
+  sh:property [ sh:path schema:areaServed ; sh:maxCount 0 ] ;
+  sh:property [ sh:path schema:availableService ; sh:maxCount 0 ] ;
+  sh:property [ sh:path schema:hasOfferCatalog ; sh:maxCount 0 ] ;
+  sh:property [ sh:path schema:identifier ; sh:minCount 1 ] ;
+  sh:property [ sh:path schema:openingHoursSpecification ; sh:minCount 1 ; sh:class schema:OpeningHoursSpecification ] ;
+  sh:property [ sh:path schema:priceRange ; sh:datatype xsd:string ] .
+
+ex:WebPageDominanceShape a sh:NodeShape ;
+  sh:targetNode ex:webpage ;
+  sh:property [ sh:path rdf:type ; sh:hasValue schema:ProfilePage ] ;
+  sh:property [ sh:path rdf:type ; sh:hasValue schema:MedicalWebPage ] ;
+  sh:property [ sh:path schema:url ; sh:hasValue <https://www.ghezelbaash.ir/> ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path schema:dateModified ; sh:maxCount 1 ] ;
+  sh:property [ sh:path schema:mainEntity ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path schema:author ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ; sh:minCount 1 ] ;
+  sh:property [ sh:path schema:publisher ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ; sh:minCount 1 ] .
+
+ex:PhysicianProfilePageShape a sh:NodeShape ;
+  sh:targetClass schema:ProfilePage ;
+  # Additional physician profile URLs are permitted. Validate their subject.
+  sh:property [ sh:path schema:mainEntity ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ; sh:maxCount 1 ] .
+
+ex:CanonicalDatasetRoleShape a sh:NodeShape ;
+  sh:targetNode <https://www.ghezelbaash.ir/graph.jsonld/dataset> ;
+  sh:property [ sh:path rdf:type ; sh:hasValue schema:Dataset ] ;
+  sh:property [ sh:path schema:creator ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path schema:publisher ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path schema:distribution ; sh:minCount 1 ] ;
+  sh:property [ sh:path schema:isBasedOn ; sh:hasValue ex:project-github-source ; sh:minCount 1 ] ;
+  sh:property [ sh:path schema:dateModified ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path <https://www.ghezelbaash.ir/ontology/evidenceAssessmentRegistry> ; sh:nodeKind sh:IRI ; sh:class prov:Collection ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  # Each serialization may encode the same destination as an IRI or anyURI.
+  # This exact value set permits one semantic target, without accepting a
+  # language-tagged URL or forcing unlike RDF terms to share maxCount 1.
+  sh:property [ sh:path schema:url ; sh:minCount 1 ;
+    sh:in ( <https://www.ghezelbaash.ir/> "https://www.ghezelbaash.ir/"^^xsd:anyURI ) ] ;
+  sh:property [ sh:path schema:sameAs ; sh:maxCount 0 ] .
+
+ex:DataCatalogRoleShape a sh:NodeShape ;
+  sh:targetNode ex:data-catalog ;
+  sh:property [ sh:path rdf:type ; sh:hasValue schema:DataCatalog ] ;
+  sh:property [ sh:path schema:url ; sh:hasValue <https://www.ghezelbaash.ir/dcat.ttl> ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path schema:dataset ; sh:hasValue <https://www.ghezelbaash.ir/graph.jsonld/dataset> ; sh:class schema:Dataset ; sh:minCount 1 ] .
+
+ex:GitHubSourceRoleShape a sh:NodeShape ;
+  sh:targetNode ex:project-github-source ;
+  sh:property [ sh:path rdf:type ; sh:hasValue schema:SoftwareSourceCode ] ;
+  sh:property [ sh:path schema:codeRepository ; sh:hasValue <https://github.com/medicaldoctor91/doctor-ghezelbaash> ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path schema:contentUrl ; sh:maxCount 0 ] ;
+  sh:not [ sh:property [ sh:path rdf:type ; sh:hasValue schema:DataDownload ] ] .
+
+ex:MedicalConditionTreatmentShape a sh:NodeShape ;
+  sh:targetNode ex:biomedical-concept-alopecia , ex:biomedical-concept-androgenetic-alopecia , ex:biomedical-concept-telogen-effluvium , ex:biomedical-concept-hyperhidrosis , ex:biomedical-concept-acne-vulgaris , ex:biomedical-concept-scar , ex:biomedical-concept-hyperpigmentation , ex:biomedical-concept-melasma ;
+  sh:property [ sh:path schema:possibleTreatment ; sh:class schema:MedicalTherapy ; sh:minCount 1 ] .
+
+ex:ResearchOnlyMedicalConditionShape a sh:NodeShape ;
+  sh:targetNode ex:biomedical-concept-major-depressive-disorder , ex:biomedical-concept-bipolar-disorder ;
+  sh:property [ sh:path schema:subjectOf ; sh:class schema:ScholarlyArticle ; sh:minCount 1 ] ;
+  sh:property [ sh:path schema:possibleTreatment ; sh:maxCount 0 ] ;
+  sh:property [ sh:path schema:relevantSpecialty ; sh:maxCount 0 ] .
+
+ex:BoundedClinicalRelevantSpecialtyShape a sh:NodeShape ;
+  sh:targetSubjectsOf schema:relevantSpecialty ;
+  sh:property [ sh:path schema:relevantSpecialty ; sh:class schema:MedicalSpecialty ] .
+
+ex:FridayClosedShape a sh:NodeShape ;
+  sh:targetNode ex:clinic-friday-closed ;
+  sh:property [ sh:path schema:opens ; sh:in ( "00:00:00" "00:00:00"^^xsd:time ) ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path schema:closes ; sh:in ( "00:00:00" "00:00:00"^^xsd:time ) ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+ex:IndividualPhysicianAvailableMedicalCareShape a sh:NodeShape ;
+  sh:targetObjectsOf schema:availableService ;
+  sh:or (
+    [ sh:not [ sh:property [ sh:path [ sh:inversePath schema:availableService ] ;
+      sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ] ] ]
+    [
+      sh:or (
+        [ sh:class schema:MedicalProcedure ]
+        [ sh:class schema:DiagnosticProcedure ]
+        [ sh:class schema:MedicalTherapy ]
+        [ sh:class schema:MedicalTest ]
+      ) ;
+      sh:not [ sh:in ( ex:procedure-blepharoplasty ex:procedure-central-lip-lift ex:procedure-buccal-fat-removal ex:procedure-submental-liposuction ex:procedure-rhinoplasty ex:procedure-facelift ex:procedure-neck-lift ex:procedure-body-aesthetic-surgery ex:procedure-autologous-fat-grafting ex:procedure-cryolipolysis-localized-fat-reduction ) ] ;
+      sh:or (
+        [ sh:property [ sh:path schema:provider ;
+            sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ;
+            sh:minCount 1 ; sh:maxCount 1 ] ]
+        [ sh:in ( ex:procedure-botulinum-toxin-chronic-migraine ) ;
+          sh:property [ sh:path [ sh:inversePath dct:subject ] ;
+            sh:hasValue ex:service-botulinum-toxin-chronic-migraine ;
+            sh:minCount 1 ] ]
+      )
+    ]
+  ) .
+
+ex:PhysicianOfferProviderLoopShape a sh:NodeShape ;
+  sh:targetObjectsOf schema:makesOffer, schema:offers ;
+  # An external product offer is not an offer of the physician.
+  sh:or (
+    [ sh:not [ sh:or (
+         [ sh:property [ sh:path [ sh:inversePath schema:makesOffer ] ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ] ]
+         [ sh:property [ sh:path ( [ sh:inversePath schema:offers ] schema:provider ) ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ] ]
+         [ sh:property [ sh:path schema:offeredBy ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ] ]
+    ) ] ]
+    [
+      sh:property [ sh:path [ sh:inversePath schema:offers ] ; sh:equals schema:itemOffered ] ;
+      sh:class schema:Offer ;
+      sh:property [ sh:path schema:offeredBy ;
+        sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ;
+        sh:minCount 1 ; sh:maxCount 1 ] ;
+      sh:property [ sh:path schema:itemOffered ; sh:class schema:Service ;
+        sh:minCount 1 ; sh:maxCount 1 ]
+    ]
+  ) .
+
+ex:ImageLicenseShape a sh:NodeShape ;
+  sh:targetClass schema:ImageObject ;
+  sh:property [ sh:path schema:license ; sh:minCount 1 ] ;
+  sh:property [ sh:path schema:copyrightNotice ; sh:minCount 1 ] ;
+  sh:property [ sh:path schema:acquireLicensePage ; sh:minCount 1 ] ;
+  sh:property [ sh:path schema:creditText ; sh:minCount 1 ] .
+
+# Dates retain their recorded precision. A date-only source never requires an
+# invented time, while an existing timestamp must remain a real dateTime.
+ex:CalendarValueShape a sh:NodeShape ;
+  sh:targetObjectsOf schema:birthDate, schema:dateCreated, schema:dateModified,
+    schema:datePublished, schema:lastReviewed, schema:startDate, schema:endDate,
+    schema:observationDate, dct:issued, dct:modified ;
+  sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] [ sh:datatype xsd:gYearMonth ] ) .
+
+ex:UploadTimestampShape a sh:NodeShape ;
+  sh:targetObjectsOf schema:uploadDate ;
+  sh:datatype xsd:dateTime .
+
+ex:ServiceCategoryShape a sh:NodeShape ;
+  # Limit the curated-category convention to clinical entries using it.
+  sh:targetClass schema:Service, schema:MedicalProcedure ;
+  sh:property [ sh:path schema:category ; sh:nodeKind sh:IRI ; sh:class schema:DefinedTerm ] ;
+  sh:sparql [
+    sh:message "A curated service category must also be a documented subject of that service." ;
+    sh:select """
+      PREFIX schema: <https://schema.org/>
+      PREFIX dct: <http://purl.org/dc/terms/>
+      SELECT $this ?value WHERE {
+        $this schema:category ?value .
+        FILTER NOT EXISTS { $this dct:subject ?value . }
+      }
+    """
+  ] .
+
+ex:PublishedServiceProviderShape a sh:NodeShape ;
+  sh:targetClass schema:Service ;
+  sh:or (
+    [ sh:not [ sh:or (
+      [ sh:property [ sh:path schema:provider ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ] ]
+      [ sh:property [ sh:path ( [ sh:inversePath schema:itemOffered ] schema:offeredBy ) ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ] ]
+      [ sh:property [ sh:path [ sh:inversePath schema:availableService ] ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ] ]
+    ) ] ]
+    [
+      sh:property [ sh:path schema:offers ; sh:class schema:Offer ; sh:minCount 1 ] ;
+      sh:property [ sh:path schema:provider ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ; sh:minCount 1 ; sh:maxCount 1 ] ;
+      sh:property [ sh:path schema:availableChannel ; sh:class schema:ServiceChannel ; sh:minCount 1 ] ;
+      sh:property [ sh:path [ sh:inversePath schema:providesService ] ; sh:equals schema:availableChannel ] ;
+      # Any physical treatment must remain linked to the physician's practice.
+      sh:or (
+        [ sh:not [ sh:or ( [ sh:class schema:MedicalProcedure ] [ sh:class schema:MedicalTherapy ]
+                           [ sh:class schema:DiagnosticProcedure ] [ sh:class schema:MedicalTest ] ) ] ]
+        [ sh:property [ sh:path ( schema:availableChannel schema:serviceLocation ) ;
+                        sh:hasValue ex:dr-saeed-ghezelbash-aesthetic-clinic-kermanshah ] ]
+      )
+    ]
+  ) .
+
+ex:ServiceDeliveryShape a sh:NodeShape ;
+  sh:targetObjectsOf schema:availableChannel ;
+  sh:or (
+    [ sh:property [ sh:path schema:serviceLocation ; sh:nodeKind sh:IRI ; sh:minCount 1 ] ]
+    [ sh:property [ sh:path schema:serviceUrl ; sh:nodeKind sh:IRI ; sh:pattern "^https://" ; sh:minCount 1 ] ]
+  ) .
+
+ex:OnlineConsultationShape a sh:NodeShape ;
+  sh:targetNode ex:free-online-aesthetic-initial-consultation ;
+  sh:property [ sh:path schema:availableChannel ; sh:hasValue ex:online-consultation-channel ] ;
+  sh:property [ sh:path ( schema:availableChannel schema:serviceLocation ) ; sh:maxCount 0 ] .
+
+ex:ClinicalServiceListShape a sh:NodeShape ;
+  sh:targetClass schema:ItemList ;
+  sh:or (
+    [ sh:property [ sh:path ( schema:itemListElement schema:item ) ;
+                    sh:qualifiedValueShape [ sh:class schema:Service ] ; sh:qualifiedMaxCount 0 ] ]
+    [ sh:not [ sh:class schema:OfferCatalog ] ;
+      sh:property [ sh:path ( schema:itemListElement schema:item ) ; sh:class schema:Service ; sh:minCount 1 ] ]
+  ) .
+
+# This pair has one specific subject; pairwise equality alone would also pass
+# when both questions and answers point to the same unrelated procedure.
+ex:MelasmaAnswerSubjectShape a sh:NodeShape ;
+  sh:targetNode <https://www.ghezelbaash.ir/acne-pigmentation-and-scars#question-melasma-recurrence-and-multimodal-treatment>,
+    <https://www.ghezelbaash.ir/acne-pigmentation-and-scars#answer-melasma-recurrence-and-multimodal-treatment> ;
+  sh:property [ sh:path schema:about ; sh:hasValue ex:procedure-melasma-treatment ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+ex:DcatDistributionShape a sh:NodeShape ;
+  # Measured local distributions carry sizes and checksums. Remote landing
+  # pages without a measured size are outside this constraint.
+  sh:targetSubjectsOf dcat:byteSize ;
+  sh:class dcat:Distribution ;
+  sh:nodeKind sh:IRI ;
+  sh:property [ sh:path dcat:downloadURL ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path dcat:mediaType ; sh:nodeKind sh:IRI ; sh:pattern "^https://www[.]iana[.]org/assignments/media-types/[^/]+/[^/]+$" ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path dcat:byteSize ; sh:datatype xsd:decimal ; sh:minInclusive 0 ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path spdx:checksum ; sh:class spdx:Checksum ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+ex:DistributionChecksumShape a sh:NodeShape ;
+  sh:targetObjectsOf spdx:checksum ;
+  sh:property [ sh:path spdx:algorithm ; sh:hasValue spdx:checksumAlgorithm_sha256 ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path spdx:checksumValue ; sh:datatype xsd:hexBinary ; sh:pattern "^[0-9a-fA-F]{64}$" ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+# An evidence assessment is our record about a source, not the source itself.
+# Ordinary source nodes remain unconstrained by this first-party assessment
+# contract even when both have the standard prov:Entity type.
+ex:EvidenceAssessmentShape a sh:NodeShape ;
+  sh:targetClass prov:Collection ;
+  sh:or (
+    [ sh:not [ sh:pattern "^https://www[.]ghezelbaash[.]ir/provenance[.]jsonld/assessment-" ] ]
+    [
+      sh:class schema:CreativeWork ;
+      sh:property [ sh:path schema:creator ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ; sh:minCount 1 ; sh:maxCount 1 ] ;
+      sh:property [ sh:path schema:isBasedOn ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ;
+      sh:property [ sh:path schema:about ; sh:equals schema:isBasedOn ; sh:minCount 1 ; sh:maxCount 1 ] ;
+      sh:property [ sh:path schema:dateModified ; sh:maxCount 0 ] ;
+      sh:property [ sh:path schema:additionalType ; sh:maxCount 0 ] ;
+      sh:property [
+        sh:path prov:hadMember ;
+        sh:qualifiedValueShape [
+          sh:property [ sh:path schema:propertyID ; sh:hasValue "role" ] ;
+          sh:property [ sh:path schema:value ; sh:in ( "identity-reference" "medical-reference" "first-party-release-preservation" ) ; sh:minCount 1 ; sh:maxCount 1 ]
+        ] ;
+        sh:qualifiedMinCount 1 ; sh:qualifiedMaxCount 1
+      ]
+    ]
+  ) .
+
+ex:EvidenceObservationDateShape a sh:NodeShape ;
+  sh:targetClass schema:PropertyValue ;
+  sh:or (
+    [ sh:not [ sh:property [ sh:path schema:propertyID ; sh:hasValue "verifiedAt" ] ] ]
+    [ sh:property [ sh:path schema:value ; sh:datatype xsd:string ; sh:pattern "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" ; sh:minCount 1 ; sh:maxCount 1 ] ;
+      sh:property [ sh:path dct:date ; sh:datatype xsd:date ; sh:minCount 1 ; sh:maxCount 1 ] ]
+  ) .
+
+
+# Corrected authority anchors are part of the RDF contract, not only JS tests.
+ex:CityCubeIdentityShape a sh:NodeShape ;
+  sh:targetNode ex:place-messe-berlin-citycube ;
+  sh:property [ sh:path schema:name ; sh:hasValue "CityCube Berlin" ; sh:minCount 1 ] ;
+  sh:property [ sh:path schema:sameAs ; sh:hasValue <https://www.wikidata.org/entity/Q15108815> ;
+    sh:or ( [ sh:not [ sh:pattern "wikidata[.]org/" ] ] [ sh:in ( <https://www.wikidata.org/entity/Q15108815> ) ] ) ] .
+
+ex:IranMedicalCouncilIdentityShape a sh:NodeShape ;
+  sh:targetNode ex:organization-iran-medical-council ;
+  sh:property [ sh:path rdf:type ; sh:hasValue schema:Organization ] ;
+  sh:property [ sh:path schema:sameAs ; sh:hasValue <https://www.wikidata.org/entity/Q5944740> ;
+    sh:or ( [ sh:not [ sh:pattern "wikidata[.]org/" ] ] [ sh:in ( <https://www.wikidata.org/entity/Q5944740> ) ] ) ] .
+
+ex:PersonalFacebookProfileShape a sh:NodeShape ;
+  sh:targetNode ex:profile-facebook-ghezelbaash ;
+  sh:property [ sh:path rdf:type ; sh:hasValue schema:WebPage ] ;
+  sh:property [ sh:path rdf:type ; sh:hasValue prov:Entity ] ;
+  sh:property [ sh:path schema:owner ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path schema:mainEntity ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+ex:ClinicFacebookProfileShape a sh:NodeShape ;
+  sh:targetNode ex:profile-facebook-doctor-ghezelbaash ;
+  sh:property [ sh:path rdf:type ; sh:hasValue schema:WebPage ] ;
+  sh:property [ sh:path rdf:type ; sh:hasValue prov:Entity ] ;
+  sh:property [ sh:path schema:owner ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+ex:ClinicInstagramProfileShape a sh:NodeShape ;
+  sh:targetNode ex:profile-instagram-doctor-ghezelbaash ;
+  sh:property [ sh:path rdf:type ; sh:hasValue schema:WebPage ] ;
+  sh:property [ sh:path rdf:type ; sh:hasValue prov:Entity ] ;
+  sh:property [ sh:path schema:owner ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+# The physician's Instagram and its evidence describe the physician as their
+# primary subject. The clinic-branded Facebook page describes both entities.
+ex:ProfessionalSocialSubjectShape a sh:NodeShape ;
+  sh:targetNode ex:profile-facebook-doctor-ghezelbaash,
+    ex:profile-instagram-doctor-ghezelbaash, ex:evidence-instagram ;
+  sh:property [ sh:path rdf:type ; sh:hasValue schema:WebPage ] ;
+  sh:property [ sh:path rdf:type ; sh:hasValue prov:Entity ] ;
+  sh:property [ sh:path schema:mainEntity ; sh:minCount 1 ; sh:maxCount 2 ;
+    sh:in ( <https://www.ghezelbaash.ir/#saeed-ghezelbash> ex:dr-saeed-ghezelbash-aesthetic-clinic-kermanshah ) ] ;
+  sh:property [ sh:path schema:mainEntity ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ] ;
+  sh:or (
+    [ sh:in ( ex:profile-facebook-doctor-ghezelbaash ) ;
+      sh:property [ sh:path schema:mainEntity ; sh:hasValue ex:dr-saeed-ghezelbash-aesthetic-clinic-kermanshah ] ]
+    [ sh:in ( ex:profile-instagram-doctor-ghezelbaash ex:evidence-instagram ) ;
+      sh:property [ sh:path schema:mainEntity ; sh:maxCount 1 ] ]
+  ) .
+
+# Validate current physician identity ownership.
+ex:CoreEntityWikidataOwnershipShape a sh:NodeShape ;
+  sh:targetNode <https://www.ghezelbaash.ir/graph.jsonld/dataset> ;
+  sh:sparql [
+    sh:message "Wikidata ownership must remain physician-specific; the clinic has no declared Wikidata identity." ;
+    sh:select """
+      PREFIX schema: <https://schema.org/>
+      PREFIX ex: <https://www.ghezelbaash.ir/>
+      SELECT $this WHERE {
+        {
+          <https://www.ghezelbaash.ir/#saeed-ghezelbash> schema:sameAs ?value .
+          FILTER(CONTAINS(STR(?value), "wikidata.org/") &&
+                 STR(?value) != "https://www.wikidata.org/entity/Q140287622")
+        } UNION {
+          <https://www.ghezelbaash.ir/#saeed-ghezelbash> schema:identifier ?identifier .
+          ?identifier schema:propertyID "Wikidata item ID" ; schema:value ?value .
+          FILTER(STR(?value) != "Q140287622")
+        } UNION {
+          ex:dr-saeed-ghezelbash-aesthetic-clinic-kermanshah
+            (schema:sameAs|schema:identifier/schema:url) ?value .
+          FILTER(CONTAINS(STR(?value), "wikidata.org/"))
+        } UNION {
+          ex:dr-saeed-ghezelbash-aesthetic-clinic-kermanshah schema:identifier ?identifier .
+          ?identifier schema:propertyID "Wikidata item ID" .
+        }
+      }
+    """
+  ] .
+
+ex:ChronicMigraineTherapyShape a sh:NodeShape ;
+  sh:targetNode ex:procedure-botulinum-toxin-chronic-migraine ;
+  sh:property [ sh:path rdf:type ; sh:hasValue schema:MedicalTherapy ] ;
+  sh:property [ sh:path schema:provider ; sh:maxCount 0 ] ;
+  sh:property [ sh:path schema:availableChannel ; sh:maxCount 0 ] .
+ex:ChronicMigraineServiceShape a sh:NodeShape ;
+  sh:targetNode ex:service-botulinum-toxin-chronic-migraine ;
+  sh:property [ sh:path rdf:type ; sh:hasValue schema:Service ] ;
+  sh:property [ sh:path dct:subject ; sh:hasValue ex:procedure-botulinum-toxin-chronic-migraine ; sh:maxCount 2 ; sh:in ( ex:procedure-botulinum-toxin-chronic-migraine ex:topic-botox-migraine-context ) ] ;
+  sh:property [ sh:path schema:provider ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ; sh:maxCount 1 ] ;
+  sh:property [ sh:path schema:availableChannel ; sh:hasValue ex:in-person-clinic-service-channel ] .
+
+# Operational profile of the graph's versioned shapes. The original scientific
+# assertions remain in graph.jsonld and graph.ttl. Historical completeness
+# counts belong to coverage reports. Provider identity is enforced above on
+# the physician's own services, without claiming third-party services.
+
+<https://www.ghezelbaash.ir/ontology/evidencedBy> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/1999/02/22-rdf-syntax-ns#Property> .
+<https://www.ghezelbaash.ir/ontology/evidencedBy> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#ObjectProperty> .
+<https://www.ghezelbaash.ir/ontology/evidencedBy> <http://www.w3.org/2000/01/rdf-schema#comment> "Links an entity to an existing evidence-source resource that is explicitly about or annotated to that entity."@en .
+<https://www.ghezelbaash.ir/ontology/evidencedBy> <http://www.w3.org/2000/01/rdf-schema#comment> "RDFS domain/range is intentionally not asserted for this polymorphic property; validation constraints are expressed in SHACL to avoid unintended global type inference."@en .
+<https://www.ghezelbaash.ir/ontology/evidencedBy> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://www.ghezelbaash.ir/ontology/knowledge-graph> .
+<https://www.ghezelbaash.ir/ontology/evidencedBy> <http://www.w3.org/2000/01/rdf-schema#label> "evidenced by"@en .
+<https://www.ghezelbaash.ir/ontology/evidencedBy> <http://www.w3.org/2000/01/rdf-schema#subPropertyOf> <http://purl.org/dc/terms/relation> .
+<https://www.ghezelbaash.ir/ontology/evidencedBy> <http://www.w3.org/2002/07/owl#inverseOf> <https://www.ghezelbaash.ir/ontology/evidencesEntity> .
+<https://www.ghezelbaash.ir/ontology/evidencedBy> <https://schema.org/domainIncludes> <http://www.w3.org/2000/01/rdf-schema#Resource> .
+<https://www.ghezelbaash.ir/ontology/evidencedBy> <https://schema.org/rangeIncludes> <https://www.ghezelbaash.ir/ontology/EvidenceSource> .
+<https://www.ghezelbaash.ir/ontology/evidencesEntity> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/1999/02/22-rdf-syntax-ns#Property> .
+<https://www.ghezelbaash.ir/ontology/evidencesEntity> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#ObjectProperty> .
+<https://www.ghezelbaash.ir/ontology/evidencesEntity> <http://www.w3.org/2000/01/rdf-schema#comment> "Links an evidence-source resource to an entity that the source is explicitly about or annotated to."@en .
+<https://www.ghezelbaash.ir/ontology/evidencesEntity> <http://www.w3.org/2000/01/rdf-schema#comment> "RDFS domain/range is intentionally not asserted for this polymorphic property; validation constraints are expressed in SHACL to avoid unintended global type inference."@en .
+<https://www.ghezelbaash.ir/ontology/evidencesEntity> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://www.ghezelbaash.ir/ontology/knowledge-graph> .
+<https://www.ghezelbaash.ir/ontology/evidencesEntity> <http://www.w3.org/2000/01/rdf-schema#label> "evidences entity"@en .
+<https://www.ghezelbaash.ir/ontology/evidencesEntity> <http://www.w3.org/2000/01/rdf-schema#subPropertyOf> <http://purl.org/dc/terms/relation> .
+<https://www.ghezelbaash.ir/ontology/evidencesEntity> <http://www.w3.org/2002/07/owl#inverseOf> <https://www.ghezelbaash.ir/ontology/evidencedBy> .
+<https://www.ghezelbaash.ir/ontology/evidencesEntity> <https://schema.org/domainIncludes> <https://www.ghezelbaash.ir/ontology/EvidenceSource> .
+<https://www.ghezelbaash.ir/ontology/evidencesEntity> <https://schema.org/rangeIncludes> <http://www.w3.org/2000/01/rdf-schema#Resource> .
+<https://www.ghezelbaash.ir/ontology/observedOnSource> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/1999/02/22-rdf-syntax-ns#Property> .
+<https://www.ghezelbaash.ir/ontology/observedOnSource> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#ObjectProperty> .
+<https://www.ghezelbaash.ir/ontology/observedOnSource> <http://www.w3.org/2000/01/rdf-schema#comment> "Links an observation to the existing external evidence source from which that observation is derived."@en .
+<https://www.ghezelbaash.ir/ontology/observedOnSource> <http://www.w3.org/2000/01/rdf-schema#domain> <https://schema.org/Observation> .
+<https://www.ghezelbaash.ir/ontology/observedOnSource> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://www.ghezelbaash.ir/ontology/knowledge-graph> .
+<https://www.ghezelbaash.ir/ontology/observedOnSource> <http://www.w3.org/2000/01/rdf-schema#label> "observed on source"@en .
+<https://www.ghezelbaash.ir/ontology/observedOnSource> <http://www.w3.org/2000/01/rdf-schema#range> <https://www.ghezelbaash.ir/ontology/EvidenceSource> .
+<https://www.ghezelbaash.ir/ontology/observedOnSource> <http://www.w3.org/2000/01/rdf-schema#subPropertyOf> <http://www.w3.org/ns/prov#wasDerivedFrom> .
+<https://www.ghezelbaash.ir/ontology/observedOnSource> <http://www.w3.org/2002/07/owl#inverseOf> <https://www.ghezelbaash.ir/ontology/sourceObservation> .
+<https://www.ghezelbaash.ir/ontology/observedOnSource> <https://schema.org/domainIncludes> <https://schema.org/Observation> .
+<https://www.ghezelbaash.ir/ontology/observedOnSource> <https://schema.org/rangeIncludes> <https://www.ghezelbaash.ir/ontology/EvidenceSource> .
+<https://www.ghezelbaash.ir/ontology/roleHolder> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/1999/02/22-rdf-syntax-ns#Property> .
+<https://www.ghezelbaash.ir/ontology/roleHolder> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#ObjectProperty> .
+<https://www.ghezelbaash.ir/ontology/roleHolder> <http://www.w3.org/2000/01/rdf-schema#comment> "Links an existing professional Role node to the person to whom the role is explicitly attributed."@en .
+<https://www.ghezelbaash.ir/ontology/roleHolder> <http://www.w3.org/2000/01/rdf-schema#domain> <https://schema.org/Role> .
+<https://www.ghezelbaash.ir/ontology/roleHolder> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://www.ghezelbaash.ir/ontology/knowledge-graph> .
+<https://www.ghezelbaash.ir/ontology/roleHolder> <http://www.w3.org/2000/01/rdf-schema#label> "role holder"@en .
+<https://www.ghezelbaash.ir/ontology/roleHolder> <http://www.w3.org/2000/01/rdf-schema#range> <https://schema.org/Person> .
+<https://www.ghezelbaash.ir/ontology/roleHolder> <http://www.w3.org/2000/01/rdf-schema#subPropertyOf> <http://purl.org/dc/terms/relation> .
+<https://www.ghezelbaash.ir/ontology/roleHolder> <http://www.w3.org/2002/07/owl#inverseOf> <https://www.ghezelbaash.ir/ontology/holdsProfessionalRole> .
+<https://www.ghezelbaash.ir/ontology/roleHolder> <https://schema.org/domainIncludes> <https://schema.org/Role> .
+<https://www.ghezelbaash.ir/ontology/roleHolder> <https://schema.org/rangeIncludes> <https://schema.org/Person> .
+<https://www.ghezelbaash.ir/ontology/supports> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/1999/02/22-rdf-syntax-ns#Property> .
+<https://www.ghezelbaash.ir/ontology/supports> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#ObjectProperty> .
+<https://www.ghezelbaash.ir/ontology/supports> <http://www.w3.org/2000/01/rdf-schema#comment> "RDFS domain/range is intentionally not asserted for this polymorphic property; validation constraints are expressed in SHACL to avoid unintended global type inference."@en .
+<https://www.ghezelbaash.ir/ontology/supports> <http://www.w3.org/2000/01/rdf-schema#comment> "Relates an existing evidence-bearing resource to the claim, skill, credential, role or authority entity it supports."@en .
+<https://www.ghezelbaash.ir/ontology/supports> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://www.ghezelbaash.ir/ontology/knowledge-graph> .
+<https://www.ghezelbaash.ir/ontology/supports> <http://www.w3.org/2000/01/rdf-schema#label> "supports"@en .
+<https://www.ghezelbaash.ir/ontology/supports> <http://www.w3.org/2000/01/rdf-schema#subPropertyOf> <http://purl.org/dc/terms/relation> .
+<https://www.ghezelbaash.ir/ontology/supports> <http://www.w3.org/2002/07/owl#inverseOf> <https://www.ghezelbaash.ir/ontology/supportedBy> .
+<https://www.ghezelbaash.ir/ontology/supports> <https://schema.org/domainIncludes> <http://www.w3.org/2000/01/rdf-schema#Resource> .
+<https://www.ghezelbaash.ir/ontology/supports> <https://schema.org/rangeIncludes> <http://www.w3.org/2000/01/rdf-schema#Resource> .
+<https://www.ghezelbaash.ir/shapes/AuthorityClaimV13Shape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/AuthorityClaimV13Shape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/AuthorityClaimV13Shape/about> .
+<https://www.ghezelbaash.ir/shapes/AuthorityClaimV13Shape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/AuthorityClaimV13Shape/attribution> .
+<https://www.ghezelbaash.ir/shapes/AuthorityClaimV13Shape> <http://www.w3.org/ns/shacl#targetClass> <https://schema.org/Claim> .
+<https://www.ghezelbaash.ir/shapes/AuthorityClaimV13Shape/about> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/AuthorityClaimV13Shape/about> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/AuthorityClaimV13Shape/about> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/AuthorityClaimV13Shape/about> <http://www.w3.org/ns/shacl#path> <https://schema.org/about> .
+<https://www.ghezelbaash.ir/shapes/AuthorityClaimV13Shape/attribution> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/AuthorityClaimV13Shape/attribution> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/AuthorityClaimV13Shape/attribution> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/AuthorityClaimV13Shape/attribution> <http://www.w3.org/ns/shacl#path> <http://www.w3.org/ns/prov#wasAttributedTo> .
+<https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape/about> .
+<https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape/hasPart> .
+<https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape/provMembers> .
+<https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape> <http://www.w3.org/ns/shacl#targetClass> <https://www.ghezelbaash.ir/ontology/AuthorityEvidenceHub> .
+<https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape/about> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape/about> <http://www.w3.org/ns/shacl#hasValue> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
+<https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape/about> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape/about> <http://www.w3.org/ns/shacl#path> <https://schema.org/about> .
+<https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape/about> <http://www.w3.org/ns/shacl#severity> <http://www.w3.org/ns/shacl#Violation> .
+<https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape/hasPart> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape/hasPart> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape/hasPart> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape/hasPart> <http://www.w3.org/ns/shacl#path> <https://schema.org/hasPart> .
+<https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape/provMembers> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape/provMembers> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape/provMembers> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/AuthorityEvidenceHubShape/provMembers> <http://www.w3.org/ns/shacl#path> <http://www.w3.org/ns/prov#hadMember> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/certification> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/credential> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/evidence> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/sameAs> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/skill> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape> <http://www.w3.org/ns/shacl#targetNode> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/certification> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/certification> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/certification> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/certification> <http://www.w3.org/ns/shacl#path> <https://schema.org/hasCertification> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/credential> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/credential> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/credential> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/credential> <http://www.w3.org/ns/shacl#path> <https://schema.org/hasCredential> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/evidence> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/evidence> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/evidence> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/evidence> <http://www.w3.org/ns/shacl#path> <https://www.ghezelbaash.ir/ontology/evidencedBy> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/sameAs> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/sameAs> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/sameAs> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/sameAs> <http://www.w3.org/ns/shacl#path> <https://schema.org/sameAs> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/skill> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/skill> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/skill> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonAuthorityV13Shape/skill> <http://www.w3.org/ns/shacl#path> <https://schema.org/skills> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/CanonicalPersonShape/hasCredential> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/CanonicalPersonShape/identifier> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/CanonicalPersonShape/mainEntityOfPage> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/CanonicalPersonShape/name> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/CanonicalPersonShape/skills> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonShape> <http://www.w3.org/ns/shacl#targetNode> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonShape/hasCredential> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonShape/hasCredential> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonShape/hasCredential> <http://www.w3.org/ns/shacl#path> <https://schema.org/hasCredential> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonShape/identifier> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonShape/identifier> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonShape/identifier> <http://www.w3.org/ns/shacl#path> <https://schema.org/identifier> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonShape/mainEntityOfPage> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonShape/mainEntityOfPage> <http://www.w3.org/ns/shacl#maxCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonShape/mainEntityOfPage> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonShape/mainEntityOfPage> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonShape/mainEntityOfPage> <http://www.w3.org/ns/shacl#path> <https://schema.org/mainEntityOfPage> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonShape/name> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonShape/name> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonShape/name> <http://www.w3.org/ns/shacl#path> <https://schema.org/name> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonShape/skills> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonShape/skills> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/CanonicalPersonShape/skills> <http://www.w3.org/ns/shacl#path> <https://schema.org/skills> .
+<https://www.ghezelbaash.ir/shapes/CanonicalProfilePageShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/CanonicalProfilePageShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/CanonicalProfilePageShape/about> .
+<https://www.ghezelbaash.ir/shapes/CanonicalProfilePageShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/CanonicalProfilePageShape/mainEntity> .
+<https://www.ghezelbaash.ir/shapes/CanonicalProfilePageShape> <http://www.w3.org/ns/shacl#targetNode> <https://www.ghezelbaash.ir/webpage> .
+<https://www.ghezelbaash.ir/shapes/CanonicalProfilePageShape/about> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/CanonicalProfilePageShape/about> <http://www.w3.org/ns/shacl#hasValue> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
+<https://www.ghezelbaash.ir/shapes/CanonicalProfilePageShape/about> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/CanonicalProfilePageShape/about> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/CanonicalProfilePageShape/about> <http://www.w3.org/ns/shacl#path> <https://schema.org/about> .
+<https://www.ghezelbaash.ir/shapes/CanonicalProfilePageShape/mainEntity> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/CanonicalProfilePageShape/mainEntity> <http://www.w3.org/ns/shacl#hasValue> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
+<https://www.ghezelbaash.ir/shapes/CanonicalProfilePageShape/mainEntity> <http://www.w3.org/ns/shacl#maxCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/CanonicalProfilePageShape/mainEntity> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/CanonicalProfilePageShape/mainEntity> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/CanonicalProfilePageShape/mainEntity> <http://www.w3.org/ns/shacl#path> <https://schema.org/mainEntity> .
+<https://www.ghezelbaash.ir/shapes/CatalogRecordShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/CatalogRecordShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/CatalogRecordShape/modified> .
+<https://www.ghezelbaash.ir/shapes/CatalogRecordShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/CatalogRecordShape/primaryTopic> .
+<https://www.ghezelbaash.ir/shapes/CatalogRecordShape> <http://www.w3.org/ns/shacl#targetNode> <https://www.ghezelbaash.ir/catalog-record/graph-jsonld-dataset> .
+<https://www.ghezelbaash.ir/shapes/CatalogRecordShape/modified> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/CatalogRecordShape/modified> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/CatalogRecordShape/modified> <http://www.w3.org/ns/shacl#path> <http://purl.org/dc/terms/modified> .
+<https://www.ghezelbaash.ir/shapes/CatalogRecordShape/primaryTopic> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/CatalogRecordShape/primaryTopic> <http://www.w3.org/ns/shacl#maxCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/CatalogRecordShape/primaryTopic> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/CatalogRecordShape/primaryTopic> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/CatalogRecordShape/primaryTopic> <http://www.w3.org/ns/shacl#path> <http://xmlns.com/foaf/0.1/primaryTopic> .
+<https://www.ghezelbaash.ir/shapes/CertificationAuthorityV13Shape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/CertificationAuthorityV13Shape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/CertificationAuthorityV13Shape/about> .
+<https://www.ghezelbaash.ir/shapes/CertificationAuthorityV13Shape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/CertificationAuthorityV13Shape/issuedBy> .
+<https://www.ghezelbaash.ir/shapes/CertificationAuthorityV13Shape> <http://www.w3.org/ns/shacl#targetClass> <https://schema.org/Certification> .
+<https://www.ghezelbaash.ir/shapes/CertificationAuthorityV13Shape/about> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/CertificationAuthorityV13Shape/about> <http://www.w3.org/ns/shacl#hasValue> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
+<https://www.ghezelbaash.ir/shapes/CertificationAuthorityV13Shape/about> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/CertificationAuthorityV13Shape/about> <http://www.w3.org/ns/shacl#path> <https://schema.org/about> .
+<https://www.ghezelbaash.ir/shapes/CertificationAuthorityV13Shape/issuedBy> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/CertificationAuthorityV13Shape/issuedBy> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/CertificationAuthorityV13Shape/issuedBy> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/CertificationAuthorityV13Shape/issuedBy> <http://www.w3.org/ns/shacl#path> <https://schema.org/issuedBy> .
+<https://www.ghezelbaash.ir/shapes/CertificationShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/CertificationShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/CertificationShape/issuedBy> .
+<https://www.ghezelbaash.ir/shapes/CertificationShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/CertificationShape/name> .
+<https://www.ghezelbaash.ir/shapes/CertificationShape> <http://www.w3.org/ns/shacl#targetClass> <https://schema.org/Certification> .
+<https://www.ghezelbaash.ir/shapes/CertificationShape/issuedBy> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/CertificationShape/issuedBy> <http://www.w3.org/ns/shacl#maxCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/CertificationShape/issuedBy> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/CertificationShape/issuedBy> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/CertificationShape/issuedBy> <http://www.w3.org/ns/shacl#path> <https://schema.org/issuedBy> .
+<https://www.ghezelbaash.ir/shapes/CertificationShape/name> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/CertificationShape/name> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/CertificationShape/name> <http://www.w3.org/ns/shacl#path> <https://schema.org/name> .
+<https://www.ghezelbaash.ir/shapes/ClinicalSkillShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/ClinicalSkillShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/ClinicalSkillShape/scheme> .
+<https://www.ghezelbaash.ir/shapes/ClinicalSkillShape> <http://www.w3.org/ns/shacl#targetClass> <https://www.ghezelbaash.ir/ontology/AestheticClinicalSkill> .
+<https://www.ghezelbaash.ir/shapes/ClinicalSkillShape/scheme> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/ClinicalSkillShape/scheme> <http://www.w3.org/ns/shacl#hasValue> <https://www.ghezelbaash.ir/clinical-skill-registry> .
+<https://www.ghezelbaash.ir/shapes/ClinicalSkillShape/scheme> <http://www.w3.org/ns/shacl#maxCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/ClinicalSkillShape/scheme> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/ClinicalSkillShape/scheme> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/ClinicalSkillShape/scheme> <http://www.w3.org/ns/shacl#path> <http://www.w3.org/2004/02/skos/core#inScheme> .
+<https://www.ghezelbaash.ir/shapes/CredentialAuthorityV13Shape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/CredentialAuthorityV13Shape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/CredentialAuthorityV13Shape/about> .
+<https://www.ghezelbaash.ir/shapes/CredentialAuthorityV13Shape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/CredentialAuthorityV13Shape/name> .
+<https://www.ghezelbaash.ir/shapes/CredentialAuthorityV13Shape> <http://www.w3.org/ns/shacl#targetClass> <https://schema.org/EducationalOccupationalCredential> .
+<https://www.ghezelbaash.ir/shapes/CredentialAuthorityV13Shape/about> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/CredentialAuthorityV13Shape/about> <http://www.w3.org/ns/shacl#hasValue> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
+<https://www.ghezelbaash.ir/shapes/CredentialAuthorityV13Shape/about> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/CredentialAuthorityV13Shape/about> <http://www.w3.org/ns/shacl#path> <https://schema.org/about> .
+<https://www.ghezelbaash.ir/shapes/CredentialAuthorityV13Shape/name> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/CredentialAuthorityV13Shape/name> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/CredentialAuthorityV13Shape/name> <http://www.w3.org/ns/shacl#path> <https://schema.org/name> .
+<https://www.ghezelbaash.ir/shapes/CredentialShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/CredentialShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/CredentialShape/name> .
+<https://www.ghezelbaash.ir/shapes/CredentialShape> <http://www.w3.org/ns/shacl#targetClass> <https://schema.org/EducationalOccupationalCredential> .
+<https://www.ghezelbaash.ir/shapes/CredentialShape/name> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/CredentialShape/name> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/CredentialShape/name> <http://www.w3.org/ns/shacl#path> <https://schema.org/name> .
+<https://www.ghezelbaash.ir/shapes/DatasetSeriesShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/DatasetSeriesShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/DatasetSeriesShape/first> .
+<https://www.ghezelbaash.ir/shapes/DatasetSeriesShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/DatasetSeriesShape/last> .
+<https://www.ghezelbaash.ir/shapes/DatasetSeriesShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/DatasetSeriesShape/member> .
+<https://www.ghezelbaash.ir/shapes/DatasetSeriesShape> <http://www.w3.org/ns/shacl#targetNode> <https://www.ghezelbaash.ir/graph.jsonld/release-series> .
+<https://www.ghezelbaash.ir/shapes/DatasetSeriesShape/first> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/DatasetSeriesShape/first> <http://www.w3.org/ns/shacl#maxCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/DatasetSeriesShape/first> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/DatasetSeriesShape/first> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/DatasetSeriesShape/first> <http://www.w3.org/ns/shacl#path> <http://www.w3.org/ns/dcat#first> .
+<https://www.ghezelbaash.ir/shapes/DatasetSeriesShape/last> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/DatasetSeriesShape/last> <http://www.w3.org/ns/shacl#maxCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/DatasetSeriesShape/last> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/DatasetSeriesShape/last> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/DatasetSeriesShape/last> <http://www.w3.org/ns/shacl#path> <http://www.w3.org/ns/dcat#last> .
+<https://www.ghezelbaash.ir/shapes/DatasetSeriesShape/member> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/DatasetSeriesShape/member> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/DatasetSeriesShape/member> <http://www.w3.org/ns/shacl#path> <http://www.w3.org/ns/dcat#seriesMember> .
+<https://www.ghezelbaash.ir/shapes/DistributionInteroperabilityShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/DistributionInteroperabilityShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/DistributionInteroperabilityShape/accessURL> .
+<https://www.ghezelbaash.ir/shapes/DistributionInteroperabilityShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/DistributionInteroperabilityShape/isDistributionOf> .
+<https://www.ghezelbaash.ir/shapes/DistributionInteroperabilityShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/DistributionInteroperabilityShape/title> .
+<https://www.ghezelbaash.ir/shapes/DistributionInteroperabilityShape> <http://www.w3.org/ns/shacl#targetClass> <http://www.w3.org/ns/dcat#Distribution> .
+<https://www.ghezelbaash.ir/shapes/DistributionInteroperabilityShape/accessURL> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/DistributionInteroperabilityShape/accessURL> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/DistributionInteroperabilityShape/accessURL> <http://www.w3.org/ns/shacl#path> <http://www.w3.org/ns/dcat#accessURL> .
+<https://www.ghezelbaash.ir/shapes/DistributionInteroperabilityShape/isDistributionOf> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/DistributionInteroperabilityShape/isDistributionOf> <http://www.w3.org/ns/shacl#maxCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/DistributionInteroperabilityShape/isDistributionOf> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/DistributionInteroperabilityShape/isDistributionOf> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/DistributionInteroperabilityShape/isDistributionOf> <http://www.w3.org/ns/shacl#path> <http://www.w3.org/ns/dcat#isDistributionOf> .
+<https://www.ghezelbaash.ir/shapes/DistributionInteroperabilityShape/title> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/DistributionInteroperabilityShape/title> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/DistributionInteroperabilityShape/title> <http://www.w3.org/ns/shacl#path> <http://purl.org/dc/terms/title> .
+<https://www.ghezelbaash.ir/shapes/ExpertiseEvidenceBundleShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/ExpertiseEvidenceBundleShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/ExpertiseEvidenceBundleShape/hasPart> .
+<https://www.ghezelbaash.ir/shapes/ExpertiseEvidenceBundleShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/ExpertiseEvidenceBundleShape/supports> .
+<https://www.ghezelbaash.ir/shapes/ExpertiseEvidenceBundleShape> <http://www.w3.org/ns/shacl#targetClass> <https://www.ghezelbaash.ir/ontology/ExpertiseEvidenceBundle> .
+<https://www.ghezelbaash.ir/shapes/ExpertiseEvidenceBundleShape/hasPart> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/ExpertiseEvidenceBundleShape/hasPart> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/ExpertiseEvidenceBundleShape/hasPart> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/ExpertiseEvidenceBundleShape/hasPart> <http://www.w3.org/ns/shacl#path> <http://www.w3.org/ns/prov#hadMember> .
+<https://www.ghezelbaash.ir/shapes/ExpertiseEvidenceBundleShape/supports> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/ExpertiseEvidenceBundleShape/supports> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/ExpertiseEvidenceBundleShape/supports> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/ExpertiseEvidenceBundleShape/supports> <http://www.w3.org/ns/shacl#path> <https://www.ghezelbaash.ir/ontology/supports> .
+<https://www.ghezelbaash.ir/shapes/IdentityCorroborationV13Shape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/IdentityCorroborationV13Shape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/IdentityCorroborationV13Shape/about> .
+<https://www.ghezelbaash.ir/shapes/IdentityCorroborationV13Shape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/IdentityCorroborationV13Shape/members> .
+<https://www.ghezelbaash.ir/shapes/IdentityCorroborationV13Shape> <http://www.w3.org/ns/shacl#targetClass> <https://www.ghezelbaash.ir/ontology/IdentityEvidenceConvergenceBundle> .
+<https://www.ghezelbaash.ir/shapes/IdentityCorroborationV13Shape/about> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/IdentityCorroborationV13Shape/about> <http://www.w3.org/ns/shacl#hasValue> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
+<https://www.ghezelbaash.ir/shapes/IdentityCorroborationV13Shape/about> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/IdentityCorroborationV13Shape/about> <http://www.w3.org/ns/shacl#path> <https://schema.org/about> .
+<https://www.ghezelbaash.ir/shapes/IdentityCorroborationV13Shape/members> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/IdentityCorroborationV13Shape/members> <http://www.w3.org/ns/shacl#minCount> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/IdentityCorroborationV13Shape/members> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/IdentityCorroborationV13Shape/members> <http://www.w3.org/ns/shacl#path> <http://www.w3.org/ns/prov#hadMember> .
+<https://www.ghezelbaash.ir/shapes/ObservationShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/ObservationShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/ObservationShape/about> .
+<https://www.ghezelbaash.ir/shapes/ObservationShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/ObservationShape/date> .
+<https://www.ghezelbaash.ir/shapes/ObservationShape> <http://www.w3.org/ns/shacl#targetClass> <https://schema.org/Observation> .
+<https://www.ghezelbaash.ir/shapes/ObservationShape/about> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/ObservationShape/about> <http://www.w3.org/ns/shacl#maxCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/ObservationShape/about> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/ObservationShape/about> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/ObservationShape/about> <http://www.w3.org/ns/shacl#path> <https://schema.org/observationAbout> .
+<https://www.ghezelbaash.ir/shapes/ObservationShape/date> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/ObservationShape/date> <http://www.w3.org/ns/shacl#maxCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/ObservationShape/date> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/ObservationShape/date> <http://www.w3.org/ns/shacl#path> <https://schema.org/observationDate> .
+<https://www.ghezelbaash.ir/shapes/PrimaryDatasetDiscoveryShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/PrimaryDatasetDiscoveryShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/PrimaryDatasetDiscoveryShape/currentVersion> .
+<https://www.ghezelbaash.ir/shapes/PrimaryDatasetDiscoveryShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/PrimaryDatasetDiscoveryShape/distribution> .
+<https://www.ghezelbaash.ir/shapes/PrimaryDatasetDiscoveryShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/PrimaryDatasetDiscoveryShape/provenance> .
+<https://www.ghezelbaash.ir/shapes/PrimaryDatasetDiscoveryShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/PrimaryDatasetDiscoveryShape/sdPublisher> .
+<https://www.ghezelbaash.ir/shapes/PrimaryDatasetDiscoveryShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/PrimaryDatasetDiscoveryShape/title> .
+<https://www.ghezelbaash.ir/shapes/PrimaryDatasetDiscoveryShape> <http://www.w3.org/ns/shacl#targetNode> <https://www.ghezelbaash.ir/graph.jsonld/dataset> .
+<https://www.ghezelbaash.ir/shapes/PrimaryDatasetDiscoveryShape/currentVersion> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/PrimaryDatasetDiscoveryShape/currentVersion> <http://www.w3.org/ns/shacl#maxCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/PrimaryDatasetDiscoveryShape/currentVersion> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/PrimaryDatasetDiscoveryShape/currentVersion> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/PrimaryDatasetDiscoveryShape/currentVersion> <http://www.w3.org/ns/shacl#path> <http://www.w3.org/ns/dcat#hasCurrentVersion> .
+<https://www.ghezelbaash.ir/shapes/PrimaryDatasetDiscoveryShape/distribution> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/PrimaryDatasetDiscoveryShape/distribution> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/PrimaryDatasetDiscoveryShape/distribution> <http://www.w3.org/ns/shacl#path> <http://www.w3.org/ns/dcat#distribution> .
+<https://www.ghezelbaash.ir/shapes/PrimaryDatasetDiscoveryShape/provenance> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/PrimaryDatasetDiscoveryShape/provenance> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/PrimaryDatasetDiscoveryShape/provenance> <http://www.w3.org/ns/shacl#path> <http://purl.org/dc/terms/provenance> .
+<https://www.ghezelbaash.ir/shapes/PrimaryDatasetDiscoveryShape/sdPublisher> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/PrimaryDatasetDiscoveryShape/sdPublisher> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/PrimaryDatasetDiscoveryShape/sdPublisher> <http://www.w3.org/ns/shacl#path> <https://schema.org/sdPublisher> .
+<https://www.ghezelbaash.ir/shapes/PrimaryDatasetDiscoveryShape/title> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/PrimaryDatasetDiscoveryShape/title> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/PrimaryDatasetDiscoveryShape/title> <http://www.w3.org/ns/shacl#path> <http://purl.org/dc/terms/title> .
+<https://www.ghezelbaash.ir/shapes/ProfessionalRoleV13Shape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/ProfessionalRoleV13Shape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/ProfessionalRoleV13Shape/holder> .
+<https://www.ghezelbaash.ir/shapes/ProfessionalRoleV13Shape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/ProfessionalRoleV13Shape/roleName> .
+<https://www.ghezelbaash.ir/shapes/ProfessionalRoleV13Shape> <http://www.w3.org/ns/shacl#targetClass> <https://schema.org/Role> .
+<https://www.ghezelbaash.ir/shapes/ProfessionalRoleV13Shape/holder> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/ProfessionalRoleV13Shape/holder> <http://www.w3.org/ns/shacl#hasValue> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
+<https://www.ghezelbaash.ir/shapes/ProfessionalRoleV13Shape/holder> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/ProfessionalRoleV13Shape/holder> <http://www.w3.org/ns/shacl#path> <https://www.ghezelbaash.ir/ontology/roleHolder> .
+<https://www.ghezelbaash.ir/shapes/ProfessionalRoleV13Shape/roleName> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/ProfessionalRoleV13Shape/roleName> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/ProfessionalRoleV13Shape/roleName> <http://www.w3.org/ns/shacl#path> <https://schema.org/roleName> .
+<https://www.ghezelbaash.ir/shapes/ReputationEvidenceBundleShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/ReputationEvidenceBundleShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/ReputationEvidenceBundleShape/about> .
+<https://www.ghezelbaash.ir/shapes/ReputationEvidenceBundleShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/ReputationEvidenceBundleShape/hasPart> .
+<https://www.ghezelbaash.ir/shapes/ReputationEvidenceBundleShape> <http://www.w3.org/ns/shacl#targetClass> <https://www.ghezelbaash.ir/ontology/ReputationEvidenceBundle> .
+<https://www.ghezelbaash.ir/shapes/ReputationEvidenceBundleShape/about> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/ReputationEvidenceBundleShape/about> <http://www.w3.org/ns/shacl#hasValue> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
+<https://www.ghezelbaash.ir/shapes/ReputationEvidenceBundleShape/about> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/ReputationEvidenceBundleShape/about> <http://www.w3.org/ns/shacl#path> <https://schema.org/about> .
+<https://www.ghezelbaash.ir/shapes/ReputationEvidenceBundleShape/hasPart> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/ReputationEvidenceBundleShape/hasPart> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/ReputationEvidenceBundleShape/hasPart> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/ReputationEvidenceBundleShape/hasPart> <http://www.w3.org/ns/shacl#path> <https://schema.org/hasPart> .
+<https://www.ghezelbaash.ir/shapes/ReputationObservationV13Shape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/ReputationObservationV13Shape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/ReputationObservationV13Shape/about> .
+<https://www.ghezelbaash.ir/shapes/ReputationObservationV13Shape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/ReputationObservationV13Shape/date> .
+<https://www.ghezelbaash.ir/shapes/ReputationObservationV13Shape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/ReputationObservationV13Shape/source> .
+<https://www.ghezelbaash.ir/shapes/ReputationObservationV13Shape> <http://www.w3.org/ns/shacl#targetClass> <https://www.ghezelbaash.ir/ontology/ReputationObservation> .
+<https://www.ghezelbaash.ir/shapes/ReputationObservationV13Shape/about> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/ReputationObservationV13Shape/about> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/ReputationObservationV13Shape/about> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/ReputationObservationV13Shape/about> <http://www.w3.org/ns/shacl#path> <https://schema.org/observationAbout> .
+<https://www.ghezelbaash.ir/shapes/ReputationObservationV13Shape/date> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/ReputationObservationV13Shape/date> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/ReputationObservationV13Shape/date> <http://www.w3.org/ns/shacl#path> <https://schema.org/observationDate> .
+<https://www.ghezelbaash.ir/shapes/ReputationObservationV13Shape/source> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/ReputationObservationV13Shape/source> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/ReputationObservationV13Shape/source> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/ReputationObservationV13Shape/source> <http://www.w3.org/ns/shacl#path> <https://www.ghezelbaash.ir/ontology/observedOnSource> .
+<https://www.ghezelbaash.ir/shapes/ServiceShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/ServiceShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/ServiceShape/name> .
+<https://www.ghezelbaash.ir/shapes/ServiceShape> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/ServiceShape/provider> .
+<https://www.ghezelbaash.ir/shapes/ServiceShape> <http://www.w3.org/ns/shacl#targetClass> <https://schema.org/Service> .
+<https://www.ghezelbaash.ir/shapes/ServiceShape/name> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/ServiceShape/name> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/ServiceShape/name> <http://www.w3.org/ns/shacl#path> <https://schema.org/name> .
+<https://www.ghezelbaash.ir/shapes/ServiceShape/provider> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/ServiceShape/provider> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/ServiceShape/provider> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/ServiceShape/provider> <http://www.w3.org/ns/shacl#path> <https://schema.org/provider> .
+<https://www.ghezelbaash.ir/shapes/v14/Annotation/body> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/v14/Annotation/body> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/v14/Annotation/body> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/v14/Annotation/body> <http://www.w3.org/ns/shacl#path> <http://www.w3.org/ns/oa#hasBody> .
+<https://www.ghezelbaash.ir/shapes/v14/Annotation/motivation> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/v14/Annotation/motivation> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/v14/Annotation/motivation> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/v14/Annotation/motivation> <http://www.w3.org/ns/shacl#path> <http://www.w3.org/ns/oa#motivatedBy> .
+<https://www.ghezelbaash.ir/shapes/v14/Annotation/target> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/v14/Annotation/target> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/v14/Annotation/target> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/v14/Annotation/target> <http://www.w3.org/ns/shacl#path> <http://www.w3.org/ns/oa#hasTarget> .
+<https://www.ghezelbaash.ir/shapes/v14/CanonicalPerson> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/v14/CanonicalPerson> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/v14/CanonicalPerson/credential> .
+<https://www.ghezelbaash.ir/shapes/v14/CanonicalPerson> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/v14/CanonicalPerson/evidence> .
+<https://www.ghezelbaash.ir/shapes/v14/CanonicalPerson> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/v14/CanonicalPerson/name> .
+<https://www.ghezelbaash.ir/shapes/v14/CanonicalPerson> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/v14/CanonicalPerson/sameAs> .
+<https://www.ghezelbaash.ir/shapes/v14/CanonicalPerson> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/v14/CanonicalPerson/url> .
+<https://www.ghezelbaash.ir/shapes/v14/CanonicalPerson> <http://www.w3.org/ns/shacl#sparql> <https://www.ghezelbaash.ir/shapes/v14/constraint/no-self-sameAs> .
+<https://www.ghezelbaash.ir/shapes/v14/CanonicalPerson> <http://www.w3.org/ns/shacl#targetNode> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
+<https://www.ghezelbaash.ir/shapes/v14/CanonicalPerson/credential> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/v14/CanonicalPerson/credential> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/v14/CanonicalPerson/credential> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/v14/CanonicalPerson/credential> <http://www.w3.org/ns/shacl#path> <https://schema.org/hasCredential> .
+<https://www.ghezelbaash.ir/shapes/v14/CanonicalPerson/evidence> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/v14/CanonicalPerson/evidence> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/v14/CanonicalPerson/evidence> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/v14/CanonicalPerson/evidence> <http://www.w3.org/ns/shacl#path> <https://www.ghezelbaash.ir/ontology/evidencedBy> .
+<https://www.ghezelbaash.ir/shapes/v14/CanonicalPerson/name> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/v14/CanonicalPerson/name> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/v14/CanonicalPerson/name> <http://www.w3.org/ns/shacl#path> <https://schema.org/name> .
+<https://www.ghezelbaash.ir/shapes/v14/CanonicalPerson/sameAs> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/v14/CanonicalPerson/sameAs> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/v14/CanonicalPerson/sameAs> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/v14/CanonicalPerson/sameAs> <http://www.w3.org/ns/shacl#path> <https://schema.org/sameAs> .
+<https://www.ghezelbaash.ir/shapes/v14/CanonicalPerson/url> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/v14/CanonicalPerson/url> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/v14/CanonicalPerson/url> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/v14/CanonicalPerson/url> <http://www.w3.org/ns/shacl#path> <https://schema.org/url> .
+<https://www.ghezelbaash.ir/shapes/v14/Certification> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/v14/Certification> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/v14/Certification/about> .
+<https://www.ghezelbaash.ir/shapes/v14/Certification> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/v14/Certification/attribution> .
+<https://www.ghezelbaash.ir/shapes/v14/Certification> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/v14/Certification/issuer> .
+<https://www.ghezelbaash.ir/shapes/v14/Certification> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/v14/Certification/name> .
+<https://www.ghezelbaash.ir/shapes/v14/Certification> <http://www.w3.org/ns/shacl#targetClass> <https://schema.org/Certification> .
+<https://www.ghezelbaash.ir/shapes/v14/Certification/about> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/v14/Certification/about> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/v14/Certification/about> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/v14/Certification/about> <http://www.w3.org/ns/shacl#path> <https://schema.org/about> .
+<https://www.ghezelbaash.ir/shapes/v14/Certification/attribution> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/v14/Certification/attribution> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/v14/Certification/attribution> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/v14/Certification/attribution> <http://www.w3.org/ns/shacl#path> <http://www.w3.org/ns/prov#wasDerivedFrom> .
+<https://www.ghezelbaash.ir/shapes/v14/Certification/issuer> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/v14/Certification/issuer> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/v14/Certification/issuer> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/v14/Certification/issuer> <http://www.w3.org/ns/shacl#path> <https://schema.org/issuedBy> .
+<https://www.ghezelbaash.ir/shapes/v14/Certification/name> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/v14/Certification/name> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/v14/Certification/name> <http://www.w3.org/ns/shacl#path> <https://schema.org/name> .
+<https://www.ghezelbaash.ir/shapes/v14/Claim> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/v14/Claim> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/v14/Claim/about> .
+<https://www.ghezelbaash.ir/shapes/v14/Claim> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/v14/Claim/attribution> .
+<https://www.ghezelbaash.ir/shapes/v14/Claim> <http://www.w3.org/ns/shacl#sparql> <https://www.ghezelbaash.ir/shapes/v14/constraint/claim-provenance> .
+<https://www.ghezelbaash.ir/shapes/v14/Claim> <http://www.w3.org/ns/shacl#targetClass> <https://schema.org/Claim> .
+<https://www.ghezelbaash.ir/shapes/v14/Claim/about> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/v14/Claim/about> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/v14/Claim/about> <http://www.w3.org/ns/shacl#path> <https://schema.org/about> .
+<https://www.ghezelbaash.ir/shapes/v14/Claim/attribution> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/v14/Claim/attribution> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/v14/Claim/attribution> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/v14/Claim/attribution> <http://www.w3.org/ns/shacl#path> <http://www.w3.org/ns/prov#wasAttributedTo> .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/claim-provenance> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#SPARQLConstraint> .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/claim-provenance> <http://www.w3.org/ns/shacl#message> "Every Claim MUST expose attribution and, when available, derivation/evidence relationships." .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/claim-provenance> <http://www.w3.org/ns/shacl#select> "SELECT $this WHERE { $this a <https://schema.org/Claim> . FILTER NOT EXISTS { $this <http://www.w3.org/ns/prov#wasAttributedTo> ?a } }" .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/date-normalization-dateCreated> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#SPARQLConstraint> .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/date-normalization-dateCreated> <http://www.w3.org/ns/shacl#message> "Date values MUST be xsd:date or xsd:dateTime with ISO/RFC3339-compatible lexical form." .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/date-normalization-dateCreated> <http://www.w3.org/ns/shacl#select> "SELECT $this WHERE { $this <https://schema.org/dateCreated> ?v . FILTER(datatype(?v) != <http://www.w3.org/2001/XMLSchema#date> && datatype(?v) != <http://www.w3.org/2001/XMLSchema#dateTime>) }" .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/date-normalization-dateModified> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#SPARQLConstraint> .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/date-normalization-dateModified> <http://www.w3.org/ns/shacl#message> "Date values MUST be xsd:date or xsd:dateTime with ISO/RFC3339-compatible lexical form." .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/date-normalization-dateModified> <http://www.w3.org/ns/shacl#select> "SELECT $this WHERE { $this <https://schema.org/dateModified> ?v . FILTER(datatype(?v) != <http://www.w3.org/2001/XMLSchema#date> && datatype(?v) != <http://www.w3.org/2001/XMLSchema#dateTime>) }" .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/date-normalization-datePublished> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#SPARQLConstraint> .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/date-normalization-datePublished> <http://www.w3.org/ns/shacl#message> "Date values MUST be xsd:date or xsd:dateTime with ISO/RFC3339-compatible lexical form." .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/date-normalization-datePublished> <http://www.w3.org/ns/shacl#select> "SELECT $this WHERE { $this <https://schema.org/datePublished> ?v . FILTER(datatype(?v) != <http://www.w3.org/2001/XMLSchema#date> && datatype(?v) != <http://www.w3.org/2001/XMLSchema#dateTime>) }" .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/date-normalization-dctermsCreated> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#SPARQLConstraint> .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/date-normalization-dctermsCreated> <http://www.w3.org/ns/shacl#message> "Date values MUST be xsd:date or xsd:dateTime with ISO/RFC3339-compatible lexical form." .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/date-normalization-dctermsCreated> <http://www.w3.org/ns/shacl#select> "SELECT $this WHERE { $this <http://purl.org/dc/terms/created> ?v . FILTER(datatype(?v) != <http://www.w3.org/2001/XMLSchema#date> && datatype(?v) != <http://www.w3.org/2001/XMLSchema#dateTime>) }" .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/date-normalization-dctermsModified> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#SPARQLConstraint> .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/date-normalization-dctermsModified> <http://www.w3.org/ns/shacl#message> "Date values MUST be xsd:date or xsd:dateTime with ISO/RFC3339-compatible lexical form." .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/date-normalization-dctermsModified> <http://www.w3.org/ns/shacl#select> "SELECT $this WHERE { $this <http://purl.org/dc/terms/modified> ?v . FILTER(datatype(?v) != <http://www.w3.org/2001/XMLSchema#date> && datatype(?v) != <http://www.w3.org/2001/XMLSchema#dateTime>) }" .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/date-normalization-observationDate> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#SPARQLConstraint> .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/date-normalization-observationDate> <http://www.w3.org/ns/shacl#message> "Date values MUST be xsd:date or xsd:dateTime with ISO/RFC3339-compatible lexical form." .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/date-normalization-observationDate> <http://www.w3.org/ns/shacl#select> "SELECT $this WHERE { $this <https://schema.org/observationDate> ?v . FILTER(datatype(?v) != <http://www.w3.org/2001/XMLSchema#date> && datatype(?v) != <http://www.w3.org/2001/XMLSchema#dateTime>) }" .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/evidence-source-linkage> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#SPARQLConstraint> .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/evidence-source-linkage> <http://www.w3.org/ns/shacl#message> "Entity evidence sources (excluding evidence-tier vocabulary/meta artifacts) MUST identify at least one evidenced entity or explicit about target." .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/evidence-source-linkage> <http://www.w3.org/ns/shacl#select> "SELECT $this WHERE { $this a <https://www.ghezelbaash.ir/ontology/EvidenceSource> . FILTER(!CONTAINS(STR($this), \"/evidence-tier-\") && STR($this) != \"https://www.ghezelbaash.ir/evidence-assessment-tier-scheme\" && STR($this) != \"https://www.ghezelbaash.ir/evidence-snapshot.json/distribution\") FILTER NOT EXISTS { $this <https://www.ghezelbaash.ir/ontology/evidencesEntity> ?x } FILTER NOT EXISTS { $this <https://schema.org/about> ?x } }" .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/no-self-sameAs> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#SPARQLConstraint> .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/no-self-sameAs> <http://www.w3.org/ns/shacl#message> "sameAs MUST NOT point to the focus node itself." .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/no-self-sameAs> <http://www.w3.org/ns/shacl#select> "SELECT $this WHERE { $this <https://schema.org/sameAs> $this . }" .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/observation-metric> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#SPARQLConstraint> .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/observation-metric> <http://www.w3.org/ns/shacl#message> "Observation MUST expose measuredProperty or variableMeasured." .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/observation-metric> <http://www.w3.org/ns/shacl#select> "SELECT $this WHERE { $this a <https://schema.org/Observation> . FILTER NOT EXISTS { $this <https://schema.org/measuredProperty> ?m } FILTER NOT EXISTS { $this <https://schema.org/variableMeasured> ?v } }" .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/observation-value> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#SPARQLConstraint> .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/observation-value> <http://www.w3.org/ns/shacl#message> "Observation MUST expose a value or an explicit value-bearing additionalProperty." .
+<https://www.ghezelbaash.ir/shapes/v14/constraint/observation-value> <http://www.w3.org/ns/shacl#select> "SELECT $this WHERE { $this a <https://schema.org/Observation> . FILTER NOT EXISTS { $this <https://schema.org/value> ?v } FILTER NOT EXISTS { $this <https://schema.org/minValue> ?v } FILTER NOT EXISTS { $this <https://schema.org/maxValue> ?v } FILTER NOT EXISTS { $this <https://schema.org/additionalProperty> ?p . ?p <https://schema.org/value> ?v } }" .
+<https://www.ghezelbaash.ir/shapes/v14/Credential> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/v14/Credential> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/v14/Credential/about> .
+<https://www.ghezelbaash.ir/shapes/v14/Credential> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/v14/Credential/attribution> .
+<https://www.ghezelbaash.ir/shapes/v14/Credential> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/v14/Credential/name> .
+<https://www.ghezelbaash.ir/shapes/v14/Credential> <http://www.w3.org/ns/shacl#targetClass> <https://schema.org/EducationalOccupationalCredential> .
+<https://www.ghezelbaash.ir/shapes/v14/Credential/about> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/v14/Credential/about> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/v14/Credential/about> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/v14/Credential/about> <http://www.w3.org/ns/shacl#path> <https://schema.org/about> .
+<https://www.ghezelbaash.ir/shapes/v14/Credential/attribution> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/v14/Credential/attribution> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/v14/Credential/attribution> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/v14/Credential/attribution> <http://www.w3.org/ns/shacl#path> <http://www.w3.org/ns/prov#wasDerivedFrom> .
+<https://www.ghezelbaash.ir/shapes/v14/Credential/name> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/v14/Credential/name> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/v14/Credential/name> <http://www.w3.org/ns/shacl#path> <https://schema.org/name> .
+<https://www.ghezelbaash.ir/shapes/v14/DateIntegrity/dateCreated> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/v14/DateIntegrity/dateCreated> <http://www.w3.org/ns/shacl#sparql> <https://www.ghezelbaash.ir/shapes/v14/constraint/date-normalization-dateCreated> .
+<https://www.ghezelbaash.ir/shapes/v14/DateIntegrity/dateCreated> <http://www.w3.org/ns/shacl#targetSubjectsOf> <https://schema.org/dateCreated> .
+<https://www.ghezelbaash.ir/shapes/v14/DateIntegrity/dateModified> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/v14/DateIntegrity/dateModified> <http://www.w3.org/ns/shacl#sparql> <https://www.ghezelbaash.ir/shapes/v14/constraint/date-normalization-dateModified> .
+<https://www.ghezelbaash.ir/shapes/v14/DateIntegrity/dateModified> <http://www.w3.org/ns/shacl#targetSubjectsOf> <https://schema.org/dateModified> .
+<https://www.ghezelbaash.ir/shapes/v14/DateIntegrity/datePublished> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/v14/DateIntegrity/datePublished> <http://www.w3.org/ns/shacl#sparql> <https://www.ghezelbaash.ir/shapes/v14/constraint/date-normalization-datePublished> .
+<https://www.ghezelbaash.ir/shapes/v14/DateIntegrity/datePublished> <http://www.w3.org/ns/shacl#targetSubjectsOf> <https://schema.org/datePublished> .
+<https://www.ghezelbaash.ir/shapes/v14/DateIntegrity/dctermsCreated> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/v14/DateIntegrity/dctermsCreated> <http://www.w3.org/ns/shacl#sparql> <https://www.ghezelbaash.ir/shapes/v14/constraint/date-normalization-dctermsCreated> .
+<https://www.ghezelbaash.ir/shapes/v14/DateIntegrity/dctermsCreated> <http://www.w3.org/ns/shacl#targetSubjectsOf> <http://purl.org/dc/terms/created> .
+<https://www.ghezelbaash.ir/shapes/v14/DateIntegrity/dctermsModified> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/v14/DateIntegrity/dctermsModified> <http://www.w3.org/ns/shacl#sparql> <https://www.ghezelbaash.ir/shapes/v14/constraint/date-normalization-dctermsModified> .
+<https://www.ghezelbaash.ir/shapes/v14/DateIntegrity/dctermsModified> <http://www.w3.org/ns/shacl#targetSubjectsOf> <http://purl.org/dc/terms/modified> .
+<https://www.ghezelbaash.ir/shapes/v14/DateIntegrity/observationDate> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/v14/DateIntegrity/observationDate> <http://www.w3.org/ns/shacl#sparql> <https://www.ghezelbaash.ir/shapes/v14/constraint/date-normalization-observationDate> .
+<https://www.ghezelbaash.ir/shapes/v14/DateIntegrity/observationDate> <http://www.w3.org/ns/shacl#targetSubjectsOf> <https://schema.org/observationDate> .
+<https://www.ghezelbaash.ir/shapes/v14/EvidenceSource> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/v14/EvidenceSource> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/v14/EvidenceSource/entityLink> .
+<https://www.ghezelbaash.ir/shapes/v14/EvidenceSource> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/v14/EvidenceSource/name> .
+<https://www.ghezelbaash.ir/shapes/v14/EvidenceSource> <http://www.w3.org/ns/shacl#sparql> <https://www.ghezelbaash.ir/shapes/v14/constraint/evidence-source-linkage> .
+<https://www.ghezelbaash.ir/shapes/v14/EvidenceSource> <http://www.w3.org/ns/shacl#targetClass> <https://www.ghezelbaash.ir/ontology/EvidenceSource> .
+<https://www.ghezelbaash.ir/shapes/v14/EvidenceSource/entityLink> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/v14/EvidenceSource/entityLink> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/v14/EvidenceSource/entityLink> <http://www.w3.org/ns/shacl#path> <https://www.ghezelbaash.ir/ontology/evidencesEntity> .
+<https://www.ghezelbaash.ir/shapes/v14/EvidenceSource/name> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/v14/EvidenceSource/name> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/v14/EvidenceSource/name> <http://www.w3.org/ns/shacl#path> <https://schema.org/name> .
+<https://www.ghezelbaash.ir/shapes/v14/ExpertiseBundle/hasPart> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/v14/ExpertiseBundle/hasPart> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/v14/ExpertiseBundle/hasPart> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/v14/ExpertiseBundle/hasPart> <http://www.w3.org/ns/shacl#path> <http://www.w3.org/ns/prov#hadMember> .
+<https://www.ghezelbaash.ir/shapes/v14/ExpertiseBundle/supports> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/v14/ExpertiseBundle/supports> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/v14/ExpertiseBundle/supports> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/v14/ExpertiseBundle/supports> <http://www.w3.org/ns/shacl#path> <https://www.ghezelbaash.ir/ontology/supports> .
+<https://www.ghezelbaash.ir/shapes/v14/ExpertiseEvidenceBundle> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/v14/ExpertiseEvidenceBundle> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/v14/ExpertiseBundle/hasPart> .
+<https://www.ghezelbaash.ir/shapes/v14/ExpertiseEvidenceBundle> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/v14/ExpertiseBundle/supports> .
+<https://www.ghezelbaash.ir/shapes/v14/ExpertiseEvidenceBundle> <http://www.w3.org/ns/shacl#targetClass> <https://www.ghezelbaash.ir/ontology/ExpertiseEvidenceBundle> .
+<https://www.ghezelbaash.ir/shapes/v14/Identifier/propertyID> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/v14/Identifier/propertyID> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/v14/Identifier/propertyID> <http://www.w3.org/ns/shacl#path> <https://schema.org/propertyID> .
+<https://www.ghezelbaash.ir/shapes/v14/Identifier/value> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/v14/Identifier/value> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/v14/Identifier/value> <http://www.w3.org/ns/shacl#path> <https://schema.org/value> .
+<https://www.ghezelbaash.ir/shapes/v14/IdentifierPropertyValue> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/v14/IdentifierPropertyValue> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/v14/Identifier/propertyID> .
+<https://www.ghezelbaash.ir/shapes/v14/IdentifierPropertyValue> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/v14/Identifier/value> .
+<https://www.ghezelbaash.ir/shapes/v14/IdentifierPropertyValue> <http://www.w3.org/ns/shacl#targetSubjectsOf> <https://schema.org/propertyID> .
+<https://www.ghezelbaash.ir/shapes/v14/Observation> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/v14/Observation> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/v14/Observation/about> .
+<https://www.ghezelbaash.ir/shapes/v14/Observation> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/v14/Observation/dataset> .
+<https://www.ghezelbaash.ir/shapes/v14/Observation> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/v14/Observation/date> .
+<https://www.ghezelbaash.ir/shapes/v14/Observation> <http://www.w3.org/ns/shacl#sparql> <https://www.ghezelbaash.ir/shapes/v14/constraint/observation-metric> .
+<https://www.ghezelbaash.ir/shapes/v14/Observation> <http://www.w3.org/ns/shacl#sparql> <https://www.ghezelbaash.ir/shapes/v14/constraint/observation-value> .
+<https://www.ghezelbaash.ir/shapes/v14/Observation> <http://www.w3.org/ns/shacl#targetClass> <https://schema.org/Observation> .
+<https://www.ghezelbaash.ir/shapes/v14/Observation/about> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/v14/Observation/about> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/v14/Observation/about> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/v14/Observation/about> <http://www.w3.org/ns/shacl#path> <https://schema.org/observationAbout> .
+<https://www.ghezelbaash.ir/shapes/v14/Observation/dataset> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/v14/Observation/dataset> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/v14/Observation/dataset> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/v14/Observation/dataset> <http://www.w3.org/ns/shacl#path> <http://purl.org/dc/terms/isPartOf> .
+<https://www.ghezelbaash.ir/shapes/v14/Observation/date> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/v14/Observation/date> <http://www.w3.org/ns/shacl#maxCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/v14/Observation/date> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/v14/Observation/date> <http://www.w3.org/ns/shacl#path> <https://schema.org/observationDate> .
+<https://www.ghezelbaash.ir/shapes/v14/OntologyObjectProperty> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/v14/OntologyObjectProperty> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/v14/OntologyProperty/isDefinedBy> .
+<https://www.ghezelbaash.ir/shapes/v14/OntologyObjectProperty> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/v14/OntologyProperty/label> .
+<https://www.ghezelbaash.ir/shapes/v14/OntologyObjectProperty> <http://www.w3.org/ns/shacl#targetClass> <http://www.w3.org/2002/07/owl#ObjectProperty> .
+<https://www.ghezelbaash.ir/shapes/v14/OntologyProperty/isDefinedBy> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/v14/OntologyProperty/isDefinedBy> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/v14/OntologyProperty/isDefinedBy> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/v14/OntologyProperty/isDefinedBy> <http://www.w3.org/ns/shacl#path> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> .
+<https://www.ghezelbaash.ir/shapes/v14/OntologyProperty/label> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/v14/OntologyProperty/label> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://www.ghezelbaash.ir/shapes/v14/OntologyProperty/label> <http://www.w3.org/ns/shacl#path> <http://www.w3.org/2000/01/rdf-schema#label> .
+<https://www.ghezelbaash.ir/shapes/v14/SameAs/iri> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://www.ghezelbaash.ir/shapes/v14/SameAs/iri> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://www.ghezelbaash.ir/shapes/v14/SameAs/iri> <http://www.w3.org/ns/shacl#path> <https://schema.org/sameAs> .
+<https://www.ghezelbaash.ir/shapes/v14/SameAsIntegrity> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/v14/SameAsIntegrity> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/v14/SameAs/iri> .
+<https://www.ghezelbaash.ir/shapes/v14/SameAsIntegrity> <http://www.w3.org/ns/shacl#sparql> <https://www.ghezelbaash.ir/shapes/v14/constraint/no-self-sameAs> .
+<https://www.ghezelbaash.ir/shapes/v14/SameAsIntegrity> <http://www.w3.org/ns/shacl#targetSubjectsOf> <https://schema.org/sameAs> .
+<https://www.ghezelbaash.ir/shapes/v14/WebAnnotation> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://www.ghezelbaash.ir/shapes/v14/WebAnnotation> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/v14/Annotation/body> .
+<https://www.ghezelbaash.ir/shapes/v14/WebAnnotation> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/v14/Annotation/motivation> .
+<https://www.ghezelbaash.ir/shapes/v14/WebAnnotation> <http://www.w3.org/ns/shacl#property> <https://www.ghezelbaash.ir/shapes/v14/Annotation/target> .
+<https://www.ghezelbaash.ir/shapes/v14/WebAnnotation> <http://www.w3.org/ns/shacl#targetClass> <http://www.w3.org/ns/oa#Annotation> .

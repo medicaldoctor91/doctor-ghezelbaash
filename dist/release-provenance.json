@@ -1,0 +1,217 @@
+{
+  "releaseDate": "2026-12-12",
+  "sourceMode": "direct-dist",
+  "editableRoot": "dist/",
+  "artifactIdentity": "/integrity-manifest.json",
+  "revisionBinding": "The publication receipt binds the manifest SHA-256 to the reviewed Git commit. No self-referential commit ID is embedded.",
+  "derivedFrom": {
+    "productionDeployment": "9d6b775e-136e-43d8-9602-669be0464d83",
+    "manifestSha256": "e17975cdbfa072339b0efd7feb968c8fff62a4fecefa276d0b3a62a9b702668c",
+    "applicationCommit": "9035e13ef4ad91a5691bd1b389da0e6b2eb4eafa",
+    "approvedMain": "514411ea70f5c0530be53ae7deb0f8d281f05a3f",
+    "datasetEdition": "2026-11-19",
+    "packageLockSha256": "e5c9e42a9d2b85f5c15244ecbe63ac8c20f437e28a7f4ad5e5fe78d78215e4b6",
+    "node": "22.19.0",
+    "sbom": {
+      "path": "/sbom.cdx.json",
+      "format": "CycloneDX",
+      "specVersion": "1.5",
+      "scope": "Original pre-build dependencies of the captured site. No generator is used by the direct distribution."
+    }
+  },
+  "contentDigest": {
+    "status": "configured-for-cloudflare-pages",
+    "algorithm": "sha-256",
+    "eligibleResources": 61,
+    "headerRulesPath": "/_headers",
+    "liveVerification": "required-after-deploy"
+  },
+  "doiPolicy": {
+    "schemaVersion": "1.0",
+    "canonicalDatasetIri": "https://www.ghezelbaash.ir/graph.jsonld/dataset",
+    "concept": {
+      "doi": "10.5281/zenodo.18765168",
+      "url": "https://doi.org/10.5281/zenodo.18765168",
+      "recordId": 18765168,
+      "role": "general",
+      "meaning": "Persistent public collection and latest-version entry point"
+    },
+    "currentArchive": {
+      "doi": "10.5281/zenodo.24354791",
+      "url": "https://doi.org/10.5281/zenodo.24354791",
+      "recordId": 24354791,
+      "packagingVersion": "1.3.6+zenodo.1",
+      "contentBaseline": "1.3.6",
+      "edition": "2026-11-19",
+      "role": "current_exact",
+      "meaning": "Exact reproducible snapshot of this release cohort; publication receipts establish live availability.",
+      "sourceCommitReference": "doi-policy.json#/currentArchive/sourceCommit",
+      "inputBaselineHfRevision": "06dd8881b0465e48b25c7f7a9a742ee345e890ba",
+      "bindingStatus": "assigned-release-binding; availability recorded in external publication receipts",
+      "sourceCommitMode": "build-source",
+      "sourceCommit": "eafb138d596a91504ed0af66e2557f52848e36b6"
+    },
+    "historical": [
+      {
+        "doi": "10.5281/zenodo.18765169",
+        "url": "https://doi.org/10.5281/zenodo.18765169",
+        "version": "1.0.0",
+        "role": "historical",
+        "entityIri": "https://www.ghezelbaash.ir/graph.jsonld/release-1-0-0"
+      },
+      {
+        "doi": "10.5281/zenodo.21905312",
+        "url": "https://doi.org/10.5281/zenodo.21905312",
+        "version": "1.2.0",
+        "role": "historical",
+        "entityIri": "https://www.ghezelbaash.ir/graph.jsonld/release-1-2-0"
+      },
+      {
+        "doi": "10.5281/zenodo.21910785",
+        "url": "https://doi.org/10.5281/zenodo.21910785",
+        "version": "1.2.1",
+        "role": "historical",
+        "entityIri": "https://www.ghezelbaash.ir/graph.jsonld/release-1-2-1"
+      },
+      {
+        "doi": "10.5281/zenodo.21930954",
+        "url": "https://doi.org/10.5281/zenodo.21930954",
+        "version": "1.2.2",
+        "role": "historical",
+        "entityIri": "https://www.ghezelbaash.ir/graph.jsonld/release-1-2-2"
+      },
+      {
+        "doi": "10.5281/zenodo.22032822",
+        "url": "https://doi.org/10.5281/zenodo.22032822",
+        "version": "1.2.3",
+        "role": "historical",
+        "entityIri": "https://www.ghezelbaash.ir/graph.jsonld/release-1-2-3"
+      },
+      {
+        "doi": "10.5281/zenodo.22131441",
+        "url": "https://doi.org/10.5281/zenodo.22131441",
+        "version": "1.2.4",
+        "role": "historical",
+        "entityIri": "https://www.ghezelbaash.ir/graph.jsonld/release-1-2-4"
+      },
+      {
+        "doi": "10.5281/zenodo.22216583",
+        "url": "https://doi.org/10.5281/zenodo.22216583",
+        "version": "1.2.5",
+        "role": "historical",
+        "entityIri": "https://www.ghezelbaash.ir/graph.jsonld/release-1-2-5"
+      },
+      {
+        "doi": "10.5281/zenodo.22651268",
+        "url": "https://doi.org/10.5281/zenodo.22651268",
+        "version": "1.2.6",
+        "role": "historical",
+        "entityIri": "https://www.ghezelbaash.ir/graph.jsonld/release-1-2-6"
+      },
+      {
+        "doi": "10.5281/zenodo.22663811",
+        "url": "https://doi.org/10.5281/zenodo.22663811",
+        "version": "1.3.0",
+        "role": "historical",
+        "entityIri": "https://www.ghezelbaash.ir/graph.jsonld/release-1-3-0"
+      },
+      {
+        "doi": "10.5281/zenodo.22832007",
+        "url": "https://doi.org/10.5281/zenodo.22832007",
+        "version": "1.3.1",
+        "role": "historical",
+        "entityIri": "https://www.ghezelbaash.ir/graph.jsonld/release-1-3-1"
+      },
+      {
+        "doi": "10.5281/zenodo.22837575",
+        "url": "https://doi.org/10.5281/zenodo.22837575",
+        "version": "1.3.2",
+        "role": "historical",
+        "entityIri": "https://www.ghezelbaash.ir/graph.jsonld/release-1-3-2"
+      },
+      {
+        "doi": "10.5281/zenodo.22838416",
+        "url": "https://doi.org/10.5281/zenodo.22838416",
+        "version": "1.3.3",
+        "role": "historical",
+        "entityIri": "https://www.ghezelbaash.ir/graph.jsonld/release-1-3-3"
+      },
+      {
+        "doi": "10.5281/zenodo.23289009",
+        "url": "https://doi.org/10.5281/zenodo.23289009",
+        "version": "source-final-2026-10-10",
+        "role": "historical_software_source"
+      },
+      {
+        "doi": "10.5281/zenodo.23463840",
+        "url": "https://doi.org/10.5281/zenodo.23463840",
+        "recordId": 23463840,
+        "version": "1.3.4+zenodo.1",
+        "sourceCommit": "904cd3b28cb99723274c3c04d3c598f30e2cce86",
+        "upstreamHfRevision": "20c95d9ca4a759ee659884e05826a1dc3b1da852",
+        "role": "historical"
+      },
+      {
+        "doi": "10.5281/zenodo.23473947",
+        "url": "https://doi.org/10.5281/zenodo.23473947",
+        "version": "1.3.4+zenodo.2",
+        "role": "historical",
+        "note": "Superseded during DOI-policy alignment: one historical 1.3.3 PropertyValue label still said Current; immutable payload retained."
+      },
+      {
+        "doi": "10.5281/zenodo.23474664",
+        "url": "https://doi.org/10.5281/zenodo.23474664",
+        "recordId": 23474664,
+        "packagingVersion": "1.3.4+zenodo.3",
+        "contentBaseline": "1.3.4",
+        "edition": "2026-10-18",
+        "role": "historical",
+        "meaning": "Same DOI and scientific edition; minor technical schema/delivery correction with preserved prior bytes in upstream/.",
+        "sourceCommitReference": "doi-policy.json#/historical/15/originalScientificSourceCommit",
+        "inputBaselineHfRevision": "b3bf6162c411f924b1f70dee372e17c337397568",
+        "bindingStatus": "assigned-release-binding; availability recorded in external publication receipts",
+        "sourceCommitMode": "build-source",
+        "sourceCommit": "ed767f6e6726e1453196e2ec2b312fcad00677e2",
+        "originalScientificSourceCommit": "ed767f6e6726e1453196e2ec2b312fcad00677e2",
+        "deliverySourceCommit": "0f72c5e6ef832adef66d003069e3e3c189cf5079"
+      },
+      {
+        "recordId": 23965042,
+        "doi": "10.5281/zenodo.23965042",
+        "url": "https://doi.org/10.5281/zenodo.23965042",
+        "packagingVersion": "1.3.5+zenodo.1",
+        "contentBaseline": "1.3.5",
+        "edition": "2026-10-18",
+        "sourceCommit": "9ed3cc7a83f21482cce51cc4445755d2e3089680",
+        "role": "historical"
+      }
+    ],
+    "relations": {
+      "general": "dcterms:relation; public links use concept.url",
+      "current_exact": "dcterms:isVersionOf concept.url; citation pins snapshot DOI and its own version",
+      "historical": "citation / prov:wasDerivedFrom with explicit historical version scope",
+      "download_binding": "Immutable record-specific file URLs and checksums; never rewrite to concept or mutable website",
+      "identity": "No DOI sameAs on Person, Clinic or canonical Dataset IRI"
+    },
+    "downloadBindings": {
+      "recordId": 24354791,
+      "publicPrefix": "https://zenodo.org/records/24354791/files/",
+      "apiPrefix": "https://zenodo.org/api/records/24354791/files/",
+      "bundle": "https://zenodo.org/records/24354791/files/dr-saeed-ghezelbash-dataset-1.3.6-zenodo.1.zip",
+      "role": "download_binding"
+    },
+    "archiveMutationPolicy": "Published payload and upstream/ receipts remain immutable. Metadata-only DOI introduction alignment never creates a new version. A necessary payload release must reserve its real DOI before generating record-bound descriptors.",
+    "coordinatedRelease": {
+      "hfParent": "06dd8881b0465e48b25c7f7a9a742ee345e890ba",
+      "websiteBaselineCommit": "f66aff6ada76a3694cb88b7de54d678a6b5f29b6",
+      "kaggleBaselineVersion": 36,
+      "kaggleTargetVersion": 37,
+      "notebookBaselineVersion": 19,
+      "notebookTargetVersion": 20,
+      "previousZenodoRecord": 23965042,
+      "expectedGraphNodes": 1666,
+      "expectedGraphTriples": 22829,
+      "baselineAuthority": "Authenticated Kaggle owner ready state; public default is recorded separately and must converge before Zenodo publication"
+    }
+  }
+}

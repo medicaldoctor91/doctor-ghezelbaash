@@ -1,0 +1,4 @@
+Contact: mailto:doctor@ghezelbaash.ir
+Expires: 2027-05-20T00:00:00Z
+Preferred-Languages: fa, en
+Canonical: https://www.ghezelbaash.ir/.well-known/security.txt

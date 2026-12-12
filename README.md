@@ -1,42 +1,41 @@
-# Saeed Ghezelbash — website and dataset source
+# Saeed Ghezelbash · سعید قزلباش
 
-This repository contains the authored website for **Saeed Ghezelbash / سعید قزلباش**, its canonical linked data, and the tools that maintain its coordinated Hugging Face, Kaggle and Zenodo distributions.
+The files served by the site live in **`dist/`**. Edit them directly. The repository also contains inspection tools, regression tests and historical evidence. There is no site build step. Only `dist/` goes to Cloudflare Pages.
 
-## Architecture
+## Check a checkout
 
-| Path | Responsibility |
-| --- | --- |
-| `src/canonical/` | Authored content, complete graph, query corpus, platform templates and central DOI policy |
-| `src/lib/` | HTML, search-schema, machine-resource and dataset projections |
-| `src/pages/` | Astro routes and discovery endpoints |
-| `public/` | Licensed media, fonts, icons and static assets |
-| `build/` | Materialize resources, finalize delivery headers and seal output checksums |
-| `.github/scripts/` | Package construction, validation and coordinated publication |
-| `.github/workflows/` | Explicitly dispatched maintenance and publication entrypoints |
-| `tests/` | Source, schema, package, provenance and preservation contracts |
-
-**Live 1.3.6 production architecture:** the homepage preserves the complete authored long-form content and publishes **all 1,916 canonical entities as one active** `<script id="canonical-entity-graph" type="application/ld+json">` in the document `HEAD` **before its title and visible text**. This active RDF is validated for semantic equivalence to `/graph.jsonld`. The 72 canonical page URLs retain their own metadata and route-specific schemas. Clinical guides have dedicated `Article` entities, and the physician-owned practice has a separate practice profile. The reviewed graph bytes also anchor the coordinated Hugging Face and Kaggle distributions; historical Zenodo archives remain immutable. Structured-data recognition, URL indexing and success of third-party validator tools are different measurements.
-
-**Release source selection:** the currently published full-RDF site is produced from the reviewed `codex/full-rdf-jsonld-homepage-first-1-3-6` release line, not necessarily the repository default `main` branch. Before any deployment, read the live `/release-provenance.json`, check the exact deployed source commit, independently review the new source commit, and supply both SHAs to the explicit publication workflow. Automatic Cloudflare Git deployments stay disabled. A validator that refuses documents exceeding its own 2.5 MB input limit does not by itself establish invalid RDF or authorize reducing the long-form homepage or removing canonical entities. For lossless validation, use the RDF equivalence tests and the standalone `/graph.jsonld` resource.
-
-## Source checkpoint
-
-Read the selected Dataset/source version, archive packaging version and exact DOI from the approved release plan’s `policy.currentArchive` fields. The protected positioning corpus has its own version, recorded in `positioningCorpusRelease`. The application checkpoint and its separate management/build child are recorded in [source freeze](docs/source-freeze.md); release builds use the exact reviewed management tag and external plan. A default-branch merge is not relabelled as that build source. Earlier frozen and archive refs retain their original contents.
-
-A source tag identifies repository contents. Platform publication and execution receipts establish live availability. See the [coordinated release contract](docs/coordinated-release-plan.md), [historical maintenance and recovery](docs/maintenance-release.md) and [DOI policy](docs/doi-policy.md) for the separate source, collection, snapshot and provider-version roles.
-
-## Local build
-
-Use the Node version in `.nvmrc`, the committed npm lockfile and the exact reviewed management checkout selected by the real reserved-edition plan:
+Use Python 3.12 and Node 24 as in CI. From the repository root run
 
 ```sh
-npm ci
-unset ARCHIVE_SOURCE_COMMIT
-export RELEASE_PLAN_PATH=/absolute/path/to/approved-release-plan.json
-python3 .github/scripts/release_plan.py --check-checkout
-PREPARE_RESERVED_DOI="$(python3 -c 'import json, os; print(json.load(open(os.environ["RELEASE_PLAN_PATH"]))["reservation"]["reservedRecord"])')"
-export PREPARE_RESERVED_DOI
-npm run build
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python tools/validate.py
+python -m pip install playwright==1.62.0
+python -m playwright install --with-deps --only-shell chromium
+python tests/browser_smoke.py dist
 ```
 
-The output is generated under `dist/`; it is not committed. The plan validates the real DOI, C/M lineage, exact source/tool inventory and measured counts. Never inherit a previous archive's source pin into a new reserved edition. After publication, maintenance uses the published edition's reviewed `published-maintenance` plan and its recorded source pin, with preparing mode empty. The old scientific source remains historical provenance. Publication workflows are manual `workflow_dispatch` operations; see the release contract for their ordered validation and recovery.
+The browser test intercepts requests and serves the checked-out bytes locally. The Worker suite executes the shipped module with a local ASSETS adapter. Neither can certify deployed edge behavior.
+
+## Make a direct edit
+
+1. Read [the editing rules](AGENTS.md). Save a separate checkout of the previous reviewed revision for comparison. Leave the original working copy intact.
+2. Edit related representations directly. For a page change inspect canonical URLs, sitemap, language, active JSON-LD, links and Reader entries. For a graph edit reconcile the complete homepage copy, JSON-LD, Turtle, CSV, service catalogs, provenance, evidence and relevant dataset metadata. Keep the scientific edition independent of the website review date in `release-provenance.json`.
+3. For a renamed asset, update all references, its fingerprint and SRI. For a route or policy edit, check `_routes.json`, `_redirects`, `_headers` and the Worker registry together. Only register assets that use that runtime. The manifest has runtime identity to avoid a checksum cycle.
+4. Inspect pending measurements with `python tools/seal.py dist`. Exit code 1 indicates stale or invalid data. After reviewing changes, run `python tools/seal.py dist --write` to update measured sizes, digests, registry entries and manifest membership. It does not create pages, infer claims or repair broken routes. Review the resulting Git diff.
+5. Run the checks above. For changes preserving the same HTML routes and visible text, use `python tools/validate.py --compare-visible ../before/dist` and `python tests/browser_smoke.py dist --compare ../before/dist`. For an intentional route change use `python tools/quality.py dist --previous ../before/dist` and review added, removed and changed content. Browser checks sample critical flows. Assess any other affected interactive states explicitly.
+
+## What the checks establish
+
+| Check | Purpose |
+| --- | --- |
+| verify_dist, seal, check_dist_dependencies | Payload membership and sizes, catalog checksums, fixed and runtime identities, local resources, SRI, hashed assets and Worker policy |
+| pages, evidence | Languages, canonicals, sitemap, structured claims, text and anchor links, clinical passage and evidence links, author and review scope, archive bindings |
+| semantic | RDF equivalence across four copies, declared catalog relationships and SHACL on the graph with DCAT, VoID and provenance |
+| worker.test.mjs, browser_smoke.py | HTTP behavior, preview indexing, video ranges, caching, mobile and desktop search, navigation and metadata restoration |
+| quality | Descriptive metrics, byte offsets and optional differences. The byte window is a diagnostic, not proof of crawler behavior or a ranking claim. |
+| compare_shapes | Controlled, in-memory comparison of two policies. Only used to assess this migration. |
+| reader.test.mjs | Optional unit probe of the current ranking functions via `node --test tests/reader.test.mjs`. Replace this adapter if the internal API changes. Browser behavior remains the acceptance test. |
+
+The validation tools read the current wire formats. A different serialization or runtime may require adapting a parser along with the edit. The acceptance criterion is the underlying behavior or claim. See [migration evidence and release procedure](docs/migration.md).
