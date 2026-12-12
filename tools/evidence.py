@@ -9,10 +9,10 @@ from urllib.parse import unquote, urlsplit
 
 if __package__:
     from .pages import active_documents, address, collect_nodes, resolve, types
-    from .pages import DOCTOR, ORIGIN, as_list, compact, load_page, require, route
+    from .pages import DOCTOR, ORIGIN, as_list, compact, literal, load_page, require, route
 else:
     from pages import active_documents, address, collect_nodes, resolve, types
-    from pages import DOCTOR, ORIGIN, as_list, compact, load_page, require, route
+    from pages import DOCTOR, ORIGIN, as_list, compact, literal, load_page, require, route
 
 SITE = ORIGIN + "/"
 GRAPH = SITE + "graph.jsonld"
@@ -22,6 +22,9 @@ SHA = re.compile("[0-9a-f]{64}")
 ONT = SITE + "ontology/"
 OA = "http://www.w3.org/ns/oa#"
 SC = "https://schema.org/"
+ANNOTATION_CLAIMS = {"annotationReviewedAt", "annotationReviewedBy", "annotationApprovalStatus",
+                     "annotationReviewConfigSha256", "annotationReviewBasis", "reviewAttestation"}
+REVIEW_CLAIMS = ANNOTATION_CLAIMS | {"lastReviewed", "reviewedBy", "reviewedAt", "annotationReviewStatus"}
 
 
 def index(items, key):
@@ -222,22 +225,73 @@ def check_public_claims(doc, url, graph, facts, questions):
             require(any((links(node, "url") | links(answer, "url")) <= {f["sourceUrl"], f["htmlUrl"]}
                         and ("author" not in answer or f["physicianId"] in links(answer, "author"))
                         for f in matches), f"Published answer URL or author conflict: {aid} on {url}")
+    return named
 
 
-def html_text(root, graph=None, facts=None):
+def editorial_excerpts(named, url, facts, by_location):
+    """Project named answers linked to clinical passages outside the fact map."""
+    for aid, answer in named.items():
+        if "Answer" not in types(answer) or aid in facts:
+            continue
+        targets = {address(v, url) for v in as_list(answer.get("url", []))}
+        if not any(target in by_location for target in targets):
+            continue  # Unrelated FAQs do not need a clinical passage.
+        text = literal(answer["text"])
+        matches = [p for target in targets for p in by_location.get(target, []) if p["text"] == text]
+        require(len(targets) == len(matches) == 1 and matches[0]["sourceUrl"] == url,
+                f"Expected one exact editorial passage: {aid}")
+        passage = matches[0]
+        question = resolve(answer["parentItem"], named)
+        require("Question" in types(question) and aid in refs(question["acceptedAnswer"])
+                and literal(question["name"]) == passage["headingPath"][-1]
+                and refs(answer["author"]) == {DOCTOR}, f"Editorial attribution mismatch: {aid}")
+        # A page can name a reviewer without the derived Q&A having a review.
+        for node in (question, answer):
+            props = {re.split(r"[/#:]", k)[-1] for k in node}
+            require(not props & REVIEW_CLAIMS, f"Editorial review claim: {aid}")
+        status = passage["annotationReviewStatus"]
+        require(status == "pending-physician-review" and not passage["relatedAnswerIds"]
+                and not passage["matchedEvidenceBindings"]
+                and ANNOTATION_CLAIMS.isdisjoint(passage), f"Unexpected editorial passage review: {aid}")
+        yield {"questionId": question["@id"], "answerId": aid, "passageId": passage["passageId"],
+               "htmlUrl": passage["htmlUrl"], "textHashSha256": sha256(text.encode()).hexdigest(),
+               "annotationReviewStatus": status}
+
+
+def check_editorial_map(mapping, excerpts):
+    require(set(mapping) == {"scope", "passageSource", "inheritsPageReview", "records"}
+            and mapping["scope"] == "page-local-editorial-excerpts"
+            and mapping["passageSource"] == SITE + "clinical-passages.jsonl"
+            and mapping["inheritsPageReview"] is False
+            and isinstance(mapping["records"], list), "Invalid editorial scope")
+    actual = index(mapping["records"], "answerId") if mapping["records"] else {}
+    expected = index(excerpts, "answerId") if excerpts else {}
+    require(actual.keys() == expected.keys(), "Editorial answer coverage differs")
+    for aid, row in actual.items():
+        require(row == expected[aid], f"Editorial mapping or review differs: {aid}")
+
+
+def html_text(root, graph=None, facts=None, *, passages=None, editorial=None):
     pages = {}
     questions = {}
+    by_location, excerpts = {}, []
+    for passage in (passages or {}).values():
+        by_location.setdefault(passage["htmlUrl"], []).append(passage)
     for fact in (facts or {}).values():
         questions.setdefault(fact["questionId"], []).append(fact)
     for file in root.rglob("*.html"):
         doc = load_page(file)
         url = ORIGIN + route(file.relative_to(root))
         if graph is not None:
-            check_public_claims(doc, url, graph, facts, questions)
+            named = check_public_claims(doc, url, graph, facts, questions)
+            if editorial is not None:
+                excerpts.extend(editorial_excerpts(named, url, facts, by_location))
         for child in doc.xpath("//script|//style|//template"):
             child.drop_tree()
         pages[url] = {
             node.get("id"): compact(node.text_content()) for node in doc.xpath("//*[@id]")}
+    if editorial is not None:
+        check_editorial_map(editorial, excerpts)
     return pages
 
 
@@ -375,14 +429,16 @@ def validate_dist(root):
     sources = index(snapshot["evidence"], "id")
     facts = index(mapping["records"], "answerId")
     check_sources(sources, graph, prov)
-    pages = html_text(root, graph, facts)
-    check_facts(facts, graph, prov, sources, pages, release)
-    check_review(mapping["physicianReview"], facts, prov)
     with (root / "clinical-passages.jsonl").open(encoding="utf-8") as stream:
         passages = index(map(json.loads, stream), "passageId")
+    editorial = read("editorial-answer-map.json")
+    pages = html_text(root, graph, facts, passages=passages, editorial=editorial)
+    check_facts(facts, graph, prov, sources, pages, release)
+    check_review(mapping["physicianReview"], facts, prov)
     check_passages(passages, facts, graph, pages, release)
     print(f"PASS: dataset and archive links, {len(sources)} evidence records, "
-          f"{len(facts)} answers and {len(passages)} clinical passages (offline).")
+          f"{len(facts)} fact-map answers, {len(editorial['records'])} pending editorial excerpts "
+          f"and {len(passages)} clinical passages (offline).")
 
 
 if __name__ == "__main__":

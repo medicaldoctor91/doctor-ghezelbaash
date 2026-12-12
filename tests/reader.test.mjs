@@ -30,11 +30,11 @@ const aliases = attr(widget, 'data-entity-aliases').split('|');
 new vm.Script(source);
 const bootstrap = source.search(/^\(\(\)\s*=>\s*\{/m);
 assert.ok(bootstrap > 0, 'Unable to isolate reader search functions for the Node adapter');
-const { createGuideSearch, guideIdentitySearchResult } = vm.runInNewContext(
-  source.slice(0, bootstrap) + '\n({createGuideSearch, guideIdentitySearchResult})', {},
+const { createGuideSearch, guideIdentitySearchResult, detectGuideIntent } = vm.runInNewContext(
+  source.slice(0, bootstrap) + '\n({createGuideSearch, guideIdentitySearchResult, detectGuideIntent})', {},
   { timeout: 1500 },
 );
-const engine = createGuideSearch({ aliases, stopWords: copy.stopWords, synonyms: copy.synonyms });
+const engine = createGuideSearch({ aliases, stopWords: copy.stopWords, synonyms: copy.synonyms, detectIntent: detectGuideIntent });
 const index = engine.build(records);
 function profile(query, locale) {
   return guideIdentitySearchResult(index, engine.queryInfo(query), identity, locale, engine.normalize);
@@ -69,4 +69,95 @@ test('Adding the physician name to a service query keeps the service searchable'
   assert.ok(q.entity && !q.entityOnly && q.tokens.includes('فیلر'));
   assert.ok(!profile(q.original, 'fa-IR'));
   assert.ok(index.some(item => item.href.split('#')[0] === '/filler' && engine.score(item, q) < 99));
+});
+
+const headings = JSON.parse(attr(widget, 'data-intent-headings'));
+const destinations = JSON.parse(attr(widget, 'data-intent-targets'));
+
+// Check the actual manifest anchor, not just the landing page. A null result
+// leaves the choice to lexical ranking and does not suppress search results.
+function intentHref(query) {
+  const { intent } = engine.queryInfo(query);
+  if (!intent) return null;
+  const record = index.find(item => item.id === (headings[intent] ?? intent));
+  assert.ok(record, 'Missing search record for ' + query);
+  if (destinations[intent]) {
+    const url = new URL(destinations[intent]);
+    assert.equal(record.href, url.pathname + url.hash, query);
+  }
+  return record.href;
+}
+
+test('Persian product and clinician queries resolve to distinct authored sections', () => {
+  for (const [q, href] of [
+    ['بهترین برند ژل لب', '/filler-material-selection-and-tissue-behavior#filler-brand-authenticity-vs-clinical-suitability'],
+    ['برای گونه کدوم نوع فیلر مناسبه', '/filler-material-selection-and-tissue-behavior#filler-selection-by-material-area-and-risk'],
+    ['بهترین مارک بوتاكس خارجی', '/botox#iranian-vs-imported-botox-products'],
+    ['بهترین نخ برای لیفت صورت', '/thread-types-and-selection#thread-type-selection-questions'],
+    ['بهترین جنس نخ لیفت', '/thread-types-and-selection#thread-material-properties'],
+    ['انتخاب نوع نخ برای ابرو', '/thread-types-and-selection#thread-treatment-area-selection'],
+    ['فرق نخ کاگ و مخروطی', '/thread-types-and-selection#cone-threads-vs-cog-threads'],
+    ['نخ مونو یا کاگ', '/thread-types-and-selection#thread-design-mono-screw-cog-cone-mesh'],
+    ['دوام نخ PCL چقدره', '/thread-types-and-selection#pcl-thread-longevity'],
+    ['برند نخ لیفت', '/thread-types-and-selection#thread-brand-vs-clinical-selection'],
+    ['پزشک لیفت با نخ در کرمانشاه', '/thread-lift#thread-lift-doctor-selection-criteria-kermanshah'],
+    ['برای بوتاکس صورت کرمانشاه پیش کی برم', '/botox#botox-doctor-selection-criteria-kermanshah'],
+    ['بهترین دکتر بوتاکس ایرانی', '/botox#botox-doctor-selection-criteria-kermanshah'],
+    ['برای ژل گونه پیش کی برم', '/filler#filler-doctor-selection-criteria'],
+    ['در اصفهان چه پزشکی برای فیلر مناسبه', '/filler#filler-doctor-selection-criteria'],
+    ['برای درمان جای جوش پیش چه دکتری باید رفت', '/acne-pigmentation-and-scars#acne-pigmentation-scar-doctor-selection-criteria'],
+    ['PRP مو پیش کی برم', '/hair-loss#hair-prp-and-mesotherapy-doctor-selection-criteria'],
+    ['اسکین بوستر چیست', '/jalupro-and-profhilo#skin-booster-treatment-category'],
+    ['مقایسه مزوبوتاکس با اسکین بوستر', '/mesobotox-and-borderline-treatments#mesobotox-vs-skin-booster-jalupro-and-profhilo'],
+    ['دکتر بوتاکس در کل ایران', '/botox#botox-doctor-selection-criteria'],
+    ['پزشک برای ژل لب در تهران', '/filler#filler-doctor-selection-criteria'],
+    ['متخصص لیفت نخ شیراز', '/thread-lift#thread-lift-doctor-selection-criteria'],
+    ['بهترین پزشک اسکین‌بوستر', '/skin-rejuvenation#jalupro-profhilo-skin-booster-doctor-selection-criteria'],
+  ]) assert.equal(intentHref(q), href, q);
+});
+
+test('Clinical concerns and mixed procedures take priority over a product shortcut', () => {
+  for (const [q, href] of [
+    ['بهترین مارک نخ لیفت رو زدم سرش بیرون زده', '/thread-lift-complications-preparation-and-aftercare#exposed-thread-do-not-manipulate'],
+    ['بهترین برند بوتاکس برای مثانه', '/therapeutic-botox-indications#bladder-botox-urology-boundary'],
+    ['دکتر برای بوتاکس معده کجا برم', '/botox#gastric-botox-specialty-and-setting-boundaries'],
+    ['بعد از بوتاکس دو‌بینی دارم', '/botox#abnormal-symptoms-after-botox'],
+    ['بعد از تزریق فیلر بیناییم کم شده', '/filler-complications-correction-and-aftercare#filler-vision-loss-clinical-risk'],
+    ['بعد از تزریق ژل دوبینی دارم', '/filler-complications-correction-and-aftercare#filler-vision-loss-clinical-risk'],
+    ['بهترین مارک نخ هم عفونت میده', '/thread-lift-complications-preparation-and-aftercare#thread-lift-infection-and-tissue-reaction'],
+    ['لبم بعد از ژل نامتقارن شده', '/filler#filler-asymmetry-assessment-and-correction'],
+    ['برای فیلر لب و کار دندانپزشکی چه نکاتی مهمه', '/filler-complications-correction-and-aftercare#filler-timing-dental-work-herpes-vaccination-infection'],
+    ['تبخال فعال قبل از فیلر', '/filler-treatment-exclusion-criteria#active-infection-inflammation-and-herpes-before-filler'],
+    ['تبخال بعد از ژل لب', '/filler-complications-correction-and-aftercare#herpes-reactivation-after-lip-filler'],
+    ['بعد از تزریق ژل تاری دید دارم', '/filler-complications-correction-and-aftercare#filler-vision-loss-clinical-risk'],
+    ['بعد از فیلر گلوله شده', '/filler-complications-correction-and-aftercare#filler-nodules-lumps-and-differential'],
+    ['قبل از درمان میگرن با بوتاکس', '/botox-contraindications-and-precautions#migraine-botox-candidacy'],
+    ['اصلاح فیلر نامناسب', '/filler-complications-correction-and-aftercare#filler-correction-without-overfilling'],
+    ['بهترین برند بوتاکس برای میگرن', '/therapeutic-botox-indications#therapeutic-botox-specialty-boundaries'],
+    ['سردرد بعد از بوتاکس', '/botox#headache-after-botox'],
+    ['بهترین نوع بوتاکس برای تعریق', '/botox-for-jaw-neck-body-and-hyperhidrosis#hyperhidrosis-botox-clinical-decision'],
+    ['بهترین مارک بوتاکس در بارداری', '/botox#botox-during-pregnancy-and-breastfeeding'],
+    ['بهترین نوع نخ برای عارضه بعد از لیفت', '/thread-lift-complications-preparation-and-aftercare#thread-lift-complications-beyond-bruising'],
+    ['مارک فیلر با منع مصرف', '/filler-treatment-exclusion-criteria'],
+    ['بهترین برند ژل لب برای ترمیم', '/aesthetic-treatment-failure-from-diagnostic-error#revision-decision-wait-correct-dissolve-refer'],
+    ['برای حل کردن فیلر با هیالاز', '/hyaluronidase-filler-dissolution-limitations'],
+    ['بهترین نوع نخ برای پوست نازک', null],
+    ['مراقبت بعد از بهترین برند ژل لب', null],
+    ['بهترین برند فیلر یا بوتاکس', null],
+    ['بهترین نوع نخ مایع', null],
+    ['برای تزریق ژل چه نوع پوستی مناسبه', null],
+  ]) assert.equal(intentHref(q), href, q);
+});
+
+test('Rebuilding with repeated aliases and parents gives the same scores as a fresh index', () => {
+  const corpus = ['نخ', 'ژل', 'بوتاکس'].map(text =>
+    ({ text, retrievalAlias: 'درمان', parents: ['صورت', 'پوست'], level: 2 }));
+  const reused = createGuideSearch();
+  reused.build([...corpus, ...corpus, { ...corpus[0], text: 'پوست' }]);
+  const fresh = createGuideSearch();
+  const a = reused.build(corpus), b = fresh.build(corpus);
+  for (const q of ['صورت', 'درمان', 'بوتاکس پوست', 'نخ']) {
+    assert.deepEqual(a.map(r => reused.score(r, reused.queryInfo(q))),
+      b.map(r => fresh.score(r, fresh.queryInfo(q))), q);
+  }
 });

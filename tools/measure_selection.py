@@ -11,7 +11,6 @@ from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
 from lxml import html
-from rank_bm25 import BM25Okapi
 
 TERMS = {
     "botox": ["بوتاکس", "تزریق بوتاکس", "بوتاکس صورت", "تزریق بوتاکس صورت"],
@@ -65,6 +64,8 @@ def cases():
 
 
 def measure(root, with_description):
+    from rank_bm25 import BM25Okapi
+
     sitemap = ElementTree.parse(root / "sitemap.xml")
     docs = {}
     for entry in sitemap.iterfind(".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc"):

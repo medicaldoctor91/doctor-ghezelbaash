@@ -11,6 +11,7 @@ const read = path => readFileSync(new URL('../dist' + path, import.meta.url));
 const json = path => JSON.parse(read(path));
 const hash = (data, format) => createHash('sha256').update(data).digest(format);
 const etag = data => '"' + hash(data, 'hex') + '"';
+const edgeTag = data => 'W/"' + hash(data, 'hex') + '-edge"';
 const digest = data => 'sha-256=:' + hash(data, 'base64') + ':';
 const lastModified = 'Wed, 21 Oct 2015 07:28:00 GMT';
 const manifest = '/integrity-manifest.json';
@@ -48,6 +49,130 @@ async function checkBody(response, expected, status = 200) {
 }
 
 const graphs = ['/graph.jsonld', '/graph.compact.jsonld'];
+
+test('public data exposes validators and ranges, and only pins digests for identity transfers', async () => {
+  for (const path of [...graphs, '/answers.txt', '/entity-facts.csv', '/clinical-passages.jsonl',
+                     '/provenance.jsonld', manifest]) {
+    const data = read(path);
+    for (const coding of ['identity', 'gzip', 'br', 'zstd']) {
+      const res = await get(path, { 'Accept-Encoding': coding, Origin: 'https://reader.example' });
+      assert.equal(res.headers.get('Access-Control-Allow-Origin'), '*');
+      const exposed = res.headers.get('Access-Control-Expose-Headers').toLowerCase().split(/,\s*/);
+      for (const field of ['content-digest', 'etag', 'content-encoding', 'content-range', 'accept-ranges']) {
+        assert.ok(exposed.includes(field), path + ' hides ' + field);
+      }
+      assert.match(res.headers.get('Vary'), /\bAccept-Encoding\b/i);
+      if (coding === 'identity') {
+        assert.match(res.headers.get('Cache-Control'), /no-transform/);
+        assert.equal(res.headers.get('ETag'), etag(data));
+        await checkBody(res, data);
+      } else {
+        assert.equal(res.status, 200);
+        assert.doesNotMatch(res.headers.get('Cache-Control'), /no-transform/);
+        assert.equal(res.headers.get('ETag'), edgeTag(data));
+        assert.ok(!res.headers.has('Content-Digest') && !res.headers.has('Content-Length'));
+        // The Worker returns the original stream. Compression runs downstream.
+        assert.ok(Buffer.from(await res.arrayBuffer()).equals(data));
+      }
+    }
+  }
+});
+
+test('coding negotiation uses the original client preference and keeps strong validation byte-specific', async () => {
+  const data = read(manifest);
+  const strong = etag(data), weak = edgeTag(data);
+  const request = (clientAcceptEncoding, headers = {}, method = 'GET') => {
+    const req = new Request(origin + manifest, { method, headers: { 'Accept-Encoding': 'br, gzip', ...headers } });
+    req.cf = { clientAcceptEncoding };
+    return worker.fetch(req, { ASSETS: { fetch: assets } });
+  };
+  for (const pref of ['', 'identity', 'gzip;q=0, br;q=0, zstd;q=0, *;q=1', '*;q=0, identity;q=1']) {
+    await checkBody(await request(pref), data);
+  }
+  for (const pref of ['br', 'GZIP', 'zstd', '*;q=0.5', 'gzip;q=0, br;q=0.1']) {
+    const res = await request(pref, { 'Accept-Encoding': 'identity' }, 'HEAD');
+    assert.equal(res.headers.get('ETag'), weak);
+    assert.ok(!res.headers.has('Content-Length') && !res.headers.has('Content-Digest'));
+  }
+  for (const [headers, status] of [
+    [{ 'If-Match': weak }, 412], [{ 'If-Match': strong }, 412],
+    [{ 'If-None-Match': weak.slice(2) }, 304], [{ 'If-None-Match': weak }, 304],
+    [{ 'If-None-Match': weak, Range: 'bytes=1-150', 'If-Range': strong }, 304],
+    [{ 'If-Match': strong, Range: 'bytes=1-150' }, 412],
+    [{ Range: 'bytes=' + data.length + '-' }, 416],
+  ]) {
+    const res = await request('br', headers);
+    assert.equal(res.status, status);
+    assert.equal(res.body, null);
+    assert.equal(res.headers.has('Content-Digest'), false);
+    if (status === 304) assert.equal(res.headers.get('ETag'), weak);
+    assert.match(res.headers.get('Vary'), /\bAccept-Encoding\b/i);
+  }
+  const range = { Range: 'bytes=1-150' };
+  for (const coding of ['gzip', 'br', 'zstd']) {
+    const partial = await request(coding, { ...range, 'If-Range': strong });
+    assert.match(partial.headers.get('Cache-Control'), /no-transform/);
+    assert.equal(partial.headers.get('ETag'), strong);
+    await checkBody(partial, data.subarray(1, 151), 206);
+  }
+  // Force a refresh of old coded responses with a legacy identity validator.
+  for (const res of [await request('br', { 'If-None-Match': strong }),
+                     await request('gzip', { 'If-None-Match': 'W/' + strong }),
+                     await request('gzip', { ...range, 'If-Range': weak }),
+                     await request('br', { ...range, 'If-Range': '"stale"' }),
+                     await request('gzip, identity;q=0', range), await request('br', { 'If-Match': '*' })]) {
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('ETag'), weak);
+    assert.ok(!res.headers.has('Content-Digest') && !res.headers.has('Content-Range'));
+    assert.ok(Buffer.from(await res.arrayBuffer()).equals(data));
+  }
+  assert.equal((await request('*;q=0')).status, 406);
+  const dated = await get(manifest, { 'Accept-Encoding': 'gzip', ...range, 'If-Range': lastModified }, req => {
+    const res = assets(req);
+    res.headers.set('Date', 'Wed, 21 Oct 2015 07:28:01 GMT');
+    return res;
+  });
+  assert.equal(dated.status, 200, 'a date alone cannot identify an encoded byte stream');
+  assert.equal(dated.headers.get('ETag'), weak);
+  assert.ok(Buffer.from(await dated.arrayBuffer()).equals(data));
+});
+
+test('a single verified cache entry serves both codings without leaking identity headers', async t => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'caches');
+  t.after(() => {
+    if (previous) Object.defineProperty(globalThis, 'caches', previous);
+    else delete globalThis.caches;
+  });
+  const path = '/answers.txt', data = read(path);
+  let saved, key;
+  const cache = {
+    async match(request) {
+      assert.equal(request.headers.get('Accept-Encoding'), 'identity');
+      if (saved) assert.equal(request.url, key);
+      return saved?.clone();
+    },
+    async put(request, response) {
+      assert.equal(request.headers.get('Accept-Encoding'), 'identity');
+      assert.match(response.headers.get('Cache-Control'), /no-transform/);
+      key = request.url;
+      saved = response;
+      saved.headers.set('Content-Digest', 'legacy');
+    },
+  };
+  Object.defineProperty(globalThis, 'caches', { value: { default: cache }, configurable: true });
+  const miss = () => assert.fail('cache miss');
+  await checkBody(await get(path, { 'Accept-Encoding': 'identity' }), data);
+  const compressed = await get(path, { 'Accept-Encoding': 'gzip' }, miss);
+  assert.equal(compressed.headers.get('ETag'), edgeTag(data));
+  assert.ok(!compressed.headers.has('Content-Digest'));
+  assert.ok(Buffer.from(await compressed.arrayBuffer()).equals(data));
+  await checkBody(await get(path, { 'Accept-Encoding': 'br', Range: 'bytes=1-80' }, miss), data.subarray(1, 81), 206);
+  await checkBody(await get(path, { 'Accept-Encoding': 'identity' }, miss), data);
+  saved.headers.set('Content-Encoding', 'gzip');
+  let refetched = 0;
+  await checkBody(await get(path, {}, req => { refetched++; return assets(req); }), data);
+  assert.equal(refetched, 1, 'reject encoded cache entries before reapplying a strong identity tag');
+});
 
 test('graph serializations share one canonical URL and link to each other with distinct validators', async () => {
   for (const path of graphs) {

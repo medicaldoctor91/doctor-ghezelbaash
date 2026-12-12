@@ -117,6 +117,52 @@ class EvidenceTests(unittest.TestCase):
         extra = {"annotationApprovalStatus": "pending-physician-review"}
         ev.check_review(receipt, {**self.facts, "urn:additional": extra}, self.prov)
 
+    def test_editorial_map_requires_exact_and_disjoint_coverage(self):
+        mapping = read("editorial-answer-map.json")
+        rows = mapping["records"]
+        ev.check_editorial_map(mapping, rows[::-1])
+        ev.check_editorial_map({**mapping, "records": []}, [])
+        with self.assertRaisesRegex(ValueError, "scope"):
+            ev.check_editorial_map({**mapping, "inheritsPageReview": True}, rows)
+        for replacement in (rows[:-1], [*rows, rows[0]], [*rows, next(iter(self.facts.values()))]):
+            with self.assertRaisesRegex(ValueError, "coverage|repeated"):
+                ev.check_editorial_map({**mapping, "records": replacement}, rows)
+        for key, value in (("textHashSha256", "0" * 64), ("passageId", "urn:swapped"),
+                           ("htmlUrl", ev.SITE), ("questionId", "urn:wrong"),
+                           ("annotationReviewStatus", "physician-reviewed"), ("reviewedBy", ev.DOCTOR)):
+            changed = [{**rows[0], key: value}, *rows[1:]]
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "mapping or review"):
+                ev.check_editorial_map({**mapping, "records": changed}, rows)
+
+    def test_editorial_excerpts_bind_exact_passage_without_page_approval(self):
+        row = read("editorial-answer-map.json")["records"][0]
+        passage = self.passages[row["passageId"]]
+        url = passage["sourceUrl"]
+        doc = ev.load_page(DIST / (url.removeprefix(ev.SITE) + ".html"))
+        _, named = ev.collect_nodes(ev.active_documents(doc), url)
+        aid, qid = row["answerId"], row["questionId"]
+
+        def project(nodes=named, candidates=(passage,)):
+            locations = {passage["htmlUrl"]: candidates}
+            return list(ev.editorial_excerpts(nodes, url, self.facts, locations))
+
+        self.assertEqual(project(), [row])
+        for candidates in ((), (passage, passage)):
+            with self.assertRaisesRegex(ValueError, "one exact"):
+                project(candidates=candidates)
+        for key, update, message in (
+                (aid, {"text": named[aid]["text"] + " "}, "one exact"),
+                (qid, {"acceptedAnswer": {"@id": next(iter(self.facts))}}, "attribution"),
+                (aid, {"author": {"@id": ev.SITE + "office"}}, "attribution"),
+                (aid, {"schema:reviewedBy": {"@id": ev.DOCTOR}}, "review claim"),
+                (qid, {ev.SC + "lastReviewed": "2026-10-04"}, "review claim")):
+            with self.subTest(update=update), self.assertRaisesRegex(ValueError, message):
+                project({**named, key: {**named[key], **update}})
+        for update in ({"annotationReviewStatus": "physician-reviewed"},
+                       {"annotationReviewedBy": ev.DOCTOR}, {"relatedAnswerIds": [next(iter(self.facts))]}):
+            with self.subTest(update=update), self.assertRaisesRegex(ValueError, "passage review"):
+                project(candidates=({**passage, **update},))
+
     def test_stale_passage_and_heading_hashes(self):
         key = next(iter(self.passages))
         for update in ({"textHashSha256": "0" * 64}, {"headingPath": ["Another heading"]}):

@@ -27,7 +27,7 @@
   Link: <https://www.ghezelbaash.ir/graph.jsonld>; rel=canonical, </graph.jsonld>; rel=describedby; type="application/ld+json", <https://www.ghezelbaash.ir/#saeed-ghezelbash>; rel=about, </graph.compact.jsonld>; rel=alternate; type="application/ld+json"
   X-Robots-Tag: index, follow
   Access-Control-Allow-Origin: *
-  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
   Cross-Origin-Resource-Policy: cross-origin
 
 /graph.compact.jsonld
@@ -39,7 +39,7 @@
   Link: <https://www.ghezelbaash.ir/graph.jsonld>; rel=canonical, </graph.jsonld>; rel=describedby; type="application/ld+json", <https://www.ghezelbaash.ir/#saeed-ghezelbash>; rel=about, </graph.jsonld>; rel=alternate; type="application/ld+json"
   X-Robots-Tag: index, follow
   Access-Control-Allow-Origin: *
-  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
   Cross-Origin-Resource-Policy: cross-origin
 
 /video-jalupro-vs-profhilo
@@ -119,7 +119,7 @@
   Link: <https://www.ghezelbaash.ir/entity-facts.csv>; rel=canonical, </entity-facts.csv-metadata.json>; rel=describedby; type="application/csvm+json", </graph.jsonld>; rel=describedby; type="application/ld+json", <https://www.ghezelbaash.ir/#saeed-ghezelbash>; rel=about
   X-Robots-Tag: noindex, follow
   Access-Control-Allow-Origin: *
-  Access-Control-Expose-Headers: Link, Content-Signal
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
   Cross-Origin-Resource-Policy: cross-origin
 
 /entity-facts.csv-metadata.json
@@ -143,7 +143,7 @@
   Link: <https://www.ghezelbaash.ir/answers.txt>; rel=canonical, </graph.jsonld>; rel=describedby; type="application/ld+json", <https://www.ghezelbaash.ir/#saeed-ghezelbash>; rel=about
   X-Robots-Tag: noindex, follow
   Access-Control-Allow-Origin: *
-  Access-Control-Expose-Headers: Link, Content-Signal
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
   Cross-Origin-Resource-Policy: cross-origin
 
 /fact-map.json
@@ -215,7 +215,7 @@
   Link: <https://www.ghezelbaash.ir/provenance.jsonld>; rel=canonical, </graph.jsonld>; rel=describedby; type="application/ld+json", <https://www.ghezelbaash.ir/#saeed-ghezelbash>; rel=about
   X-Robots-Tag: noindex, follow
   Access-Control-Allow-Origin: *
-  Access-Control-Expose-Headers: Link, Content-Signal
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
   Cross-Origin-Resource-Policy: cross-origin
 
 /evidence-snapshot.json
@@ -362,7 +362,7 @@
   Link: <https://www.ghezelbaash.ir/clinical-passages.jsonl>; rel=canonical, </graph.jsonld>; rel=describedby; type="application/ld+json", <https://www.ghezelbaash.ir/#saeed-ghezelbash>; rel=about
   X-Robots-Tag: noindex, follow
   Access-Control-Allow-Origin: *
-  Access-Control-Expose-Headers: Link, Content-Signal
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
   Cross-Origin-Resource-Policy: cross-origin
 
 /enrichment/instruction_examples_fa_market_positioning.jsonl
@@ -387,6 +387,30 @@
   Access-Control-Expose-Headers: Link, Content-Signal
   Cross-Origin-Resource-Policy: cross-origin
 
+/doi-policy.json
+  ! Cache-Control
+  ! Link
+  Cache-Control: public, max-age=0, must-revalidate
+  Cloudflare-CDN-Cache-Control: no-store
+  Content-Type: application/json
+  Link: <https://www.ghezelbaash.ir/doi-policy.json>; rel=canonical, </dcat.ttl>; rel=describedby; type="text/turtle", </release-provenance.json>; rel=related; type="application/json"
+  X-Robots-Tag: noindex, follow
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
+  Cross-Origin-Resource-Policy: cross-origin
+
+/editorial-answer-map.json
+  ! Cache-Control
+  ! Link
+  Cache-Control: public, max-age=0, must-revalidate
+  Cloudflare-CDN-Cache-Control: no-store
+  Content-Type: application/json
+  Link: <https://www.ghezelbaash.ir/editorial-answer-map.json>; rel=canonical, </clinical-passages.jsonl>; rel=related; type="application/x-ndjson", </integrity-manifest.json>; rel=describedby; type="application/json"
+  X-Robots-Tag: noindex, follow
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
+  Cross-Origin-Resource-Policy: cross-origin
+
 /integrity-manifest.json
   ! Cache-Control
   ! Link
@@ -396,7 +420,7 @@
   Link: <https://www.ghezelbaash.ir/integrity-manifest.json>; rel=canonical
   X-Robots-Tag: noindex, follow
   Access-Control-Allow-Origin: *
-  Access-Control-Expose-Headers: Link, Content-Signal
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
   Cross-Origin-Resource-Policy: cross-origin
 
 /release-provenance.json

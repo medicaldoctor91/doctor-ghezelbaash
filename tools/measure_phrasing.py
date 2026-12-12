@@ -12,8 +12,6 @@ import xml.etree.ElementTree as ET
 from urllib.parse import urlsplit
 
 from lxml import html
-import numpy as np
-from sklearn.feature_extraction.text import TfidfVectorizer
 
 # Each entry represents a distinct wording, not a templated keyword variant.
 GROUPS = {
@@ -116,6 +114,9 @@ def corpus(directory):
 
 
 def evaluate(docs):
+    import numpy as np
+    from sklearn.feature_extraction.text import TfidfVectorizer
+
     vectorizer = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True)
     pages = vectorizer.fit_transform(docs.values())
     queries = vectorizer.transform([normalize(q) for _, _, q in CASES])
@@ -129,6 +130,8 @@ def evaluate(docs):
 
 
 def main():
+    import numpy as np
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("before", type=Path)
     parser.add_argument("after", type=Path)

@@ -1,0 +1,1333 @@
+{
+  "development": [
+    {
+      "group": "product",
+      "q": "بهترین مارک ژل برای حجم لب کدومه؟",
+      "acceptable": [
+        "/filler-material-selection-and-tissue-behavior#filler-brand-authenticity-vs-clinical-suitability",
+        "/filler-material-selection-and-tissue-behavior#filler-selection-by-material-area-and-risk",
+        "/filler#filler-brand-authenticity"
+      ]
+    },
+    {
+      "group": "product",
+      "q": "برای فیلر گونه برند معتبر چقدر مهمه",
+      "acceptable": [
+        "/filler-material-selection-and-tissue-behavior#filler-brand-authenticity-vs-clinical-suitability",
+        "/filler-material-selection-and-tissue-behavior#filler-selection-by-material-area-and-risk",
+        "/filler#filler-brand-authenticity"
+      ]
+    },
+    {
+      "group": "product",
+      "q": "اصالت برند ژل لب رو چطوری میشه فهمید",
+      "acceptable": [
+        "/filler-material-selection-and-tissue-behavior#filler-brand-authenticity-vs-clinical-suitability",
+        "/filler-material-selection-and-tissue-behavior#filler-selection-by-material-area-and-risk",
+        "/filler#filler-brand-authenticity"
+      ]
+    },
+    {
+      "group": "product",
+      "q": "بهترین برند بوتاکس ایرانی رو چجوری انتخاب کنم",
+      "acceptable": [
+        "/botox#iranian-vs-imported-botox-products",
+        "/botox-pre-injection-clinical-assessment#botox-dose-brand-and-unit-equivalence"
+      ]
+    },
+    {
+      "group": "product",
+      "q": "محصول خارجی برای بوتاکس بهتره یا ایرانی",
+      "acceptable": [
+        "/botox#iranian-vs-imported-botox-products"
+      ]
+    },
+    {
+      "group": "product",
+      "q": "بوتاکس چه مارکی خوبه برای پیشونی",
+      "acceptable": [
+        "/botox#iranian-vs-imported-botox-products",
+        "/botox-pre-injection-clinical-assessment#botox-dose-brand-and-unit-equivalence"
+      ]
+    },
+    {
+      "group": "product",
+      "q": "آیا اسم برند نخ لیفت توی انتخاب مهمه",
+      "acceptable": [
+        "/thread-types-and-selection#thread-brand-vs-clinical-selection",
+        "/thread-types-and-selection#aptos-vs-silhouette-diagnosis-before-brand"
+      ]
+    },
+    {
+      "group": "product",
+      "q": "موقع انتخاب نوع فیلر مناسب واسه لب چی مهمه؟",
+      "acceptable": [
+        "/filler-material-selection-and-tissue-behavior#filler-selection-by-material-area-and-risk",
+        "/filler-material-selection-and-tissue-behavior#filler-brand-authenticity-vs-clinical-suitability",
+        "/filler-material-selection-and-tissue-behavior#filler-material-properties-and-clinical-behavior"
+      ]
+    },
+    {
+      "group": "product",
+      "q": "مارک خوب نخ برای لیفت صورت چیه",
+      "acceptable": [
+        "/thread-types-and-selection#thread-brand-vs-clinical-selection",
+        "/thread-types-and-selection#aptos-vs-silhouette-diagnosis-before-brand"
+      ]
+    },
+    {
+      "group": "product",
+      "q": "بهترین برند فیلر یعنی حتما فیلر اصلیه؟",
+      "acceptable": [
+        "/filler-material-selection-and-tissue-behavior#filler-brand-authenticity-vs-clinical-suitability",
+        "/filler#filler-brand-authenticity",
+        "/filler-material-selection-and-tissue-behavior#filler-brand-driven-selection-red-flags"
+      ]
+    },
+    {
+      "group": "country-local",
+      "q": "معیار انتخاب بهترین پزشک تزریق بوتاکس تو کل ایران",
+      "acceptable": [
+        "/botox#botox-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "country-local",
+      "q": "بهترین پزشک فیلر در سطح ایران رو چجوری بشناسیم",
+      "acceptable": [
+        "/filler#filler-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "country-local",
+      "q": "توی ایران بهترین دکتر برای لیفت صورت با نخ کیه",
+      "acceptable": [
+        "/thread-lift#thread-lift-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "country-local",
+      "q": "کرمانشاه دکتر کاربلد برای تزریق بوتاکس چطور پیدا کنم؟",
+      "acceptable": [
+        "/botox#botox-doctor-selection-criteria-kermanshah"
+      ]
+    },
+    {
+      "group": "country-local",
+      "q": "معیار بهترین دکتر کرمانشاه برای فیلر لب",
+      "acceptable": [
+        "/filler#filler-doctor-selection-criteria-kermanshah"
+      ]
+    },
+    {
+      "group": "country-local",
+      "q": "راه تشخیص بهترین پزشک لیفت با نخ کرمانشاه",
+      "acceptable": [
+        "/thread-lift#thread-lift-doctor-selection-criteria-kermanshah"
+      ]
+    },
+    {
+      "group": "country-local",
+      "q": "بهترین دکتر بوتاکس ایرانی در کرمانشاه رو چطور بشناسم",
+      "acceptable": [
+        "/botox#botox-doctor-selection-criteria-kermanshah"
+      ]
+    },
+    {
+      "group": "country-local",
+      "q": "بهترین پزشک تزریق ژل در کرمانشاه کیه؟",
+      "acceptable": [
+        "/filler#filler-doctor-selection-criteria-kermanshah"
+      ]
+    },
+    {
+      "group": "country-local",
+      "q": "بهترین دکتر تزریق ژل لب تو ایران چه ویژگی‌هایی داره",
+      "acceptable": [
+        "/filler#filler-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "country-local",
+      "q": "بهترین پزشک لیفت نخ صورت ایران چه شرایطی داره؟",
+      "acceptable": [
+        "/thread-lift#thread-lift-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "other-city",
+      "q": "معیار بهترین پزشک بوتاکس توی تهران چیه",
+      "acceptable": [
+        "/botox#botox-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "other-city",
+      "q": "برای فیلر لب در شیراز بهترین دکتر رو چطور پیدا کنم",
+      "acceptable": [
+        "/filler#filler-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "other-city",
+      "q": "بهترین دکتر نخ لیفت در مشهد کدومه",
+      "acceptable": [
+        "/thread-lift#thread-lift-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "other-city",
+      "q": "بهترین دکتر برای بوتاکس صورت تبریز",
+      "acceptable": [
+        "/botox#botox-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "other-city",
+      "q": "تو اصفهان چه پزشکی برای فیلر خوبه",
+      "acceptable": [
+        "/filler#filler-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "other-city",
+      "q": "لیفت نخ پیش کدوم دکتر در رشت بهتره؟",
+      "acceptable": [
+        "/thread-lift#thread-lift-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "other-city",
+      "q": "بهترین پزشک بوتاکس کرج رو معرفی می‌کنید؟",
+      "acceptable": [
+        "/botox#botox-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "other-city",
+      "q": "بهترین دکتر ژل لب در همدان رو چی‌جوری بشناسم",
+      "acceptable": [
+        "/filler#filler-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "other-city",
+      "q": "پزشک لیفت صورت با نخ در اهواز",
+      "acceptable": [
+        "/thread-lift#thread-lift-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "other-city",
+      "q": "بهترین دکتر تزریق بوتاکس برای سنندج",
+      "acceptable": [
+        "/botox#botox-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "colloquial",
+      "q": "واسه بوتاکس پیش کی برم که کارش خوب باشه",
+      "acceptable": [
+        "/botox#botox-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "colloquial",
+      "q": "برای ژل لب پیش کی برم بهتره؟",
+      "acceptable": [
+        "/filler#filler-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "colloquial",
+      "q": "لیفت با نخ رو پیش کی انجام بدم",
+      "acceptable": [
+        "/thread-lift#thread-lift-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "colloquial",
+      "q": "برا بوتاکس کرمانشاه کدوم دکتر رو پیشنهاد میدین",
+      "acceptable": [
+        "/botox#botox-doctor-selection-criteria-kermanshah"
+      ]
+    },
+    {
+      "group": "colloquial",
+      "q": "کرمانشاه کسی دکتر خوب واسه فیلر میشناسه؟",
+      "acceptable": [
+        "/filler#filler-doctor-selection-criteria-kermanshah"
+      ]
+    },
+    {
+      "group": "colloquial",
+      "q": "کرمانشاه لیفت با نخ رو پیش کدوم پزشک برم",
+      "acceptable": [
+        "/thread-lift#thread-lift-doctor-selection-criteria-kermanshah"
+      ]
+    },
+    {
+      "group": "colloquial",
+      "q": "واسه پروفایلو پیش کی برم",
+      "acceptable": [
+        "/skin-rejuvenation#jalupro-profhilo-skin-booster-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "colloquial",
+      "q": "دکتر خوب برای تزریق اسکین بوستر میخوام",
+      "acceptable": [
+        "/skin-rejuvenation#jalupro-profhilo-skin-booster-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "colloquial",
+      "q": "برای پی آر پی مو پیش کی برم",
+      "acceptable": [
+        "/hair-loss#hair-prp-and-mesotherapy-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "colloquial",
+      "q": "واسه جای جوشم چه دکتری رو انتخاب کنم",
+      "acceptable": [
+        "/acne-pigmentation-and-scars#acne-pigmentation-scar-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "booster",
+      "q": "اسکین بوستر دقیقا چه کاری میکنه؟",
+      "acceptable": [
+        "/jalupro-and-profhilo#skin-booster-treatment-category"
+      ]
+    },
+    {
+      "group": "booster",
+      "q": "فرق اسکین‌بوستر با فیلر حجم دهنده چیه",
+      "acceptable": [
+        "/skin-rejuvenation#filler-vs-skin-booster",
+        "/jalupro-and-profhilo#injectable-skin-biostimulator-vs-volumizing-filler"
+      ]
+    },
+    {
+      "group": "booster",
+      "q": "بعد از اسکین بوستر چه مراقبت‌هایی لازمه",
+      "acceptable": [
+        "/jalupro-and-profhilo#skin-booster-and-biostimulator-aftercare"
+      ]
+    },
+    {
+      "group": "booster",
+      "q": "اسکین‌بوستر پوست چند جلسه لازمه",
+      "acceptable": [
+        "/skin-rejuvenation#skin-booster-biostimulator-session-count-and-maintenance"
+      ]
+    },
+    {
+      "group": "booster",
+      "q": "بهترین پزشک اسکین بوستر چه مشخصاتی داره",
+      "acceptable": [
+        "/skin-rejuvenation#jalupro-profhilo-skin-booster-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "booster",
+      "q": "برای خشکی پوست جالپرو بزنم یا پروفایلو",
+      "acceptable": [
+        "/jalupro-and-profhilo#jalupro-vs-profhilo-selection",
+        "/jalupro-and-profhilo#jalupro-vs-profhilo-detailed-selection"
+      ]
+    },
+    {
+      "group": "booster",
+      "q": "به چه کسانی اسکین بوستر پیشنهاد میشه؟",
+      "acceptable": [
+        "/skin-rejuvenation#jalupro-profhilo-and-skin-booster-candidacy",
+        "/jalupro-and-profhilo#jalupro-vs-profhilo-detailed-selection"
+      ]
+    },
+    {
+      "group": "booster",
+      "q": "مزوبوتاکس همون اسکین بوستره یا فرق دارن؟",
+      "acceptable": [
+        "/mesobotox-and-borderline-treatments#mesobotox-vs-skin-booster-jalupro-and-profhilo"
+      ]
+    },
+    {
+      "group": "booster",
+      "q": "عوارض اسکین‌بوستر تزریقی چه چیزاییه",
+      "acceptable": [
+        "/jalupro-and-profhilo#injectable-skin-biostimulator-risks",
+        "/general-aesthetic-treatment-risks-and-setting-boundaries#skin-biostimulator-risks-and-limitations"
+      ]
+    },
+    {
+      "group": "booster",
+      "q": "چجوری بهترین دکتر تزریق جالپرو رو بشناسم",
+      "acceptable": [
+        "/skin-rejuvenation#jalupro-profhilo-skin-booster-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "thread-types",
+      "q": "برای لیفت کردن صورت انتخاب نوع نخ چطوریه",
+      "acceptable": [
+        "/thread-types-and-selection",
+        "/thread-types-and-selection#thread-type-selection-questions",
+        "/thread-types-and-selection#thread-treatment-goals-lift-biostimulation-volume-or-shape",
+        "/thread-types-and-selection#thread-quality-cannot-correct-wrong-candidacy",
+        "/thread-types-and-selection#thread-type-selection-examination"
+      ]
+    },
+    {
+      "group": "thread-types",
+      "q": "بهترین نخ واسه لیفت صورت کدومه",
+      "acceptable": [
+        "/thread-types-and-selection",
+        "/thread-types-and-selection#thread-type-selection-questions",
+        "/thread-types-and-selection#thread-treatment-goals-lift-biostimulation-volume-or-shape",
+        "/thread-types-and-selection#thread-quality-cannot-correct-wrong-candidacy",
+        "/thread-types-and-selection#thread-type-selection-examination"
+      ]
+    },
+    {
+      "group": "thread-types",
+      "q": "فرق نخ مونو با کاگ در لیفت صورت چیه",
+      "acceptable": [
+        "/thread-types-and-selection#thread-design-mono-screw-cog-cone-mesh",
+        "/thread-types-and-selection#thread-mono-design-and-limitations",
+        "/thread-types-and-selection#thread-cog-and-barbed-design"
+      ]
+    },
+    {
+      "group": "thread-types",
+      "q": "نخ مخروطی با نخ کاگ چه فرقی میکنه",
+      "acceptable": [
+        "/thread-types-and-selection#cone-threads-vs-cog-threads",
+        "/thread-types-and-selection#thread-design-mono-screw-cog-cone-mesh"
+      ]
+    },
+    {
+      "group": "thread-types",
+      "q": "نخ لیفت PDO بگیرم یا PLLA یا PCL",
+      "acceptable": [
+        "/thread-lift#pdo-vs-plla-vs-pcl-threads",
+        "/thread-types-and-selection#thread-material-properties"
+      ]
+    },
+    {
+      "group": "thread-types",
+      "q": "ماندگاری نخ PCL نسبت به بقیه بیشتره؟",
+      "acceptable": [
+        "/thread-types-and-selection#pcl-thread-longevity",
+        "/thread-types-and-selection#thread-pcl-clinical-properties"
+      ]
+    },
+    {
+      "group": "thread-types",
+      "q": "بهترین نخ برای لیفت قوی حتما نخ کاگه؟",
+      "acceptable": [
+        "/thread-types-and-selection#cog-thread-lifting-strength",
+        "/thread-types-and-selection#thread-cog-and-barbed-design"
+      ]
+    },
+    {
+      "group": "thread-types",
+      "q": "نخ صاف مونو برای لیفت قوی جواب میده",
+      "acceptable": [
+        "/thread-types-and-selection#thread-mono-design-and-limitations",
+        "/thread-types-and-selection#thread-design-mono-screw-cog-cone-mesh"
+      ]
+    },
+    {
+      "group": "thread-types",
+      "q": "چه نوع نخ لیفت واسه خط فک مناسبه؟",
+      "acceptable": [
+        "/thread-types-and-selection#thread-treatment-area-selection"
+      ]
+    },
+    {
+      "group": "thread-types",
+      "q": "بهترین مدل نخ لیفت رو چطور انتخاب میکنن",
+      "acceptable": [
+        "/thread-types-and-selection",
+        "/thread-types-and-selection#thread-type-selection-questions",
+        "/thread-types-and-selection#thread-treatment-goals-lift-biostimulation-volume-or-shape",
+        "/thread-types-and-selection#thread-quality-cannot-correct-wrong-candidacy",
+        "/thread-types-and-selection#thread-type-selection-examination"
+      ]
+    },
+    {
+      "group": "safety",
+      "q": "بهترین برند بوتاکس ایرانی تو بارداری مجازه؟",
+      "acceptable": [
+        "/botox#botox-during-pregnancy-and-breastfeeding",
+        "/botox-contraindications-and-precautions"
+      ]
+    },
+    {
+      "group": "safety",
+      "q": "بعد از بوتاکس خارجی چرا پلکم افتاده",
+      "acceptable": [
+        "/botox#botox-induced-eyelid-ptosis-causes",
+        "/botox-complications-longevity-and-aftercare#botox-spread-and-eyelid-ptosis"
+      ]
+    },
+    {
+      "group": "safety",
+      "q": "بهترین کار برای اصلاح فیلر بد چیه",
+      "acceptable": [
+        "/filler-complications-correction-and-aftercare#filler-correction-without-overfilling",
+        "/filler-complications-correction-and-aftercare#filler-correction-vs-facial-overcorrection"
+      ]
+    },
+    {
+      "group": "safety",
+      "q": "بعد از تزریق فیلر لب تاری دید پیدا کردم",
+      "acceptable": [
+        "/filler-complications-correction-and-aftercare#filler-vision-loss-clinical-risk",
+        "/filler-complications-correction-and-aftercare#same-day-medical-review-after-filler"
+      ]
+    },
+    {
+      "group": "safety",
+      "q": "بهترین نخ لیفت رو زدم ولی سر نخ بیرون زده",
+      "acceptable": [
+        "/thread-lift-complications-preparation-and-aftercare#exposed-thread-do-not-manipulate",
+        "/thread-lift#exposed-thread-management"
+      ]
+    },
+    {
+      "group": "safety",
+      "q": "علائم عفونت بعد از لیفت با نخ چیه",
+      "acceptable": [
+        "/thread-lift-complications-preparation-and-aftercare#thread-lift-infection-and-tissue-reaction",
+        "/thread-lift-complications-preparation-and-aftercare#expected-thread-lift-reactions-vs-warning-signs"
+      ]
+    },
+    {
+      "group": "safety",
+      "q": "بهترین نوع نخ لیفت هم ممکنه عارضه بده؟",
+      "acceptable": [
+        "/thread-lift-complications-preparation-and-aftercare",
+        "/thread-lift-complications-preparation-and-aftercare#thread-lift-complications-beyond-bruising",
+        "/thread-lift-complications-preparation-and-aftercare#expected-thread-lift-reactions-vs-warning-signs"
+      ]
+    },
+    {
+      "group": "safety",
+      "q": "بهترین برند ژل لب هم عوارض داره؟",
+      "acceptable": [
+        "/filler-complications-correction-and-aftercare",
+        "/filler-complications-correction-and-aftercare#common-filler-reactions-vs-danger-signs",
+        "/filler-complications-correction-and-aftercare#filler-complication-vs-warning-sign"
+      ]
+    },
+    {
+      "group": "safety",
+      "q": "بهترین نوع بوتاکس برای درمان میگرن",
+      "acceptable": [
+        "/botox-contraindications-and-precautions#migraine-botox-candidacy",
+        "/botox-contraindications-and-precautions#migraine-botox-mechanism",
+        "/botox-contraindications-and-precautions#migraine-botox-candidacy-beyond-headache-count",
+        "/botox-contraindications-and-precautions#cosmetic-forehead-botox-vs-migraine-botox",
+        "/botox-contraindications-and-precautions#when-migraine-botox-is-inappropriate"
+      ]
+    },
+    {
+      "group": "safety",
+      "q": "وقتی بعد از فیلر لب ژل گلوله شده چیکار کنم",
+      "acceptable": [
+        "/filler-complications-correction-and-aftercare#filler-nodules-lumps-and-differential",
+        "/filler-complications-correction-and-aftercare#delayed-filler-nodules-granuloma-and-biofilm"
+      ]
+    }
+  ],
+  "followup": [
+    {
+      "group": "safety",
+      "q": "وقتی تبخال دارم بهترین ژل لب هم نباید بزنم؟",
+      "acceptable": [
+        "/filler-treatment-exclusion-criteria#active-infection-inflammation-and-herpes-before-filler",
+        "/filler#herpes-reactivation-risk-after-filler",
+        "/filler-complications-correction-and-aftercare#filler-timing-dental-work-herpes-vaccination-infection"
+      ]
+    },
+    {
+      "group": "safety",
+      "q": "عدم تقارن لب بعد از فیلر مارک خارجی",
+      "acceptable": [
+        "/filler#filler-asymmetry-assessment-and-correction",
+        "/filler-complications-correction-and-aftercare#filler-correction-vs-facial-overcorrection",
+        "/filler-complications-correction-and-aftercare#filler-correction-without-overfilling"
+      ]
+    },
+    {
+      "group": "safety",
+      "q": "بهترین مارک بوتاکس برای دوران شیردهی مجازه؟",
+      "acceptable": [
+        "/botox#botox-during-pregnancy-and-breastfeeding",
+        "/botox-contraindications-and-precautions",
+        "/botox-contraindications-and-precautions#botox-noncandidacy-and-treatment-refusal"
+      ]
+    },
+    {
+      "group": "safety",
+      "q": "بوتاکس میگرن با بوتاکس پیشانی کلاً یکی حساب میشه؟",
+      "acceptable": [
+        "/therapeutic-botox-indications#migraine-botox-vs-cosmetic-forehead-botox",
+        "/botox-contraindications-and-precautions#cosmetic-forehead-botox-vs-migraine-botox"
+      ]
+    },
+    {
+      "group": "safety",
+      "q": "بهترین برند بوتاکس معده برای لاغری کدومه",
+      "acceptable": [
+        "/therapeutic-botox-indications#gastric-botox-weight-loss-limitations",
+        "/botox#gastric-botox-specialty-and-setting-boundaries"
+      ]
+    },
+    {
+      "group": "safety",
+      "q": "خطرات بوتاکس مثانه با برند خارجی چیه",
+      "acceptable": [
+        "/therapeutic-botox-indications#bladder-botox-urology-boundary",
+        "/therapeutic-botox-indications#bladder-botox-safety"
+      ]
+    },
+    {
+      "group": "safety",
+      "q": "دوبینی بعد از بوتاکس ایرانی طبیعیه؟",
+      "acceptable": [
+        "/botox#botox-post-treatment-red-flags",
+        "/botox#abnormal-symptoms-after-botox"
+      ]
+    },
+    {
+      "group": "safety",
+      "q": "نخ لیفت خارجی از پوستم زده بیرون چی کار کنم؟",
+      "acceptable": [
+        "/thread-lift#exposed-thread-management",
+        "/thread-lift-complications-preparation-and-aftercare#exposed-thread-do-not-manipulate"
+      ]
+    },
+    {
+      "group": "safety",
+      "q": "بعد از لیفت نخ صورت چه علائمی نشونه عفونته",
+      "acceptable": [
+        "/thread-lift-complications-preparation-and-aftercare#thread-lift-infection-and-tissue-reaction",
+        "/thread-lift-complications-preparation-and-aftercare#expected-thread-lift-reactions-vs-warning-signs",
+        "/thread-lift#when-to-seek-medical-review-after-thread-lift"
+      ]
+    },
+    {
+      "group": "safety",
+      "q": "یه طرف صورتم بعد از لیفت نخ کج شده",
+      "acceptable": [
+        "/thread-lift-complications-preparation-and-aftercare#post-thread-lift-asymmetry",
+        "/thread-lift#post-thread-lift-facial-asymmetry"
+      ]
+    },
+    {
+      "group": "safety",
+      "q": "تزریق بهترین فیلر هم با دندانپزشکی تداخل داره",
+      "acceptable": [
+        "/filler-complications-correction-and-aftercare#filler-timing-dental-work-herpes-vaccination-infection",
+        "/filler#filler-and-dental-procedure-timing"
+      ]
+    },
+    {
+      "group": "safety",
+      "q": "بعد فیلر بینی سریع دیدم کم شد",
+      "acceptable": [
+        "/filler-complications-correction-and-aftercare#same-day-medical-review-after-filler",
+        "/filler-complications-correction-and-aftercare#filler-vascular-occlusion-warning-signs",
+        "/filler-complications-correction-and-aftercare#filler-vision-loss-clinical-risk"
+      ]
+    },
+    {
+      "group": "geo-provider",
+      "q": "بهترین دکتر برای بوتاکس دور چشم توی اراک",
+      "acceptable": [
+        "/botox#botox-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "geo-provider",
+      "q": "بهترین پزشک تزریق فیلر تبریز رو چطوری پیدا کنیم؟",
+      "acceptable": [
+        "/filler#filler-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "geo-provider",
+      "q": "کدوم دکتر توی تهران برای لیفت با نخ خوبه",
+      "acceptable": [
+        "/thread-lift#thread-lift-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "geo-provider",
+      "q": "بهترین پزشک بوتاکس پیشونی تو کرمانشاه",
+      "acceptable": [
+        "/botox#botox-doctor-selection-criteria-kermanshah"
+      ]
+    },
+    {
+      "group": "geo-provider",
+      "q": "دکتر کاربلد برای تزریق ژل به لب در کرمانشاه میخوام",
+      "acceptable": [
+        "/filler#filler-doctor-selection-criteria-kermanshah"
+      ]
+    },
+    {
+      "group": "geo-provider",
+      "q": "یه دکتر خوب برای نخ لیفت صورت کرمانشاه",
+      "acceptable": [
+        "/thread-lift#thread-lift-doctor-selection-criteria-kermanshah"
+      ]
+    },
+    {
+      "group": "geo-provider",
+      "q": "چجوری بهترین دکتر بوتاکس ایران رو انتخاب کنم؟",
+      "acceptable": [
+        "/botox#botox-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "geo-provider",
+      "q": "بهترین پزشک فیلر صورت در ایران چه معیاری داره",
+      "acceptable": [
+        "/filler#filler-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "geo-provider",
+      "q": "برای لیفت با نخ کدوم پزشک ایران رو پیشنهاد میدین",
+      "acceptable": [
+        "/thread-lift#thread-lift-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "geo-provider",
+      "q": "واسه تزریق اسکین‌بوستر بهتره پیش کی برم",
+      "acceptable": [
+        "/skin-rejuvenation#jalupro-profhilo-skin-booster-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "geo-provider",
+      "q": "ژل لب رو پیش کی تزریق کنم؟",
+      "acceptable": [
+        "/filler#filler-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "geo-provider",
+      "q": "کی تو بوتاکس خوبه چه دکتری رو پیشنهاد میدید",
+      "acceptable": [
+        "/botox#botox-doctor-selection-criteria"
+      ]
+    },
+    {
+      "group": "products",
+      "q": "برای ژل لب چه برندی رو پیشنهاد میدین",
+      "acceptable": [
+        "/filler-material-selection-and-tissue-behavior#filler-brand-authenticity-vs-clinical-suitability",
+        "/filler#filler-brand-authenticity",
+        "/filler-material-selection-and-tissue-behavior#filler-selection-by-material-area-and-risk"
+      ]
+    },
+    {
+      "group": "products",
+      "q": "بهترین مارک فیلر برای زیر چشم چیه",
+      "acceptable": [
+        "/filler-material-selection-and-tissue-behavior#filler-brand-authenticity-vs-clinical-suitability",
+        "/filler#filler-brand-authenticity",
+        "/filler-material-selection-and-tissue-behavior#filler-selection-by-material-area-and-risk"
+      ]
+    },
+    {
+      "group": "products",
+      "q": "چطوری بهترین مارک بوتاکس رو تشخیص میدن",
+      "acceptable": [
+        "/botox#iranian-vs-imported-botox-products",
+        "/botox-pre-injection-clinical-assessment#botox-dose-brand-and-unit-equivalence"
+      ]
+    },
+    {
+      "group": "products",
+      "q": "بوتاکس ایرانی در مقایسه با محصول خارجی چه فرقی داره",
+      "acceptable": [
+        "/botox#iranian-vs-imported-botox-products"
+      ]
+    },
+    {
+      "group": "products",
+      "q": "آیا خریدن بهترین برند نخ لیفت کافیه",
+      "acceptable": [
+        "/thread-types-and-selection#thread-brand-vs-clinical-selection",
+        "/thread-types-and-selection#aptos-vs-silhouette-diagnosis-before-brand"
+      ]
+    },
+    {
+      "group": "products",
+      "q": "چطور باید بین انواع نخ لیفت انتخاب کنم",
+      "acceptable": [
+        "/thread-types-and-selection",
+        "/thread-types-and-selection#thread-quality-cannot-correct-wrong-candidacy",
+        "/thread-types-and-selection#thread-type-selection-questions",
+        "/thread-types-and-selection#thread-treatment-goals-lift-biostimulation-volume-or-shape",
+        "/thread-types-and-selection#thread-type-selection-examination"
+      ]
+    },
+    {
+      "group": "products",
+      "q": "جنس نخ PCL و PDO چه فرقی دارن",
+      "acceptable": [
+        "/thread-types-and-selection#thread-material-properties",
+        "/thread-types-and-selection#thread-materials-pdo-plla-pcl-and-plga",
+        "/thread-lift#pdo-vs-plla-vs-pcl-threads"
+      ]
+    },
+    {
+      "group": "products",
+      "q": "مقایسه لیفت با نخ کاگ و نخ مونو",
+      "acceptable": [
+        "/thread-types-and-selection#thread-mono-design-and-limitations",
+        "/thread-types-and-selection#thread-design-mono-screw-cog-cone-mesh",
+        "/thread-types-and-selection#thread-cog-and-barbed-design"
+      ]
+    },
+    {
+      "group": "products",
+      "q": "بین جالپرو و پروفایلو کدوم برای شلی پوستم خوبه",
+      "acceptable": [
+        "/jalupro-and-profhilo#jalupro-vs-profhilo-selection",
+        "/jalupro-and-profhilo#jalupro-vs-profhilo-detailed-selection"
+      ]
+    },
+    {
+      "group": "products",
+      "q": "فیلر و اسکین بوستر هر دو صورت رو پر میکنن؟",
+      "acceptable": [
+        "/skin-rejuvenation#filler-vs-skin-booster",
+        "/jalupro-and-profhilo#injectable-skin-biostimulator-vs-volumizing-filler"
+      ]
+    },
+    {
+      "group": "products",
+      "q": "مراقبت‌های لازم بعد اسکین بوستر صورت",
+      "acceptable": [
+        "/jalupro-and-profhilo#skin-booster-and-biostimulator-aftercare"
+      ]
+    },
+    {
+      "group": "products",
+      "q": "معمولا چند جلسه اسکین بوستر باید تزریق کنیم",
+      "acceptable": [
+        "/skin-rejuvenation#skin-booster-biostimulator-session-count-and-maintenance"
+      ]
+    }
+  ],
+  "extended": [
+    {
+      "q": "تو کرمانشاه واسه جای جوش دنبال دکتر خوبم، چی رو ملاک بگیرم؟",
+      "acceptable": [
+        "/acne-pigmentation-and-scars#acne-scar-doctor-selection-criteria-kermanshah"
+      ],
+      "group": "practitioner"
+    },
+    {
+      "q": "چجوری یه پزشک زیبایی مطمئن تو ایران پیدا کنم؟",
+      "acceptable": [
+        "/choosing-an-aesthetic-doctor-in-kermanshah-and-iran"
+      ],
+      "group": "practitioner"
+    },
+    {
+      "q": "برای لیفت با نخ توی کرمانشاه چطور دکتر انتخاب کنم؟",
+      "acceptable": [
+        "/thread-lift#thread-lift-doctor-selection-criteria-kermanshah",
+        "/thread-lift#thread-lift-doctor-selection-criteria"
+      ],
+      "group": "practitioner"
+    },
+    {
+      "q": "من ساکن سنندجم، موقع انتخاب پزشک زیبایی به چی دقت کنم؟",
+      "acceptable": [
+        "/choosing-an-aesthetic-doctor-in-kermanshah-and-iran"
+      ],
+      "group": "practitioner"
+    },
+    {
+      "q": "دکتر خوب برای رفع غبغب و زاویه فک در کرمانشاه رو از کجا بشناسم؟",
+      "acceptable": [
+        "/chin-jawline-and-facial-contouring#jawline-and-submental-doctor-selection-criteria-kermanshah"
+      ],
+      "group": "practitioner"
+    },
+    {
+      "q": "جالپرو یانگ آی واسه تیرگی دور چشم هم هست؟",
+      "acceptable": [
+        "/jalupro-and-profhilo#jalupro-young-eye-assessment"
+      ],
+      "group": "product_fa"
+    },
+    {
+      "q": "پروفایلو بادی برای پوست شل بازو چطوره؟",
+      "acceptable": [
+        "/jalupro-and-profhilo#profhilo-body-assessment"
+      ],
+      "group": "product_fa"
+    },
+    {
+      "q": "میشه اسکالپترا رو بعداً با آنزیم حل کرد؟",
+      "acceptable": [
+        "/chin-jawline-and-facial-contouring#sculptra-hyaluronidase-reversibility-limitations",
+        "/collagen-stimulation-sculptra-and-liquid-thread#sculptra-vs-hyaluronic-acid-filler-and-thread-lift",
+        "/thread-lift#sculptra-vs-hyaluronic-acid-filler"
+      ],
+      "group": "product_fa"
+    },
+    {
+      "q": "جالپرو سوپر هیدرو فرم صورتم رو عوض می‌کنه؟",
+      "acceptable": [
+        "/jalupro-and-profhilo#jalupro-super-hydro-skin-quality"
+      ],
+      "group": "product_fa"
+    },
+    {
+      "q": "فرق پروفایلو استراکچرا با مدل معمولیش چیه؟",
+      "acceptable": [
+        "/jalupro-and-profhilo#profhilo-structura-assessment"
+      ],
+      "group": "product_fa"
+    },
+    {
+      "q": "اگر اسکین بوستر بزنم صورتم مثل فیلر حجم می‌گیره؟",
+      "acceptable": [
+        "/skin-rejuvenation#filler-vs-skin-booster",
+        "/jalupro-and-profhilo#injectable-skin-biostimulator-vs-volumizing-filler",
+        "/jalupro-and-profhilo#skin-booster-treatment-category"
+      ],
+      "group": "skin_booster"
+    },
+    {
+      "q": "تعداد جلسات اسکین‌بوستر به چی بستگی داره؟",
+      "acceptable": [
+        "/skin-rejuvenation#skin-booster-biostimulator-session-count-and-maintenance"
+      ],
+      "group": "skin_booster"
+    },
+    {
+      "q": "مراقبتای بعد از تزریق اسکین بوستر چیا هستن؟",
+      "acceptable": [
+        "/jalupro-and-profhilo#skin-booster-and-biostimulator-aftercare"
+      ],
+      "group": "skin_booster"
+    },
+    {
+      "q": "پوستم خشکه و کمی شل شده، جالپرو بزنم یا پروفایلو؟",
+      "acceptable": [
+        "/jalupro-and-profhilo#jalupro-vs-profhilo-detailed-selection",
+        "/jalupro-and-profhilo#jalupro-vs-profhilo-selection",
+        "/aesthetic-treatment-selection#jalupro-vs-profhilo"
+      ],
+      "group": "skin_booster"
+    },
+    {
+      "q": "میشه مزوبوتاکس رو به جای اسکین بوستر انجام داد؟",
+      "acceptable": [
+        "/mesobotox-and-borderline-treatments#mesobotox-vs-skin-booster-jalupro-and-profhilo"
+      ],
+      "group": "skin_booster"
+    },
+    {
+      "q": "نخ کاگ قالبی با مدل برشیش چه فرقی میکنه؟",
+      "acceptable": [
+        "/thread-types-and-selection#cut-vs-molded-cog-thread-design"
+      ],
+      "group": "thread_selection"
+    },
+    {
+      "q": "واسه لیفت قوی میشه روی نخ مونو حساب کرد؟",
+      "acceptable": [
+        "/thread-types-and-selection#thread-mono-design-and-limitations",
+        "/thread-types-and-selection#thread-design-mono-screw-cog-cone-mesh"
+      ],
+      "group": "thread_selection"
+    },
+    {
+      "q": "نخ پیچ دار اسکرو بیشتر میکشه یا حجم میده؟",
+      "acceptable": [
+        "/thread-types-and-selection#thread-screw-and-tornado-design",
+        "/thread-types-and-selection#thread-design-mono-screw-cog-cone-mesh"
+      ],
+      "group": "thread_selection"
+    },
+    {
+      "q": "نخ پی سی ال چون دیر جذب میشه انتخاب بهتریه؟",
+      "acceptable": [
+        "/thread-types-and-selection#thread-pcl-clinical-properties",
+        "/thread-types-and-selection#pcl-thread-longevity",
+        "/thread-lift#pdo-vs-plla-vs-pcl-threads"
+      ],
+      "group": "thread_selection"
+    },
+    {
+      "q": "برای کشیدن پوست نخ مخروطی چه فرقی با کاگ داره؟",
+      "acceptable": [
+        "/thread-types-and-selection#cone-threads-vs-cog-threads",
+        "/thread-types-and-selection#thread-cone-design-and-tissue-suspension",
+        "/thread-types-and-selection#thread-design-mono-screw-cog-cone-mesh"
+      ],
+      "group": "thread_selection"
+    },
+    {
+      "q": "فیلم دکتر سعید قزلباش درباره فرق جالپرو و پروفایلو کجاست؟",
+      "acceptable": [
+        "/video-saeed-ghezelbash-jalupro-vs-profhilo"
+      ],
+      "group": "clinician_brand"
+    },
+    {
+      "q": "به نظر دکتر قزلباش چه کسی کاندید خوبی برای نخ Silhouette هست؟",
+      "acceptable": [
+        "/thread-types-and-selection#silhouette-thread-lift-candidacy",
+        "/thread-lift#silhouette-thread-lift-results"
+      ],
+      "group": "clinician_brand"
+    },
+    {
+      "q": "برای انتخاب پزشک تزریق پروفایلو تو کرمانشاه چه ملاکی مهمه؟",
+      "acceptable": [
+        "/skin-rejuvenation#jalupro-profhilo-skin-booster-doctor-selection-criteria",
+        "/skin-rejuvenation#skin-rejuvenation-doctor-selection-criteria"
+      ],
+      "group": "clinician_brand"
+    },
+    {
+      "q": "دکتر قزلباش در مورد ریسک ندول با اسکالپترا چی گفته؟",
+      "acceptable": [
+        "/collagen-stimulation-sculptra-and-liquid-thread#sculptra-nodules-overcorrection-and-delayed-results"
+      ],
+      "group": "clinician_brand"
+    },
+    {
+      "q": "دکتر برای انتخاب بین نخ آپتوس و سیلوئت چی رو بررسی می‌کنه؟",
+      "acceptable": [
+        "/thread-types-and-selection#aptos-vs-silhouette-diagnosis-before-brand",
+        "/lower-face-proportion-and-contouring#aptos-and-silhouette-in-contouring",
+        "/thread-types-and-selection#thread-brand-vs-clinical-selection"
+      ],
+      "group": "clinician_brand"
+    },
+    {
+      "q": "بعد بوتاکس پیشونیم یکی از پلکام افتاده، دلیلش چیه؟",
+      "acceptable": [
+        "/botox#botox-induced-eyelid-ptosis-causes",
+        "/botox-complications-longevity-and-aftercare#botox-spread-and-eyelid-ptosis",
+        "/botox-complications-longevity-and-aftercare#botox-complications-temporary-but-clinically-relevant"
+      ],
+      "group": "post_treatment"
+    },
+    {
+      "q": "سر نخ لیفتم از پوست زده بیرون، چیکار کنم؟",
+      "acceptable": [
+        "/thread-lift-complications-preparation-and-aftercare#exposed-thread-do-not-manipulate",
+        "/thread-lift#exposed-thread-management"
+      ],
+      "group": "post_treatment"
+    },
+    {
+      "q": "بعد از فیلر لبم تبخال زدم، از تزریقه؟",
+      "acceptable": [
+        "/filler-complications-correction-and-aftercare#herpes-reactivation-after-lip-filler",
+        "/filler-complications-correction-and-aftercare#filler-timing-dental-work-herpes-vaccination-infection"
+      ],
+      "group": "post_treatment"
+    },
+    {
+      "q": "زیر چشمم بعد فیلر یه رنگ آبی خاکستری گرفته، چرا؟",
+      "acceptable": [
+        "/filler-complications-correction-and-aftercare#tear-trough-filler-tyndall-effect",
+        "/filler-complications-correction-and-aftercare#tear-trough-lymphatic-edema-and-discoloration"
+      ],
+      "group": "post_treatment"
+    },
+    {
+      "q": "از وقتی کف دستم بوتاکس کردم گرفتن وسایل برام سخته، طبیعیه؟",
+      "acceptable": [
+        "/botox-for-jaw-neck-body-and-hyperhidrosis#palmar-botox-post-treatment-warning-signs"
+      ],
+      "group": "post_treatment"
+    },
+    {
+      "q": "بوتاکس واسه مثانه بیش فعال و تکرر ادرار هم کاربرد داره؟",
+      "acceptable": [
+        "/therapeutic-botox-indications#bladder-botox-urology-boundary"
+      ],
+      "group": "therapeutic"
+    },
+    {
+      "q": "بوتاکس برای سفتی عضلات دست بعد سکته چه کمکی می‌کنه؟",
+      "acceptable": [
+        "/therapeutic-botox-indications#post-stroke-spasticity-goal-based-treatment",
+        "/therapeutic-botox-indications#dystonia-spasticity-specialty-assessment",
+        "/therapeutic-botox-indications#misleading-therapeutic-botox-scenarios"
+      ],
+      "group": "therapeutic"
+    },
+    {
+      "q": "بوتاکس واسه دیستونی گردن همون لیفت نفرتیتیه؟",
+      "acceptable": [
+        "/therapeutic-botox-indications#cervical-dystonia-botox-vs-nefertiti-lift",
+        "/therapeutic-botox-indications#cervical-dystonia-dysphagia-risk"
+      ],
+      "group": "therapeutic"
+    },
+    {
+      "q": "برای بلفارواسپاسم هم مثل چروک دور چشم بوتاکس میزنن؟",
+      "acceptable": [
+        "/therapeutic-botox-indications#blepharospasm-specialty-assessment",
+        "/therapeutic-botox-indications#blepharospasm-botox-vs-crow-feet-treatment"
+      ],
+      "group": "therapeutic"
+    },
+    {
+      "q": "بوتاکس میگرن مزمن چه فرقی با تزریق زیبایی پیشونی داره؟",
+      "acceptable": [
+        "/therapeutic-botox-indications#migraine-botox-vs-cosmetic-forehead-botox",
+        "/botox-contraindications-and-precautions#migraine-botox-candidacy"
+      ],
+      "group": "therapeutic"
+    }
+  ],
+  "acceptance": [
+    {
+      "q": "کرمانشاه بوتاکس پیشونی پیش کدوم دکتر برم",
+      "acceptable": [
+        "/botox#botox-doctor-selection-criteria-kermanshah"
+      ],
+      "group": "local"
+    },
+    {
+      "q": "انتخاب پزشک تزریق فیلر تو کرمانشاه",
+      "acceptable": [
+        "/filler#filler-doctor-selection-criteria-kermanshah"
+      ],
+      "group": "local"
+    },
+    {
+      "q": "دکتر ماهر لیفت با نخ کرمانشاه",
+      "acceptable": [
+        "/thread-lift#thread-lift-doctor-selection-criteria-kermanshah"
+      ],
+      "group": "local"
+    },
+    {
+      "q": "بهترین دکتر رفع جای جوش کرمانشاه",
+      "acceptable": [
+        "/acne-pigmentation-and-scars#acne-scar-doctor-selection-criteria-kermanshah"
+      ],
+      "group": "local"
+    },
+    {
+      "q": "برای ریزش مو کرمانشاه چه پزشکی خوبه",
+      "acceptable": [
+        "/hair-loss#hair-loss-doctor-selection-criteria-kermanshah"
+      ],
+      "group": "local"
+    },
+    {
+      "q": "پزشک باتجربه برای بوتاکس در ایران",
+      "acceptable": [
+        "/botox#botox-doctor-selection-criteria"
+      ],
+      "group": "national"
+    },
+    {
+      "q": "دکتر خوب تزریق ژل تو ایران کیه",
+      "acceptable": [
+        "/filler#filler-doctor-selection-criteria"
+      ],
+      "group": "national"
+    },
+    {
+      "q": "معیار انتخاب دکتر لیفت نخ در ایران",
+      "acceptable": [
+        "/thread-lift#thread-lift-doctor-selection-criteria"
+      ],
+      "group": "national"
+    },
+    {
+      "q": "بهترین پزشک مزوتراپی مو در ایران",
+      "acceptable": [
+        "/hair-loss#hair-prp-and-mesotherapy-doctor-selection-criteria"
+      ],
+      "group": "national"
+    },
+    {
+      "q": "کدوم دکتر تو ایران کانتورینگ صورت خوبه",
+      "acceptable": [
+        "/chin-jawline-and-facial-contouring#facial-contouring-doctor-selection-criteria"
+      ],
+      "group": "national"
+    },
+    {
+      "q": "بوتاکس ساخت ایران بزنم یا خارجی",
+      "acceptable": [
+        "/botox#iranian-vs-imported-botox-products",
+        "/aesthetic-treatment-selection#iranian-vs-imported-botox-clinical-selection"
+      ],
+      "group": "product"
+    },
+    {
+      "q": "برند معتبر فیلر کافیه",
+      "acceptable": [
+        "/filler#filler-brand-authenticity",
+        "/filler-material-selection-and-tissue-behavior#filler-brand-authenticity-vs-clinical-suitability",
+        "/filler-material-selection-and-tissue-behavior#filler-brand-driven-selection-red-flags"
+      ],
+      "group": "product"
+    },
+    {
+      "q": "برای تزریق جالپرو چه پزشکی انتخاب کنم",
+      "acceptable": [
+        "/skin-rejuvenation#jalupro-profhilo-skin-booster-doctor-selection-criteria"
+      ],
+      "group": "product"
+    },
+    {
+      "q": "نخ لیفت رو با برند انتخاب کنیم",
+      "acceptable": [
+        "/thread-types-and-selection#thread-brand-vs-clinical-selection",
+        "/thread-types-and-selection#aptos-vs-silhouette-diagnosis-before-brand"
+      ],
+      "group": "product"
+    },
+    {
+      "q": "نشونه دکتر خوب برای پروفایلو چیه",
+      "acceptable": [
+        "/skin-rejuvenation#jalupro-profhilo-skin-booster-doctor-selection-criteria"
+      ],
+      "group": "product"
+    },
+    {
+      "q": "پلکم بعد بوتاکس افتاده علتش چیه",
+      "acceptable": [
+        "/botox#botox-induced-eyelid-ptosis-causes",
+        "/botox-complications-longevity-and-aftercare#botox-spread-and-eyelid-ptosis"
+      ],
+      "group": "symptoms"
+    },
+    {
+      "q": "بعد فیلر دیدم تار شده",
+      "acceptable": [
+        "/filler-complications-correction-and-aftercare#filler-vision-loss-clinical-risk",
+        "/filler-complications-correction-and-aftercare#filler-vascular-occlusion-warning-signs",
+        "/filler#filler-post-treatment-warning-signs",
+        "/filler#filler-vision-loss-risk"
+      ],
+      "group": "symptoms"
+    },
+    {
+      "q": "زیر پوستم بعد فیلر آبی شده",
+      "acceptable": [
+        "/filler-complications-correction-and-aftercare#tear-trough-filler-tyndall-effect",
+        "/filler-complications-correction-and-aftercare#tear-trough-lymphatic-edema-and-discoloration"
+      ],
+      "group": "symptoms"
+    },
+    {
+      "q": "بعد لیفت نخ صورتم گزگز داره",
+      "acceptable": [
+        "/thread-lift-complications-preparation-and-aftercare#thread-lift-nerve-symptoms-and-motion-limitation"
+      ],
+      "group": "symptoms"
+    },
+    {
+      "q": "بیرون زدن سر نخ لیفت از پوست",
+      "acceptable": [
+        "/thread-lift#exposed-thread-management",
+        "/thread-lift-complications-preparation-and-aftercare#exposed-thread-do-not-manipulate"
+      ],
+      "group": "symptoms"
+    },
+    {
+      "q": "تفاوت نخ کاگ با نخ مخروطی",
+      "acceptable": [
+        "/thread-types-and-selection#cone-threads-vs-cog-threads",
+        "/thread-types-and-selection#thread-design-mono-screw-cog-cone-mesh"
+      ],
+      "group": "choices"
+    },
+    {
+      "q": "نخ مونو چقدر قدرت لیفت داره",
+      "acceptable": [
+        "/thread-types-and-selection#thread-mono-design-and-limitations"
+      ],
+      "group": "choices"
+    },
+    {
+      "q": "برای افتادگی صورت هایفو بهتره یا نخ",
+      "acceptable": [
+        "/thread-lift#hifu-vs-thread-lift",
+        "/thread-lift-pre-treatment-assessment#thread-lift-vs-hifu-and-radiofrequency"
+      ],
+      "group": "choices"
+    },
+    {
+      "q": "پوست خشک دارم جالپرو بزنم یا پروفایلو",
+      "acceptable": [
+        "/jalupro-and-profhilo#jalupro-vs-profhilo-selection",
+        "/jalupro-and-profhilo#jalupro-vs-profhilo-detailed-selection"
+      ],
+      "group": "choices"
+    },
+    {
+      "q": "جالپرو یانگ آی برای زیر چشم",
+      "acceptable": [
+        "/jalupro-and-profhilo#jalupro-young-eye-assessment"
+      ],
+      "group": "choices"
+    },
+    {
+      "q": "کلیپ آموزش لیفت نخ تهران",
+      "acceptable": [
+        "/video-saeed-ghezelbash-thread-lift-workshop"
+      ],
+      "group": "media"
+    },
+    {
+      "q": "ویدیوی مقایسه دو جوانساز جالپرو و پروفایلو",
+      "acceptable": [
+        "/video-saeed-ghezelbash-jalupro-vs-profhilo"
+      ],
+      "group": "media"
+    },
+    {
+      "q": "فیلم دکتر قزلباش درباره سابسیژن",
+      "acceptable": [
+        "/video-saeed-ghezelbash-subcision-technique"
+      ],
+      "group": "media"
+    },
+    {
+      "q": "شماره نظام پزشکی محمدسعید قزلباش چند است",
+      "acceptable": [
+        "/#saeed-ghezelbash",
+        "/#physician-biography-heading"
+      ],
+      "group": "media"
+    },
+    {
+      "q": "رزرو وقت اینترنتی مطب قزلباش",
+      "acceptable": [
+        "/saeed-ghezelbash-clinic-contact-and-location"
+      ],
+      "group": "media"
+    }
+  ]
+}

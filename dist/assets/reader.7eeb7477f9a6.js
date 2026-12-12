@@ -30,13 +30,19 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
     const result = [...found]; expanded.set(token, result); return result;
   };
   let count = 0, documentFrequency = new Map(), vocabulary = new Set(), averageLengths = [1, 1, 1];
-  const field = (value) => {
-    const key = normalize(value), frequency = new Map(), tokens = words(key);
-    for (const token of tokens) frequency.set(token, (frequency.get(token) ?? 0) + 1);
-    return { key, frequency, length: tokens.length };
-  };
   const build = (records) => {
     documentFrequency = new Map(); vocabulary = new Set(); count = records.length;
+    // Many headings share the same parent path or alias. Reuse read-only
+    // fields within this build, but still count each document separately.
+    const fieldsByValue = new Map();
+    const field = (value) => {
+      if (fieldsByValue.has(value)) return fieldsByValue.get(value);
+      const key = normalize(value), frequency = new Map(), tokens = key ? key.split(" ") : [];
+      for (const token of tokens) frequency.set(token, (frequency.get(token) ?? 0) + 1);
+      const result = { key, frequency, length: tokens.length };
+      fieldsByValue.set(value, result);
+      return result;
+    };
     const index = records.map((record) => {
       const fields = [field(record.text), field(record.retrievalAlias ?? ""), field((record.parents ?? []).join(" "))];
       for (const token of new Set(fields.flatMap((item) => [...item.frequency.keys()]))) {
@@ -106,6 +112,155 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
     return rank;
   };
   return { normalize, queryInfo, build, score };
+}
+
+// Return a configured intent or an existing search record ID. The manifest
+// supplies the actual destination and label. Never construct a clinic URL.
+function detectGuideIntent(text, entity) {
+  const words = new Set(text.split(" "));
+  const any = (...terms) => terms.some(term => words.has(term));
+  // Keep explicit media searches in the lexical index, including the
+  // physician's byline. A speaker's name is not a request for a provider.
+  if (any("فیلم", "ویدیو", "ویدئو", "کلیپ", "video")) return null;
+  const botox = any("بوتاکس", "بوتولینوم"), filler = any("ژل", "فیلر");
+  const thread = any("نخ") && !text.includes("نخ مایع");
+  const jalupro = any("جالپرو", "jalupro"), profhilo = any("پروفایلو", "profhilo");
+  const booster = /اسکین ?بوستر|skin ?booster/u.test(text) || jalupro || profhilo;
+  const local = any("کرمانشاه", "کرماشان");
+  const referral = /پیش (کی|چه کسی|کدوم|کدام)|کجا (برم|خوبه|انجام|تزریق)|کجاست/u.test(text);
+  const provider = entity || referral || any("دکتر", "پزشک", "متخصص", "کلینیک", "مطب") ||
+    /(?:چه|کدام|کدوم) (پزشکی|دکتری|متخصصی)/u.test(text) || (local && any("کجا"));
+  const brand = any("برند", "مارک", "برندی", "مارکی", "برندهای", "مارکهای", "اصالت");
+  const kind = /(?:^| )(نوع|مدل|جنس|انواع) (نخ|ژل|فیلر|بوتاکس|بوتولینوم)(?: |$)/u.test(text);
+  const best = any("بهترین");
+  const selection = provider || best || brand || kind;
+
+  // Answer explicit symptoms and revision questions before considering
+  // brand, material, provider or location cues anywhere in the same query.
+  const vision = /دو ?بینی|تاری دید|تار شدن دید|(اختلال|کاهش|افت) (در )?(دید|بینایی)|نابینا|(دید|بینایی)م? (چشمم? )?(تار|کم|ضعیف)|دو ?تا می ?بینم/u.test(text);
+  const asymmetric = /نا ?متقارن|عدم تقارن|نا ?قرینه|کج شد/u.test(text);
+  const after = any("بعد", "پس", "زدم", "تزریقم");
+  if (filler && vision) return "filler-vision-loss-clinical-risk";
+  if (botox && (vision || /بلع|تنگی نفس|ضعف منتشر/u.test(text))) return "abnormal-symptoms-after-botox";
+  if (botox && after && /پلک/u.test(text) && /افتاد|پتوز/u.test(text)) return "botox-induced-eyelid-ptosis-causes";
+  if (botox && text.includes("کف دست") && /ضعف|گرفتن|بی حسی/u.test(text)) return "palmar-botox-post-treatment-warning-signs";
+  if (thread && /بیرون ?زد|بیرون (اومد|آمد)|(زده|اومده|آمده) بیرون|خارج شد/u.test(text)) return "exposed-thread-do-not-manipulate";
+  if (thread && /(?:^| )(عفونت|چرک|التهاب)(?:ه|ی|ها)?(?: |$)/u.test(text)) return "thread-lift-infection-and-tissue-reaction";
+  if (thread && asymmetric && after) return "post-thread-lift-asymmetry";
+  if (filler) {
+    if (/انسداد عروقی|گرفتگی رگ/u.test(text)) return "filler-vascular-occlusion-warning-signs";
+    if (text.includes("زیر چشم") && (any("آبی", "خاکستری") || text.includes("تغییر رنگ")))
+      return "tear-trough-lymphatic-edema-and-discoloration";
+    if (/گلوله|ندول|توده/u.test(text)) return "filler-nodules-lumps-and-differential";
+    if (asymmetric && (after || any("اصلاح", "ترمیم"))) return "filler-asymmetry-assessment-and-correction";
+    if (/دندان ?پزشک|کار دندان|عصب کشی|کشیدن دندان|واکسن/u.test(text))
+      return "filler-timing-dental-work-herpes-vaccination-infection";
+    if (/تب ?خال|عفونت/u.test(text)) {
+      if (after) return /تب ?خال/u.test(text) ? "herpes-reactivation-after-lip-filler" : "post-filler-infection-and-redness";
+      if (any("فعال", "قبل", "دارم")) return "active-infection-inflammation-and-herpes-before-filler";
+      return "filler-timing-dental-work-herpes-vaccination-infection";
+    }
+  }
+  if (botox && any("سکته") && /سفتی|اسپاستی|اسپاسم/u.test(text)) return "post-stroke-spasticity-goal-based-treatment";
+  if (botox && any("معده")) return "gastric-botox-specialty-and-setting-boundaries";
+  if (botox && /مثانه|ادرار|اورولوژی/u.test(text)) return "bladder-botox-urology-boundary";
+  if (/نظر (پزشکی )?دوم/u.test(text)) return "second-opinion";
+  if (/اورفیل|بیش از حد فیلر|صورت پر شده|پرونده پیچیده/u.test(text)) return "complex-correction";
+  if (filler && any("اصلاح") && any("بد", "نامناسب", "خراب")) return "filler-correction-without-overfilling";
+  if (/اصلاح|ترمیم|نتیجه نامطلوب/u.test(text)) return "revision";
+  if (botox && any("سردرد") && any("بعد", "پس")) return "headache-after-botox";
+  if (botox && any("میگرن") && /پیشانی|پیشونی/u.test(text) && /فرق|تفاوت|مقایسه/u.test(text))
+    return "migraine-botox-vs-cosmetic-forehead-botox";
+  if (botox && /میگرن|سردرد/u.test(text))
+    return text.includes("درمان میگرن") ? "migraine-botox-candidacy" : "migraine-botox";
+  if (booster && filler && !botox && !thread && /فرق|تفاوت|مقایسه|حجم/u.test(text) &&
+      !/عوارض|خطر|درد|عارضه|حساسیت|منع|ممنوع|ورم|التهاب|باردار|شیرده|مراقبت/u.test(text)) return "filler-vs-skin-booster";
+  if ([botox, filler, thread, booster].filter(Boolean).length > 1) return null;
+  if (filler && (text.includes("حل کردن") || (selection && /هیالاز|هیالورونیداز|تخلیه/u.test(text))))
+    return "hyaluronidase-filler-dissolution-limitations";
+  if (selection) {
+    if (botox && /باردار|شیرده/u.test(text)) return "botox-during-pregnancy-and-breastfeeding";
+    if (/عارضه|عوارض/u.test(text)) {
+      if (thread) return "thread-lift-complications-beyond-bruising";
+      if (botox) return "botox-complications-longevity-and-aftercare";
+      if (filler) return "filler-complications-correction-and-aftercare";
+      return null;
+    }
+    if (/منع|ممنوع|نباید/u.test(text)) {
+      if (thread) return "thread-lift-contraindications";
+      if (botox) return "botox-contraindications-and-precautions";
+      if (filler) return "filler-treatment-exclusion-criteria";
+      return null;
+    }
+    if (botox && /تعریق|عرق/u.test(text)) return "hyperhidrosis-botox-clinical-decision";
+    if (botox && /درمانی|دیستونی|اسپاسم|اسپاستی/u.test(text)) return "therapeutic-botox-indications";
+  }
+  if (booster && /مراقبت/u.test(text) && !/عوارض|عفونت|درد/u.test(text)) return "skin-booster-and-biostimulator-aftercare";
+  // Leave ambiguous or more specific clinical questions to lexical ranking.
+  if (any("ورم", "تورم") || /خطر|ریسک|عفونت|آسیب|نازک|مراقبت|باردار|شیرده|حساسیت|درد|اورژانس|افتادگی پلک/u.test(text) ||
+    /کبودی|هشدار|نابینا|انسداد|کاندید|بعد از|پتوز|نکروز|اختلال|التهاب|تاری دید/u.test(text)) return null;
+
+  if (booster && any("مزوبوتاکس")) return "mesobotox-vs-skin-booster-jalupro-and-profhilo";
+  if (booster && any("جلسه", "جلسات")) return "skin-booster-biostimulator-session-count-and-maintenance";
+  // Resolve named products even when the heading uses the Latin spelling.
+  if (jalupro && /یانگ ?آی|young eye/u.test(text)) return "jalupro-young-eye-assessment";
+  if (jalupro && /سوپر ?هیدرو|super hydro/u.test(text)) return "jalupro-super-hydro-skin-quality";
+  if (profhilo && any("بادی", "body")) return "profhilo-body-assessment";
+  if (profhilo && any("استراکچرا", "استراکچورا", "structura")) return "profhilo-structura-assessment";
+  if (jalupro && profhilo && (any("یا", "فرق", "تفاوت", "مقایسه") || any("بین") && any("کدام", "کدوم")) && !provider)
+    return /خشک|شلی|شل شد/u.test(text) ? "jalupro-vs-profhilo-detailed-selection" : "jalupro-vs-profhilo-selection";
+  if (any("اسکالپترا", "sculptra") && any("هیالاز", "هیالورونیداز", "آنزیم") && any("حل"))
+    return "sculptra-hyaluronidase-reversibility-limitations";
+  if (/اسکین ?بوستر/u.test(text) && !provider && /چیست|چیه|چه کاری|کاربرد/u.test(text)) return "skin-booster-treatment-category";
+  if (provider && !botox && !filler && !thread && !booster) {
+    if (/پی ?آر ?پی|prp/u.test(text) && any("مو", "موی")) return "hair-prp-and-mesotherapy-doctor-selection-criteria";
+    if (local && text.includes("جای جوش")) return "acne-scar-doctor-selection-criteria-kermanshah";
+    if (local && (any("غبغب") || /زاویه( سازی)? فک/u.test(text))) return "jawline-and-submental-doctor-selection-criteria-kermanshah";
+    if (/جای جوش|آکنه/u.test(text)) return "acne-pigmentation-scar-doctor-selection-criteria";
+  }
+  if (any("درمان", "درمانی")) return null;
+  if (thread && any("آپتوس", "aptos") && any("سیلوئت", "silhouette")) return "aptos-vs-silhouette-diagnosis-before-brand";
+  if (thread && !provider) {
+    const cog = /کاگ|خاردار/u.test(text);
+    if (cog && /برشی|قالبی/u.test(text)) return "cut-vs-molded-cog-thread-design";
+    if (cog && /مخروط/u.test(text)) return "cone-threads-vs-cog-threads";
+    if (cog && any("مونو", "صاف", "اسکرو")) return "thread-design-mono-screw-cog-cone-mesh";
+    if (cog && any("قوی", "قدرت")) return "cog-thread-lifting-strength";
+    if ((any("pcl") || text.includes("پی سی ال")) && !any("pdo", "plla")) {
+      if (/ماندگار|دوام/u.test(text)) return "pcl-thread-longevity";
+      if (/جذب/u.test(text)) return "thread-pcl-clinical-properties";
+    }
+    if (brand) return "thread-brand-vs-clinical-selection";
+    // In Persian, "best thread for a lift" differs from "best lift with threads".
+    if (kind || (text.includes("بهترین نخ") && any("لیفت"))) {
+      if (any("فک", "ابرو", "گردن", "غبغب")) return "thread-treatment-area-selection";
+      return any("جنس", "ماده") ? "thread-material-properties" : "thread-type-selection-questions";
+    }
+  }
+  if (!selection) return null;
+  if (botox && any("واحد", "دوز", "قیمت")) return "botox-dose-brand-and-unit-equivalence";
+  if (!provider || (brand && /از نظر|چه برندی|چه مارکی/u.test(text))) {
+    if (botox && (brand || kind || any("ایرانی", "خارجی"))) return "iranian-vs-imported-botox-products";
+    if (filler && brand) return "filler-brand-authenticity-vs-clinical-suitability";
+    if (filler && kind) return "filler-selection-by-material-area-and-risk";
+    if (!best) return null;
+  }
+  if (provider && booster) return "jalupro-profhilo-skin-booster-doctor-selection-criteria";
+
+  // Keep the established local default for direct clinician searches.
+  // A product marked ایرانی does not name a destination.
+  const general = !local && (referral || any("ایران", "کشور", "عراق", "تهران", "اصفهان", "شیراز", "تبریز", "مشهد", "کرج",
+    "سنندج", "همدان", "ایلام", "اهواز", "ارومیه", "قم", "رشت", "کرمان", "یزد", "سلیمانیه", "بغداد", "اربیل",
+    "اراک", "قزوین", "اردبیل", "زنجان", "ساری", "زاهدان", "بوشهر", "گرگان", "کاشان") ||
+    /(?:^| )(در|تو|توی|شهر|استان) \S+/u.test(text));
+  if (filler) return general ? "filler-doctor-selection-criteria" : "filler";
+  if (botox) return general ? "botox-doctor-selection-criteria" : "botox";
+  if (thread && any("لیفت", "صورت")) {
+    if (!provider && !local) return "thread-lift-heading";
+    return general ? "thread-lift-doctor-selection-criteria" : "thread-lift-doctor-selection-criteria-kermanshah";
+  }
+  if (/زیبایی|جوانسازی|جوان سازی/u.test(text)) return "aesthetic-physician";
+  return null;
 }
 
 const guideIdentitySearchResult = function guideIdentitySearchResult(records, query, identity, language, normalize) {
@@ -965,8 +1120,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
   const intentTargets=Object.fromEntries(Object.entries(JSON.parse(search?.dataset.intentTargets||"{}")).map(([intent,url])=>{const target=new URL(url);return[intent,decodeURIComponent(target.hash?target.hash.slice(1):target.pathname.slice(1))]})),
     intentAnswers=Object.fromEntries(Object.entries(JSON.parse(search?.dataset.intentHeadings||"{}")).map(([intent,heading])=>[heading,intentTargets[intent]])),
     initialCopy=JSON.parse(search?.dataset.copy||"{}"),
-    detectIntent=(text,entity)=>{const has=(x)=>text.includes(x),select=entity||/(بهترین|دکتر|پزشک|متخصص|کلینیک)/u.test(text);if((has("میگرن")||has("سردرد"))&&has("بوتاکس"))return"migraine-botox";if(has("نظر دوم")||has("نظر پزشکی دوم"))return"second-opinion";if(/اورفیل|بیش از حد فیلر|صورت پر شده|پرونده پیچیده/u.test(text))return"complex-correction";if(/اصلاح|ترمیم|نتیجه نامطلوب/u.test(text))return"revision";if(!select)return null;if(/فیلر|ژل/u.test(text))return"filler";if(/بوتاکس|بوتولینوم/u.test(text))return"botox";if(/زیبایی|جوانسازی|جوان سازی/u.test(text))return"aesthetic-physician";return null},
-    searchEngine=createGuideSearch({aliases:(search?.dataset.entityAliases||"").split("|"),stopWords:initialCopy.stopWords,synonyms:initialCopy.synonyms,detectIntent}),
+    searchEngine=createGuideSearch({aliases:(search?.dataset.entityAliases||"").split("|"),stopWords:initialCopy.stopWords,synonyms:initialCopy.synonyms,detectIntent:detectGuideIntent}),
     queryInfo=searchEngine.queryInfo;
 
   let copy = initialCopy;
@@ -985,7 +1139,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     if (manifestStatus === "loading" || composing || norm(input.value).length < 2) return;
     manifestStatus = "loading"; search.setAttribute("aria-busy","true");
     window.ensureGuideSearchManifest().then(data => {
-      index = searchEngine.build(data.records.map(record => ({...record,answer:intentAnswers[record.id] || ""})));
+      index = searchEngine.build(data.records.map(record => ({...record,answer:intentAnswers[record.id] || record.id})));
       identity = data.identity;
       manifestStatus = "ready";
     }).catch(() => { manifestStatus = "error"; }).finally(() => {
@@ -999,7 +1153,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     if (manifestStatus !== "ready") {
       results.hidden = true; status.textContent = localizedSearchStatus()[manifestStatus === "error" ? "error" : "loading"]; return;
     }
-    const target = q.intent && intentTargets[q.intent];
+    const target = intentTargets[q.intent] || q.intent;
     const profile = guideIdentitySearchResult(index, q, identity, d.documentElement.lang, norm);
     const hits = profile ? [profile] : index.map(record => ({...record,rank:searchEngine.score(record,q)}))
       .filter(record => record.rank < 99 || target && record.answer === target)

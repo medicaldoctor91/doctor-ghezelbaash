@@ -300,6 +300,32 @@ def check_entity_navigation(browser, root):
                     assert image.locator('[itemprop="creator"]').get_attribute('itemid') == doctor
                     assert image.locator('[itemprop="contentUrl"]').get_attribute('href').startswith(ORIGIN + '/')
         print('PASS contact, expanded practice, physician profile and contact return')
+
+        # Check the shipped ranking and links on the candidate only. Existing
+        # site copies are still used for comparison of labels and article text.
+        page.goto(ORIGIN + "/", wait_until="load")
+        search = page.get_by_role("searchbox").first
+        first = page.locator("#guide-search-results a[href]:visible").first
+        for query, href in [
+            ("بهترین برند ژل لب", "/filler-material-selection-and-tissue-behavior#filler-brand-authenticity-vs-clinical-suitability"),
+            ("پزشک فیلر در تهران", "/filler#filler-doctor-selection-criteria"),
+            ("دکتر فیلر در کرمانشاه", "/filler#filler-doctor-selection-criteria-kermanshah"),
+            ("فیلم دکتر سعید قزلباش درباره فرق جالپرو و پروفایلو کجاست؟", "/video-saeed-ghezelbash-jalupro-vs-profhilo"),
+            ("بعد فیلر دیدم کم شد", "/filler-complications-correction-and-aftercare#filler-vision-loss-clinical-risk"),
+        ]:
+            search.fill(query)
+            first.wait_for(state="visible")
+            assert first.evaluate("a => a.pathname + a.hash") == href, query
+            first.click()
+            page.wait_for_function("""href => location.pathname + location.hash === href &&
+                document.querySelector('link[rel=canonical]')?.href === location.origin + location.pathname &&
+                (!location.hash || document.getElementById(location.hash.slice(1)))""", arg=href)
+            page.go_back()
+            page.wait_for_function("""() => location.pathname === '/' &&
+                document.querySelector('link[rel=canonical]')?.href === location.origin + '/'""")
+            search.press("Escape")
+            first.wait_for(state="hidden")
+        print("PASS search intent, video, clinical sections and history")
     finally:
         context.close()
 
