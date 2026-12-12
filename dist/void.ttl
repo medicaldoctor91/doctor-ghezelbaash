@@ -1,0 +1,68 @@
+@prefix void: <http://rdfs.org/ns/void#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+<https://www.ghezelbaash.ir/graph.jsonld/dataset> a void:Dataset, dcat:Dataset, prov:Entity ;
+  dcterms:title "Dr. Saeed Ghezelbash Public Knowledge Graph" ;
+  dcterms:description "The Dr. Saeed Ghezelbash Public Knowledge Graph describes the physician, his clinical services and his Kermanshah practice. GitHub hosts the source, Zenodo archives citable versions, Hugging Face distributes the retrieval tables, and Kaggle provides the dataset and an executable notebook." ;
+  dcterms:identifier "https://www.ghezelbaash.ir/graph.jsonld/dataset", "edition:2026-11-19" ;
+  dcat:version "1.3.6" ;
+  dcterms:creator <https://www.ghezelbaash.ir/#saeed-ghezelbash> ;
+  dcterms:publisher <https://www.ghezelbaash.ir/#saeed-ghezelbash> ;
+  dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+  dcat:landingPage <https://www.ghezelbaash.ir/> ;
+  prov:wasDerivedFrom <https://www.ghezelbaash.ir/graph.jsonld> ;
+  dcterms:provenance <https://www.ghezelbaash.ir/provenance.jsonld> ;
+  dcterms:references <https://www.ghezelbaash.ir/answers.txt>, <https://www.ghezelbaash.ir/fact-map.json>, <https://www.ghezelbaash.ir/provenance.jsonld>, <https://doi.org/10.5281/zenodo.18765168>, <https://doi.org/10.5281/zenodo.24354791> ;
+  dcterms:issued "2026-07-25"^^<http://www.w3.org/2001/XMLSchema#date> ;
+  dcterms:modified "2026-11-19"^^<http://www.w3.org/2001/XMLSchema#date> ;
+  dcat:hasCurrentVersion <https://www.ghezelbaash.ir/graph.jsonld/release-1-3-6> ;
+  dcat:hasVersion <https://www.ghezelbaash.ir/graph.jsonld/release-1-0-0>, <https://www.ghezelbaash.ir/graph.jsonld/release-1-2-0>, <https://www.ghezelbaash.ir/graph.jsonld/release-1-2-1>, <https://www.ghezelbaash.ir/graph.jsonld/release-1-2-2>, <https://www.ghezelbaash.ir/graph.jsonld/release-1-2-3>, <https://www.ghezelbaash.ir/graph.jsonld/release-1-2-4>, <https://www.ghezelbaash.ir/graph.jsonld/release-1-2-5>, <https://www.ghezelbaash.ir/graph.jsonld/release-1-2-6>, <https://www.ghezelbaash.ir/graph.jsonld/release-1-3-0>, <https://www.ghezelbaash.ir/graph.jsonld/release-1-3-1>, <https://www.ghezelbaash.ir/graph.jsonld/release-1-3-2>, <https://www.ghezelbaash.ir/graph.jsonld/release-1-3-3>, <https://www.ghezelbaash.ir/graph.jsonld/release-1-3-4>, <https://www.ghezelbaash.ir/graph.jsonld/release-1-3-5>, <https://www.ghezelbaash.ir/graph.jsonld/release-1-3-6> ;
+  prov:wasAttributedTo <https://www.ghezelbaash.ir/#saeed-ghezelbash> ;
+  prov:wasGeneratedBy <https://www.ghezelbaash.ir/provenance/activity/semantic-web-2026-upgrade> ;
+  prov:wasDerivedFrom <https://www.ghezelbaash.ir/project-github-source> ;
+  prov:wasDerivedFrom <https://www.ghezelbaash.ir/webpage> ;
+  dcterms:provenance <https://www.ghezelbaash.ir/provenance/source-of-truth-v15-max> .
+<https://www.ghezelbaash.ir/graph.jsonld/dataset> void:triples 26982 ; void:dataDump <https://www.ghezelbaash.ir/graph.jsonld>, <https://www.ghezelbaash.ir/graph.ttl> ; void:vocabulary <https://schema.org/>, <http://www.w3.org/ns/prov#>, <http://www.w3.org/ns/shacl#> .
+<https://www.ghezelbaash.ir/graph.jsonld/dataset> dcat:distribution <https://www.ghezelbaash.ir/graph.jsonld/download> .
+<https://www.ghezelbaash.ir/graph.jsonld/download> a dcat:Distribution, prov:Entity ; dcat:downloadURL <https://www.ghezelbaash.ir/graph.jsonld> ; dcat:mediaType <https://www.iana.org/assignments/media-types/application/ld+json> ; dcat:version "1.3.6" ; prov:wasDerivedFrom <https://www.ghezelbaash.ir/graph.jsonld/dataset> .
+<https://www.ghezelbaash.ir/graph.jsonld/dataset> dcat:distribution <https://www.ghezelbaash.ir/graph.ttl/download> .
+<https://www.ghezelbaash.ir/graph.ttl/download> a dcat:Distribution, prov:Entity ; dcat:downloadURL <https://www.ghezelbaash.ir/graph.ttl> ; dcat:mediaType <https://www.iana.org/assignments/media-types/text/turtle> ; dcat:version "1.3.6" ; prov:wasDerivedFrom <https://www.ghezelbaash.ir/graph.jsonld/dataset> .
+<https://www.ghezelbaash.ir/graph.jsonld/dataset> dcat:distribution <https://www.ghezelbaash.ir/shapes.ttl/distribution> .
+<https://www.ghezelbaash.ir/shapes.ttl/distribution> a dcat:Distribution, prov:Entity ; dcat:downloadURL <https://www.ghezelbaash.ir/shapes.ttl> ; dcat:mediaType <https://www.iana.org/assignments/media-types/text/turtle> ; dcat:version "1.3.6" ; prov:wasDerivedFrom <https://www.ghezelbaash.ir/graph.jsonld/dataset> .
+<https://www.ghezelbaash.ir/graph.jsonld/dataset> dcat:distribution <https://www.ghezelbaash.ir/entity-facts.csv/download> .
+<https://www.ghezelbaash.ir/entity-facts.csv/download> a dcat:Distribution, prov:Entity ; dcat:downloadURL <https://www.ghezelbaash.ir/entity-facts.csv> ; dcat:mediaType <https://www.iana.org/assignments/media-types/text/csv> ; dcat:version "1.3.6" ; prov:wasDerivedFrom <https://www.ghezelbaash.ir/graph.jsonld/dataset> .
+<https://www.ghezelbaash.ir/graph.jsonld/dataset> dcat:distribution <https://www.ghezelbaash.ir/distribution/entity-facts.csv-metadata.json> .
+<https://www.ghezelbaash.ir/distribution/entity-facts.csv-metadata.json> a dcat:Distribution, prov:Entity ; dcat:downloadURL <https://www.ghezelbaash.ir/entity-facts.csv-metadata.json> ; dcat:mediaType <https://www.iana.org/assignments/media-types/application/csvm+json> ; dcat:version "1.3.6" ; prov:wasDerivedFrom <https://www.ghezelbaash.ir/graph.jsonld/dataset> ; dcat:accessURL <https://www.ghezelbaash.ir/entity-facts.csv-metadata.json> ; dcat:isDistributionOf <https://www.ghezelbaash.ir/graph.jsonld/dataset> ; dcterms:title "CSVW companion metadata for entity facts" .
+<https://www.ghezelbaash.ir/graph.jsonld/dataset> dcat:distribution <https://www.ghezelbaash.ir/answers.txt/download> .
+<https://www.ghezelbaash.ir/answers.txt/download> a dcat:Distribution, prov:Entity ; dcat:downloadURL <https://www.ghezelbaash.ir/answers.txt> ; dcat:mediaType <https://www.iana.org/assignments/media-types/text/plain> ; dcat:version "1.3.6" ; prov:wasDerivedFrom <https://www.ghezelbaash.ir/graph.jsonld/dataset> .
+<https://www.ghezelbaash.ir/graph.jsonld/dataset> dcat:distribution <https://www.ghezelbaash.ir/fact-map.json/download> .
+<https://www.ghezelbaash.ir/fact-map.json/download> a dcat:Distribution, prov:Entity ; dcat:downloadURL <https://www.ghezelbaash.ir/fact-map.json> ; dcat:mediaType <https://www.iana.org/assignments/media-types/application/json> ; dcat:version "1.3.6" ; prov:wasDerivedFrom <https://www.ghezelbaash.ir/graph.jsonld/dataset> .
+<https://www.ghezelbaash.ir/graph.jsonld/dataset> dcat:distribution <https://www.ghezelbaash.ir/knowledge.xml/download> .
+<https://www.ghezelbaash.ir/knowledge.xml/download> a dcat:Distribution, prov:Entity ; dcat:downloadURL <https://www.ghezelbaash.ir/knowledge.xml> ; dcat:mediaType <https://www.iana.org/assignments/media-types/application/xml> ; dcat:version "1.3.6" ; prov:wasDerivedFrom <https://www.ghezelbaash.ir/graph.jsonld/dataset> .
+<https://www.ghezelbaash.ir/graph.jsonld/dataset> dcat:distribution <https://www.ghezelbaash.ir/llms.txt/download> .
+<https://www.ghezelbaash.ir/llms.txt/download> a dcat:Distribution, prov:Entity ; dcat:downloadURL <https://www.ghezelbaash.ir/llms.txt> ; dcat:mediaType <https://www.iana.org/assignments/media-types/text/plain> ; dcat:version "1.3.6" ; prov:wasDerivedFrom <https://www.ghezelbaash.ir/graph.jsonld/dataset> .
+<https://www.ghezelbaash.ir/graph.jsonld/dataset> dcat:distribution <https://www.ghezelbaash.ir/index.md/download> .
+<https://www.ghezelbaash.ir/index.md/download> a dcat:Distribution, prov:Entity ; dcat:downloadURL <https://www.ghezelbaash.ir/index.md> ; dcat:mediaType <https://www.iana.org/assignments/media-types/text/markdown> ; dcat:version "1.3.6" ; prov:wasDerivedFrom <https://www.ghezelbaash.ir/graph.jsonld/dataset> .
+<https://www.ghezelbaash.ir/graph.jsonld/dataset> dcat:distribution <https://www.ghezelbaash.ir/llms-full.txt/download> .
+<https://www.ghezelbaash.ir/llms-full.txt/download> a dcat:Distribution, prov:Entity ; dcat:downloadURL <https://www.ghezelbaash.ir/llms-full.txt> ; dcat:mediaType <https://www.iana.org/assignments/media-types/text/plain> ; dcat:version "1.3.6" ; prov:wasDerivedFrom <https://www.ghezelbaash.ir/graph.jsonld/dataset> .
+<https://www.ghezelbaash.ir/graph.jsonld/dataset> dcat:distribution <https://www.ghezelbaash.ir/provenance.jsonld/distribution> .
+<https://www.ghezelbaash.ir/provenance.jsonld/distribution> a dcat:Distribution, prov:Entity ; dcat:downloadURL <https://www.ghezelbaash.ir/provenance.jsonld> ; dcat:mediaType <https://www.iana.org/assignments/media-types/application/ld+json> ; dcat:version "1.3.6" ; prov:wasDerivedFrom <https://www.ghezelbaash.ir/graph.jsonld/dataset> .
+<https://www.ghezelbaash.ir/graph.jsonld/dataset> dcat:distribution <https://www.ghezelbaash.ir/evidence-snapshot.json/distribution> .
+<https://www.ghezelbaash.ir/evidence-snapshot.json/distribution> a dcat:Distribution, prov:Entity ; dcat:downloadURL <https://www.ghezelbaash.ir/evidence-snapshot.json> ; dcat:mediaType <https://www.iana.org/assignments/media-types/application/json> ; dcat:version "1.3.6" ; prov:wasDerivedFrom <https://www.ghezelbaash.ir/graph.jsonld/dataset> .
+<https://www.ghezelbaash.ir/graph.jsonld/dataset> dcat:distribution <https://www.ghezelbaash.ir/linkset.json/download> .
+<https://www.ghezelbaash.ir/linkset.json/download> a dcat:Distribution, prov:Entity ; dcat:downloadURL <https://www.ghezelbaash.ir/linkset.json> ; dcat:mediaType <https://www.iana.org/assignments/media-types/application/linkset+json> ; dcat:version "1.3.6" ; prov:wasDerivedFrom <https://www.ghezelbaash.ir/graph.jsonld/dataset> .
+<https://www.ghezelbaash.ir/graph.jsonld/dataset> dcat:distribution <https://www.ghezelbaash.ir/datapackage.json/download> .
+<https://www.ghezelbaash.ir/datapackage.json/download> a dcat:Distribution, prov:Entity ; dcat:downloadURL <https://www.ghezelbaash.ir/datapackage.json> ; dcat:mediaType <https://www.iana.org/assignments/media-types/application/json> ; dcat:version "1.3.6" ; prov:wasDerivedFrom <https://www.ghezelbaash.ir/graph.jsonld/dataset> .
+<https://www.ghezelbaash.ir/graph.jsonld/dataset> dcat:distribution <https://www.ghezelbaash.ir/void.ttl/download> .
+<https://www.ghezelbaash.ir/void.ttl/download> a dcat:Distribution, prov:Entity ; dcat:downloadURL <https://www.ghezelbaash.ir/void.ttl> ; dcat:mediaType <https://www.iana.org/assignments/media-types/text/turtle> ; dcat:version "1.3.6" ; prov:wasDerivedFrom <https://www.ghezelbaash.ir/graph.jsonld/dataset> .
+<https://www.ghezelbaash.ir/graph.jsonld/dataset> dcat:distribution <https://www.ghezelbaash.ir/dcat.ttl/download> .
+<https://www.ghezelbaash.ir/dcat.ttl/download> a dcat:Distribution, prov:Entity ; dcat:downloadURL <https://www.ghezelbaash.ir/dcat.ttl> ; dcat:mediaType <https://www.iana.org/assignments/media-types/text/turtle> ; dcat:version "1.3.6" ; prov:wasDerivedFrom <https://www.ghezelbaash.ir/graph.jsonld/dataset> .
+<https://www.ghezelbaash.ir/graph.jsonld/dataset> dcat:distribution <https://www.ghezelbaash.ir/croissant.json/download> .
+<https://www.ghezelbaash.ir/croissant.json/download> a dcat:Distribution, prov:Entity ; dcat:downloadURL <https://www.ghezelbaash.ir/croissant.json> ; dcat:mediaType <https://www.iana.org/assignments/media-types/application/ld+json> ; dcat:version "1.3.6" ; prov:wasDerivedFrom <https://www.ghezelbaash.ir/graph.jsonld/dataset> .
+<https://www.ghezelbaash.ir/graph.jsonld/dataset> dcat:distribution <https://www.ghezelbaash.ir/distribution/physician-expertise.md> .
+<https://www.ghezelbaash.ir/distribution/physician-expertise.md> a dcat:Distribution, prov:Entity ; dcat:downloadURL <https://www.ghezelbaash.ir/physician-expertise.md> ; dcat:mediaType <https://www.iana.org/assignments/media-types/text/markdown> ; dcat:version "1.3.6" ; prov:wasDerivedFrom <https://www.ghezelbaash.ir/graph.jsonld/dataset> ; dcat:accessURL <https://www.ghezelbaash.ir/physician-expertise.md> ; dcat:isDistributionOf <https://www.ghezelbaash.ir/graph.jsonld/dataset> ; dcterms:title "Dr. Saeed Ghezelbash — clinical expertise, research and practice" .
+<https://www.ghezelbaash.ir/graph.jsonld/dataset> dcat:distribution <https://www.ghezelbaash.ir/distribution/clinical-passages.jsonl> .
+<https://www.ghezelbaash.ir/distribution/clinical-passages.jsonl> a dcat:Distribution, prov:Entity ; dcat:downloadURL <https://www.ghezelbaash.ir/clinical-passages.jsonl> ; dcat:mediaType <https://www.iana.org/assignments/media-types/application/x-ndjson> ; dcat:version "1.3.6" ; prov:wasDerivedFrom <https://www.ghezelbaash.ir/graph.jsonld/dataset> ; dcat:accessURL <https://www.ghezelbaash.ir/clinical-passages.jsonl> ; dcat:isDistributionOf <https://www.ghezelbaash.ir/graph.jsonld/dataset> ; dcterms:title "Clinical passages — source-bound text, headings, entities and evidence" .
+<https://www.ghezelbaash.ir/graph.jsonld/dataset> dcat:distribution <https://www.ghezelbaash.ir/doi-policy.json/distribution> .
+<https://www.ghezelbaash.ir/doi-policy.json/distribution> a dcat:Distribution, prov:Entity ; dcat:downloadURL <https://www.ghezelbaash.ir/doi-policy.json> ; dcat:mediaType <https://www.iana.org/assignments/media-types/application/json> ; dcat:version "1.3.6" ; prov:wasDerivedFrom <https://www.ghezelbaash.ir/graph.jsonld/dataset> .

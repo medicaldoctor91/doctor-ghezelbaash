@@ -1,0 +1,7 @@
+# Preserve exact deployed bytes across Git checkouts; do not normalize dist line endings.
+dist/** -text
+# Documentation/tooling may use consistent text line endings.
+*.md text eol=lf
+tools/*.py text eol=lf
+# Override the generic documentation rule for any Markdown already deployed.
+dist/** -text
