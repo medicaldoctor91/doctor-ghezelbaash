@@ -31,6 +31,7 @@ def main():
         ["node", "--test", "tests/worker.test.mjs"],
         ["node", "--test", "tests/reader.test.mjs"],
         ["node", "tests/range_matrix.mjs"],
+        ["node", "tests/conditional_matrix.mjs", "dist"],
         [py, "tools/quality.py", "dist"] + (["--previous", *prior] if prior else []),
     ]
     try:

@@ -50,9 +50,11 @@ async function checkBody(response, expected, status = 200) {
 
 const graphs = ['/graph.jsonld', '/graph.compact.jsonld'];
 
+const publicData = [...graphs, '/answers.txt', '/entity-facts.csv', '/clinical-passages.jsonl',
+                    '/provenance.jsonld', manifest];
+
 test('public data exposes validators and ranges, and only pins digests for identity transfers', async () => {
-  for (const path of [...graphs, '/answers.txt', '/entity-facts.csv', '/clinical-passages.jsonl',
-                     '/provenance.jsonld', manifest]) {
+  for (const path of publicData) {
     const data = read(path);
     for (const coding of ['identity', 'gzip', 'br', 'zstd']) {
       const res = await get(path, { 'Accept-Encoding': coding, Origin: 'https://reader.example' });
@@ -138,8 +140,8 @@ test('coding negotiation uses the original client preference and keeps strong va
 });
 
 test('a conditional range cannot return an identity tag excluded by If-None-Match', async () => {
-  // One digest comes from the registry, the other is known only after reading the manifest.
-  for (const path of ['/graph.compact.jsonld', manifest]) {
+  // Cover sealed assets and the manifest, whose digest is computed on each read.
+  for (const path of publicData) {
     const data = read(path), strong = etag(data), edge = edgeTag(data);
     const range = { 'Accept-Encoding': 'gzip', Range: 'bytes=1-80' };
     for (const headers of [
