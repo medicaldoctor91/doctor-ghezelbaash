@@ -208,18 +208,34 @@ def exercise(browser, root, candidate, case, observe=False):
     finally:
         context.close()
 
-def exercise_prefix_and_search(browser, root, candidate=None):
-    """Simulate a byte-limited HTML fetch and a changed search result with the old digest."""
+def exercise_delivery(browser, root, candidate=None):
+    """Distinguish crawler prefixes from complete, cacheable Reader transactions."""
     old_reader = next(root.glob('assets/reader.*.js'))
     reader = (candidate or old_reader).read_bytes()
     search = next(root.glob('assets/guide-search.*.json'))
     altered = json.loads(search.read_bytes())
     altered['records'][0]['text'] += ' test'
-    for case in ('prefix', 'stale-search'):
+    guide_file = next(root.glob('assets/guide.*.json'))
+    guide_path = '/assets/' + guide_file.name
+    # A valid digest and outer JSON do not establish that embedded HTML is complete.
+    broken = json.loads(guide_file.read_bytes())
+    broken['html'] = broken['html'][:broken['html'].rindex('</article>') // 2]
+    payload = encode(broken)
+    broken_path = '/assets/guide.' + hashlib.sha256(payload).hexdigest()[:12] + '.json'
+    for case in ('prefix', 'stale-search', 'short-home', 'short-article',
+                 'partial-status', 'range-header', 'short-deferred', 'short-fallback'):
         errors, requests = [], []
+        destination = '/filler' if case == 'short-article' else '/'
+        expanding = case in ('short-deferred', 'short-fallback')
+        retry = False
+
         def serve(route):
             parts = urlsplit(route.request.url)
             path = parts.path
+            if parts.netloc == 'www.ghezelbaash.ir' and path == broken_path:
+                requests.append(path)
+                route.fulfill(body=payload, content_type='application/json')
+                return
             f = (root / (path[1:] or 'index.html')).resolve()
             if not f.suffix:
                 f = f.with_suffix('.html')
@@ -229,6 +245,10 @@ def exercise_prefix_and_search(browser, root, candidate=None):
             requests.append(path)
             body = f.read_bytes()
             mime = mimetypes.guess_type(f.name)[0] or 'application/octet-stream'
+            status, headers = 200, {}
+            if case == 'short-fallback' and path == guide_path and not retry:
+                # A range response with a valid hash must still use the HTML fallback.
+                status = 206
             if f == old_reader:
                 body = reader
                 mime = 'text/javascript'
@@ -238,16 +258,27 @@ def exercise_prefix_and_search(browser, root, candidate=None):
                 body = body.replace(integrity(old_reader.read_bytes()), integrity(reader))
                 if path == '/' and case == 'prefix':
                     body = body[:2_000_000]
+                elif path == destination and not retry:
+                    if case in ('short-home', 'short-article', 'short-fallback', 'short-deferred'):
+                        end = body.rindex(b'</article>')
+                        start = max(body.index(b'<article'), body.rfind(b'</script>', 0, end))
+                        body = body[:(start + end) // 2]
+                    elif case == 'partial-status':
+                        status = 206
+                    elif case == 'range-header':
+                        headers['Content-Range'] = f'bytes 0-{len(body)-1}/{len(body)}'
                 mime = 'text/html; charset=utf-8'
-            route.fulfill(body=body, content_type=mime)
+            route.fulfill(body=body, content_type=mime, status=status, headers=headers)
 
         context = browser.new_context(service_workers='block')
         context.route('**/*', serve)
         try:
             page = context.new_page()
             page.on('pageerror', lambda e: errors.append(str(e)))
-            page.goto(ORIGIN+'/', wait_until='domcontentloaded')
-            assert 'قزلباش' in page.locator('main h1').first.inner_text()
+            initial = '/' if case in ('prefix', 'stale-search') else '/botox'
+            page.goto(ORIGIN+initial, wait_until='domcontentloaded')
+            if initial == '/':
+                assert 'قزلباش' in page.locator('main h1').first.inner_text()
             if case == 'prefix':
                 # Inspect the crawler prefix as HTML. It may end in the article,
                 # before a deferred script or the site's interactive controls.
@@ -256,11 +287,44 @@ def exercise_prefix_and_search(browser, root, candidate=None):
                 active = page.eval_on_selector_all('script[type="application/ld+json"]',
                     'nodes=>nodes.map(s=>JSON.parse(s.textContent))')
                 assert active and active == [document(s) for s in meta['scripts']]
-            else:
+            elif case == 'stale-search':
                 assert page.evaluate('window.guideReaderState().documentReady')
                 accepted = page.evaluate("window.ensureGuideSearchManifest().then(() => true, () => false)")
                 assert '/assets/'+search.name in requests, requests
                 assert not accepted, case
+            else:
+                marker = page.locator('meta[name="guide-reader-resource"]')
+                if case == 'short-deferred':
+                    marker.evaluate('(m, p) => m.content = p', broken_path)
+                def navigate():
+                    if expanding:
+                        return page.evaluate('window.expandCompleteGuide()')
+                    return page.evaluate('path => window.syncGuidePageState(path)', destination)
+                def identity():
+                    return page.evaluate("""() => [
+                        window.guideReaderState().committedPath,
+                        document.querySelector('link[rel=canonical]').href,
+                        document.querySelector('main h1').textContent,
+                        [...document.querySelectorAll('script[type="application/ld+json"]')].map(s => s.textContent)
+                    ]""")
+                original = identity()
+                assert not navigate(), case
+                assert identity() == original, case
+                if expanding:
+                    assert page.evaluate('window.guideReaderState().fullSourceStatus') == 'error', case
+                if case == 'short-deferred':
+                    assert broken_path in requests, case
+                    marker.evaluate('(m, p) => m.content = p', guide_path)
+                else:
+                    assert destination in requests, case
+                retry = True
+                requests.clear()
+                assert navigate(), case
+                assert (guide_path if expanding else destination) in requests, case
+                target = initial if expanding else destination
+                assert page.locator('link[rel=canonical]').get_attribute('href') == ORIGIN+target, case
+                if expanding:
+                    assert page.evaluate('window.guideReaderState().readerMode') == 'expanded', case
             assert not errors, errors
             print('PASS', case)
         finally:
@@ -282,7 +346,7 @@ if __name__ == '__main__':
                 cases.extend(['legacy-v2', 'missing-profile', 'bad-graph', 'duplicate', 'wrong-subject'])
                 for variant_name in ('singleton', 'embedded', 'id-only', 'wrong-nested', 'wrong-type', 'wrong-base'):
                     cases.extend(['direct-'+variant_name, variant_name])
-                exercise_prefix_and_search(browser, args.dist.resolve(), args.candidate)
+                exercise_delivery(browser, args.dist.resolve(), args.candidate)
             for case in cases:
                 exercise(browser, args.dist.resolve(), args.candidate, case, args.observe)
         finally:

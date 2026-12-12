@@ -66,7 +66,7 @@ def check(doc, url, named):
             subjects.add(key)
             require(url in {pages.address(v, url) for v in pages.as_list(ref.get('url', []))},
                     'Page scope conflicts with canonical URL')
-        seen = set()
+        seen, physician_roles = set(), set()
         for prop, element in properties(scope, ids):
             used.add(element)
             target = value(element, url)
@@ -77,10 +77,17 @@ def check(doc, url, named):
                 if item is not None:
                     expected.add(str(item))
             require(target in expected, f'Microdata differs from JSON-LD at {key} {prop}: {target[:95]}')
+            if target == pages.DOCTOR and 'itemscope' in element.attrib:
+                physician_roles.add(prop)
             seen.add(prop)
             count += 1
         if root and ref.get('mainEntity'):
             require('mainEntity' in seen, f'No primary subject for {key}')
+        if root:
+            for role in ('author', 'publisher'):
+                entities = pages.as_list(ref.get(role, []))
+                if any(isinstance(v, dict) and v.get('@id') == pages.DOCTOR for v in entities):
+                    require(role in physician_roles, f'Missing physician {role} on {key}')
         if 'Article' in kinds:
             require({'headline', 'author'} <= seen, 'Article lost its headline or author')
         if 'Question' in kinds:

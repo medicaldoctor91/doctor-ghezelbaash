@@ -104,6 +104,34 @@ def check_subject(named, reference):
             compare_fields(node, reference, ("mainEntity",))
 
 
+def check_guide_links(page, named, edition, doctor):
+    """Preserve documented page relationships, without freezing future articles."""
+    key = page["@id"]
+    original = edition.get(key)
+    if not original:
+        return
+    # The home profile and a biography may both describe the same person.
+    # The doctor's page must not become the main subject of each service page.
+    profiles = refs(doctor, "mainEntityOfPage")
+    require(refs(edition[DOCTOR], "mainEntityOfPage") <= profiles,
+            "Missing physician profile link")
+    for profile in profiles:
+        item = named.get(profile, {})
+        require(refs(item, "mainEntity") == {DOCTOR}, "Misassigned physician profile")
+        if profile in edition:
+            compare_fields(item, edition[profile], ("url",))
+    for edge, reverse in (("isPartOf", "hasPart"), ("hasPart", "isPartOf")):
+        for peer in refs(original, edge):
+            target = edition.get(peer, {})
+            if not any(t.endswith("Page") for t in pages.types(target)):
+                continue
+            if key not in refs(target, reverse):
+                continue
+            require(peer in refs(page, edge), f"Missing page {edge} {peer}")
+            require(peer in named and refs(target, "url") == refs(named[peer], "url"),
+                    f"Wrong destination for {peer}")
+
+
 def validate(root):
     source = json.loads((root / "graph.jsonld").read_bytes())
     _, graph = pages.collect_nodes([source], HOME)
@@ -116,6 +144,10 @@ def validate(root):
         url = pages.ORIGIN + pages.route(file.relative_to(root))
         _, named = pages.collect_nodes(pages.active_documents(pages.load_page(file)), url)
         try:
+            for item in named.values():
+                if (url in refs(item, "url") and DOCTOR in refs(item, "author")
+                        and any(t.endswith("Page") for t in pages.types(item))):
+                    check_guide_links(item, named, graph, named.get(DOCTOR, {}))
             for office in offices:
                 if url in subjects[office]:
                     check_subject(named, subjects[office][url])

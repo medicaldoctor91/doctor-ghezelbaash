@@ -4,7 +4,7 @@ This revision makes the complete graph available in the initial HTML response. T
 
 ## Semantics and editing
 
-The homepage ProfilePage appears first in the graph. Its main entity is the physician. The practice retains its own identity. The graph uses an inline Schema.org vocabulary, explicit base, and the existing namespaces. Relative references use that base. Keep the published graph, Turtle, CSV and release bindings mutually consistent. The homepage includes three kinds of direct references already supported by the edition and the previous compact profile.
+The homepage ProfilePage appears first in the graph. Its main entity is the physician. The practice retains its own identity. The graph uses an inline Schema.org vocabulary, explicit base, and the existing namespaces. Relative references use that base. The context identifies URL values and selected provenance and evidence predicates as IRI-valued. A plain string in one of these fields is a reference. Use a JSON-LD processor to compare its meaning with the scientific edition. Do not remove the base or these term definitions when extracting the graph. Keep the published graph, Turtle, CSV and release bindings mutually consistent. The homepage includes three kinds of direct references already supported by the edition and the previous compact profile.
 
 * The physician’s short description matches the homepage description.
 * The direct portrait URL is the content URL of the physician’s primary image.
@@ -21,6 +21,31 @@ Each published guide page uses the same item identifiers in JSON-LD and Microdat
 Questions point to the answers already visible on each page. Authorship and review dates follow the text displayed to readers. Service, provider, offer, channel and media references are checked against the scientific graph. The initial online assessment is the only service assigned a zero price in the contact projection. No external credentials, reviews or rating values were added.
 
 Run `python3 tools/microdata.py dist` to resolve nested scopes, referenced author and date properties, and compare each claim to the same page's JSON-LD. Run `python3 tools/relationships.py dist` to check reciprocal identity links and compare contact details with the edition. Both run during validation.
+
+## Attribution and navigation
+
+The home profile shares the booking contact point with the practice via Microdata itemref. Two visible PubMed links identify papers that include the physician among their authors. Each carries the recorded credit, DOI and publication date. Selected navigation links identify the corresponding pages as parts of the guide. These annotations also travel in the Reader's deferred HTML.
+
+On individual routes the current page retains its own main subject. The doctor's mainEntityOfPage reference points back to the home profile. The biography also keeps its own profile relationship. Each parent or child page reference follows the edition's page hierarchy and carries the destination's URL. The practice page and the contact page link to the same office. The practice labels three photographs and the follow-up section. The contact page identifies the owner, reception number, schedule and provider of the initial online assessment. Its zero price belongs to this online service alone. Video pages distinguish publishing the video from giving a patient testimonial.
+
+The Reader requests whole resources for navigation. It rejects partial responses and checks that the expected Reader controls follow the article in parsed direct and deferred HTML. A browser can silently close an unfinished article. These checks catch truncation in the article even if the structured data was fully received. They do not guarantee that every byte after the controls arrived. Update this check with the Reader if the controls are moved. The range behavior of video downloads is independent of page navigation.
+
+### Measurements against 7945689
+
+These are observations of this revision, not quotas for future releases. The response window below reserves 50,000 bytes of a 2,000,000-byte budget. A destination is a distinct sitemap URL reached by a body anchor after resolving relative URLs and dropping query strings and fragments. The home URL itself is counted.
+
+| Offline measurement | Previous | Current |
+| --- | ---: | ---: |
+| Uncompressed homepage bytes | 3,596,745 | 3,532,080 |
+| Bytes through the closing graph tag | 1,758,436 | 1,693,771 |
+| Space left after the graph in the window | 191,564 | 256,229 |
+| Body links in the window | 127 | 140 |
+| Distinct sitemap destinations in the window | 39 | 42 |
+| Physician identified by Microdata on sitemap pages | 65 | 72 |
+| Home Microdata items | 10 | 23 |
+| Site Microdata properties checked | 1,775 | 2,072 |
+
+The uncompressed gain matters most for a bounded response. Local gzip level 9 saves about 0.3 kB on the homepage. Compressing every HTML and assets file separately increases their aggregate size by about 6 kB, largely because the article pages carry their own relationships. This aggregate is not the transfer for a single visit.
 
 ## What to check
 

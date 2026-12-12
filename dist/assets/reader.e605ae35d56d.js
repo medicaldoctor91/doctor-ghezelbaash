@@ -228,7 +228,10 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
         credentials: "same-origin", headers: { Accept: json ? "application/json" : "text/html" },
         priority, signal: controller.signal,
       });
-      if (!response.ok) throw new Error("Page unavailable");
+      // Reader requests always need a whole document, even when a valid
+      // graph or JSON value fits in the returned byte range.
+      if (!response.ok || response.status === 206 || response.headers.has("Content-Range"))
+        throw new Error("Page unavailable");
       if (response.url && new URL(response.url).origin !== origin) throw new Error("Unexpected resource origin");
       if (fingerprint) {
         // Match the SHA-256 prefix used to name the asset before interpreting its bytes.
@@ -364,7 +367,15 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
   const canonicalOrigin = new URL(initialState.canonical?.getAttribute("href") || location.href, origin).origin;
   const isPageDocument = (doc, path, deferredHomeMetadata = false) => {
     const canonical = doc.head.querySelector('link[rel="canonical"]');
-    if (!canonical || !doc.querySelector("article.medical-guide")) return false;
+    const article = doc.querySelector("article.medical-guide");
+    if (!canonical || !article) return false;
+    // DOMParser closes a truncated article at EOF. Both direct and deferred
+    // documents carry the localized Reader controls after the article, in
+    // either order. Require them before caching or adopting the article.
+    for (const control of [doc.getElementById("guide-search"), doc.querySelector(".quick-actions")]) {
+      if (!control || article.contains(control) ||
+          !(article.compareDocumentPosition(control) & Node.DOCUMENT_POSITION_FOLLOWING)) return false;
+    }
     try {
       const url = new URL(canonical.getAttribute("href"), canonicalOrigin);
       const signature = doc.head.querySelector('meta[name="guide-source-signature"]')?.content;

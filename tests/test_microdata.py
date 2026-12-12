@@ -49,3 +49,16 @@ class MicrodataTests(unittest.TestCase):
         self.doc.get_element_by_id('profile-link').set('href', OFFICE)
         with self.assertRaisesRegex(ValueError, 'url'):
             check(self.doc, URL, self.nodes)
+
+    def test_publisher_must_be_attached_to_the_page(self):
+        from tools.pages import DOCTOR as physician
+        doc = html.document_fromstring(f'''<article itemscope itemtype="https://schema.org/WebPage"
+            itemid="{PROFILE}"><span itemscope itemprop="author publisher"
+            itemtype="https://schema.org/Person" itemid="{physician}"></span></article>''')
+        names = {PROFILE: {'@type': 'WebPage', 'url': URL,
+                           'publisher': {'@id': physician}, 'author': {'@id': physician}},
+                 physician: {'@type': 'Person'}}
+        check(doc, URL, names)
+        doc.xpath('//span')[0].set('itemprop', 'author')
+        with self.assertRaisesRegex(ValueError, 'publisher'):
+            check(doc, URL, names)

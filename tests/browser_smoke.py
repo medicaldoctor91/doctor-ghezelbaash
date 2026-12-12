@@ -279,9 +279,20 @@ def check_entity_navigation(browser, root):
                 assert page.locator('script[type="application/ld+json"]').count() == 1
                 assert page.locator('main [itemprop~="practicesAt"]').get_attribute('itemid') == office
                 assert page.locator('main a[href^="tel:"]').first.is_visible()
-            elif path != contact:
+                assert page.locator('main [itemprop~="mentions"] a[href*="pubmed.ncbi"]').count() > 0
+                assert page.locator('main [itemprop~="contactPoint"] a[href^="tel:"], '
+                                    'main a[itemprop~="contactPoint"][href^="tel:"]').first.is_visible()
+            else:
                 for role in ('founder', 'owner'):
                     assert page.locator(f'main [itemprop~="{role}"]').get_attribute('itemid') == doctor
+                if path == contact:
+                    offer = page.locator('main [itemprop~="offers"]')
+                    assert offer.locator('[itemprop="price"]').get_attribute('content') == '0'
+                    assert page.locator('main [itemprop~="provider"]').get_attribute('itemid') == doctor
+                else:
+                    image = page.locator('main figure[itemprop~="primaryImageOfPage"]')
+                    assert image.locator('[itemprop="creator"]').get_attribute('itemid') == doctor
+                    assert image.locator('[itemprop="contentUrl"]').get_attribute('href').startswith(ORIGIN + '/')
         print('PASS contact, expanded practice, physician profile and contact return')
     finally:
         context.close()

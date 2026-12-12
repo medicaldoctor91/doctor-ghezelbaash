@@ -70,3 +70,25 @@ class Relationships(unittest.TestCase):
             named["conflict"] = {**page, "@id": url + "#second", "mainEntity": other}
             with self.assertRaisesRegex(ValueError, "mainEntity"):
                 check_subject(named, expected)
+
+
+class GuideLinks(unittest.TestCase):
+    def test_parent_links_and_profile_are_independent(self):
+        from tools.relationships import check_guide_links
+        profile, clinic, contact = HOME + 'profile', OFFICE + '#page', HOME + 'contact#page'
+        edition = {
+            DOCTOR: {'mainEntityOfPage': {'@id': profile}},
+            profile: {'@type': 'ProfilePage', 'mainEntity': DOCTOR, 'url': HOME},
+            clinic: {'@type': 'MedicalWebPage', 'url': OFFICE, 'hasPart': contact},
+            contact: {'@id': contact, '@type': 'ContactPage', 'url': HOME + 'contact',
+                      'mainEntity': OFFICE, 'isPartOf': clinic},
+        }
+        def check(named):
+            check_guide_links(named[contact], named, edition, named[DOCTOR])
+        check(edition)
+        # A supported parent and a new resource can coexist.
+        check({**edition, contact: {**edition[contact], 'isPartOf': [clinic, HOME + 'new']}})
+        for key, field, replacement in [(clinic, 'url', HOME), (contact, 'isPartOf', profile),
+                                        (profile, 'mainEntity', OFFICE), (DOCTOR, 'mainEntityOfPage', clinic)]:
+            with self.subTest(key=key, field=field), self.assertRaises(ValueError):
+                check({**edition, key: {**edition[key], field: replacement}})
