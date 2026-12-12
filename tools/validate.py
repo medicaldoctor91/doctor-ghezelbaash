@@ -23,10 +23,14 @@ def main():
         [py, "tools/seal.py", "dist"],
         [py, "tools/check_dist_dependencies.py", "dist"],
         [py, "tools/pages.py", "dist"] + (["--compare-visible", *prior] if prior else []),
+        [py, "tools/relationships.py", "dist"],
+        [py, "tools/microdata.py", "dist"],
         [py, "tools/evidence.py", "dist"],
         [py, "tools/semantic.py", "dist"],
         [py, "-m", "unittest", "discover", "-s", "tests"],
         ["node", "--test", "tests/worker.test.mjs"],
+        ["node", "--test", "tests/reader.test.mjs"],
+        ["node", "tests/range_matrix.mjs"],
         [py, "tools/quality.py", "dist"] + (["--previous", *prior] if prior else []),
     ]
     try:

@@ -1,5 +1,6 @@
 /index / 301
 /index/ / 301
+/saeed-ghezelbash-aesthetic-medicine /#saeed-ghezelbash-aesthetic-medicine 301
 /website /graph.jsonld 200
 /webpage /graph.jsonld 200
 /video-jalupro-vs-profhilo /graph.jsonld 200
@@ -7,6 +8,10 @@
 /video-subcision-technique /graph.jsonld 200
 /video-thread-lift-workshop /graph.jsonld 200
 /irimc-credential-167430 /graph.jsonld 200
+/city-kermanshah /graph.jsonld 200
+/biomedical-concept-acne-vulgaris /graph.jsonld 200
+/biomedical-concept-hyperpigmentation /graph.jsonld 200
+/biomedical-concept-scar /graph.jsonld 200
 /procedure-botulinum-toxin-aesthetic-treatment /graph.jsonld 200
 /procedure-facial-and-lip-dermal-filler /graph.jsonld 200
 /procedure-body-dermal-filler /graph.jsonld 200

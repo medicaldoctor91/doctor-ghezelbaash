@@ -24,10 +24,22 @@
   Cache-Control: public, max-age=0, must-revalidate
   Cloudflare-CDN-Cache-Control: no-store
   Content-Type: application/ld+json; profile="https://www.w3.org/TR/json-ld11/"
-  Link: <https://www.ghezelbaash.ir/graph.jsonld>; rel=canonical, </graph.jsonld>; rel=describedby; type="application/ld+json", <https://www.ghezelbaash.ir/#saeed-ghezelbash>; rel=about
+  Link: <https://www.ghezelbaash.ir/graph.jsonld>; rel=canonical, </graph.jsonld>; rel=describedby; type="application/ld+json", <https://www.ghezelbaash.ir/#saeed-ghezelbash>; rel=about, </graph.compact.jsonld>; rel=alternate; type="application/ld+json"
   X-Robots-Tag: index, follow
   Access-Control-Allow-Origin: *
-  Access-Control-Expose-Headers: Link, Content-Signal
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag
+  Cross-Origin-Resource-Policy: cross-origin
+
+/graph.compact.jsonld
+  ! Cache-Control
+  ! Link
+  Cache-Control: public, max-age=0, must-revalidate
+  Cloudflare-CDN-Cache-Control: no-store
+  Content-Type: application/ld+json; profile="https://www.w3.org/TR/json-ld11/"
+  Link: <https://www.ghezelbaash.ir/graph.jsonld>; rel=canonical, </graph.jsonld>; rel=describedby; type="application/ld+json", <https://www.ghezelbaash.ir/#saeed-ghezelbash>; rel=about, </graph.jsonld>; rel=alternate; type="application/ld+json"
+  X-Robots-Tag: index, follow
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag
   Cross-Origin-Resource-Policy: cross-origin
 
 /video-jalupro-vs-profhilo

@@ -35,3 +35,18 @@ These workflows have read-only repository permissions and no deployment step. A 
 For an authorized release, validate a clean checkout of the exact reviewed Git revision. Record its SHA and manifest SHA-256 outside the payload. Use `python tools/validate.py --expected-manifest-sha256 "$REVIEWED_MANIFEST_SHA256"` against that approved digest. Upload only the checked directory to a separate Pages preview without a build. Verify the served manifest and every public file, redirects and graph alias status, JSON-LD media types, canonical headers, preview noindex, Reader interaction, video ranges and conditional responses. Preserve a receipt binding both hashes to the deployment. Only promote those same bytes after approval. Recheck production and keep the last verified Pages deployment available for rollback.
 
 Local checks cannot prove external medical facts, establish the authenticity of a physician's approval, verify an external archive remotely or guarantee search rankings.
+
+## Separate Reader compatibility review
+
+The Reader used to require one specific ID for a single active script and another for the separate machine graph. That assumption was enforced in both HTML fetches and deferred metadata loading. The follow-up preserves active profile identity and rejects conflicting primary subjects while supporting multiple script blocks, renamed IDs and split declarations. It retains the current machine graph and Reader version checks. It is a compact Schema.org consumer, not a general JSON-LD processor.
+
+The only HTML changes in this follow-up are the content-addressed Reader URL and SHA-384 in the 72 documents using it. The script grew from 80,704 to 83,254 bytes (812 more bytes with local gzip level 9). The previous inert ID remains an initial fast path. This is a compatibility change. There is no claim of faster loading.
+
+In addition to the browser smoke test, run the following adapter-specific checks on the current wire format.
+
+```sh
+python tests/reader_mutation.py dist
+python tests/reader_mutation.py ../capture/dist --observe
+```
+
+These checks inject fixtures into intercepted browser responses only. When the metadata protocol changes, carry over the behavior tests and revise or retire these specific fixtures. No fixture is deployed.

@@ -205,6 +205,105 @@ def exercise(browser, root, mobile, comparison_time=None):
         ctx.close()
 
 
+def compare_published_text(browser, root, previous):
+    """Read both CSS-rendered DOMs with scripts disabled, including disclosure text."""
+    files = sorted(p.relative_to(root) for p in root.rglob('*.html')
+                   if (previous / p.relative_to(root)).is_file())
+    def capture(folder):
+        def local(route):
+            request = route.request
+            file = local_file(folder, request.url)
+            if not file or request.resource_type not in ('document', 'stylesheet'):
+                route.abort()
+            else:
+                route.fulfill(path=file, content_type=MIME[file.suffix])
+
+        results = {}
+        context = browser.new_context(java_script_enabled=False, service_workers="block")
+        try:
+            context.route("**/*", local)
+            page = context.new_page()
+            for file in files:
+                page.goto(ORIGIN + '/' + file.as_posix(), wait_until='load')
+                # Playwright can inspect an isolated DOM even when site JS is disabled.
+                for width in (390, 1366):
+                    page.set_viewport_size(dict(width=width, height=900))
+                    results[(str(file), width)] = page.evaluate("""async () => {
+                        if (![...document.styleSheets].some(s => s.href) &&
+                            document.querySelector('link[rel=stylesheet]')) throw Error('Missing CSS');
+                        for (const node of document.querySelectorAll('details')) node.open = true;
+                        const bytes = new TextEncoder().encode(document.body.innerText);
+                        return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).join('.');
+                    }""")
+        finally:
+            context.close()
+        return results
+
+    before, after = capture(previous), capture(root)
+    changed = [name for name in before if before[name] != after[name]]
+    if changed:
+        raise AssertionError(f'CSS-rendered text differs with disclosures open: {changed}')
+    print('PASS static rendered text with disclosures open', len(files), 'pages at two widths')
+
+
+def check_entity_navigation(browser, root):
+    """Exercise actual Reader transactions, including restored scope and secondary fragments."""
+    office = ORIGIN + '/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah'
+    doctor = ORIGIN + '/#saeed-ghezelbash'
+    contact = '/saeed-ghezelbash-clinic-contact-and-location'
+
+    def serve(route):
+        file = local_file(root, route.request.url)
+        if file:
+            route.fulfill(path=file, content_type=MIME.get(file.suffix) or mimetypes.guess_type(str(file))[0])
+        else:
+            route.abort()
+
+    context = browser.new_context(service_workers='block', reduced_motion='reduce')
+    try:
+        context.route("**/*", serve)
+        page = context.new_page()
+        page.goto(ORIGIN + contact, wait_until='domcontentloaded')
+        for path, expected, mode in ((contact, office, 'focused'), (office[len(ORIGIN):], office, 'expanded'),
+                                     ('/', doctor, 'focused'), (contact, office, 'focused')):
+            if mode == 'expanded':
+                assert page.evaluate('window.expandCompleteGuide()')
+            assert page.evaluate('([path,mode])=>window.syncGuidePageState(path,{mode})', [path,mode])
+            assert page.locator('link[rel=canonical]').get_attribute('href') == ORIGIN + path
+            subjects = page.locator('main article.medical-guide [itemprop~="mainEntity"]')
+            assert subjects.count() == 1 and subjects.first.get_attribute('itemid') == expected, path
+            if mode == 'expanded':
+                assert page.locator('[data-guide-context]').count() > 0
+                assert not page.locator('[data-guide-context] :is([itemscope],[itemprop],[itemref])').count()
+            if path == '/':
+                assert page.locator('script[type="application/ld+json"]').count() == 1
+                assert page.locator('main [itemprop~="practicesAt"]').get_attribute('itemid') == office
+                assert page.locator('main a[href^="tel:"]').first.is_visible()
+                assert page.locator('main [itemprop~="mentions"] a[href*="pubmed.ncbi"]').count() > 0
+                assert page.locator('main [itemprop~="contactPoint"] a[href^="tel:"], '
+                                    'main a[itemprop~="contactPoint"][href^="tel:"]').first.is_visible()
+            else:
+                for role in ('founder', 'owner'):
+                    assert page.locator(f'main [itemprop~="{role}"]').get_attribute('itemid') == doctor
+                if path == contact:
+                    offer = page.locator('main [itemprop~="offers"]')
+                    assert offer.locator('[itemprop="price"]').get_attribute('content') == '0'
+                    providers = page.locator('main [itemprop~="provider"]')
+                    assert set(providers.evaluate_all("nodes => nodes.map(n => n.getAttribute('itemid'))")) == {doctor}
+                    for service in ('aesthetic-medical-consultation', 'free-online-aesthetic-initial-consultation'):
+                        scope = page.locator(f'main [itemid="{ORIGIN}/{service}"]')
+                        assert scope.locator('[itemprop~="provider"]').get_attribute('itemid') == doctor
+                    for prop in ('owns', 'practicesAt', 'workLocation'):
+                        assert page.locator(f'main a[itemprop~="{prop}"]').get_attribute('itemid') == office
+                else:
+                    image = page.locator('main figure[itemprop~="primaryImageOfPage"]')
+                    assert image.locator('[itemprop="creator"]').get_attribute('itemid') == doctor
+                    assert image.locator('[itemprop="contentUrl"]').get_attribute('href').startswith(ORIGIN + '/')
+        print('PASS contact, expanded practice, physician profile and contact return')
+    finally:
+        context.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dist", type=Path, nargs="?", default=Path("dist"))
@@ -224,6 +323,9 @@ def main():
                         changed = [k for k in actual if actual[k] != previous[k]]
                         raise AssertionError(f"{mode} rendered text changed at {changed}")
                 print(mode, "PASS", actual)
+            check_entity_navigation(browser, args.dist.resolve())
+            if args.compare:
+                compare_published_text(browser, args.dist.resolve(), args.compare.resolve())
         finally:
             browser.close()
 

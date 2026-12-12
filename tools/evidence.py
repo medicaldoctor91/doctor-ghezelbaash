@@ -8,8 +8,10 @@ import re
 from urllib.parse import unquote, urlsplit
 
 if __package__:
+    from .pages import active_documents, address, collect_nodes, resolve, types
     from .pages import DOCTOR, ORIGIN, as_list, compact, load_page, require, route
 else:
+    from pages import active_documents, address, collect_nodes, resolve, types
     from pages import DOCTOR, ORIGIN, as_list, compact, load_page, require, route
 
 SITE = ORIGIN + "/"
@@ -173,13 +175,68 @@ def check_sources(sources, graph, prov):
     require(assessments == expected, "Orphaned evidence assessment")
 
 
-def html_text(root):
+def check_public_claims(doc, url, graph, facts, questions):
+    """Cross-check active Schema.org claims only where they overlap known identities.
+
+    The complete graph is checked separately. Supplemental scripts, unrelated
+    profiles and new questions do not have to mirror the scientific dataset.
+    """
+    nodes, named = collect_nodes(active_documents(doc), url)
+
+    def links(node, prop):
+        return {address(v, url) for key in (prop, "schema:" + prop, SC + prop)
+                for v in as_list(node.get(key, [])) if isinstance(v, str)
+                or isinstance(v, dict) and "@id" in v}
+
+    doctor = named.get(DOCTOR, {})
+    person = graph[DOCTOR]
+    practices = refs(person.get("owns", [])) & refs(person.get("practicesAt", []))
+    require(not types(doctor) & {"PhysiciansOffice", "Organization", "LocalBusiness"}
+            and not practices & (links(doctor, "worksFor") | links(doctor, "affiliation")
+                                 | links(doctor, "sameAs")), f"Physician and practice conflict on {url}")
+    for practice in practices:
+        office = named.get(practice, {})
+        require(not types(office) & {"Person", "IndividualPhysician"}
+                and DOCTOR not in links(office, "employee") | links(office, "sameAs"),
+                f"Practice and physician conflict on {url}")
+
+    for node in nodes:
+        ident = node.get("@id")
+        if "ProfilePage" in types(node) and ident in graph and "mainEntity" in node:
+            if DOCTOR in refs(graph[ident].get("mainEntity", [])):
+                require(links(node, "mainEntity") == {DOCTOR}, f"Conflicting profile subject: {ident}")
+        if "Question" not in types(node):
+            continue
+        for ref in as_list(node.get("acceptedAnswer", [])):
+            answer = resolve(ref, named)
+            aid = answer.get("@id")
+            if ident not in questions and aid not in facts:
+                continue
+            # Inline answers may omit their ID. Match by supported text in that
+            # case. A reused identifier must refer to the right answer and author.
+            candidates = questions.get(ident, ()) if ident else [facts[aid]]
+            matches = [f for f in candidates if (not aid or f["answerId"] == aid)
+                       and compact(f["question"]) == compact(node["name"])
+                       and compact(f["answer"]) == compact(answer["text"])]
+            require(matches, f"Published question and answer conflict: {ident} -> {aid} on {url}")
+            require(any((links(node, "url") | links(answer, "url")) <= {f["sourceUrl"], f["htmlUrl"]}
+                        and ("author" not in answer or f["physicianId"] in links(answer, "author"))
+                        for f in matches), f"Published answer URL or author conflict: {aid} on {url}")
+
+
+def html_text(root, graph=None, facts=None):
     pages = {}
+    questions = {}
+    for fact in (facts or {}).values():
+        questions.setdefault(fact["questionId"], []).append(fact)
     for file in root.rglob("*.html"):
         doc = load_page(file)
+        url = ORIGIN + route(file.relative_to(root))
+        if graph is not None:
+            check_public_claims(doc, url, graph, facts, questions)
         for child in doc.xpath("//script|//style|//template"):
             child.drop_tree()
-        pages[ORIGIN + route(file.relative_to(root))] = {
+        pages[url] = {
             node.get("id"): compact(node.text_content()) for node in doc.xpath("//*[@id]")}
     return pages
 
@@ -318,7 +375,7 @@ def validate_dist(root):
     sources = index(snapshot["evidence"], "id")
     facts = index(mapping["records"], "answerId")
     check_sources(sources, graph, prov)
-    pages = html_text(root)
+    pages = html_text(root, graph, facts)
     check_facts(facts, graph, prov, sources, pages, release)
     check_review(mapping["physicianReview"], facts, prov)
     with (root / "clinical-passages.jsonl").open(encoding="utf-8") as stream:
