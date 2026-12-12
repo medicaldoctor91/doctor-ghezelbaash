@@ -23,6 +23,8 @@ async function generateSbom(projectRoot,distDir){const {stdout}=await execFileAs
 export async function sealRelease({distDir,projectRoot,releaseDate}){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(releaseDate))throw new Error('Invalid releaseDate');
   await injectSri(distDir);
+  const homeBytes=(await fs.stat(path.join(distDir,'index.html'))).size;
+  if(homeBytes>500_000)throw Error('Public homepage exceeds 500,000 UTF-8 bytes after SRI: '+homeBytes);
   const sbom=await generateSbom(projectRoot,distDir);
   const eligible={};
   for(const file of await walk(distDir)){if(!digestEligible(file))continue;const bytes=await fs.readFile(file);eligible[publicPath(distDir,file)]={bytes:bytes.length,sha256:sha256Hex(bytes),contentDigest:contentDigestSha256(bytes)};}

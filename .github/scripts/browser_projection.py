@@ -2,7 +2,7 @@
 
 Published historical archives retain their explicit delivery formats.
 The current website puts a bounded ProfilePage in active JSON-LD and the
-complete canonical RDF serialization in a separate inert HEAD script.
+complete canonical RDF in the separately linked, digest-bound graph.jsonld.
 """
 import json
 import hashlib
@@ -13,6 +13,7 @@ from pathlib import Path
 from urllib.parse import urljoin
 
 ROOT = Path(__file__).resolve().parents[2]
+PUBLIC_HOME_BYTES = 500_000
 CRAWL_PREFIX_BYTES = 2_000_000
 HEADER_RESERVE_BYTES = 8_192
 HEAD_PAYLOAD_BUDGET = CRAWL_PREFIX_BYTES - HEADER_RESERVE_BYTES - 32 * 1024
@@ -68,6 +69,10 @@ class _InlineDocuments(HTMLParser):
         self.canonical = []
         self.script_ids = []
         self.body_links = set()
+        self.graph_digests = []
+        self.graph_links = []
+        self.inline_json = []
+        self.public_home = False
         self.capture = None
         self.in_head = False
         self.in_body = False
@@ -85,12 +90,21 @@ class _InlineDocuments(HTMLParser):
             self.in_head = True
         if tag == 'body':
             self.in_body = True
+        if tag == 'article' and 'data-public-home' in attrs:
+            self.public_home = True
         if tag in {'script', 'style', 'template'}:
             self.hidden_depth += 1
         if tag == 'a' and self.in_body and not self.hidden_depth:
             href = attrs.get('href') or ''
             if href.startswith(('https://', 'http://')) or (href.startswith('/') and not href.startswith('//')):
                 self.body_links.add(href)
+        if self.in_head and not self.hidden_depth:
+            if tag == 'meta' and attrs.get('name') == 'canonical-graph-sha256':
+                self.graph_digests.append(attrs.get('content'))
+            if tag == 'link' and attrs.get('href') == '/graph.jsonld':
+                self.graph_links.append((attrs.get('rel'), attrs.get('type')))
+        if tag == 'script' and attrs.get('type') == 'application/json':
+            self.inline_json.append(attrs.get('id'))
         if tag != 'script':
             if self.canonical_seen and self.in_body and not self.hidden_depth and tag in {'img', 'video', 'iframe', 'input', 'button'}:
                 self.visible_after_canonical = True
@@ -304,7 +318,12 @@ def validate_home_projection(graph_path, blocks, html, *, allow_legacy_full_grap
     if full['id'] == HOME_PROFILE_SCRIPT_ID:
         assert not allow_legacy_full_graph and historical_policy is None, (
             'Archived formats require their original projection contract')
-        return _validate_current_home_profile_jsonld(graph, parser, allow_historical=True)
+        # Appending an old graph to a public home cannot switch the validator
+        # to an earlier delivery format and bypass the whole-document budget.
+        historical = bool(parser.canonical) and not (parser.public_home or parser.graph_digests)
+        return _validate_current_home_profile_jsonld(
+            graph, parser, graph_sha256=hashlib.sha256(Path(graph_path).read_bytes()).hexdigest(),
+            allow_historical=historical)
     # Preserve the earlier active and archived formats in their existing checks.
     if full['id'] == 'canonical-entity-graph':
         assert historical_policy is None, 'Archived formats require their original projection contract'
@@ -674,25 +693,37 @@ def _expand_home_profile(nodes, home, physician, profile, links):
     return profile
 
 
-def _validate_current_home_profile_jsonld(graph, parser, *, allow_historical=False):
+def _validate_current_home_profile_jsonld(graph, parser, *, graph_sha256, allow_historical=False):
     payload = parser.html.encode('utf-8')
     assert len(parser.search) == 1 and parser.script_ids.count(HOME_PROFILE_SCRIPT_ID) == 1, (
         'Homepage must contain exactly one active ProfilePage JSON-LD script')
-    assert len(parser.canonical) == 1 and parser.script_ids.count('canonical-entity-graph') == 1, (
-        'Homepage must contain exactly one inert canonical-entity-graph script')
-    profile, full = parser.search[0], parser.canonical[0]
+    profile = parser.search[0]
     assert profile['id'] == HOME_PROFILE_SCRIPT_ID and profile['inHead'] and not profile['inBody'], (
         'The Google ProfilePage must be published in HEAD with its canonical script ID')
-    assert full['inHead'] and not full['inBody'], 'The inert canonical-entity-graph must stay in HEAD'
-    assert profile['end'] <= full['start'], (
-        'The Google ProfilePage must precede the complete canonical graph')
-    assert full['end'] < HEAD_PAYLOAD_BUDGET, 'The complete canonical graph must fit the homepage byte budget'
-    assert full['end'] <= payload.find(b'</head>') < payload.find(b'<body'), (
-        'Both scripts must finish before the body')
+    assert profile['end'] <= payload.find(b'</head>') < payload.find(b'<body'), (
+        'The active profile must finish before the body')
+    if allow_historical:
+        assert len(parser.canonical) == 1 and parser.script_ids.count('canonical-entity-graph') == 1, (
+            'Historical profile must contain one inert canonical-entity-graph script')
+        full = parser.canonical[0]
+        assert full['inHead'] and not full['inBody'], 'The inert canonical-entity-graph must stay in HEAD'
+        assert profile['end'] <= full['start'], 'The Google ProfilePage must precede the complete canonical graph'
+        assert full['end'] < HEAD_PAYLOAD_BUDGET, 'The complete canonical graph must fit the homepage byte budget'
+        assert full['end'] <= payload.find(b'</head>'), 'Both scripts must finish before the body'
+    else:
+        assert not parser.inline_json and 'canonical-entity-graph' not in parser.script_ids, (
+            'Public home must not contain an inert canonical graph or other inline JSON')
+        assert len(payload) <= PUBLIC_HOME_BYTES, 'Public homepage exceeds 500,000 UTF-8 bytes'
+        assert parser.graph_links == [('describedby', 'application/ld+json')], (
+            'Missing or invalid typed graph discovery link')
+        assert parser.graph_digests == [graph_sha256], 'External graph digest differs from graph.jsonld'
+        assert len(graph['@graph']) >= 1916 and graph['@context'].get('@vocab') == 'https://schema.org/', (
+            'The external graph must retain the complete canonical inventory')
     for marker in (b'<title>', b'<meta name="description"', b'<link rel="canonical"'):
         assert 0 < payload.find(marker) < profile['start'], 'Essential page metadata must precede the scripts'
 
     nodes = {node['@id']: node for node in graph['@graph']}
+    assert len(nodes) == len(graph['@graph']), 'Duplicate canonical entity identifiers'
     home = next((node for node in nodes.values()
                  if {'ProfilePage', 'MedicalWebPage'} <= set(_values(node.get('@type')))), None)
     assert home and isinstance(home.get('url'), str), 'Canonical homepage identity missing'
@@ -717,21 +748,26 @@ def _validate_current_home_profile_jsonld(graph, parser, *, allow_historical=Fal
             expected = _expand_home_profile(nodes, home, person, expected, links)
             assert profile['document'] == expected, 'Google ProfilePage differs from canonical homepage identity'
             variant = 'expanded'
-    _require_full_rdf_serialization(graph, full['document'], inline=full['text'])
+    if allow_historical:
+        _require_full_rdf_serialization(graph, full['document'], inline=full['text'])
+        delivery = dict(canonicalGraphStorage='application/json#canonical-entity-graph',
+                        canonicalGraphEndByte=full['end'], criticalReserveBytes=CRAWL_PREFIX_BYTES - full['end'])
+    else:
+        delivery = dict(canonicalGraphStorage='/graph.jsonld', canonicalGraphSHA256=graph_sha256,
+                        criticalReserveBytes=PUBLIC_HOME_BYTES - len(payload), htmlBudgetBytes=PUBLIC_HOME_BYTES)
     return {
         'status': 'PASS', 'nodes': len(nodes),
         'profileVariant': variant,
         'profileGraphStorage': 'application/ld+json#' + HOME_PROFILE_SCRIPT_ID,
         'profileGraphEndByte': profile['end'],
-        'canonicalGraphStorage': 'application/json#canonical-entity-graph',
-        'canonicalGraphEndByte': full['end'],
-        'criticalReserveBytes': CRAWL_PREFIX_BYTES - full['end'],
+        **delivery,
         'htmlBytes': len(payload), 'crawlPrefixBytes': CRAWL_PREFIX_BYTES,
     }
 
 
 def require_current_home_profile_jsonld(graph_path, html):
-    """Validate the exact Search ProfilePage and independently complete, inert HEAD RDF."""
+    """Require the current Search profile and an authenticated external graph, never legacy inline storage."""
     parser = _InlineDocuments(html.decode('utf-8') if isinstance(html, bytes) else html)
     parser.feed(parser.html)
-    return _validate_current_home_profile_jsonld(json.loads(Path(graph_path).read_text()), parser)
+    raw = Path(graph_path).read_bytes()
+    return _validate_current_home_profile_jsonld(json.loads(raw), parser, graph_sha256=hashlib.sha256(raw).hexdigest())

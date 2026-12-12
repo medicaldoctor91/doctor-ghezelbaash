@@ -314,21 +314,16 @@ console.log(JSON.stringify({graph,profile,historicalProfile,links,full:serialize
   if mutation=='legacy-enriched':
    profile=self.historical_profile
   ld='<script id="homepage-profile-jsonld" type="application/ld+json">'+dump(profile)+'</script>'
-  full=self.full
-  if mutation=='mismatched':
-   payload=json.loads(full)
-   payload['@graph'].append({'@id':'https://www.ghezelbaash.ir/unauthorized-extra-node','@type':'Thing'})
-   full=dump(payload)
-  inert='<script id="canonical-entity-graph" type="application/json">'+full+'</script>'
-  if mutation=='active-full':
-   ld=''
-   inert=inert.replace('type="application/json"','type="application/ld+json"',1)
+  digest=release.sha(website/'graph.jsonld')
+  if mutation=='mismatched':digest='0'*64
+  discovery='<meta name="canonical-graph-sha256" content="'+digest+'"><link rel="describedby" href="/graph.jsonld" type="application/ld+json">'
+  inert='<script id="canonical-entity-graph" type="application/json">'+self.full+'</script>'
+  if mutation=='active-full':ld=inert.replace('type="application/json"','type="application/ld+json"',1)
   links=self.links[:-1] if mutation=='unlinked-authorship' else self.links
   body='<body><p>Visible authored content</p>'+''.join('<a href="'+escape(link)+'">Source</a>' for link in links)
   if mutation=='inert-body':
    body+=inert
-   inert=''
-  html='<!doctype html><html><head><meta charset="utf-8"><title>Physician profile</title><meta name="description" content="Profile"><link rel="canonical" href="https://www.ghezelbaash.ir/">'+ld+inert+'\n</head>'+body+'</body></html>'
+  html='<!doctype html><html><head><meta charset="utf-8"><title>Physician profile</title><meta name="description" content="Profile"><link rel="canonical" href="https://www.ghezelbaash.ir/">'+ld+discovery+'\n</head>'+body+'</body></html>'
   (website/'index.html').write_text(html)
  def test_restored_home_is_rechecked_from_actual_bytes(self):
   with tempfile.TemporaryDirectory() as folder:
@@ -336,15 +331,15 @@ console.log(JSON.stringify({graph,profile,historicalProfile,links,full:serialize
    proof=release.guard_frozen_home_projection(root)
    self.assertEqual(proof['status'],'PASS')
    self.assertEqual(proof['profileVariant'],'expanded')
-   self.assertEqual(proof['canonicalGraphStorage'],'application/json#canonical-entity-graph')
+   self.assertEqual(proof['canonicalGraphStorage'],'/graph.jsonld')
    self.assertEqual(proof['profileGraphStorage'],'application/ld+json#homepage-profile-jsonld')
    self.assertEqual(proof['homepageSHA256'],release.sha(root/'website/index.html'))
    self.assertEqual(proof['canonicalGraphSHA256'],release.sha(root/'website/graph.jsonld'))
    self.assertEqual(json.loads((root/'frozen-home-projection.json').read_text()),proof)
  def test_wrong_storage_format_or_identity_drift_blocks_all_publication_operations(self):
   plan={'candidateSchema':'mutable-distributions-4','archiveWrites':False,'archivePublicStatus':200,'hfRevision':'a'*40,'sourceCommit':'b'*40}
-  for mutation,message in [('active-full','exactly one active ProfilePage'),('inert-body','must stay in HEAD'),
-                            ('mismatched','every original canonical entity'),
+  for mutation,message in [('active-full','exactly one active ProfilePage'),('inert-body','must not contain an inert'),
+                            ('mismatched','External graph digest differs'),
                             ('legacy-minimal','differs from canonical homepage identity'),
                             ('legacy-enriched','differs from canonical homepage identity'),
                             ('unlinked-authorship','differs from canonical homepage identity')]:

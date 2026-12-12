@@ -42,9 +42,14 @@ test('Entity Home has one visible, source-backed physician expertise evidence se
  assert.ok(allLinks.includes('/saeed-ghezelbash-research-education-and-clinical-decisions'));
  const hero=all(document,n=>attr(n,'class')?.split(/\s+/).includes('entity-hero'))[0];
  assert.ok(hero);
- assert.equal(evidence[0].parentNode,hero.parentNode,'evidence must appear in same human-reading context as physician identity');
- assert.equal(hero.parentNode.childNodes.indexOf(evidence[0]),hero.parentNode.childNodes.indexOf(hero)+1,
-   'place authority evidence immediately after the physician entity hero');
+ assert.equal(evidence[0].parentNode.parentNode,hero.parentNode,'evidence is in the public physician article');
+ assert.equal(attr(evidence[0].parentNode,'id'),'home-evidence');
+ assert.ok(allLinks.length>5 && all(document,n=>attr(n,'href')==='#home-evidence').length,
+   'the page navigation must link directly to professional evidence');
+ for(let n=evidence[0];n;n=n.parentNode){
+   assert.notEqual(n.tagName,'details','primary evidence stays expanded');
+   assert.equal(attr(n,'hidden'),undefined);
+ }
 });
 
 test('visible physician identity accompanies the active profile and complete canonical RDF',()=>{
@@ -54,10 +59,8 @@ test('visible physician identity accompanies the active profile and complete can
  assert.equal(id(active[0]),'homepage-profile-jsonld');
  assert.equal(active[0].parentNode?.tagName,'head');
  const full=scripts.filter(n=>id(n)==='canonical-entity-graph');
- assert.equal(full.length,1);
- assert.equal(attr(full[0],'type'),'application/json');
- assert.equal(full[0].parentNode?.tagName,'head');
- const graph=JSON.parse((full[0].childNodes||[]).map(n=>n.value||'').join(''));
+ assert.equal(full.length,0);
+ const graph=JSON.parse(readFileSync(new URL('../dist/graph.jsonld',import.meta.url),'utf8'));
  assert.equal(graph['@graph'].length,1916);
  const sourceIds=new Set(SOURCE.graph['@graph'].map(n=>n['@id']));
  assert.deepEqual(new Set(graph['@graph'].map(n=>n['@id'])),sourceIds);
@@ -67,12 +70,12 @@ test('visible physician identity accompanies the active profile and complete can
  assert.equal(p.mainEntityOfPage?.['@id'],home['@id']);
  const headEnd=html.indexOf('</head>');
  const sectionStart=html.indexOf('class="entity-home-evidence"');
- assert.ok(headEnd>0 && sectionStart>headEnd,'the entire RDF comes before human authority content');
+ assert.ok(headEnd>0 && sectionStart>headEnd,'evidence is in the body');
  const sectionEnd=html.indexOf('</section>',sectionStart)+'</section>'.length;
  const sectionEndByte=Buffer.byteLength(html.slice(0,sectionEnd),'utf8');
  assert.ok(sectionEnd>sectionStart,'complete visible physician evidence section is missing');
- assert.ok(sectionEndByte<1_998_000,
-   'Googlebot must receive the full physician evidence section after the priority canonical RDF: '+sectionEndByte);
- console.log(JSON.stringify({entityEvidenceEndByte:sectionEndByte,googlebotReserveBytes:2_000_000-sectionEndByte}));
+ assert.ok(sectionEndByte<500_000,
+   'Full physician evidence section fits the public budget: '+sectionEndByte);
+ console.log(JSON.stringify({entityEvidenceEndByte:sectionEndByte,remainingBytesAfterEvidence:500_000-sectionEndByte}));
 
 });

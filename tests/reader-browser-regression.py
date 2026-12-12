@@ -26,9 +26,8 @@ BASE='https://www.ghezelbaash.ir'
 GUIDE=re.compile(r'/assets/guide\.[a-f0-9]{12}\.json$')
 MANIFEST=re.compile(r'/assets/guide-search\.[a-f0-9]{12}\.json$')
 
-HOME_GRAPH_ID = 'canonical-entity-graph'
 HOME_PROFILE_ID = 'homepage-profile-jsonld'
-HOME_SCRIPT_TYPES = {HOME_PROFILE_ID: 'application/ld+json', HOME_GRAPH_ID: 'application/json'}
+HOME_SCRIPT_TYPES = {HOME_PROFILE_ID: 'application/ld+json'}
 
 
 class HomeDocument(HTMLParser):
@@ -49,7 +48,7 @@ class HomeDocument(HTMLParser):
         if tag == 'input' and values.get('id') == 'guide-search-input':
             self.placeholder = values.get('placeholder')
         if tag == 'script' and (values.get('type') == 'application/ld+json'
-                                or values.get('id') in HOME_SCRIPT_TYPES):
+                                or values.get('id') in (*HOME_SCRIPT_TYPES, 'canonical-entity-graph')):
             self.script = (values.get('id'), values.get('type'), self.in_head, [])
 
     def handle_data(self, data):
@@ -214,6 +213,64 @@ async def main():
                 av1:v.canPlayType('video/webm; codecs="av01.0.04M.08, opus"')}})()''')}
         await probe.close()
         print(json.dumps({'browserRuntime':result['browser']}),flush=True)
+        ctx,page,state=await fixture(browser,javascript=False)
+        await page.goto(BASE+'/',wait_until='domcontentloaded')
+        assert await page.locator('article[data-public-home] .hero-title').is_visible()
+        assert await page.locator('.hero-actions [href="tel:+989308209494"]').is_visible()
+        assert await page.locator('.home-compare > div > p:visible').count()==3
+        assert await page.locator('#home-evidence a[href^="https://pubmed.ncbi.nlm.nih.gov/"]:visible').count()==2
+        await page.locator('.home-sections a[href="#home-visit"]').click()
+        assert await page.locator('#home-visit address').is_visible()
+        await page.locator('#home-visit a[href="/out-of-town-aesthetic-patients-iran"]').click()
+        await page.wait_for_url(BASE+'/out-of-town-aesthetic-patients-iran')
+        await page.locator('[data-guide-expand]').click()
+        await page.wait_for_url(BASE+'/#aesthetic-medicine-table-of-contents')
+        assert await page.locator('.home-directory a').count()==71
+        assert guide_count(state)==manifest_count(state)==0 and not state['unexpectedRequests']
+        result['cases'].append({'name':'JavaScript-off identity, appointment, comparisons, research, travel and native directory fallback'})
+        await ctx.close()
+
+        ctx,page,state=await fixture(browser);await ready(page,'/')
+        for anchor in ['hero-physician-identity-disclosure','dr-saeed-ghezelbash-aesthetic-clinic-kermanshah']:
+            await page.evaluate('id=>location.hash=id',anchor)
+            await page.locator('#'+anchor+'[open]').wait_for(timeout=4000)
+        assert guide_count(state)==manifest_count(state)==0
+        await page.evaluate('location.hash="botox"')
+        await committed(page,'/botox')
+        assert guide_count(state)==0 and manifest_count(state)==1
+        assert not state['errors'] and not state['unexpectedRequests']
+        result['cases'].append({'name':'native hash changes open cited details and route a historical topic to its owner'})
+        await ctx.close()
+
+        ctx,page,state=await fixture(browser);await ready(page,'/#home-care')
+        await page.locator('[data-guide-expand]').click()
+        assert await page.evaluate('window.completeGuideReady') is True
+        assert page.url==BASE+'/' and await page.locator('main #botox').count()==1
+        await page.locator('[data-guide-return]').click()
+        await page.wait_for_url(BASE+'/#home-care')
+        assert await page.locator('[data-public-home] #home-care').is_visible()
+        await page.locator('[data-guide-expand]').click()
+        assert await page.evaluate('window.completeGuideReady') is True
+        await follow(page,'/#aesthetic-medicine-table-of-contents')
+        await page.wait_for_url(BASE+'/#aesthetic-medicine-table-of-contents')
+        assert await page.evaluate('window.guideReaderState().readerMode')=='expanded'
+        await follow(page,'/#botox');await committed(page,'/botox')
+        assert await page.locator('main article #botox').count()==1
+        assert await page.evaluate('window.guideReaderState().readerMode')=='expanded'
+        await page.go_back();await committed(page,'/')
+        assert await page.locator('main #botox').count()==1
+        assert guide_count(state)==manifest_count(state)==1 and not state['errors'] and not state['unexpectedRequests']
+        result['cases'].append({'name':'home-only hash survives mode changes, expanded fragments preserve the right owner and Back state'})
+        await ctx.close()
+
+        ctx,page,state=await fixture(browser);await ready(page,'/?video=subcision-technique&t=5')
+        await committed(page,'/video-saeed-ghezelbash-subcision-technique')
+        assert page.url==BASE+'/video-saeed-ghezelbash-subcision-technique?t=5'
+        await page.wait_for_function('Math.abs(document.querySelector("main video").currentTime-5)<0.1')
+        assert guide_count(state)==0 and not state['errors'] and not state['unexpectedRequests']
+        result['cases'].append({'name':'legacy home video query resolves to the standalone player at five seconds without the corpus'})
+        await ctx.close()
+
         ctx,page,state=await fixture(browser)
         await ready(page,'/botox');before=await page.locator('*').count()
         await page.wait_for_timeout(3000)
@@ -480,12 +537,16 @@ async def main():
         result['cases'].append({'name':'expansion after route change shares source request but commits newest page','url':page.url,'guideRequests':guide_count(state),'errors':state['errors']})
         assert not state['errors'] and not state['unexpectedRequests'];await ctx.close()
 
-        # The compact lazy Home payload must also retain Home's interface copy.
+        # An expanded localized entry must return to the public article, never the full source.
         ctx,page,state=await fixture(browser);await ready(page,'/aesthetic-guide-en')
         await page.locator('[data-guide-expand]').click()
         assert await page.evaluate('window.completeGuideReady') is True
         await follow(page,'/');await committed(page,'/')
         restored_home_scripts = await check_home_scripts(page)
+        assert await page.locator('article[data-public-home]').count()==1
+        assert await page.locator('main video,[data-guide-reader]').count()==0
+        assert await page.evaluate('window.guideReaderState().readerMode')=='focused'
+        assert not any('guide-meta.' in req['path'] or req['path']=='/graph.jsonld' for req in state['requests'])
         assert await page.locator('html').get_attribute('lang')=='fa-IR'
         assert await page.locator('meta[name="guide-search-resource"]').count()==1
         assert MANIFEST.search(await page.locator('meta[name="guide-search-resource"]').get_attribute('content'))
@@ -500,7 +561,7 @@ async def main():
         await page.locator('#guide-search-input').press('Escape')
         assert await page.locator('#guide-search-input').input_value()==''
         assert await page.locator('#guide-search-results').is_hidden()
-        result['cases'].append({'name':'lazy Home restores Search locale and both Home scripts',
+        result['cases'].append({'name':'public Home restores Search locale and exact active profile',
                                 'homeScriptSHA256':restored_home_scripts,
                                 'guideRequests':guide_count(state),'errors':state['errors']})
         assert not state['errors'] and not state['unexpectedRequests'];await ctx.close()
@@ -510,77 +571,96 @@ async def main():
         guide_file = next((DIST/'assets').glob('guide.*.json'))
         guide_path = '/assets/'+guide_file.name
         guide = json.loads(guide_file.read_bytes())
-        metadata_path = guide['metadataPath']
-        metadata = json.loads((DIST/metadata_path.lstrip('/')).read_bytes())
-        assert metadata['schemaVersion'] == 2
-        assert metadata['canonicalGraph'] == {
-            'id': HOME_GRAPH_ID, 'document': json.loads(home_document.payloads[HOME_GRAPH_ID]),
-        }
-        assert metadata['scripts'] == [{'id': HOME_PROFILE_ID, 'text': home_document.payloads[HOME_PROFILE_ID]}]
-        for bad_path, fallback_type in [(guide_path, 'fetch'), (metadata_path, 'document')]:
+        assert guide['schemaVersion'] == 2 and set(guide)=={'schemaVersion','sourceSignature','html'}
+        assert 'canonical-entity-graph' not in guide['html'] and 'data-public-home' not in guide['html']
+        for bad_path in (guide_path, '/assets/'+next((DIST/'assets').glob('guide-search.*.json')).name):
             ctx,page,state=await fixture(browser)
             await ready(page,'/botox')
             await page.evaluate('window.fixtureSession="focused-document"')
             state['appendLinefeedPaths'].append(bad_path)
-            await page.locator('[data-guide-expand]').click()
-            assert await page.evaluate('window.completeGuideReady') is True
-            await follow(page,'/')
-            await page.wait_for_url(BASE+'/')
-            await committed(page,'/')
-            fallback_home_scripts = await check_home_scripts(page)
-            assert any(r['path'] == bad_path for r in state['requests'])
-            assert any(r['path'] == '/' and r['type'] == fallback_type for r in state['requests'])
-            assert any(r['path'] == metadata_path for r in state['requests']) == (bad_path == metadata_path)
-            assert await page.evaluate('window.fixtureSession') == ('focused-document' if fallback_type == 'fetch' else None)
+            if bad_path == guide_path:
+                await page.locator('[data-guide-expand]').click()
+                assert await page.evaluate('window.completeGuideReady') is False
+                assert await page.locator('[data-guide-expand-status]').text_content()
+                assert await page.evaluate('window.guideReaderState().fullSourceStatus')=='error'
+                assert await page.locator('[data-guide-reader]').count()==0
+                state['appendLinefeedPaths'].clear()
+                await page.locator('[data-guide-expand]').click()
+                assert await page.evaluate('window.completeGuideReady') is True
+            else:
+                await page.locator('#guide-search-input').fill('فیلر')
+                await page.wait_for_function('document.querySelector("#guide-search-status").textContent.includes("انجام نشد")')
+                assert guide_count(state)==0
+            assert not any(r['path']=='/' for r in state['requests']), 'No fallback to / for either index or corpus'
+            await follow(page,'/');await committed(page,'/')
+            assert await page.evaluate('window.fixtureSession') == 'focused-document'
+            await check_home_scripts(page)
             assert not state['errors'] and not state['unexpectedRequests']
-            result['cases'].append({'name': 'Reader rejects raw bytes that do not match the asset name',
-                                    'path': bad_path, 'fallback': fallback_type,
-                                    'homeScriptSHA256': fallback_home_scripts})
+            result['cases'].append({'name':'corrupt content-addressed resource fails safely', 'path':bad_path})
             await ctx.close()
 
-        legacy_metadata = {
-            **metadata, 'schemaVersion': 1,
-            'canonicalGraph': {'id': HOME_GRAPH_ID, 'text': home_document.payloads[HOME_GRAPH_ID]},
-        }
-        legacy_meta_body = json.dumps(legacy_metadata, ensure_ascii=False, separators=(',', ':')).encode()
-        legacy_meta_path = '/assets/guide-meta.' + hashlib.sha256(legacy_meta_body).hexdigest()[:12] + '.json'
-        legacy_guide_body = json.dumps({**guide, 'metadataPath': legacy_meta_path}, ensure_ascii=False,
-                                      separators=(',', ':')).encode()
-        legacy_guide_path = '/assets/guide.' + hashlib.sha256(legacy_guide_body).hexdigest()[:12] + '.json'
-        focused_html = (DIST/'botox.html').read_bytes()
-        assert focused_html.count(guide_path.encode()) == 1
-        ctx,page,state=await fixture(browser,responses={
-            '/botox': (focused_html.replace(guide_path.encode(), legacy_guide_path.encode()), 'text/html'),
-            legacy_guide_path: (legacy_guide_body, 'application/json'),
-            legacy_meta_path: (legacy_meta_body, 'application/json'),
-        })
-        await ready(page,'/botox')
-        await page.evaluate('window.fixtureSession="legacy-metadata"')
-        await page.locator('[data-guide-expand]').click()
-        await page.locator('html[data-reader-mode="expanded"]').wait_for(state='attached')
-        await follow(page,'/');await committed(page,'/')
-        legacy_home_scripts = await check_home_scripts(page)
-        assert await page.evaluate('window.fixtureSession') == 'legacy-metadata'
-        assert any(r['path'] == legacy_guide_path for r in state['requests'])
-        assert any(r['path'] == legacy_meta_path for r in state['requests'])
-        assert not any(r['path'] == '/' for r in state['requests'])
-        assert not state['errors'] and not state['unexpectedRequests']
-        result['cases'].append({'name': 'content-addressed version 1 metadata restores exact Home scripts',
-                                'homeScriptSHA256': legacy_home_scripts})
-        await ctx.close()
+        # Even a correctly content-addressed file must be the signed full article.
+        focused_html=(DIST/'botox.html').read_bytes()
+        short_body=(DIST/'index.html').read_text()
+        short_article=short_body[short_body.index('<article '):short_body.index('</article>')+10]
+        for kind, mutation in [('wrong article',{**guide,'html':short_article}),('old protocol',{**guide,'schemaVersion':1})]:
+            raw=json.dumps(mutation,ensure_ascii=False,separators=(',',':')).encode()
+            path='/assets/guide.'+hashlib.sha256(raw).hexdigest()[:12]+'.json'
+            ctx,page,state=await fixture(browser,responses={
+                '/botox':(focused_html.replace(guide_path.encode(),path.encode()),'text/html'),
+                path:(raw,'application/json')})
+            await ready(page,'/botox')
+            await page.locator('[data-guide-expand]').click()
+            assert await page.evaluate('window.completeGuideReady') is False
+            assert not any(r['path']=='/' for r in state['requests'])
+            assert await page.locator('main h1').count()==1 and not state['errors']
+            result['cases'].append({'name':'reader refuses '+kind+' without Home fallback'})
+            await ctx.close()
 
         ctx,page,state=await fixture(browser);await ready(page,'/')
+        await page.wait_for_timeout(1200)
+        assert guide_count(state)==manifest_count(state)==0
+        assert await page.locator('article[data-public-home]').count()==1
+        assert not any('guide-meta.' in r['path'] or r['path']=='/graph.jsonld' for r in state['requests'])
         direct_home_scripts = await check_home_scripts(page)
-        assert await page.evaluate('window.guideReaderState().fullSourceStatus')=='ready'
+        assert await page.evaluate('window.guideReaderState().fullSourceStatus')=='idle'
         assert await page.evaluate('window.guideReaderState().readerMode')=='focused'
         await follow(page,'/botox');await committed(page,'/botox')
         assert await page.locator('script#homepage-profile-jsonld,script#canonical-entity-graph').count()==0
         assert await page.locator('[data-guide-reader]').count()==0
         assert await page.evaluate('window.guideReaderState().readerMode')=='focused'
         assert guide_count(state)==0
-        result['cases'].append({'name':'direct Home has both scripts; topic discards them without expanding',
+        result['cases'].append({'name':'direct Home has one profile and no corpus request, topic has independent schema',
                                 'homeScriptSHA256':direct_home_scripts,'errors':state['errors']})
         assert not state['errors'] and not state['unexpectedRequests'];await ctx.close()
+
+        ctx,page,state=await fixture(browser);await ready(page,'/')
+        await page.locator('#guide-search-input').fill('فیلر')
+        await page.wait_for_function('document.querySelectorAll("#guide-search-results a").length>0')
+        assert guide_count(state)==0
+        await page.locator('[data-guide-expand]').click()
+        assert await page.evaluate('window.completeGuideReady') is True
+        assert await page.locator('main article[data-public-home]').count()==0
+        assert await page.locator('main #botox,main #filler').count()==2
+        assert await page.locator('main h1,#guide-search').count()==2 and guide_count(state)==1
+        await check_home_scripts(page)
+        await follow(page,'/aesthetic-guide-en');await committed(page,'/aesthetic-guide-en')
+        assert await page.locator('[data-guide-reader]').count()==1
+        await page.go_back();await committed(page,'/')
+        assert await page.locator('main #botox').count()==1
+        await page.locator('[data-guide-return]').click()
+        await page.locator('[data-public-home]').wait_for()
+        assert await page.locator('main #botox, main video').count()==0
+        assert await page.locator('#guide-search-input').input_value()=='فیلر'
+        await page.go_forward();await committed(page,'/aesthetic-guide-en')
+        assert await page.locator('html').get_attribute('dir')=='ltr'
+        await page.go_back();await committed(page,'/')
+        assert await page.locator('[data-public-home]').count()==1
+        assert await page.locator('html').get_attribute('dir')=='rtl'
+        await check_home_scripts(page)
+        assert guide_count(state)==1 and not state['errors'] and not state['unexpectedRequests']
+        result['cases'].append({'name':'home search, explicit full article, English, Back, collapse, Forward and Back'})
+        await ctx.close()
 
         ctx,page,state=await fixture(browser);await ready(page,'/botox')
         await page.locator('main h1').evaluate('(n)=>{n.tabIndex=-1;n.focus({preventScroll:true})}')
@@ -712,7 +792,7 @@ async def main():
         assert not state['unexpectedRequests'];await ctx.close()
 
         ctx,page,state=await fixture(browser)
-        await ready(page,'/')
+        await ready(page,'/saeed-ghezelbash-research-education-and-clinical-decisions')
         contrast=await page.locator('#professional-biography-portrait-caption > bdi').evaluate(r'''node=>{
             const luminance = channels => channels.map(channel => channel / 255)
                 .map(channel => channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4)

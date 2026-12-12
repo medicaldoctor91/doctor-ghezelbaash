@@ -78,27 +78,29 @@ test('built manifest covers every canonical owner and source anchor without a si
   assert.match(path,/^\/assets\/guide-search\.[a-f0-9]{12}\.json$/);
   const body=readFileSync(new URL('../dist'+path,import.meta.url),'utf8'),manifest=JSON.parse(body);
   assert.equal(createHash('sha256').update(body).digest('hex').slice(0,12),path.split('.')[1]);
-  assert.equal(manifest.sourceSignature,createHash('sha256').update(serialize(article)).digest('hex'));
+  assert.notEqual(manifest.sourceSignature,createHash('sha256').update(serialize(article)).digest('hex'),
+    'the public selection must not replace the signed corpus');
   assert.equal(attr(elements.find(node=>node.tagName==='meta'&&attr(node,'name')==='guide-source-signature'),'content'),manifest.sourceSignature);
   assert.equal(descendants(article).includes(pointer),false);
   assert.deepEqual(manifest.anchors,SOURCE.routes.htmlIdTargets);
   for(const record of manifest.records)assert.equal(record.href,manifest.anchors[record.id],record.id);
   assert.equal(elements.some(node=>/^h[1-6]$/.test(node.tagName??'')&&attr(node,'data-canonical-href')),false,'emitted headings do not duplicate the build ownership map');
-  const canonicalStart=home.indexOf('<script id="canonical-entity-graph"');
-  const searchStart=home.indexOf('<script id="homepage-profile-jsonld"');
-  assert.ok(searchStart>0 && searchStart<canonicalStart,'the active profile precedes the full graph data');
-  assert.ok(Buffer.byteLength(home.slice(0,canonicalStart),'utf8')+8192<2_000_000,
-    'the active profile and head metadata fit before the canonical graph and crawl boundary');
+  assert.ok(!home.includes('canonical-entity-graph') && home.includes('homepage-profile-jsonld'));
+  assert.ok(Buffer.byteLength(home,'utf8')<=500_000);
   for(const resource of SOURCE.routes.resources)assert.ok(manifest.records.some(record=>new URL(record.href,SOURCE.canonicalOrigin).pathname===resource.path),resource.path);
   assert.ok(manifest.records.every(record=>record.summary.length<=220),'all summaries are bounded');
   const guidePath=attr(elements.find(node=>node.tagName==='meta'&&attr(node,'name')==='guide-reader-resource'),'content');
   const guide=readFileSync(new URL('../dist'+guidePath,import.meta.url));
-  const lazyHome=descendants(parse(JSON.parse(guide).html));
-  assert.equal(attr(lazyHome.find(node=>node.tagName==='meta'&&attr(node,'name')==='guide-search-resource'),'content'),path);
-  const lazySearch=lazyHome.find(node=>attr(node,'id')==='guide-search');
-  assert.ok(lazySearch,'lazy Home retains its native Search UI for language transitions');
-  assert.equal(attr(lazySearch,'lang'),'fa-IR');
-  assert.deepEqual(JSON.parse(attr(lazySearch,'data-copy')),guideSearchCopy('fa-IR',SOURCE.search.copy));
+  const reader=JSON.parse(guide),corpus=parseFragment(reader.html).childNodes[0];
+  assert.equal(reader.sourceSignature,createHash('sha256').update(serialize(corpus)).digest('hex'));
+  assert.equal(manifest.sourceSignature,reader.sourceSignature);
+  assert.ok(manifest.records.length>1000 && Object.keys(manifest.anchors).length>1300);
+  const homeIds=new Set(elements.map(node=>attr(node,'id')).filter(Boolean));
+  for(const [id,href] of Object.entries(manifest.anchors))if(href.startsWith('/#'))
+    assert.ok(homeIds.has(id),'public fragment '+id);
+  const publicSearch=elements.find(node=>attr(node,'id')==='guide-search');
+  assert.equal(attr(publicSearch,'lang'),'fa-IR');
+  assert.deepEqual(JSON.parse(attr(publicSearch,'data-copy')),guideSearchCopy('fa-IR',SOURCE.search.copy));
   assert.ok(gzipSync(body).length<gzipSync(guide).length/3,'transport index is under one third of the full source');
   const headers=readFileSync(new URL('../dist/_headers',import.meta.url),'utf8');
   assert.match(headers,/\/assets\/\*[\s\S]*?Cache-Control: public, max-age=31536000, immutable/);

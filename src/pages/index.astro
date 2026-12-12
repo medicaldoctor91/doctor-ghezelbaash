@@ -12,8 +12,9 @@ import { createHash } from "node:crypto";
 import { deriveRoutingRows, renderRobotsTxt } from "../lib/delivery-output.mjs";
 import {projectHomeGraph} from "../lib/home-projection.mjs";
 import {projectExpandedHomeProfileJsonld, renderCompactMachineDiscoveryLinks} from "../lib/home-graph-discovery.mjs";
-import {serializeInlineJsonLd, mediaPixelQuantity} from "../lib/jsonld.mjs";
-import {serializeHomepageIdentityGraph} from "../lib/homepage-identity-jsonld.mjs";
+import {serializeInlineJsonLd, mediaPixelQuantity, serializeCanonicalGraph} from "../lib/jsonld.mjs";
+import {renderPublicHome} from "../lib/public-home.mjs";
+import publicHomeCss from "../lib/public-home.css?raw";
 import {renderEntityHomeEvidence} from "../lib/entity-home-evidence.mjs";
 import {physicianAuthoritySupplement} from "../lib/physician-authority-supplement.mjs";
 import {projectFocusedEvidence} from "../lib/focused-evidence.mjs";
@@ -351,11 +352,6 @@ blockquote {
   align-items: start;
   margin-block-end: clamp(3rem, 6vw, 5rem);
   content-visibility: visible;
-}
-/* Paint the dependent hero blocks once the final portrait caption has parsed.
-   The complete static page and cloned reader context expose all content without JS. */
-.medical-guide--entity-home > .entity-hero:not(:has(> .hero-figure #medical-review-note)) > :not(.hero-title) {
-  visibility: hidden;
 }
 .entity-hero .hero-title {
   grid-area: title;
@@ -2092,13 +2088,15 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
 
 const guideIdentitySearchResult = ${guideIdentitySearchResult.toString()};
 const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+// Keep the anchors of the short public article independent of IDs which
+// happen to be mounted while reading the complete source at the same URL.
+const publicHomeAnchors = new Set();
 
 (() => {
   const d = document, cache = new Map(), origin = location.origin;
   const keyFor = (path) => path.replace(/\\/$/, "") || "/";
-  const focused = () => d.documentElement.dataset.routeView === "focused";
   const primaryArticle = () => d.querySelector("main article.medical-guide");
-  let homeSource, homeState, expansion, expansionPath, expansionTicket, ticket = 0, navigationController;
+  let corpusArticle, expansion, expansionPath, expansionTicket, ticket = 0, navigationController;
   let documentReady = Boolean(primaryArticle()), fullSourceStatus = "idle", readerMode = "focused";
   let committedPath = keyFor(location.pathname);
   window.guideReaderState = () => ({documentReady, fullSourceStatus, readerMode, committedPath});
@@ -2221,7 +2219,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
   const fetchHtml = (path, signal) => fetchContent(path, {signal});
   const readerFingerprint = (path, kind) => {
     if (typeof path !== "string") return null;
-    const match = /^[/]assets[/](guide|guide-meta)[.]([a-f0-9]{12})[.]json$/.exec(path);
+    const match = /^[/]assets[/](guide|guide-search)[.]([a-f0-9]{12})[.]json$/.exec(path);
     return match?.[1] === kind ? match[2] : null;
   };
   const fetchReaderContent = (path, kind, options = {}) => {
@@ -2247,8 +2245,8 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
       canonical: copy(doc.head.querySelector('link[rel="canonical"]')),
       alternates: [...doc.head.querySelectorAll('link[rel="alternate"][hreflang]')].map(copy),
       identityLinks: [...doc.head.querySelectorAll('link[rel="about"],link[rel="me"]')].map(copy),
-      scripts: [...doc.querySelectorAll('script[type="application/ld+json"]')].filter(node=>node.id!=="canonical-entity-graph").map(copy),
-      canonicalGraphScript: copy(doc.getElementById("canonical-entity-graph")),
+      scripts: [...doc.querySelectorAll('script[type="application/ld+json"]')].map(copy),
+      portraitHint: copy(doc.head.querySelector('link[rel="preload"][as="image"]')),
       searchUi: copy(doc.getElementById("guide-search")),
       quickActionsUi: copy(doc.querySelector(".quick-actions")),
     };
@@ -2261,7 +2259,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
   }
   const initialState = snapshot(d);
   const canonicalOrigin = new URL(initialState.canonical?.getAttribute("href") || location.href, origin).origin;
-  const isPageDocument = (doc, path, deferredHomeMetadata = false) => {
+  const isPageDocument = (doc, path) => {
     const canonical = doc.head.querySelector('link[rel="canonical"]');
     if (!canonical || !doc.querySelector("article.medical-guide")) return false;
     try {
@@ -2271,28 +2269,39 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
       const scopeValue = scope && JSON.parse(scope.textContent);
       const boundary = value => value && Array.isArray(value.path) && value.path.length <= 64 &&
         value.path.every(index => Number.isInteger(index) && index >= 0) && Number.isInteger(value.offset) && value.offset >= 0;
-      for (const script of doc.querySelectorAll('script[type="application/ld+json"],#canonical-entity-graph')) JSON.parse(script.textContent);
+      const scripts = [...doc.querySelectorAll('script[type="application/ld+json"]')];
+      if (doc.getElementById("canonical-entity-graph") || !scripts.length ||
+          scripts.some(script => script.parentElement !== doc.head)) return false;
+      const [primary] = scripts.map(script => JSON.parse(script.textContent));
       if (url.origin !== canonicalOrigin || keyFor(url.pathname) !== path || url.search || url.hash ||
-        signature !== initialState.sourceSignature) return false;
+          !signature || signature !== initialState.sourceSignature ||
+          doc.head.querySelector('meta[name="guide-reader-resource"]')?.content !== resourcePath ||
+          doc.head.querySelector('meta[name="guide-search-resource"]')?.content !== initialState.searchMarker?.content ||
+          doc.head.querySelector('meta[name="canonical-graph-sha256"]')?.content !== graphDigest) return false;
       if (path === "/") {
-        if (deferredHomeMetadata) return true;
-        const profiles = doc.querySelectorAll('script[type="application/ld+json"]');
-        const fullGraph = doc.getElementById("canonical-entity-graph");
-        return profiles.length === 1 && profiles[0].id === "homepage-profile-jsonld" &&
-          profiles[0].parentElement === doc.head && fullGraph?.type === "application/json" &&
-          fullGraph.parentElement === doc.head;
+        return !scope && doc.querySelector("main > article[data-public-home]") &&
+          scripts.length === 1 && scripts[0].id === "homepage-profile-jsonld" &&
+          primary["@type"] === "ProfilePage" && primary.url === canonicalOrigin + "/" &&
+          primary.mainEntity?.["@id"] === canonicalOrigin + "/#saeed-ghezelbash";
       }
+      if (scripts[0].id !== "schema-core-mainentity" ||
+          !primary["@graph"]?.some(node => node["@id"] === url.href + "#webpage")) return false;
       return scopeValue?.schemaVersion === 1 && scopeValue.sourceSignature === signature &&
         boundary(scopeValue.insertion) && Array.isArray(scopeValue.ranges) && scopeValue.ranges.length > 0 &&
         scopeValue.ranges.every(range => boundary(range.start) && boundary(range.end));
     } catch { return false; }
   };
-  cache.set(keyFor(location.pathname), initialState);
-  if (!focused() && initialArticle) {
-    homeState = initialState;
-    homeSource = homeState.article;
-    fullSourceStatus = "ready";
-  }
+  // Cache only navigable public pages. An optional, verified article supplies
+  // context for all of them, but never becomes the state for the "/" route.
+  const resourcePath = d.head.querySelector('meta[name="guide-reader-resource"]')?.content;
+  const graphDigest = d.head.querySelector('meta[name="canonical-graph-sha256"]')?.content;
+  const cachePage = (path, state) => {
+    if (path === "/") {
+      for (const node of state.article.querySelectorAll("[id]")) publicHomeAnchors.add(node.id);
+    }
+    cache.set(path, state);
+  };
+  cachePage(keyFor(location.pathname), initialState);
 
   const point = (root, value) => {
     if (!value || !Array.isArray(value.path) || value.path.length > 64 ||
@@ -2309,11 +2318,11 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
   };
   const partition = async (primary, state) => {
     const scope = state.scope;
-    if (!homeSource || !scope || scope.schemaVersion !== 1 || !scope.sourceSignature ||
-      scope.sourceSignature !== homeState.sourceSignature || state.sourceSignature !== homeState.sourceSignature ||
+    if (!corpusArticle || !scope || scope.schemaVersion !== 1 || !scope.sourceSignature ||
+      scope.sourceSignature !== initialState.sourceSignature || state.sourceSignature !== initialState.sourceSignature ||
       !Array.isArray(scope.ranges) || !scope.ranges.length)
       throw new Error("Guide source changed");
-    const full = homeSource.cloneNode(true);
+    const full = corpusArticle.cloneNode(true);
     await yieldReader();
     // Resolve every path against the intact source, including inert scripts,
     // whitespace and comments, before any live Range deletes adjust its tree.
@@ -2371,7 +2380,8 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     return anchor ? { id: anchor.id, rect: { top: anchor.top } } : null;
   };
   const restoreAnchor = async (position, current) => {
-    const anchor = position.node ?? d.getElementById(position.id);
+    const anchor = position.node && !position.node.isConnected
+      ? d.querySelector("[data-guide-mode-controls]") : position.node ?? d.getElementById(position.id);
     if (!anchor) return;
     anchor.closest(".render-chunk")?.classList.add("is-target-chunk");
     for (let parent = anchor; parent; parent = parent.parentElement)
@@ -2405,6 +2415,14 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
   const prepareReader = async (state, path, preservePrimary, mode = readerMode) => {
     if (!state.article || !primaryArticle() || !d.getElementById("main-content"))
       throw new Error("Reader unavailable");
+    if (path === "/") {
+      const candidate = (mode === "expanded" ? corpusArticle : state.article).cloneNode(true);
+      if (mode === "expanded") {
+        const controls = state.article.querySelector("[data-guide-mode-controls]").cloneNode(true);
+        candidate.querySelector("#aesthetic-medicine-table-of-contents").before(controls);
+      }
+      return {candidate, mode, context:null};
+    }
     const candidate = preservePrimary ? primaryArticle() : state.article.cloneNode(true);
     return { candidate, mode, context: path === "/" || mode === "focused" ? null : await partition(candidate, state) };
   };
@@ -2418,6 +2436,8 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     const search = d.getElementById("guide-search");
     const searchFocus = search?.contains(d.activeElement) ? d.activeElement : null;
     const articleFocus = preservePrimary && article.contains(d.activeElement) ? d.activeElement : null;
+    const switchingMode = samePage && Boolean(d.activeElement?.closest("[data-guide-mode-controls]"));
+    if (path === "/") preservePrimary = false;
     const openDetails = new Set([...d.querySelectorAll("details[id][open]")].map((node) => node.id));
     if (!preservePrimary) {
       reusePlayers([candidate], players);
@@ -2436,7 +2456,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
       const wrapper = d.createElement("div");
       wrapper.className = "guide-reader"; wrapper.setAttribute("data-guide-reader", "");
       for (const attr of ["lang", "dir"]) {
-        const value = homeState.article.getAttribute(attr) || homeState[attr];
+        const value = corpusArticle.getAttribute(attr);
         if (value) wrapper.setAttribute(attr, value);
       }
       const aside = (fragment, side) => {
@@ -2450,7 +2470,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
         for (const section of fragment.querySelectorAll("section[aria-labelledby]")) {
           const ids = section.getAttribute("aria-labelledby").split(/\\s+/).filter(Boolean);
           if (ids.some((id) => section.querySelector('[id="' + CSS.escape(id) + '"]'))) continue;
-          const label = ids.map((id) => homeSource.querySelector('[id="' + CSS.escape(id) + '"]')?.textContent?.trim())
+          const label = ids.map((id) => corpusArticle.querySelector('[id="' + CSS.escape(id) + '"]')?.textContent?.trim())
             .filter(Boolean).join(" ");
           if (label) {
             section.setAttribute("aria-label", label + " — " + node.getAttribute("aria-label"));
@@ -2486,7 +2506,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     for (const node of d.querySelectorAll("[data-guide-return]")) node.hidden = mode !== "expanded";
     for (const node of d.querySelectorAll("[data-guide-expand-status]")) node.textContent = "";
     // Reparenting main can clear focus, and the previous mode link is hidden.
-    const modeControls = articleFocus?.closest("[data-guide-mode-controls]");
+    const modeControls = switchingMode ? article.querySelector("[data-guide-mode-controls]") : null;
     const nextFocus = modeControls?.querySelector(mode === "expanded" ? "[data-guide-return]" : "[data-guide-expand]") || articleFocus;
     if (nextFocus && d.activeElement !== nextFocus) nextFocus.focus({ preventScroll: true });
   };
@@ -2499,7 +2519,8 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     for (const node of d.head.querySelectorAll('meta[name="description"],meta[name="author"],meta[property^="og:"],meta[property^="profile:"],meta[name^="twitter:"],meta[name="guide-source-signature"],meta[name="guide-search-resource"],#guide-reader-scope,link[rel="canonical"],link[rel="alternate"][hreflang]')) node.remove();
     for (const node of d.head.querySelectorAll('link[rel="about"],link[rel="me"]')) node.remove();
     for (const node of d.querySelectorAll('script[type="application/ld+json"]')) node.remove();
-    d.getElementById("canonical-entity-graph")?.remove();
+    d.head.querySelector('link[rel="preload"][as="image"]')?.remove();
+    if (state.portraitHint) d.head.append(state.portraitHint.cloneNode(true));
     for (const node of [...state.metas, state.sourceMarker, state.searchMarker, state.scopeScript, state.canonical, ...state.alternates, ...state.identityLinks].filter(Boolean))
       d.head.append(node.cloneNode(true));
     if (!state.identityLinks.some(link => link.rel === "me")) {
@@ -2509,7 +2530,6 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
       }
     }
     for (const node of state.scripts) d.head.append(node.cloneNode(true));
-    if (state.canonicalGraphScript) d.head.append(state.canonicalGraphScript.cloneNode(true));
     const search = d.getElementById("guide-search"), ui = state.searchUi;
     if (search && ui) {
       for (const attr of ["aria-label","lang","dir","data-copy"]) {
@@ -2538,7 +2558,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
   };
   // One transaction prepares a focused document before history or visible HTML
   // changes. Independent Search and complete-source fetches have their own life.
-  window.prepareGuidePage = async (path, {mode = readerMode} = {}) => {
+  window.prepareGuidePage = async (path, {mode = keyFor(path) === "/" ? "focused" : readerMode} = {}) => {
     const key = keyFor(path), current = ++ticket;
     navigationController?.abort();
     const controller = navigationController = new AbortController();
@@ -2547,38 +2567,11 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
       if (!cache.has(key)) {
         const doc = new DOMParser().parseFromString(await fetchHtml(key, controller.signal), "text/html");
         if (!isPageDocument(doc, key)) return null;
-        cache.set(key, snapshot(doc, true));
+        cachePage(key, snapshot(doc, true));
       }
       const state = cache.get(key);
       if (state.sourceSignature !== initialState.sourceSignature) return null;
       if (mode === "expanded" && !await loadFullSource()) return null;
-      // Restore Home's profile and complete machine graph together after both validate.
-      if (key === "/" && state.metadataPath && !state.canonicalGraphScript) {
-        const metadata = await fetchReaderContent(state.metadataPath, "guide-meta", {signal:controller.signal});
-        const profile = metadata.scripts?.[0], fullGraph = metadata.canonicalGraph;
-        if (![1, 2].includes(metadata.schemaVersion) || metadata.sourceSignature !== state.sourceSignature ||
-          !Array.isArray(metadata.scripts) || metadata.scripts.length !== 1 ||
-          profile?.id !== "homepage-profile-jsonld" || typeof profile.text !== "string" ||
-          fullGraph?.id !== "canonical-entity-graph") return null;
-        let graphText = fullGraph.text;
-        if (metadata.schemaVersion === 2) {
-          if (!Array.isArray(fullGraph.document?.["@graph"])) return null;
-          graphText = JSON.stringify(fullGraph.document)
-            .replaceAll("<", "\\\\u003c")
-            .replaceAll(String.fromCodePoint(0x2028), "\\\\u2028")
-            .replaceAll(String.fromCodePoint(0x2029), "\\\\u2029");
-        }
-        if (typeof graphText !== "string") return null;
-        const [profileScript, canonicalGraphScript] = [
-          [profile, "application/ld+json"], [{id:fullGraph.id,text:graphText}, "application/json"],
-        ].map(([{id,text},type]) => {
-          JSON.parse(text);
-          const script = d.createElement("script"); script.type = type;
-          script.id = id; script.textContent = text; return script;
-        });
-        state.scripts = [profileScript];
-        state.canonicalGraphScript = canonicalGraphScript;
-      }
       if (current !== ticket || controller.signal.aborted) return null;
       const unchanged = key === committedPath && mode === readerMode;
       const prepared = unchanged ? null : await prepareReader(state, key, false, mode);
@@ -2607,7 +2600,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     manifestPromise = (async () => {
       const path = initialState.searchMarker?.content;
       if (!/^[/]assets[/]guide-search[.][a-f0-9]{12}[.]json$/.test(path || "")) throw new Error("Search unavailable");
-      const data = await fetchContent(path, {json:true});
+      const data = await fetchReaderContent(path, "guide-search");
       const localUrl = value => {
         if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) return false;
         const url = new URL(value, origin);
@@ -2638,29 +2631,48 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     fullSourceStatus = "loading";
     sourceRequest = (async () => {
       try {
-        let home, metadataPath;
-        const resourcePath = d.head.querySelector('meta[name="guide-reader-resource"]')?.content;
-        try {
-          const resource = await fetchReaderContent(resourcePath, "guide", {priority:"low"});
-          if (resource.schemaVersion !== 1 || resource.sourceSignature !== initialState.sourceSignature ||
-            typeof resource.html !== "string" || !readerFingerprint(resource.metadataPath, "guide-meta"))
-            throw new Error("Guide source changed");
-          await yieldReader();
-          home = new DOMParser().parseFromString(resource.html, "text/html");
-          metadataPath = resource.metadataPath;
-        } catch {
-          home = new DOMParser().parseFromString(await fetchHtml("/"), "text/html");
-        }
-        if (!isPageDocument(home, "/", Boolean(metadataPath))) throw new Error("Guide source changed");
-        homeState = snapshot(home, true); homeState.metadataPath = metadataPath;
-        homeSource = homeState.article;
-        cache.set("/", homeState);
+        const resource = await fetchReaderContent(resourcePath, "guide", {priority:"low"});
+        if (resource.schemaVersion !== 2 || resource.sourceSignature !== initialState.sourceSignature ||
+            typeof resource.html !== "string" || !resource.html.startsWith("<article ") ||
+            !resource.html.endsWith("</article>")) throw new Error("Guide source changed");
+        // Use the original serialization, not browser-normalized attributes.
+        const inner = resource.html.slice(resource.html.indexOf(">")+1, -10);
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(inner));
+        const hex = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+        if (hex !== resource.sourceSignature) throw new Error("Guide article hash mismatch");
+        await yieldReader();
+        const template = d.createElement("template");
+        template.innerHTML = resource.html;
+        const article = template.content.firstElementChild;
+        if (template.content.childElementCount !== 1 || !article?.matches("article.medical-guide:not([data-public-home])") ||
+            !article.querySelector("#aesthetic-medicine-table-of-contents") || article.querySelector("script"))
+          throw new Error("Invalid guide article");
+        corpusArticle = d.adoptNode(article);
         fullSourceStatus = "ready";
         return true;
       } catch { fullSourceStatus = "error"; return false; }
       finally { sourceRequest = undefined; }
     })();
     return sourceRequest;
+  };
+  // A public-only fragment cannot describe a position in the full corpus.
+  // Retain it on this history entry until the reader returns to the home.
+  const syncHomeHash = () => {
+    if (committedPath !== "/" || location.pathname !== "/") return;
+    try {
+      const state = {...history.state};
+      const id = decodeURIComponent(location.hash.slice(1));
+      let hash = location.hash;
+      if (readerMode === "expanded" && publicHomeAnchors.has(id) && !d.getElementById(id)) {
+        state.__publicHomeHash = hash;
+        hash = "";
+      } else if (readerMode === "focused" && !hash && state.__publicHomeHash &&
+                 publicHomeAnchors.has(decodeURIComponent(state.__publicHomeHash.slice(1)))) {
+        hash = state.__publicHomeHash;
+        delete state.__publicHomeHash;
+      } else return;
+      history.replaceState(state, "", location.pathname + location.search + hash);
+    } catch { /* Leave native navigation intact for malformed hashes. */ }
   };
   window.expandCompleteGuide = () => {
     if (readerMode === "expanded") return Promise.resolve(true);
@@ -2682,6 +2694,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
         if (generation !== ticket || path !== committedPath) return false;
         const position = readingAnchor();
         commitReader(prepared, path, true);
+        syncHomeHash();
         const restoring = position && restoreAnchor(position, () => generation === ticket);
         window.saveGuideScrollState();
         d.dispatchEvent(new CustomEvent("guide:primary-changed"));
@@ -2718,6 +2731,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
         const prepared = await prepareReader(cache.get(committedPath), committedPath, true, "focused");
         if (generation !== ticket) return;
         commitReader(prepared, committedPath, true);
+        syncHomeHash();
         const restoring = position && restoreAnchor(position, () => generation === ticket);
         window.saveGuideScrollState();
         d.dispatchEvent(new CustomEvent("guide:primary-changed"));
@@ -2948,14 +2962,20 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     target.focus({preventScroll:true});
     if (temporary) target.addEventListener("blur",()=>target.removeAttribute("tabindex"),{once:true});
   };
-  const moveTo = (target, focus = false) => {
-    // Reveal a deferred chunk before measuring or scrolling its descendant.
-    syncTarget(target);
+  const revealDisclosure = target => {
     if (target?.tagName === "DETAILS") target.open = true;
+    if (target?.matches("figcaption,figure")) {
+      for (const disclosure of target.querySelectorAll("details.caption-disclosure")) disclosure.open = true;
+    }
     if (target?.closest("details")) {
       for (let parent = target.parentElement; parent; parent = parent.parentElement)
         if (parent.tagName === "DETAILS") parent.open = true;
     }
+  };
+  const moveTo = (target, focus = false) => {
+    // Reveal a deferred chunk before measuring or scrolling its descendant.
+    syncTarget(target);
+    revealDisclosure(target);
     if (target) {
       target.scrollIntoView({block:"start"});
       if (focus) focusTarget(target);
@@ -3178,14 +3198,24 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
   d.addEventListener("guide:mode-intent", () => { navigationTicket++; });
   const localPath = path => path.replace(/\\/$/, "") || "/";
   const knownRoute = path => Object.hasOwn(contentRouteMap, localPath(path));
+  const resolveVideo = url => {
+    if (url.pathname !== "/" || url.hash || !url.searchParams.has("video")) return url;
+    const path = "/video-saeed-ghezelbash-" + url.searchParams.get("video");
+    if (!Object.hasOwn(contentRouteMap, path) || [...url.searchParams.keys()].some(k => !["video","t"].includes(k))) return url;
+    const target = new URL(path, location.origin);
+    if (url.searchParams.has("t")) target.searchParams.set("t",url.searchParams.get("t"));
+    return target;
+  };
   const resolveDestination = async url => {
-    if (!url.hash) return url;
+    if (!url.hash) return resolveVideo(url);
     const target = targetFromHash(url.hash);
+    let id; try { id = decodeURIComponent(url.hash.slice(1)); } catch { return null; }
+    if (url.pathname === "/" && publicHomeAnchors.has(id)) return url;
     // An expanded context includes other pages' IDs. Their presence must not
     // turn a historical fragment into a new URL owned by the current topic.
     if (target && !target.closest("[data-guide-context]") &&
+      !(location.pathname === "/" && target.closest("article.medical-guide:not([data-public-home])")) &&
       localPath(url.pathname) === localPath(location.pathname)) return url;
-    let id; try { id = decodeURIComponent(url.hash.slice(1)); } catch { return null; }
     const data = await window.ensureGuideSearchManifest();
     if (!Object.hasOwn(data.anchors,id)) return null;
     const owner = new URL(data.anchors[id],location.origin);
@@ -3237,7 +3267,9 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     if(destination!==location.pathname+location.search+location.hash)window.saveGuideScrollState?.();
     const scrollGeneration=window.pauseGuideScrollState?.();
     if(searchReady)closeResults();
-    const transaction = await window.prepareGuidePage(url.pathname);
+    const keepCompleteHome = url.pathname === "/" && location.pathname === "/" &&
+      url.hash && targetFromHash(url.hash) && s.dataset.readerMode === "expanded";
+    const transaction = await window.prepareGuidePage(url.pathname, keepCompleteHome ? {mode:"expanded"} : {});
     if(ticket!==navigationTicket)return;
     if(!transaction){location.assign(destination);return}
     if(destination!==location.pathname+location.search+location.hash)
@@ -3276,7 +3308,8 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     window.resumeGuideScrollState?.(scrollGeneration);
   });
   addEventListener("popstate", async () => {
-    const ticket = ++navigationTicket,url = new URL(location.href), revision = readerRevision,
+    let url = new URL(location.href);
+    const ticket = ++navigationTicket, revision = readerRevision,
       position = knownScroll(window.readGuideScrollState?.() || window.history?.state?.__completeGuideScroll), interactionTypes = ["pointerdown", "wheel", "keydown", "touchstart"];
     const scrollGeneration=window.pauseGuideScrollState?.();
     let interacted = false, persisted = false;
@@ -3286,6 +3319,16 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
       addEventListener("pageshow",recordPageShow);
     }
     try{
+      // A pasted same-document hash also fires popstate. Handle historical
+      // owners without changing a saved Back/Forward entry.
+      if (!position && url.hash && url.pathname === window.guideReaderState().committedPath) {
+        const resolved = await resolveDestination(url).catch(() => null);
+        if (ticket !== navigationTicket || url.href !== location.href) return;
+        if (resolved && resolved.href !== url.href) {
+          history.replaceState(history.state, "", resolved.pathname + resolved.search + resolved.hash);
+          url = new URL(location.href);
+        }
+      }
       const committed = window.syncGuidePageState ? await window.syncGuidePageState(url.pathname,
         {mode:history.state?.__completeGuideMode === "expanded" ? "expanded" : "focused"}) : undefined;
       if(ticket!==navigationTicket||url.href!==location.href)return;
@@ -3293,6 +3336,10 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
       const selection=videoFromUrl(new URL(location.href));
       const target=selection?.video||targetFromHash(location.hash)||targetFromPath(location.pathname);
       syncTarget(target);
+      if (url.hash && targetFromHash(url.hash)) {
+        if (position) revealDisclosure(target);
+        else moveTo(target);
+      }
       selectVideo(selection);
       if(!interacted)focusTarget(position?.focus && d.getElementById(position.focus) || target);
       // Replacing primary/context nodes can shift native scroll anchoring.
@@ -3310,7 +3357,8 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
   });
   // A reloaded historical hash can name another focused owner. Resolve the
   // shared inventory without expanding the full source, then replace this entry.
-  if (!restoringHistory && location.hash && !targetFromHash(location.hash)) {
+  if (!restoringHistory && ((location.hash && !targetFromHash(location.hash)) ||
+      resolveVideo(new URL(location.href)).pathname !== location.pathname)) {
     const initialUrl = location.href, generation = navigationTicket;
     try {
       const resolved = await resolveDestination(new URL(initialUrl));
@@ -5331,7 +5379,7 @@ export function compileCanonicalSource() {
       : '');
   const clinic = byId.get(base+'/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah');
   const asset=(name,extension,content,type)=>({path:`/assets/${name}.${createHash('sha256').update(content).digest('hex').slice(0,12)}.${extension}`,content,type});
-  const assets=[asset('site','css',DESIGN,'text/css; charset=utf-8'),asset('reader','js',READER_RUNTIME,'text/javascript; charset=utf-8')];
+  const assets=[asset('site','css',DESIGN+publicHomeCss,'text/css; charset=utf-8'),asset('reader','js',READER_RUNTIME,'text/javascript; charset=utf-8')];
   const baseHead = SOURCE.head.metaValues.map(attributes => '<meta ' + Object.entries(attributes).map(([key,value]) => key+'="'+escape(value)+'"').join(' ') + '>').join('') +
     SOURCE.head.headExtras.join('');
   const discoveryHead = authorLink + documentIdentityLinks(page.mainEntity, true) + machineLinks;
@@ -5355,10 +5403,7 @@ export function compileCanonicalSource() {
   };
   const shell = (head, body, lang='fa-IR', dir='rtl', focused=false) => '<!doctype html><html lang="' + lang + '" dir="' + dir + '" prefix="og: https://ogp.me/ns# profile: https://ogp.me/ns/profile#"' +
     (focused ? ' data-route-view="focused"' : '') + '><head>' + head + '</head><body lang="' + lang + '" dir="' + dir + '">' + body + `<script id="site-runtime" defer src="${assets[1].path}"></script></body></html>`;
-  // Source already declares a correct responsive, eager, high-priority AVIF
-  // portrait preload in the authored HEAD. Retain that SAME tag and move it
-  // before the ~2 MB active RDF block so mobile discovers the LCP image early.
-  // No new preload, authored image URL, graph entity or page text is introduced.
+  // Preserve the authored responsive portrait and its early preload.
   const portraitPictures=[];
   walk(body,node=>{
     if(node.tagName==='picture'&&attr(node,'id')==='image-saeed-ghezelbash-portrait-master-webp')portraitPictures.push(node);
@@ -5381,23 +5426,25 @@ export function compileCanonicalSource() {
      attr(preloadNode,'imagesrcset')!==portraitSrcset||attr(preloadNode,'imagesizes')!==portraitSizes||
      attr(preloadNode,'href')!==portraitSrcset.split(',')[0]?.trim().split(/\s+/)[0])
     throw new Error('Authored responsive image preload disagrees with the visible portrait; refusing reorder');
-  // Publish the linked identities and the complete Dataset's download URL
-  // in Search JSON-LD while preserving the canonical RDF in the Reader.
+  // The published profile may only claim links present on the public page.
+  // Route extraction and Reader scopes continue to use the intact corpus.
+  const publicArticle = renderPublicHome({article:evidenceParent, byId:byHtmlId, routes:SOURCE.routes, nodes:byId, origin:base});
+  const publicBody = parseFragment(publicArticle);
   const homeLinks=new Set();
-  walk(body,node=>{
+  const collectLinks=node=>{
     const href=node.tagName==='a'&&attr(node,'href');
     if(href&&/^(?:https?:\/\/|\/(?!\/))/.test(href))homeLinks.add(new URL(href,homeUrl).href);
-  });
+  };
+  walk(publicBody,collectLinks);
+  for(const child of body.childNodes)if(child.tagName!=='main')walk(child,collectLinks);
   const homeProfile = projectExpandedHomeProfileJsonld(homeGraph, base, homeLinks);
   const homeProfileScript='<script id="homepage-profile-jsonld" type="application/ld+json">'+json(homeProfile)+'</script>';
-  const canonicalGraphText=serializeHomepageIdentityGraph(homeGraph);
-  const canonicalDataScript='<script id="canonical-entity-graph" type="application/json">'+canonicalGraphText+'</script>';
+  const graphDigest = createHash('sha256').update(serializeCanonicalGraph(SOURCE.graph) + '\n').digest('hex');
   // Keep the document's UTF-8 declaration first for correct HTML decoding.
-  // Prioritize the portrait, page identity and complete RDF within the crawl budget.
   const existingCharset = baseHead.match(/<meta\b[^>]*\bcharset\s*=\s*["']?utf-8["']?[^>]*>/i)?.[0];
   const firstHead = existingCharset ?? '<meta charset="utf-8">';
   // Preserve the authored viewport exactly and make it visible to streaming
-  // browsers and bounded-prefix crawlers before the large canonical graph.
+  // browsers before the active profile.
   const viewportTags=[...baseHead.matchAll(/<meta\b[^>]*>/gi)].map(m=>m[0]).filter(tag=>{
     const node=parseFragment(tag).childNodes[0];
     return node?.tagName==='meta'&&attr(node,'name')?.toLowerCase()==='viewport';
@@ -5405,47 +5452,31 @@ export function compileCanonicalSource() {
   if(viewportTags.length!==1)throw new Error('Expected exactly one authored mobile viewport');
   const earlyViewport=viewportTags[0];
   const remainingHead = (existingCharset ? baseHead.replace(existingCharset,'') : baseHead).replace(existingPortraitPreload,'').replace(earlyViewport,'');
-  const rawHome = shell(firstHead + earlyViewport + `<link rel="stylesheet" href="${assets[0].path}">` + existingPortraitPreload +
+  const compiledHead = firstHead + earlyViewport + `<link rel="stylesheet" href="${assets[0].path}">` + existingPortraitPreload +
     '<title>' + escape(title) + '</title>' + meta('description',description) + '<link rel="canonical" href="' + homeUrl + '">' +
-    socialMeta(title,description,homeUrl,'fa-IR','ProfilePage') + homeProfileScript + canonicalDataScript + remainingHead + meta('author',author) +
-    discoveryHead,bodyHtml);
-  const stampedHome = readerScope.stampGuideSource(rawHome);
-  // Internal entries need the authored article and compact Search interface,
-  // rather than a second full document and its large discovery graph.
-  // Content-addressed assets bind the article and lazy Home metadata together.
-  const readerDocument = parse(stampedHome);
-  const readerRoot = readerDocument.childNodes.find(node=>node.tagName==='html');
-  const readerHead = readerRoot.childNodes.find(node=>node.tagName==='head');
-  const readerBody = readerRoot.childNodes.find(node=>node.tagName==='body');
-  let readerArticle, readerSearchUi, readerQuickActionsUi;
-  walk(readerBody,node=>{
-    if(node.tagName==='article'&&attr(node,'class')?.split(/\s+/).includes('medical-guide'))readerArticle=node;
-    if(attr(node,'id')==='guide-search')readerSearchUi=node;
-    if(node.tagName==='nav'&&attr(node,'class')==='quick-actions')readerQuickActionsUi=node;
-  });
-  const sourceSignature = attr(readerHead.childNodes.find(node=>node.tagName==='meta'&&attr(node,'name')==='guide-source-signature'),'content');
+    socialMeta(title,description,homeUrl,'fa-IR','ProfilePage') + homeProfileScript + remainingHead + meta('author',author) +
+    discoveryHead + meta('canonical-graph-sha256',graphDigest);
+  const corpus = readerScope.stampGuideSource(shell(compiledHead,bodyHtml));
+  htmlContract.assertDocumentContract(corpus);
+  const inspected = htmlContract.inspectHtml(corpus);
+  const readerArticle = inspected.guideArticles[0];
+  const sourceSignature = attr(inspected.elements.find(node=>node.tagName==='meta'&&attr(node,'name')==='guide-source-signature'),'content');
   const searchAsset = asset('guide-search','json',JSON.stringify(buildGuideSearchManifest({
-    article:readerArticle, root:readerBody, sourceSignature, resources:SOURCE.routes.resources,
-    htmlIdTargets:SOURCE.routes.htmlIdTargets, source:SOURCE,
+    article:readerArticle, root:inspected.elements.find(node=>node.tagName==='body'), sourceSignature,
+    resources:SOURCE.routes.resources, htmlIdTargets:SOURCE.routes.htmlIdTargets, source:SOURCE,
   })), 'application/json; charset=utf-8');
-  const lazySearchPointer = parseFragment(meta('guide-search-resource',searchAsset.path)).childNodes[0];
-  lazySearchPointer.parentNode = readerHead; readerHead.childNodes.push(lazySearchPointer);
-  const metadataAsset = asset('guide-meta','json',JSON.stringify({schemaVersion:2,sourceSignature,
-    canonicalGraph:{id:'canonical-entity-graph',document:JSON.parse(canonicalGraphText)},
-    scripts:readerHead.childNodes.filter(node=>node.tagName==='script'&&attr(node,'type')==='application/ld+json'&&attr(node,'id')!=='canonical-entity-graph')
-      .map(node=>({id:attr(node,'id'),text:node.childNodes.map(child=>child.value??'').join('')}))}), 'application/json; charset=utf-8');
-  readerHead.childNodes = readerHead.childNodes.filter(node=>node.tagName==='title'||node.tagName==='meta'||
-    node.tagName==='link'&&['canonical','alternate','about','me'].includes(attr(node,'rel')));
-  readerBody.childNodes = [readerArticle,readerSearchUi,readerQuickActionsUi].filter(Boolean);
-  for(const node of readerBody.childNodes)node.parentNode = readerBody;
-  const readerAsset = asset('guide','json',JSON.stringify({schemaVersion:1,sourceSignature,
-    metadataPath:metadataAsset.path,html:serialize(readerDocument)}), 'application/json; charset=utf-8');
-  assets.push(readerAsset,metadataAsset,searchAsset);
-  // Head-only pointers are added after stamping the unchanged article. The
-  // manifest contains its source signature without a circular content hash.
-  const home = stampedHome.replace('</head>',meta('guide-reader-resource',readerAsset.path)+meta('guide-search-resource',searchAsset.path)+'</head>');
+  // The optional resource owns only the signed article. Home metadata always
+  // comes from a public document, never from this asset.
+  const readerAsset = asset('guide','json',JSON.stringify({schemaVersion:2,sourceSignature,
+    html:serializeOuter(readerArticle)}), 'application/json; charset=utf-8');
+  assets.push(readerAsset,searchAsset);
+  const pointers = meta('guide-reader-resource',readerAsset.path)+meta('guide-search-resource',searchAsset.path);
+  const {startOffset,endOffset} = readerArticle.sourceCodeLocation;
+  const homePrefix = corpus.slice(0,startOffset).replace('</head>',pointers+'</head>');
+  const homeSuffix = corpus.slice(endOffset);
+  const home = homePrefix + publicArticle + homeSuffix;
   htmlContract.assertDocumentContract(home);
-  const records = routeDiscovery.deriveRouteDiscovery(home,SOURCE.graph,SOURCE.discovery,homeUrl);
+  const records = routeDiscovery.deriveRouteDiscovery(corpus,SOURCE.graph,SOURCE.discovery,homeUrl);
   if (records.length + 1 !== SOURCE.routes.resources.length) throw new Error('Published route inventory drift');
   for(const record of records) {
     const primaryPageId=record.canonicalUrl+'#webpage';
@@ -5468,10 +5499,8 @@ export function compileCanonicalSource() {
       ar:['القراءة','قراءة الدليل الكامل','العودة إلى المقال','جارٍ تحميل الدليل الكامل…','تعذّر التحميل؛ حاول مجددًا.'],
       ckb:['خوێندنەوە','خوێندنەوەی ڕێبەری تەواو','گەڕانەوە بۆ ئەم بابەتە','ڕێبەری تەواو بار دەکرێت…','بارکردن سەرکەوتوو نەبوو؛ دووبارە هەوڵ بدە.'],
     }[language] || ['Reading','Read the complete guide','Return to this article','Loading the complete guide…','The guide could not load. Try again.'];
-    return '<nav data-guide-mode-controls aria-label="'+escape(copy[0])+'"><a data-guide-expand data-loading="'+escape(copy[3])+ '" data-error="'+escape(copy[4])+'" href="/#'+encodeURIComponent(record.htmlId)+'">'+escape(copy[1])+'</a><a data-guide-return hidden href="'+escape(record.path)+'">'+escape(copy[2])+'</a><p data-guide-expand-status role="status" aria-live="polite"></p></nav>';
+    return '<nav data-guide-mode-controls aria-label="'+escape(copy[0])+'"><a data-guide-expand data-loading="'+escape(copy[3])+ '" data-error="'+escape(copy[4])+'" href="/#aesthetic-medicine-table-of-contents">'+escape(copy[1])+'</a><a data-guide-return hidden href="'+escape(record.path)+'">'+escape(copy[2])+'</a><p data-guide-expand-status role="status" aria-live="polite"></p></nav>';
   };
-  const article = htmlContract.inspectHtml(home).guideArticles[0], location = article.sourceCodeLocation;
-  const homePrefix = home.slice(0,location.startOffset), homeSuffix = home.slice(location.endOffset).replace(canonicalDataScript,'');
   const render = path => {
     if (path === '/') return home;
     const record = recordByPath.get(path);
@@ -5641,8 +5670,7 @@ export function compileCanonicalSource() {
     const seconds=Math.round(Number(match[1]||0)*86400+Number(match[2]||0)*3600+Number(match[3]||0)*60+Number(match[4]||0));
     return seconds>0?seconds:undefined;
   };
-  // The graph is embedded in the home document. Its recorded content edition
-  // contributes to lastmod, while the build timestamp does not.
+  // The linked Dataset edition and profile revision remain the published dates.
   const homeRevision=[page.dateModified,dataset.dateModified].map(graphDates.temporalValue)
     .filter(Boolean).sort((a,b)=>Date.parse(b)-Date.parse(a))[0];
   const sitemapRecords=[{path:'/',canonicalUrl:homeUrl,lastmod:homeRevision},...records]

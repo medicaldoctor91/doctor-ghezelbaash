@@ -1,5 +1,6 @@
 """The Search profile and the unchanged full canonical RDF must both survive."""
 from copy import deepcopy
+import hashlib
 import json
 import re
 import subprocess
@@ -10,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / '.github/scripts'))
 from browser_projection import (
-    HEAD_PAYLOAD_BUDGET,
+    PUBLIC_HOME_BYTES,
     require_current_active_head_jsonld,
     require_current_home_profile_jsonld,
     validate_home_html,
@@ -23,14 +24,15 @@ proof = require_current_home_profile_jsonld(graph_path, html)
 assert proof['status'] == 'PASS' and proof['nodes'] == 1916
 assert proof['profileVariant'] == 'expanded'
 assert proof['profileGraphStorage'] == 'application/ld+json#homepage-profile-jsonld'
-assert proof['canonicalGraphStorage'] == 'application/json#canonical-entity-graph'
-assert proof['profileGraphEndByte'] < proof['canonicalGraphEndByte'] < HEAD_PAYLOAD_BUDGET
+assert proof['canonicalGraphStorage'] == '/graph.jsonld'
+assert proof['profileGraphEndByte'] < proof['htmlBytes'] <= PUBLIC_HOME_BYTES
 
 profile = re.search(rb'<script id="homepage-profile-jsonld" type="application/ld\+json">(.*?)</script>',
                     html, re.S)
-full = re.search(rb'<script id="canonical-entity-graph" type="application/json">(.*?)</script>',
-                 html, re.S)
-assert profile and full
+assert profile and b'canonical-entity-graph' not in html
+digest = proof['canonicalGraphSHA256'].encode()
+assert digest in html
+inert = b'<script id="canonical-entity-graph" type="application/json">{}</script>'
 
 
 def reject(graph, candidate, reason):
@@ -52,18 +54,18 @@ modified['@graph'].pop()
 with tempfile.TemporaryDirectory() as tmp:
     wrong = Path(tmp) / 'graph.jsonld'
     wrong.write_text(json.dumps(modified))
-    reject(wrong, html, 'every original canonical entity')
+    reject(wrong, html, 'External graph digest differs')
+    shorter_digest = hashlib.sha256(wrong.read_bytes()).hexdigest().encode()
+    reject(wrong, html.replace(digest, shorter_digest), 'complete canonical inventory')
 
 cases = (
     (html.replace(b'</head>', profile[0] + b'</head>', 1), 'exactly one active ProfilePage'),
-    (html.replace(full[0], full[0].replace(b'application/json', b'application/ld+json', 1)),
-     'exactly one active ProfilePage'),
-    (html.replace(full[0], b'').replace(b'</body>', full[0] + b'</body>', 1),
-     'must stay in HEAD'),
-    (html.replace(profile[0], b'').replace(full[0], full[0] + profile[0], 1),
-     'must precede the complete canonical graph'),
-    (html.replace(full[0], full[0].replace(b'>{', b'> {', 1)),
-     'must use compact inline JSON encoding'),
+    (html.replace(b'</head>', inert + b'</head>'), 'must not contain an inert'),
+    (html.replace(b'</body>', inert + b'</body>'), 'must not contain an inert'),
+    (html.replace(digest, b'0'*64), 'External graph digest differs'),
+    (html.replace(b'href="/graph.jsonld"', b'href="/unrelated.jsonld"'), 'typed graph discovery link'),
+    (html + b' ' * (PUBLIC_HOME_BYTES - len(html) + 1), 'exceeds 500,000 UTF-8 bytes'),
+    (html.replace(profile[0], b'').replace(b'</body>',profile[0]+b'</body>'), 'must be published in HEAD'),
     (html.replace(profile[0], profile[0].replace(b'/#saeed-ghezelbash', b'/#different-physician', 1)),
      'differs from canonical homepage identity'),
 )
@@ -75,7 +77,7 @@ profile_document = json.loads(profile[1])
 minimal_profile = {key: profile_document[key] for key in ('@context', '@type', '@id', 'url')}
 minimal_profile['mainEntity'] = {key: profile_document['mainEntity'][key] for key in ('@type', '@id', 'name')}
 minimal_html = with_profile(minimal_profile)
-assert validate_home_html(graph_path, minimal_html)['profileVariant'] == 'historical-minimal'
+assert validate_home_html(graph_path, html)['profileVariant'] == 'expanded'
 reject(graph_path, minimal_html, 'differs from canonical homepage identity')
 
 changed_identity_claims = (
@@ -111,11 +113,13 @@ else:
 
 legacy_serializer = """
 import fs from 'node:fs';
+import {serializeHomepageIdentityGraph} from './src/lib/homepage-identity-jsonld.mjs';
 import {projectHomeProfileJsonld} from './src/lib/home-graph-discovery.mjs';
 import {serializeGoogleCompatibleCanonicalGraph} from './src/lib/jsonld.mjs';
 const graph = JSON.parse(fs.readFileSync(0, 'utf8'));
 const homepage=graph['@graph'].find(node=>node['@type']?.includes('ProfilePage')&&node['@id'].endsWith('/webpage'));
 process.stdout.write(JSON.stringify({
+    inertGraph:serializeHomepageIdentityGraph(graph),
     historicalProfile:projectHomeProfileJsonld(graph,new URL(homepage.url).origin),
     legacyGraph:serializeGoogleCompatibleCanonicalGraph(graph,{compactHomepageReferences:true}),
 }));
@@ -123,11 +127,23 @@ process.stdout.write(JSON.stringify({
 historical = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', legacy_serializer],
                                                 cwd=ROOT, input=graph_path.read_bytes(), timeout=60))
 enriched_html = with_profile(historical['historicalProfile'])
-assert validate_home_html(graph_path, enriched_html)['profileVariant'] == 'historical-enriched'
+historical_script = inert.replace(b'>{}', b'>' + historical['inertGraph'].encode())
+for raw, variant in ((minimal_html, 'historical-minimal'), (enriched_html, 'historical-enriched'), (html, 'expanded')):
+    restored = raw.replace(b'</head>', historical_script + b'</head>')
+    reject(graph_path, restored, 'must not contain an inert')
+    try:
+        validate_home_html(graph_path, restored)
+    except AssertionError as error:
+        assert 'must not contain an inert' in str(error)
+    else:
+        raise AssertionError('An appended graph bypassed the public homepage checks')
+    # The historical two-script format preceded the public home and digest.
+    old = re.sub(rb'<meta name="canonical-graph-sha256"[^>]*>', b'', restored.replace(b' data-public-home', b''))
+    assert validate_home_html(graph_path, old)['profileVariant'] == variant
 reject(graph_path, enriched_html, 'differs from canonical homepage identity')
 legacy_script = (b'<script id="canonical-entity-graph" type="application/ld+json">'
                  + historical['legacyGraph'].encode() + b'</script>')
-legacy_html = html.replace(profile[0], b'', 1).replace(full[0], legacy_script, 1)
+legacy_html = html.replace(profile[0], legacy_script, 1)
 legacy_proof = require_current_active_head_jsonld(graph_path, legacy_html)
 assert legacy_proof['status'] == 'PASS' and legacy_proof['nodes'] == proof['nodes']
 assert legacy_proof['canonicalGraphStorage'] == 'application/ld+json#canonical-entity-graph'

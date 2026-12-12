@@ -1,0 +1,144 @@
+/* Page-specific styles stay scoped when the Reader changes the active article. */
+.public-home { --home-rule: 1px solid #d6e5de; font-family: "Vazirmatn", system-ui, sans-serif; }
+.public-home .home-sections {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: clamp(1.25rem, 5vw, 3.5rem);
+  border-block-end: var(--home-rule);
+  margin: 0 auto 2rem;
+  padding-block-end: .8rem;
+}
+.home-sections a, .home-videos a, [data-guide-mode-controls] a:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  font-weight: 700;
+  text-decoration: none;
+  text-underline-offset: .3em;
+}
+.home-sections a:is(:focus-visible,:hover), .home-videos a:is(:focus-visible,:hover),
+[data-guide-mode-controls] a:is(:focus-visible,:hover) { text-decoration: underline; }
+.public-home .entity-hero {
+  grid-template-areas: "title portrait" "subtitle portrait" "trust portrait" "search portrait" "actions portrait" "identity identity";
+  margin-block-end: 0;
+  align-content: center;
+}
+.public-home .hero-figure { align-self: center; }
+.public-home .hero-title__descriptor { background: transparent; padding: 0; color: var(--accent); }
+.public-home .hero-subtitle { font-size: 1rem; line-height: 1.95; color: #38554b; max-width: 43ch; }
+.public-home .hero-figure figcaption { padding-block-start: .75rem; }
+.public-home .caption-disclosure > summary::after {
+  content: "";
+  display: inline-block;
+  inline-size: .42em;
+  block-size: .42em;
+  border-right: .12em solid var(--accent);
+  border-bottom: .12em solid var(--accent);
+  margin-inline-start: .65em;
+  vertical-align: .18em;
+  transform: rotate(45deg);
+}
+.public-home .caption-disclosure[open] > summary::after { transform: rotate(225deg); }
+.public-home .hero-trust-strip, .public-home .hero-actions { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.public-home .hero-actions { display: grid; }
+.public-home .hero-action { grid-column: auto; font-size: .94rem; }
+.public-home .hero-identity {
+  margin-block: 1.7rem 0;
+  padding-inline-start: 1.25rem;
+  border-inline-start: .18rem solid var(--accent);
+  line-height: 2.05;
+}
+.public-home :is(.home-care,.home-compare,.home-visit,#home-evidence) { scroll-margin-top: 1rem; }
+.public-home .home-care, .public-home .home-compare { max-inline-size: none; }
+.public-home .home-topics {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 0 1.6rem;
+}
+.home-topics > div {
+  padding-block: 1.25rem;
+  border-block-start: var(--home-rule);
+  font-size: .91rem;
+}
+.public-home .home-topics h3, .public-home .home-compare h3 { margin-block: 0 .5rem; font-size: 1.18rem; }
+.home-topics h3 a, .home-compare h3 a { color: var(--ink); text-decoration: none; }
+.home-topics h3 a::after, .home-compare h3 a::after { content: ' ←'; color: var(--accent); }
+.home-topics h3 a:hover, .home-compare h3 a:hover { text-decoration: underline; }
+.home-topics a, .home-compare a { text-underline-offset: .25em; }
+.public-home .home-compare > div {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 0 2rem;
+  border-block-start: var(--home-rule);
+  padding-block: 1.5rem;
+}
+.public-home .home-compare p { margin: 0; }
+.public-home .home-visit { padding-block: .3rem 1.3rem; }
+.public-home .home-visit address { font-style: normal; }
+.public-home .home-visit a[href^="tel:"] { direction: ltr; unicode-bidi: isolate; white-space: nowrap; font-weight: 800; }
+.public-home .entity-home-evidence { margin-block-end: 1.25rem; }
+.public-home .entity-home-evidence h2, .public-home .home-directory h2 { margin-block-start: .35rem; }
+.public-home #medical-review-note { color: #40584e; font-size: .93rem; }
+.home-videos, [data-guide-mode-controls] { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.4rem; }
+[data-guide-mode-controls] a:not([hidden]):is([data-guide-expand],[data-guide-return]) {
+  background: var(--accent-strong);
+  color: white;
+  padding: .48rem 1.15rem;
+  border-radius: .6rem;
+  font-weight: 680;
+}
+[data-guide-mode-controls] a[hidden], [data-guide-expand-status]:empty { display: none; }
+[data-guide-expand-status] { margin: 0; }
+.home-directory ul { padding: 0; list-style: none; }
+.home-directory ul ul { margin-block-end: .25rem; }
+#aesthetic-medicine-table-of-contents.home-directory { counter-reset: toc; }
+#aesthetic-medicine-table-of-contents.home-directory details {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  margin: .48rem 0;
+  box-shadow: none;
+}
+#aesthetic-medicine-table-of-contents.home-directory a { display: flex; }
+#aesthetic-medicine-table-of-contents.home-directory a::before { display: none; }
+.home-directory a[dir="ltr"] { text-align: left; }
+@media (max-width: 960px) {
+  .public-home .entity-hero {
+    grid-template-areas: "title" "subtitle" "actions" "portrait" "trust" "search" "identity";
+  }
+  .public-home .hero-actions { margin-block: .4rem .75rem; }
+  .public-home .hero-figure { max-width: 27rem; }
+  .public-home .home-topics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .public-home .hero-identity { margin-block-start: .75rem; }
+}
+@media (max-width: 650px) {
+  .public-home .home-sections { gap: 0 1rem; margin-bottom: 1rem; padding-bottom: .4rem; font-size: .88rem; }
+  .public-home .home-compare > div, .public-home .home-topics { grid-template-columns: minmax(0,1fr); }
+  .public-home .home-topics > div { padding-block: .85rem; }
+  .public-home .hero-figure figcaption { padding-block-start: .25rem; }
+  .public-home .hero-action { font-size: .83rem; padding-inline: .45rem; }
+  .public-home .hero-subtitle { font-size: .938rem; }
+  .public-home .hero-identity { padding-inline-start: .85rem; }
+}
+@media (max-width: 420px) {
+  .public-home .home-sections { column-gap: .8rem; font-size: .8rem; line-height: 1.5; }
+  .public-home .home-sections a { justify-content: center; }
+}
+@media (max-width: 365px) {
+  .public-home .home-sections { display: grid; grid-template-columns: 1fr 1fr; }
+}
+
+/* The status remains a polite live region. Its published direct citation
+   also has a readable destination, even with scripting disabled. */
+#guide-search:has(#guide-search-status:target):not([data-mounted]) { display: block; }
+#guide-search:not([data-mounted]) .guide-search__field { display: none; }
+#guide-search #guide-search-status:target {
+  position: static;
+  clip: auto;
+  width: auto;
+  height: auto;
+  margin: .45rem 0;
+  white-space: normal;
+}

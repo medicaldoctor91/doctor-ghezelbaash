@@ -73,8 +73,7 @@ def validate(root: Path):
     if not (root / "graph.jsonld").is_file() or not (root / "index.html").is_file():
         raise AssertionError(f"built dist is incomplete: {root}")
 
-    # Preserve the full canonical RDF and its separate bounded Search projection
-    # before visible text and inside the homepage byte budget.
+    # Validate the linked graph independently from the bounded Search projection.
     scripts = Path(__file__).resolve().parents[1] / ".github" / "scripts"
     sys.path.insert(0, str(scripts))
     from browser_projection import require_current_home_profile_jsonld
@@ -165,7 +164,9 @@ def validate(root: Path):
             "storage": homepage_schema["canonicalGraphStorage"],
             "profile_storage": homepage_schema["profileGraphStorage"],
             "nodes": homepage_schema["nodes"],
-            "end_byte": homepage_schema["canonicalGraphEndByte"],
+            "profile_end_byte": homepage_schema["profileGraphEndByte"],
+            "graph_sha256": homepage_schema["canonicalGraphSHA256"],
+            "html_bytes": homepage_schema["htmlBytes"],
             "remaining_byte_reserve": homepage_schema["criticalReserveBytes"],
         },
     }

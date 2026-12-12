@@ -19,7 +19,9 @@ test('public ORCID copy names the physician, degree, university and study period
     receipt.observedFields.organization, 'September 2009', 'March 2018']) {
     assert.ok(record.description.includes(fact), fact);
   }
-  const guides = readdirSync(new URL('assets/', dist)).filter(name => /^guide-meta\..+\.json$/.test(name));
+  const assets = readdirSync(new URL('assets/', dist));
+  assert.ok(!assets.some(name => name.startsWith('guide-meta.')));
+  const guides = assets.filter(name => /^guide\..+\.json$/.test(name));
   assert.ok(guides.length > 0);
   for (const file of ['index.html', 'graph.jsonld', 'graph.ttl', 'provenance.jsonld', 'entity-facts.csv',
     ...guides.map(name => 'assets/' + name)]) {
@@ -67,11 +69,15 @@ test('recognitions and service catalog carry their physician-attributed descript
     descriptions.push(award.description);
   }
 
-  const guides = readdirSync(new URL('assets/', dist)).filter(name => /^guide-meta\..+\.json$/.test(name));
+  const assets = readdirSync(new URL('assets/', dist));
+  assert.ok(!assets.some(name => name.startsWith('guide-meta.')));
+  const guides = assets.filter(name => /^guide\..+\.json$/.test(name));
   assert.ok(guides.length > 0);
   for (const file of ['graph.jsonld', 'graph.ttl', 'index.html', 'entity-facts.csv', ...guides.map(name => 'assets/' + name)]) {
     const body = read(file);
-    for (const description of descriptions) assert.ok(body.includes(description), file);
+    // The complete recognition inventory belongs to the machine distributions.
+    if (file==='index.html' || file.startsWith('assets/')) assert.doesNotMatch(body,/canonical-entity-graph/);
+    else for (const description of descriptions) assert.ok(body.includes(description), file);
     assert.doesNotMatch(body, /no issuer, date, identifier|no undisclosed price/i, file);
   }
 });

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {parse} from 'parse5';
-import {serializeHomepageIdentityGraph} from '../src/lib/homepage-identity-jsonld.mjs';
+import {serializeCanonicalGraph} from '../src/lib/jsonld.mjs';
 import {SOURCE} from '../src/canonical/source.mjs';
 import {physicianIdentityIds,resolvePhysicianPractice} from '../src/lib/physician-identity.mjs';
 import {assertBoundedSearchDocument,truthText} from '../src/lib/search-contract.mjs';
@@ -45,10 +45,11 @@ test('every built public HTML page preserves its author, main subject, localized
     const filename=home?'index.html':resource.path.slice(1)+'.html';
     const html=readFileSync(new URL('../dist/'+filename,import.meta.url),'utf8');
     const dom=parse(html),element=find(dom,node=>node.tagName==='html');
-    const script=find(dom,node=>node.tagName==='script'&&attr(node,'id')===(home?'canonical-entity-graph':'schema-core-mainentity'));
-    assert.ok(script,resource.path+' emits the expected complete or focused graph');
-    assert.equal(attr(script,'type'),home?'application/json':'application/ld+json',resource.path);
-    const raw=script.childNodes.map(node=>node.value??'').join(''),document=JSON.parse(raw);
+    const script=find(dom,node=>node.tagName==='script'&&attr(node,'id')===(home?'homepage-profile-jsonld':'schema-core-mainentity'));
+    assert.ok(script,resource.path+' emits its own active profile or focused graph');
+    assert.equal(attr(script,'type'),'application/ld+json',resource.path);
+    const raw=home?readFileSync(new URL('../dist/graph.jsonld',import.meta.url),'utf8'):script.childNodes.map(node=>node.value??'').join('');
+    const document=JSON.parse(raw);
     const actual=new Map(document['@graph'].map(node=>[node['@id'],node]));
     const pageId=home?origin+'/webpage':url+'#webpage';
     const authored=canonical.get(pageId),authoredDate=authored.dateModified?.['@value']??authored.dateModified;
@@ -56,7 +57,7 @@ test('every built public HTML page preserves its author, main subject, localized
     const sitemapRevision=home&&Date.parse(graphRevision)>Date.parse(authoredDate)?graphRevision:authoredDate;
     assert.equal(sitemapDates.get(url),sitemapRevision,resource.path+' sitemap records its last significant change');
     if(home) {
-      assert.deepEqual(document,JSON.parse(serializeHomepageIdentityGraph(SOURCE.graph)),'homepage preserves every canonical RDF entity');
+      assert.deepEqual(document,JSON.parse(serializeCanonicalGraph(SOURCE.graph)),'external graph preserves every canonical RDF entity');
       const search=find(dom,node=>node.tagName==='script'&&attr(node,'id')==='homepage-profile-jsonld');
       assert.ok(search,'home has a separate active Search profile');
       assert.equal(attr(search,'type'),'application/ld+json');
