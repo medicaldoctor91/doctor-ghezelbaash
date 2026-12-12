@@ -137,6 +137,33 @@ test('coding negotiation uses the original client preference and keeps strong va
   assert.ok(Buffer.from(await dated.arrayBuffer()).equals(data));
 });
 
+test('a conditional range cannot return an identity tag excluded by If-None-Match', async () => {
+  // One digest comes from the registry, the other is known only after reading the manifest.
+  for (const path of ['/graph.compact.jsonld', manifest]) {
+    const data = read(path), strong = etag(data), edge = edgeTag(data);
+    const range = { 'Accept-Encoding': 'gzip', Range: 'bytes=1-80' };
+    for (const headers of [
+      { 'If-None-Match': strong },
+      { 'If-None-Match': '"a,b", W/' + strong, 'If-Range': strong, 'If-Modified-Since': lastModified },
+      { 'If-None-Match': 'W/' + strong, Range: 'bytes=' + data.length + '-' },
+    ]) {
+      const res = await get(path, { ...range, ...headers });
+      assert.equal(res.status, 200);
+      assert.equal(res.headers.get('ETag'), edge);
+      assert.ok(!res.headers.has('Content-Range') && !res.headers.has('Content-Digest'));
+      assert.ok(Buffer.from(await res.arrayBuffer()).equals(data));
+    }
+    const both = { ...range, 'If-None-Match': strong + ', "a,b", ' + edge };
+    const fresh = await get(path, both);
+    assert.equal(fresh.status, 304);
+    assert.equal(fresh.headers.get('ETag'), edge);
+    assert.equal((await get(path, { ...both, 'If-Match': strong })).status, 412);
+    assert.equal((await get(path, { ...both, 'Accept-Encoding': 'identity' })).status, 304);
+    const other = await get(path, { ...range, 'If-None-Match': '"a,b"', 'If-Range': strong });
+    await checkBody(other, data.subarray(1, 81), 206);
+  }
+});
+
 test('a single verified cache entry serves both codings without leaking identity headers', async t => {
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'caches');
   t.after(() => {
@@ -144,11 +171,19 @@ test('a single verified cache entry serves both codings without leaking identity
     else delete globalThis.caches;
   });
   const path = '/answers.txt', data = read(path);
-  let saved, key;
+  let saved, key, slices = 0;
   const cache = {
     async match(request) {
       assert.equal(request.headers.get('Accept-Encoding'), 'identity');
       if (saved) assert.equal(request.url, key);
+      if (saved && request.headers.has('Range')) {
+        assert.equal(request.headers.get('Range'), 'bytes=1-80');
+        slices++;
+        const headers = new Headers(saved.headers);
+        headers.set('Content-Length', '80');
+        headers.set('Content-Range', 'bytes 1-80/' + data.length);
+        return new Response(data.subarray(1, 81), { status: 206, headers });
+      }
       return saved?.clone();
     },
     async put(request, response) {
@@ -167,11 +202,60 @@ test('a single verified cache entry serves both codings without leaking identity
   assert.ok(!compressed.headers.has('Content-Digest'));
   assert.ok(Buffer.from(await compressed.arrayBuffer()).equals(data));
   await checkBody(await get(path, { 'Accept-Encoding': 'br', Range: 'bytes=1-80' }, miss), data.subarray(1, 81), 206);
+  const retry = await get(path, {
+    'Accept-Encoding': 'br', Range: 'bytes=1-80', 'If-None-Match': 'W/' + etag(data),
+  }, miss);
+  assert.equal(retry.status, 200);
+  assert.equal(retry.headers.get('ETag'), edgeTag(data));
+  assert.ok(!retry.headers.has('Content-Range') && !retry.headers.has('Content-Digest'));
+  assert.ok(Buffer.from(await retry.arrayBuffer()).equals(data));
+  assert.equal(slices, 1, 'only the unconditional request may ask the cache for a slice');
   await checkBody(await get(path, { 'Accept-Encoding': 'identity' }, miss), data);
   saved.headers.set('Content-Encoding', 'gzip');
   let refetched = 0;
   await checkBody(await get(path, {}, req => { refetched++; return assets(req); }), data);
   assert.equal(refetched, 1, 'reject encoded cache entries before reapplying a strong identity tag');
+});
+
+test('inconsistent cache validators and lengths cannot inherit a sealed digest or leak a slice', async t => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'caches');
+  t.after(() => {
+    if (previous) Object.defineProperty(globalThis, 'caches', previous);
+    else delete globalThis.caches;
+  });
+  const path = '/answers.txt', data = read(path), tag = etag(data);
+  const range = 'bytes 0-1/' + data.length;
+  const stale = Buffer.alloc(data.length);
+  for (const [bytes, validator, contentRange, status, request] of [
+    [stale, '"obsolete"', null, 200, {}],
+    [data.subarray(0, 3), tag, null, 200, {}],
+    [data, tag, range, 200, { 'Accept-Encoding': 'br', 'If-None-Match': tag, Range: 'bytes=0-1' }],
+    [stale.subarray(0, 2), '"obsolete"', range, 206, { Range: 'bytes=0-1' }],
+  ]) {
+    const headers = new Headers({ 'Content-Length': String(bytes.length), ETag: validator });
+    if (contentRange) headers.set('Content-Range', contentRange);
+    let fetched = 0;
+    const cache = {
+      async match() { return new Response(bytes, { status, headers }); },
+      async put(key, asset) {
+        assert.equal(asset.status, 200);
+        assert.equal(asset.headers.get('ETag'), tag);
+        assert.ok(Buffer.from(await asset.arrayBuffer()).equals(data));
+      },
+    };
+    Object.defineProperty(globalThis, 'caches', { value: { default: cache }, configurable: true });
+    const res = await get(path, request, req => { fetched++; return assets(req); });
+    assert.equal(fetched, 1);
+    assert.equal(res.status, status);
+    assert.equal(res.headers.get('Content-Range'), status === 206 ? range : null);
+    if (request['Accept-Encoding']) {
+      assert.equal(res.headers.get('ETag'), edgeTag(data));
+      assert.equal(res.headers.get('Content-Digest'), null);
+      assert.ok(Buffer.from(await res.arrayBuffer()).equals(data));
+    } else {
+      await checkBody(res, status === 206 ? data.subarray(0, 2) : data, status);
+    }
+  }
 });
 
 test('graph serializations share one canonical URL and link to each other with distinct validators', async () => {

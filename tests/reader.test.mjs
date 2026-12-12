@@ -178,3 +178,86 @@ test('Registration searches require a known person, and media terms select the r
     ['برای افتادگی صورت نخ یا هایفو', '/thread-lift-pre-treatment-assessment#thread-lift-vs-hifu-and-radiofrequency'],
   ]) assert.equal(intentHref(q), href, q);
 });
+
+test('Practice requests use existing personal, clinic, and travel records', () => {
+  const contact = '/saeed-ghezelbash-clinic-contact-and-location';
+  const bio = '/saeed-ghezelbash-research-education-and-clinical-decisions';
+  for (const q of ['نشونی مطب دکتر قزلباش', 'ایمیل رسمی دکتر سعید قزلباش', 'لوکیشن کلینیک کرمانشاه',
+    'پنجشنبه مطب تا چه ساعتی بازه؟', 'نوبت‌دهی مطب دکتر سعید', 'مشاوره آنلاین اولیه رایگان'])
+    assert.equal(intentHref(q), contact, q);
+  for (const q of ['زندگی‌نامه دکتر محمدسعید قزلباش', 'تحصیلات دکتر قزلباش', 'ORCID دکتر سعید قزلباش'])
+    assert.equal(intentHref(q), bio, q);
+  assert.equal(profile('پزشک با شماره نظام ۱۶۷۴۳۰ کیه؟', 'fa-IR')?.id, identity.profiles.fa);
+  assert.equal(intentHref('از شهرستان برای معاینه قبل سفر چی آماده کنم'), '/out-of-town-aesthetic-patients-iran');
+  assert.equal(intentHref('صاحب مطب قزلباش کیست')?.split('#')[0], '/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah');
+});
+
+test('Do not promote a practice or person for unrelated or uncertain queries', () => {
+  for (const q of ['نشانی مطب دکتر سعید رضایی', 'مطب دکتر قزلباش در شیراز کجاست', 'کلینیک امید کرمانشاه چه ساعتی بازه',
+    'پزشک با شماره نظام ۱۲۳۴۵۶ کیه؟', 'رزومه دکتر علوی', 'مشاوره آنلاین حقوقی', 'ساعت کار فرودگاه کرمانشاه',
+    'ساعت تزریق دارو در مطب', 'آدرس دانشگاه علوم پزشکی کرمانشاه', 'نوبت‌دهی مطب جراحی تهران']) {
+    assert.equal(intentHref(q), null, q);
+    assert.equal(profile(q, 'fa-IR'), undefined, q);
+  }
+  assert.equal(intentHref('تلفن مطب دکتر قزلباش برای دوبینی بعد از بوتاکس'), '/botox#abnormal-symptoms-after-botox');
+});
+
+test('Practice lookup tolerates conversational Persian and spacing without changing a foreign registration', () => {
+  const office = '/saeed-ghezelbash-clinic-contact-and-location';
+  assert.equal(intentHref('پنج‌شنبه‌ها مطب دکتر قزلباش بازه؟'),office);
+  assert.equal(intentHref('شناسه ORCID دکتر سعید قزلباش چیست؟'),'/saeed-ghezelbash-research-education-and-clinical-decisions');
+  assert.equal(profile('۱۶۷۴۳۰ شماره نظام کدام پزشک است؟','fa-IR')?.id,identity.profiles.fa);
+  assert.equal(profile('123456 شماره نظام کدام پزشک است؟','fa-IR'),undefined);
+  assert.equal(intentHref('نشونی مطب دکتر سعید صادقی کجاست؟'),null);
+});
+
+test('An unfamiliar name must not match the practice through partial token coverage', () => {
+  for (const query of ['نوبت دندانپزشکی دکتر رضا قزلباش', 'دکتر مریم قزلباش', 'حمید قزل‌باش', 'دکتر پروانه قزلباش', 'نوبت دکتر سعید آرام',
+    'تلفن مطب دکتر سعید محمدی', 'آدرس و شماره تماس مطب دکتر علوی', 'معاینه دکتر احمدی قبل از سفر']) {
+    const info = engine.queryInfo(query);
+    assert.equal(profile(query, 'fa-IR'), undefined, query);
+    assert.equal(info.intent, null, query);
+    assert.ok(!index.some(record => engine.score(record, info) < 99), query);
+  }
+  assert.equal(profile('دکتر سعید قزل‌باش', 'fa-IR')?.id, identity.profiles.fa);
+  assert.equal(intentHref('نشونی مطب دکتر محمد سعید قزل باش'), '/saeed-ghezelbash-clinic-contact-and-location');
+  assert.equal(intentHref('تلفن مطب دکتر علوی برای دوبینی بعد از بوتاکس'), '/botox#abnormal-symptoms-after-botox');
+  assert.equal(intentHref('دکتر پروانه قزلباش بعد از بوتاکس دوبینی دارم'), '/botox#abnormal-symptoms-after-botox');
+  assert.equal(intentHref('پروانه طبابت دکتر قزلباش'), '/saeed-ghezelbash-research-education-and-clinical-decisions');
+  assert.equal(intentHref('بهترین دکتر بوتاکس ایرانی'), '/botox#botox-doctor-selection-criteria-kermanshah');
+});
+
+test('An explicit city, registration, or distinct person cannot be dropped to recover a local result', () => {
+  for (const q of ['نشانی مطب دکتر قزلباش در شیراز', 'شماره تماس مطب تهران',
+    'پزشک با شماره ۱۲۳۴۵۶ کی هست؟', '۱۲۳۴۵۶ مال کدوم پزشکه؟', 'نوبت دکتر سعید محمدی']) {
+    const info = engine.queryInfo(q);
+    assert.equal(profile(q, 'fa-IR'), undefined, q);
+    assert.equal(info.intent, null, q);
+    assert.ok(index.every(record => engine.score(record, info) >= 99), q);
+  }
+  assert.equal(profile('پزشک با شماره ۱۶۷۴۳۰ کی هست؟', 'fa-IR')?.id, identity.profiles.fa);
+  assert.equal(intentHref('از همدان میام، میشه معاینه و درمانم رو تو یه روز انجام بدم؟'),
+    '/out-of-town-aesthetic-patients-iran');
+  assert.equal(intentHref('تو کلینیک دکتر قزلباش چند تا پزشک کار میکنن؟')?.split('#')[0],
+    '/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah');
+});
+
+test('Use a specific section for visit preparation, follow-up, and requested media', () => {
+  const office = '/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah';
+  assert.equal(intentHref('قبل از اولین مراجعه به مطب چه عکس‌هایی آماده کنم؟'), office + '#clinic-before-visit-information');
+  assert.equal(intentHref('وقتی برگشتم شهرستان پیگیری با عکس هم میشه؟'), office + '#clinic-follow-up-after-returning-home');
+  assert.equal(intentHref('فیلم نظر بیمار اربیلی به زبان کردی'), '/video-saeed-ghezelbash-kurdish-patient-review');
+  assert.equal(intentHref('فیلم کلاس آموزش لیفت با نخ دکتر قزلباش برای پزشکان'), '/video-saeed-ghezelbash-thread-lift-workshop');
+  assert.equal(intentHref('فیلم آموزش اصلاح افتادگی پلک'), null);
+});
+
+test('A reception desk requires practice context', () => {
+  for (const query of ['پذیرش دانشکده پزشکی دانشگاه علوم پزشکی کرمانشاه چه ساعتی بازه؟',
+    'شماره پذیرش خوابگاه دانشجویی', 'تلفن پذیرش دانشگاه علوم پزشکی کرمانشاه']) {
+    assert.equal(intentHref(query), null, query);
+    const info = engine.queryInfo(query);
+    assert.ok(!index.some(row => row.id === 'saeed-ghezelbash-clinic-contact-and-location' &&
+      engine.score(row, info) < 99), query);
+  }
+  assert.equal(intentHref('شماره پذیرش مطب اقای دكتر رو میشه بدین'), '/saeed-ghezelbash-clinic-contact-and-location');
+});

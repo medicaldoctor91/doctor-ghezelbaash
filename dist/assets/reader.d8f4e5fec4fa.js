@@ -9,6 +9,9 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
     .replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
   const words = (value) => normalize(value).split(" ").filter(Boolean);
   const stop = new Set(stopWords.map(normalize));
+  const otherCities = new Set(["تهران", "اصفهان", "شیراز", "تبریز", "مشهد", "کرج",
+    "سنندج", "همدان", "ایلام", "اهواز", "ارومیه", "قم", "رشت", "کرمان", "یزد", "سلیمانیه", "بغداد", "اربیل",
+    "اراک", "قزوین", "اردبیل", "زنجان", "ساری", "زاهدان", "بوشهر", "گرگان", "کاشان"]);
   const names = [...new Set(aliases.map(normalize).filter((name) => name.length > 2))]
     .sort((left, right) => right.length - left.length);
   const neighbors = new Map();
@@ -56,7 +59,7 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
     return index;
   };
   const queryInfo = (value) => {
-    const original = normalize(value);
+    const original = normalize(value).replace(/(?:^| )قزل باش(?= |$)/gu, " قزلباش").trim();
     let reduced = " " + original + " ", entity = false;
     for (const name of names) {
       const match = " " + name + " ";
@@ -64,10 +67,30 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
     }
     reduced = normalize(reduced);
     const raw = words(reduced), filtered = raw.filter((token) => token.length > 1 && !stop.has(token));
+    // An unfamiliar name can still reach the local office via the 50% lexical
+    // fallback. Do not drop an unknown word immediately after a title (or
+    // before the surname); keep clinical intent shortcuts independent.
+    const unknown = word => word && !stop.has(word) && !vocabulary.has(word);
+    // Words such as پروانه are both common nouns and personal names.
+    // The order "title + given name + surname" disambiguates them here.
+    const otherGivenName = /(?:^| )دکتر [^ ]+ قزلباش(?: |$)/u.test(reduced);
+    const intent = detectIntent(original, entity, reduced, otherGivenName, otherCities);
+    const candidate = /(?:^| )(?:دکتر|پزشک) (?:(?:محمد ?)?سعید )?([^ ]+)/u.exec(reduced)?.[1];
+    const given = /(?:^| )([^ ]+) قزلباش(?: |$)/u.exec(reduced)?.[1];
+    const travel = intent === "out-of-town-aesthetic-patients-iran";
+    const lookup = travel || /(?:^| )(?:وقت|ویزیت|پیج|سوابق|ساعات|لوکیشن|قزلباش|سعید|محمدسعید|مطب|کلینیک|نوبت|رزرو|شماره|تلفن|تماس|آدرس|ادرس|نشانی|بیوگرافی|رزومه|نظام|سفر|شهرستان)(?: |$)/u.test(reduced);
+    const fallback = !entity && lookup && (!intent || travel);
+    // An explicit office search for another city must not fall back to
+    // the local address. Keep travel planning and clinical questions intact.
+    const elsewhere = !intent && /مطب|کلینیک|آدرس|ادرس|نشانی|تلفن|نوبت|لوکیشن/u.test(reduced)
+      && !/کرمانشاه|کرماشان|میام|بیام|سفر|شهرستان/u.test(reduced)
+      && raw.some(word => otherCities.has(word));
+    const requireAll = fallback && !!candidate && !stop.has(candidate) && !/^(?:قزلباش|سعید|محمدسعید)$/u.test(candidate);
+    const uncertain = elsewhere || Boolean(fallback && (otherGivenName || unknown(candidate) || unknown(given)));
     return {
       original, phrase: reduced || original, tokens: [...new Set(filtered.length ? filtered : raw)],
       lastToken: raw.at(-1), entity, entityOnly: entity && raw.length === 0,
-      intent: detectIntent(original, entity),
+      requireAll, uncertain, intent: uncertain ? null : intent,
     };
   };
   const matches = (item, options, allowPrefix, position) => {
@@ -90,7 +113,7 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
   };
   const score = (record, query) => {
     if (query.entityOnly) return record.level === 1 ? 0 : 99;
-    if (!query.tokens.length) return 99;
+    if (!query.tokens.length || query.uncertain) return 99;
     let matched = 0, relevance = 0;
     for (const token of query.tokens) {
       const options = variants(token);
@@ -100,6 +123,7 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
         alias = matches(record.fields[1], options, allowPrefix, 1),
         context = matches(record.fields[2], options, allowPrefix, 2);
       const weight = Math.max(title * 20, alias * 18, context * 6);
+      if (query.requireAll && !weight) return 99;
       if (weight) { matched++; relevance += weight; }
     }
     const coverage = matched / query.tokens.length;
@@ -114,17 +138,120 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
   return { normalize, queryInfo, build, score };
 }
 
+// Match a question to a published heading. Only consume recognized words in
+// a practice lookup. In particular, a city or personal name isn't filler.
+function practiceIntent(phrase, entity, otherCities) {
+  const shortName = /(?:^| )(?:دکتر (?:محمد ?)?سعید|(?:دکتر )?قزلباش)(?= |$)/gu;
+  const short = phrase.replace(shortName, " ").replace(/ +/g, " ").trim();
+  // Collapse conversational endings only on recognized practice words.
+  const request = short
+    .replace(/(?:^| )(مطب|کلینیک|نوبت|شماره|تلفن|آدرس|ساعت|پیج|ایمیل)(?:تون|تان|شون|مو|مون)(?= |$)/gu, " $1")
+    .replace(/(?:^| )کرمانشاهه(?= |$)/gu, " کرمانشاه").trim();
+  const named = entity || short !== phrase;
+  // Reject a conflicting institution before using any contact shortcut.
+  if (/دانشگاه علوم پزشکی.*(?:آدرس|شماره تماس)|داروخانه|بیمارستان|درمانگاه|دندان ?پزشک|آزمایشگاه|فرودگاه|سفارت|دامپزشک|استخدام|اداره نظام|تعویض پلاک/u.test(request)) return null;
+  const clinician = named || /(?:^| )(?:دکتر|پزشک|ایشون|ایشان)(?: |$)/u.test(request);
+  // A reception desk can belong to any institution.
+  const office = /(?:^| )(?:مطب|کلینیک|منشی)(?: |$)/u.test(request);
+  const travel = /(?:قبل|پیش) (?:از )?(?:سفر|حرکت|خرید بلی?[تط])|شهر(?:های)? (?:دیگه|دیگر)|از شهرستان|بین شهری|از راه دور/u.test(request);
+  const particles = /^(?:برای|واسه|با|به|رو|را|از|در|تو|توی|روی|و|یا|یه|یک|که|هم|چه|چند|کی|کیست|کیه|کدوم|کدومه|کدام|چی|چیه|چیست|چنده|کجا|کجاست|کجاس|کجای|چطور|چطوری|چجوری|چگونه|آیا|این|اون|اونجا|اگه|اگر|وقتی|پیش|من|شما|تا|باید|ها|های|هایی|ای|ایه|رسمی|آقای|اقای|جناب|دکتر|دکتره|پزشک|کرمانشاه|کرماشان)$/u;
+  const verbs = /^(?:است|هست|هستن|هستند|هستید|هستین|داره|دارد|میشه|میتونم|می|خوام|خواهم|میخوام|میخواهم|میخواستم|خواستم|بدونم|بخوام|بگیرم|بگیریم|کنم|کنیم|کنید|کنین|کنه|میکنه|کند|کرد|بدید|بدین|بگید|بگین|بفرمایید|ممنون|لطفا|باشه|باشم|باشید|باشین|میکنن|کنن|میتونیم|میتوانم|تونم|توانم)$/u;
+  const tokens = request.split(" ").filter(word => word && !particles.test(word) && !verbs.test(word));
+  const only = (...sets) => tokens.every(word => sets.some(set => set && set.test(word)));
+  // In conversational queries, two cues can identify a destination even
+  // when some words are new. Do not approximate proper names, places,
+  // registration numbers or questions about procedures.
+  const words = phrase.split(" ");
+  const possibleName = words.some((word, i) => {
+    const next = words[i + 1];
+    if (!next || !/^(?:دکتر|پزشک|مطب|کلینیک)$/u.test(word)) return false;
+    return !particles.test(next) && !verbs.test(next) &&
+      !/^(?:قزلباش|مطب|کلینیک|زیبایی|تحصیلات|پزشکی|درس|مقاله|(?:یک|دو|سه|چهار|پنج)?شنبه|جمعه|ساعت|بازه|باز|تعطیل|فعالیت|روز|شماره|تلفن|ایمیل|تماس|آدرس|کد|نظام|ویزیت|پذیرش|خودش|انجام|مال)$/u.test(next);
+  });
+  const highConfidence = !possibleName &&
+    !tokens.some(t => otherCities.has(t) || /[0-9]{3,}/u.test(t)) &&
+    !/تزریق|درمان|علائم|جراحی|قیمت|درصد|عارضه|عوارض|مشکل|قرص|دارو|پماد|لیزر|داخلی|تخفیف|فروش|حقوقی|آموزشگاه|آرایشگاه|بیمه|فروشگاه|داروخانه|هتل|بانک|رستوران|بنگاه|شرکت|پرواز|اتوبوس/u.test(request) &&
+    !/(?:^| )(?:آقای|خانم|جناب) (?!دکتر(?: |$)|پزشک(?: |$)|$)/u.test(request);
+  const appointment = "saeed-ghezelbash-clinic-contact-and-location";
+  const practicePage = "dr-saeed-ghezelbash-aesthetic-clinic-kermanshah-heading";
+  const practice = /^(?:مطب|کلینیک|منشی|پذیرش|زیبایی)$/u;
+  const bio = "saeed-ghezelbash-research-education-and-clinical-decisions";
+  if (entity && /^(?:همون|همان) قزلباشه(?: یا دو نفرن)?$/u.test(request)) return bio;
+  const subject = /^(?:زندگینامه|بیوگرافی|رزومه|تحصیل|تحصیلی|تحصیلات|دانشگاه|دانشگاهی|دانشجو|دانشجوی|درس|مدرک|پژوهش|پژوهشی|آموزشی|مقاله|مقالات|آموزش|مجوز|پروانه|نظام|انجمن|orcid|ا?ورکید|ارکید|اسکالر|openalex)$/u;
+  const academic = /^(?:زندگی|نامه|سوابق|سابقه|حرفه|کامل|برم|علمی|فارغ|التحصیل|التحصیلی|التحصیلیش|التحصیلش|خونده|خوانده|خوندین|خواندید|تموم|کردین|پزشکی|پزشکیشو|آثار|پزشکان|توسط|طبابت|استعلام|شماره|کد|ثبت|شناسه|شناسۀ|پروفایل|گوگل|سال|سالی|بوده|اعتبار|معتبر|عضو|عضوه|عضویت|بین|المللی|چاپ|شده|منتشر|پیدا|ببینم|انگلیسی|اسم|نام|جستجو|سرچ|بزنم)$/u;
+  if ((clinician || /خوندین|خواندید|تحصیلات شما/u.test(request)) &&
+      (tokens.some(t => subject.test(t)) || /زندگی نامه|سوابق (علمی|حرفه ای)/u.test(request)) &&
+      only(subject, academic)) return bio;
+  if (named && /مقاله|پژوهش/u.test(request) && /دوقطبی|دلبستگی|افسردگی/u.test(request) &&
+      only(subject, academic, /^(?:درباره|مورد|دوقطبی|امگا|سه|3|افسردگی|دلبستگی|اختلال)$/u)) return bio;
+  if (highConfidence && (named || clinician) &&
+      (/استعلام|اعتبار/u.test(request) && /پروانه|نظام پزشکی|مجوز طبابت/u.test(request) ||
+       /تحصیل|دانشگاه|فارغ|درس/u.test(request) && /پزشکی|سال|خوند|خواند|مدرک/u.test(request) ||
+       /مقاله|پژوهش|تحقیق/u.test(request) && /اسکالر|منتشر|چاپ|افسردگی|دلبستگی|دوقطبی/u.test(request) ||
+       named && /اسم|نام خانوادگی|فامیل/u.test(request) && /کامل|انگلیسی/u.test(request))) return bio;
+  if (named && /کیه|کیست|معرفی|زمینه|تخصص|حوزه/u.test(request) &&
+      only(/^(?:زمینه|تخصصی?|حوزه|فعالیت|پزشکی|زیبایی|کار|معرفی|ایشان|ایشون)$/u))
+    return "physician-biography-heading";
+  const directCare = /خود (?:دکتر|پزشک)|شخصا|اپراتور|دستیار/u.test(request) && /انجام|خدمات|تزریق/u.test(request);
+  if ((named || office || directCare) && /خود|شخصا|توسط چه کسی|مالک|صاحب|اپراتور|مال کی|مسئول|متعلق|مدیریت|بنیانگذار|(?:چند|تعداد|تنها) ?(?:تا )?پزشک/u.test(request) &&
+      only(practice, /^(?:مالک|صاحب|مال|خود|خودش|خودشون|شخصا|توسط|کسی|پزشکی|تزریق|انجام|مستقیم|شخصی|بر|عهده|تیم|دکترهای|چندتا|همه|دستیار|پزشکان|میده|دهد|میدهد|میدن|بده|میدهن|میدهند|درمان|فقط|کار|تنها|دیگه|دیگر|اداره|بنیانگذار|مسئولیت|کسیه|نفر|تعداد|دست|خدمات|معاینه|اپراتور|مسئول|مدیریت|متعلق)$/u))
+    return practicePage;
+  if (highConfidence && (office || clinician) && (directCare ||
+      office && /مالک|مال خود|صاحب|مسئولیت|چند ?تا پزشک|چند پزشک/u.test(request))) return practicePage;
+
+  // Distinguish preparing for the first visit from follow-up after returning.
+  if (/پیگیری/u.test(request) && /برگشت|بازگشت/u.test(request) && /شهر|راه دور/u.test(request) &&
+      (highConfidence || only(practice, /^(?:عکس|پیگیری|برگشت|برگشتم|بازگشت|شهر|خودم?|شهرستان|راه|دور|بعد|امکان|داره|دارم)$/u)))
+    return "clinic-follow-up-after-returning-home";
+  if (/قبل (?:از )?(?:مراجعه|ویزیت)|(?:جلسه|مراجعه|ویزیت|بار|دفعه) اول|اولین (?:جلسه|مراجعه|ویزیت)|(?:بررسی|ارزیابی|مشاوره) اولیه/u.test(request) &&
+      /عکس|مدارک|همراه|بیارم|آماده/u.test(request) &&
+      (highConfidence || only(practice, /^(?:جلسه|بار|دفعه|اسم|داروها|داروهامو|خودم|ویزیت|اول|اولین|قبل|مراجعه|میام|بررسی|ارزیابی|مشاوره|اولیه|صورتم?|عکس|زاویه|مدارک|سوابق|اطلاعات|چیزایی|چیز|درمان|درمانای|قبلی|قبلیم|همراهم?|بیارم|ببرم|آماده|لازمه|لازم|بفرستم)$/u)))
+    return "clinic-before-visit-information";
+  // A departure city is not the location of a practice.
+  const arriving = /(?:^| )از [^ ]+ (?:میام|میایم|می آیم|میخوام بیام)(?: |$)/u.test(request)
+    && /معاینه|مراجعه|ویزیت/u.test(request) && /روز|جلسه|سفر|بلی?[تط]/u.test(request);
+  const ticket = /بلی?[تط]|رفت و برگشت/u.test(request) && /مراجعه|ویزیت|کرمانشاه|معاینه|درمان|تزریق/u.test(request);
+  const trip = arriving || ticket || travel || named && /بلی?[تط]|راه دور|راه من|شهر خود|مسافت|مسافرت|برگشت|شهرستان/u.test(request);
+  if (trip && /معاینه|مراجعه|ویزیت|پیگیری|درمان|بگیرم|میام|بیام|آماده|بفرستم/u.test(request) &&
+      !/دندان|هتل|اتوبوس|شماره|آدرس|تلفن|تور |دکتر |پزشک /u.test(request))
+    return "out-of-town-aesthetic-patients-iran";
+
+  const contact = /^(?:آدرس|ادرس|نشانی|نشونی|لوکیشن|موقعیت|نقشه|مسیریابی|مپ|مختصات|gps|ویستا|ویستاست|کدپستی|پستی|شماره|شمارهی|موبایل|تلفنی?|تماس|ارتباط|ایمیل|ایمیلی|پیج|اینستاگرام|اینستا|اینستای|نوبت|نوبتدهی|رزرو|وقت|مشاوره|مشورت|ساعت|ساعتی|ساعات|تایم|روزهای|روزهایی|باز|بازه|تعطیل|تعطیله|جمعه|(?:یک|دو|سه|چهار|پنج)?شنبه)$/u;
+  const location = /^(?:گوگل|جی|پی|اس|آی|ساختمان|ساختمون|میدان|میدون|17|هفده|شهریور|نزدیک|مسیر|مسیرو|طبقه|واحد|همون|دقیق|دقیقا|رفتن|اسم|نام|آدرسش|راننده|بگم|پیاده|م|کد|بردارم|بزنم|برم|بیام|رفت)$/u;
+  const details = /^(?:اصلی|آیدی|ایدی|نامه|همراه|ارسال|دایرکت|هماهنگ|هماهنگی|راه|راهی|مکاتبه|فرستاد|بفرستم|پیام|زنگ|بزنم|دهی|گرفتن|گرفت|اولین|ویزیت|اولیه|آنلاین|انلاین|اینترنتی|غیرحضوری|غیر|حضوری|رایگانه?|هزینه|پول|بدم|میگیرین|میگیرید|قبل|مراجعه|کاری|کار|فعالیت|شروع|پایان|مونه|میمونه|روز|روزای|شب|صبح|عصر|امروز|فردا|الان|بسته|یک|دو|سه|چهار|پنج)$/u;
+  const landmark = /(?:میدان|میدون) (?:17|هفده) شهریور/u.test(request) && /ساختم/u.test(request);
+  const remote = /مشاوره|مشورت/u.test(request) && /آنلاین|انلاین|اینترنتی|غیر ?حضوری/u.test(request);
+  const directions = office && /کجا|ساختم|میدون|میدان/u.test(request);
+  if ((tokens.some(t => contact.test(t)) || landmark || directions || /کجا ویزیت|کجا هستی/u.test(request)) &&
+      (clinician || office || remote || landmark || /نوبت|رزرو|وقت بگیر|شماره تماس|ویستا|تلفن|ایمیل|اینستاگرام|ساعت کار|کجا ویزیت|کجا هستی|گرفتن وقت|مشاوره اولیه|وقت برای مشاوره|لوکیشن|گوگل مپ|تا چند شب/u.test(request)) &&
+      only(practice, contact, location, details, remote && /^(?:خارج|ایرانم?|کشور|قبل|اینکه)$/u))
+    return appointment;
+  if (!highConfidence) return null;
+  // Require both the practice context and the requested kind of information.
+  const hours = /ساعت|روز|صبح|عصر|شب|شنبه|جمعه|شیفت/u.test(request) &&
+    /باز|بسته|تعطیل|شروع|فعالیت|کاری|هستین|مراجعه|شیفت/u.test(request);
+  const channel = /شماره|موبایل|تماس|تلفن|ایمیل|پیج|اینستا|دایرکت|آیدی|زنگ/u.test(request);
+  const map = /لوکیشن|آدرس|ادرس|نشانی|نشونی|مپ|مسیریابی|مختصات|نقشه/u.test(request);
+  if ((office || clinician) && (hours || channel || map || /نوبت|رزرو/u.test(request)) ||
+      named && /روز|ساعت|مراجعه|ساختم/u.test(request) ||
+      remote && /اول|هزینه|رایگان|پول|قیمت/u.test(request) ||
+      hours && /شیفت|مطب|کلینیک/u.test(request)) return appointment;
+  return null;
+}
+
 // Return a configured intent or an existing search record ID. The manifest
 // supplies the actual destination and label. Never construct a clinic URL.
-function detectGuideIntent(text, entity) {
+function detectGuideIntent(text, entity, reduced = text, otherGivenName = false, otherCities = []) {
   const words = new Set(text.split(" "));
   const any = (...terms) => terms.some(term => words.has(term));
   // Resolve only the requested media subject. Otherwise leave the ranking
   // to the index so that a speaker's name does not imply a provider search.
   if (/(?:^| )(?:فیلم|ویدیو|ویدئو|کلیپ|video)(?:ی|ها|های)?(?: |$)/u.test(text)) {
     if (any("جالپرو", "jalupro") && any("پروفایلو", "profhilo")) return "video-saeed-ghezelbash-jalupro-vs-profhilo";
+    if (any("بیمار", "مراجع") && any("اربیل", "اربیلی", "هولیر", "کردی") && any("نظر", "رضایت", "تجربه"))
+      return "video-saeed-ghezelbash-kurdish-patient-review";
     if (any("سابسیژن", "subcision")) return "video-saeed-ghezelbash-subcision-technique";
-    if (any("نخ") && any("ورکشاپ", "کارگاه")) return "video-saeed-ghezelbash-thread-lift-workshop";
+    if (any("نخ") && any("ورکشاپ", "کارگاه", "کلاس", "کلاسی")) return "video-saeed-ghezelbash-thread-lift-workshop";
     return null;
   }
   const botox = any("بوتاکس", "بوتولینوم"), filler = any("ژل", "فیلر");
@@ -205,6 +332,10 @@ function detectGuideIntent(text, entity) {
   if (any("ورم", "تورم") || /خطر|ریسک|عفونت|آسیب|نازک|مراقبت|باردار|شیرده|حساسیت|درد|اورژانس|افتادگی پلک/u.test(text) ||
     /کبودی|هشدار|نابینا|انسداد|کاندید|بعد از|پتوز|نکروز|اختلال|التهاب|تاری دید/u.test(text)) return null;
 
+  if (!otherGivenName && !botox && !filler && !thread && !booster) {
+    const destination = practiceIntent(reduced, entity, otherCities);
+    if (destination) return destination;
+  }
   if (booster && any("مزوبوتاکس")) return "mesobotox-vs-skin-booster-jalupro-and-profhilo";
   if (booster && any("جلسه", "جلسات")) return "skin-booster-biostimulator-session-count-and-maintenance";
   // Resolve named products even when the heading uses the Latin spelling.
@@ -260,9 +391,7 @@ function detectGuideIntent(text, entity) {
 
   // Keep the established local default for direct clinician searches.
   // A product marked ایرانی does not name a destination.
-  const general = !local && (referral || any("ایران", "کشور", "عراق", "تهران", "اصفهان", "شیراز", "تبریز", "مشهد", "کرج",
-    "سنندج", "همدان", "ایلام", "اهواز", "ارومیه", "قم", "رشت", "کرمان", "یزد", "سلیمانیه", "بغداد", "اربیل",
-    "اراک", "قزوین", "اردبیل", "زنجان", "ساری", "زاهدان", "بوشهر", "گرگان", "کاشان") ||
+  const general = !local && (referral || any("ایران", "کشور", "عراق", ...otherCities) ||
     /(?:^| )(در|تو|توی|شهر|استان) \S+/u.test(text));
   if (filler) return general ? "filler-doctor-selection-criteria" : "filler";
   if (botox) return general ? "botox-doctor-selection-criteria" : "botox";
@@ -279,7 +408,13 @@ const guideIdentitySearchResult = function guideIdentitySearchResult(records, qu
 	// Match an explicit registration lookup after removing a known name.
 	// Keep service questions and unrelated names out of the identity shortcut.
 	const registration = query.entity && /^(?:شماره |کد )?نظام پزشکی(?: (?:چند|چنده|چیست|چیه)(?: است)?)?$/u.test(query.phrase);
-	if (!registration && !identity.identifiers.some((identifier) => normalize(identifier) === query.original) && !query.entityOnly) return void 0;
+	const lookup = /^(?:پزشک |دکتر )?(?:با )?(?:شماره |کد )?نظام(?: پزشکی)? ([0-9]+)(?: (?:کیه|کیست|برای کیه|مال کیه))?$/u.exec(query.phrase);
+	const reverse = /^([0-9]+) (?:شماره |کد )?نظام(?: پزشکی)?(?: (?:کیه|کیست|(?:کدوم|کدام) (?:دکتر|پزشک)(?:ه| است)?))?$/u.exec(query.phrase);
+	const owner = /^([0-9]+) (?:مال |برای )?(?:کدوم|کدام) (?:دکتر|پزشک)(?:ه| است)?$/u.exec(query.phrase);
+	const numbered = /^(?:پزشک|دکتر) (?:با )?شماره ([0-9]+) (?:کیه|کیست|کی هست)$/u.exec(query.phrase);
+	const verify = /^(?:کد|شماره) ([0-9]+) (?:تو|توی|در) نظام پزشکی (?:مال |برای )?(?:همین )?(?:دکتره|پزشکه|کیه)$/u.exec(query.phrase);
+	const registered = identity.identifiers.includes((lookup || reverse || owner || numbered || verify)?.[1]);
+	if (!registration && !registered && !identity.identifiers.some((identifier) => normalize(identifier) === query.original) && !query.entityOnly) return void 0;
 	const heading = identity.profiles[language.split("-")[0]] ?? identity.profiles.fa;
 	return records.find((record) => record.id === heading);
 };
