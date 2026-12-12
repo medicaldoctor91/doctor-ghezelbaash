@@ -68,6 +68,40 @@ For an optional local retrieval comparison, install `rank-bm25==0.2.2` and run `
 
 The pilot lost ground against the original on three of the main queries. The refinement removed those losses. It gave up two first matches on the additional variants compared with the pilot. Some specific queries may be better answered by a detailed article. The scoring model uses titles only and the main set informed title selection. Neither set measures search traffic, Google positions, AI citations or referrals. A post-release evaluation is still needed.
 
+## Service and product selection, 12 December 2026
+
+This round uses `0debee7` as its baseline. The home guide links eleven existing questions to the same sections of the focused articles. The deferred guide has the same links. Its new file fingerprint changes the reference on all 72 sitemap pages. For 62 of them this reference is the only HTML change. The search record data, passage IDs and scope boundaries stay the same. Six additional links connect material, assessment and service sections, including a path from the filler material guide to the local physician selection passage.
+
+Six titles and seven search descriptions changed along with their social previews. Article headings and body text remain intact. The articles explain how to choose a physician or material. They do not declare a winner. Each of 19 additional page-local answers uses the original paragraph, its address and the physician as author. The procedure links resolve to the corresponding physician-provided service. The resulting 150 pairs comprise the original 125 attested pairs and 25 editorial excerpts. The latter have no new review claim. The 26,984 statements in the scientific edition are unchanged.
+
+### Reproducing the local comparison
+
+Use a clean baseline checkout at `../before` and run the following from the candidate checkout. Both measurements cover all 72 sitemap pages. They rank only pages on this site and count ties at the last tied position. The target is one nominated article. A detailed article may also satisfy a general query, especially for lip filler or a particular anatomical area.
+
+```sh
+python -m pip install rank-bm25==0.2.2 scikit-learn==1.8.0
+python tools/measure_selection.py ../before/dist dist
+python tools/measure_selection.py --with-description --details ../before/dist dist
+python tools/measure_phrasing.py ../before/dist dist --all
+```
+
+The two doctor groups reuse the 96 previously tested queries and repeat them without «بهترین». The 52 service and product queries were reconstructed for this round. They include 18 service terms with and without Kermanshah and 16 product variants. The full query set informed the selection of titles and descriptions.
+
+| BM25 sole first match | Titles before | Titles after | With descriptions before | With descriptions after |
+| --- | ---: | ---: | ---: | ---: |
+| «بهترین دکتر» or «بهترین پزشک» | 58/96 | 90/96 | 90/96 | 93/96 |
+| «بهترین» with a service | 23/36 | 33/36 | 34/36 | 36/36 |
+| «بهترین» with a product, type or brand | 2/16 | 12/16 | 5/16 | 12/16 |
+| Doctor queries without «بهترین» | 82/96 | 82/96 | 84/96 | 92/96 |
+
+No nominated article moved down in either BM25 run. With descriptions, all 52 service and product targets were in the first three. Four still came second, for «بهترین مارک ژل لب», «بهترین نخ لیفت», «بهترین مارک نخ لیفت» and «بهترین نخ برای لیفت صورت». The main service pages ranked first for those queries.
+
+A separate set of 48 conversational and specialist queries used character 3–5 gram TF-IDF cosine similarity on titles and descriptions. The first blind run improved sole first matches from 31 to 38 and first-three matches from 39 to 46. The comparison of product units and the masseter question lost ground. After correcting those two descriptions, the same test reached 40 sole first matches and 47 first-three matches, with 14 improved, 34 unchanged and none worse. This rerun is a regression check. Neither model measures Google positions, answer citations, patient demand or bookings.
+
+### Delivery checks
+
+The updated home HTML occupies 1,940,220 bytes. Reserving 50,000 bytes for headers leaves 9,780 bytes of headroom in the 2,000,000-byte simulation. It contains 891 anchors and all 72 sitemap destinations. Chromium compared rendered body text on 74 HTML routes at mobile and desktop widths with disclosures open. The 17 new links and 19 direct question URLs also opened their target sections at both widths. The navigation checks used local responses. After publication, measure search performance by query family, landing page and local intent separately.
+
 ## What to verify after an authorized release
 
 Inspect the production HTML headers and uncompressed bytes. Compare fetched and rendered profile, practice, contact, article and video pages with the candidate. Confirm the physician byline link, the distinct office identifier, service roles and canonical URLs. Check Search Console for indexing and selected canonicals. Record the observed person and office panels, dates and query variants separately. Compare query impressions, clicks and landing pages before and after recrawling, allowing for seasonality and other changes. Local tests measure delivery and consistency. Google independently decides indexing, Search features and panel relationships.

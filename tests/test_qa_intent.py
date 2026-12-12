@@ -1,4 +1,4 @@
-"""Protect visible doctor-selection questions and page-local answer attribution."""
+"""Protect visible selection questions, landing sections and answer attribution."""
 from collections import defaultdict
 from copy import deepcopy
 import json
@@ -23,6 +23,37 @@ EDITORIAL_TOPICS = {
     "acne-pigmentation-scar-doctor-selection-criteria": {
         "biomedical-concept-acne-vulgaris", "biomedical-concept-hyperpigmentation", "biomedical-concept-scar"
     },
+}
+
+# Article, clinical subject and source headings. A direct link opens the same
+# passage in the focused article, including when loaded from the deferred guide.
+SERVICE_SECTIONS = {
+    "botox": ("botox", (
+        "iranian-vs-imported-botox-products", "natural-botox-and-preserved-facial-movement",
+        "long-term-botox-response-and-resistance")),
+    "upper-face-botox": ("botox", ("forehead-lines-overactivity-vs-compensation",)),
+    "filler": ("filler", (
+        "filler-selection-by-indication-and-tissue", "filler-brand-authenticity",
+        "permanent-filler-risks", "filler-longevity")),
+    "filler-material-selection-and-tissue-behavior": ("filler", (
+        "non-hyaluronic-acid-filler-and-hyaluronidase-limitations",)),
+    "facial-filler-by-anatomic-area-and-cause": ("filler", (
+        "lip-filler-effects-on-shape-volume-and-proportion", "cheek-filler-effects",
+        "tear-trough-filler-candidacy")),
+    "thread-lift": ("thread-lift", (
+        "silhouette-thread-lift-results", "thread-lift-thin-face-candidacy",
+        "thread-lift-for-severe-laxity-limitations")),
+    "thread-types-and-selection": ("thread-lift", (
+        "thread-material-properties", "thread-brand-vs-clinical-selection",
+        "cog-thread-lifting-strength", "cone-threads-vs-cog-threads")),
+}
+DIRECT_LINKS = {
+    "iranian-vs-imported-botox-products", "natural-botox-and-preserved-facial-movement",
+    "forehead-lines-overactivity-vs-compensation", "filler-selection-by-indication-and-tissue",
+    "filler-brand-authenticity", "non-hyaluronic-acid-filler-and-hyaluronidase-limitations",
+    "lip-filler-effects-on-shape-volume-and-proportion", "silhouette-thread-lift-results",
+    "thread-lift-for-severe-laxity-limitations", "thread-material-properties",
+    "thread-brand-vs-clinical-selection",
 }
 
 
@@ -62,7 +93,7 @@ class AnswerAttribution(unittest.TestCase):
         self.assertEqual(refs(named[answer], "author"), {DOCTOR})
         self.assertEqual(graph[answer, "author"], {DOCTOR})
 
-    def check_selection(self, heading, url, named, graph):
+    def check_selection(self, heading, url, named, graph, service=None):
         text = pages.compact(heading.text_content())
         anchor = url + "#" + heading.get("id")
         found = [key for key, node in named.items() if "Question" in pages.types(node)
@@ -76,18 +107,69 @@ class AnswerAttribution(unittest.TestCase):
             for subject in (question, answer):
                 self.assertEqual(refs(named[subject], "spatialCoverage"), {CITY})
                 self.assertEqual(graph[subject, "spatialCoverage"], {CITY})
-        if heading.get("id") in EDITORIAL_TOPICS and question not in self.edition:
+        if service or (heading.get("id") in EDITORIAL_TOPICS and question not in self.edition):
             # Editorial excerpts have an author, but cannot reuse an attested answer.
+            self.assertNotIn(question, self.edition)
             self.assertNotIn(answer, self.edition)
             source = heading.getnext()
+            self.assertEqual(source.tag, "p")
+            self.assertTrue(source.get("id"))
             self.assertEqual(pages.compact(named[answer]["text"]), pages.compact(source.text_content()))
             self.assertIn(url + "#" + source.get("id"), refs(named[answer], "url"))
-            required = {HOME + name for name in EDITORIAL_TOPICS[heading.get("id")]}
+            topic_key = service + "-doctor-selection-criteria" if service else heading.get("id")
+            required = {HOME + name for name in EDITORIAL_TOPICS[topic_key]}
+            if service:
+                topic, = required
+                self.assertEqual(refs(named[topic], "provider"), {DOCTOR})
+                self.assertEqual(refs(named[topic], "url"), {HOME + service})
+                self.assertEqual(graph[question, "url"], {anchor})
+                self.assertEqual(graph[answer, "url"], {url + "#" + source.get("id")})
+                self.assertEqual(graph[answer, "parentItem"], {question})
+                self.assertEqual(refs(named[answer], "parentItem"), {question})
+                self.assertEqual(graph[answer, "text"], {source.text_content()})
+                for parent in (url + "#webpage", url + "#article"):
+                    self.assertIn(parent, refs(named[question], "isPartOf"))
+                    self.assertIn(question, refs(named[parent], "hasPart"))
+                self.assertIn(question, graph[url + "#webpage", "hasPart"])
             for subject in (question, answer):
                 self.assertEqual(refs(named[subject], "about"), required)
                 for prop in ("reviewedBy", "lastReviewed", "reviewedAt", "annotationReviewStatus"):
                     self.assertFalse(refs(named[subject], prop), subject)
                     self.assertFalse(graph[subject, prop], subject)
+
+    def test_service_answers_and_guide_links(self):
+        home = pages.load_page(DIST / "index.html")
+        linked = set()
+        for slug, (service, headings) in SERVICE_SECTIONS.items():
+            url = HOME + slug
+            doc = pages.load_page(DIST / (slug + ".html"))
+            _, named = pages.collect_nodes(pages.active_documents(doc), url)
+            graph = edges(doc, url)
+            for key in headings:
+                with self.subTest(url=url, section=key):
+                    heading = doc.get_element_by_id(key)
+                    self.check_selection(heading, url, named, graph, service)
+                    if key in DIRECT_LINKS:
+                        start = home.get_element_by_id(key)
+                        self.assertEqual(start.text_content(), heading.text_content())
+                        self.assertIn(url + "#" + key,
+                                      {urljoin(HOME, href) for href in start.xpath(".//a/@href")})
+                        linked.add(key)
+        self.assertEqual(linked, DIRECT_LINKS)
+
+    def test_selection_previews_match(self):
+        for slug in ("botox", "botox-pre-injection-clinical-assessment",
+                     "botox-for-jaw-neck-body-and-hyperhidrosis", "filler",
+                     "filler-material-selection-and-tissue-behavior", "thread-lift",
+                     "thread-types-and-selection"):
+            with self.subTest(slug=slug):
+                doc = pages.load_page(DIST / (slug + ".html"))
+                title, = doc.xpath("//head/title/text()")
+                description, = doc.xpath('//head/meta[@name="description"]/@content')
+                self.assertIn("دکتر سعید قزلباش", title)
+                for key, value in (("title", title), ("description", description)):
+                    self.assertEqual(doc.xpath('//head/meta[@property=$p]/@content', p="og:" + key), [value])
+                    self.assertEqual(doc.xpath('//head/meta[@name=$n]/@content', n="twitter:" + key), [value])
 
     def test_published_pages(self):
         public = pages.sitemap(DIST)
