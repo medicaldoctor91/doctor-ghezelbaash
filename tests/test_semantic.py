@@ -182,11 +182,41 @@ class PublishedSemantics(unittest.TestCase):
         g = Graph()
         g.add((DOC, SC.name, Literal("Example")))
         data = g.serialize(format="json-ld")
-        for attrs in ['type="application/json" id="new-name"',
-                      'type="application/ld+json; charset=UTF-8"']:
-            check_embedded(g, f'<script {attrs}>{data}</script>')
+        tag = f'<script id="new-name" type="application/ld+json; charset=UTF-8">{data}</script>'
+        check_embedded(g, f"<head>{tag}</head>")
+        for wrong in [tag.replace("Example", "Other"), tag * 2,
+                      tag.replace("ld+json", "json"),
+                      tag.replace("<script", '<script src="graph.jsonld"'),
+                      f"<template>{tag}</template>", f"<noscript>{tag}</noscript>",
+                      tag[:-9], "</head><body>" + tag]:
+            with self.subTest(sample=wrong[:60]), self.assertRaisesRegex(ValueError, "homepage graph"):
+                check_embedded(g, f"<head>{wrong}</head>")
+
+    def test_profile_shortcuts_need_specific_support_in_the_release(self):
+        page, image, paper = SITE.webpage, SITE.photo, SITE.paper
+        g = Graph()
+        base = [(DOC, SC.mainEntityOfPage, page), (page, RDF.type, SC.ProfilePage),
+                (page, SC.mainEntity, DOC), (page, SC.url, URIRef(str(SITE))),
+                (page, SC.description, Literal("Example")), (page, SC.primaryImageOfPage, image),
+                (DOC, SC.image, image), (image, SC.contentUrl, SITE.jpg),
+                (DOC, SITE["ontology/researchOutput"], paper), (paper, SC.author, DOC),
+                (paper, RDF.type, SC.ScholarlyArticle)]
+        for t in base:
+            g.add(t)
+        extras = {(DOC, SC.description, Literal("Example")), (DOC, SC.image, SITE.jpg),
+                  (page, SC.mentions, paper)}
+        def sample(items):
+            embedded = Graph()
+            for t in items:
+                embedded.add(t)
+            data = embedded.serialize(format="json-ld")
+            return f'<head><script type="application/ld+json">{data}</script></head>'
+        self.assertEqual(extras, check_embedded(g, sample(set(base) | extras)))
+        for t in extras:
             with self.assertRaisesRegex(ValueError, "homepage graph"):
-                check_embedded(g, f'<script {attrs}>{data.replace("Example", "Other")}</script>')
+                check_embedded(g, sample(set(base) | extras | {(t[0], t[1], SITE.unrelated)}))
+        with self.assertRaisesRegex(ValueError, "homepage graph"):
+            check_embedded(g, sample(set(base[:-1]) | extras))
 
     def test_prohibit_context_downloads(self):
         for doc in ['{"@context":"https://example.org/"}',

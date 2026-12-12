@@ -43,42 +43,84 @@ def local_jsonld(text, base):
 
 
 class EmbeddedGraph(HTMLParser):
+    """Collect closed, inline, active JSON-LD only in the explicit document head."""
     def __init__(self):
         super().__init__()
         self.documents = []
-        self.active = False
+        self.head = False
+        self.inert = 0
+        self.current = None
 
     def handle_starttag(self, tag, attrs):
-        attrs = dict(attrs)
-        media = (attrs.get("type") or "").partition(";")[0].strip().lower()
-        if tag == "script" and media in {"application/json", "application/ld+json"}:
-            self.active = True
-            self.documents.append("")
+        if tag in ("template", "noscript"):
+            self.inert += 1
+        if self.inert:
+            return
+        if tag == "head":
+            self.head = True
+        if tag == "body":
+            self.head = False
+        if tag == "script" and self.head:
+            attrs = dict(attrs)
+            media = (attrs.get("type") or "").partition(";")[0].strip().lower()
+            if media == "application/ld+json" and "src" not in attrs:
+                self.current = []
 
     def handle_data(self, data):
-        if self.active:
-            self.documents[-1] += data
+        if self.current is not None:
+            self.current.append(data)
 
     def handle_endtag(self, tag):
-        if tag == "script":
-            self.active = False
+        if tag in ("template", "noscript"):
+            self.inert = max(0, self.inert - 1)
+        elif not self.inert and tag == "head":
+            self.head = False
+        elif tag == "script" and self.current is not None:
+            self.documents.append("".join(self.current))
+            self.current = None
+
+
+def profile_links(main):
+    """Allow page-local shortcuts only when the edition substantiates each edge."""
+    for page in main.objects(DOC, SC.mainEntityOfPage):
+        if (page, RDF.type, SC.ProfilePage) not in main or (page, SC.mainEntity, DOC) not in main:
+            continue
+        if (page, SC.url, URIRef(str(SITE))) not in main:
+            continue
+        for text in main.objects(page, SC.description):
+            if isinstance(text, Literal):
+                yield DOC, SC.description, text
+        for image in main.objects(page, SC.primaryImageOfPage):
+            if (DOC, SC.image, image) in main:
+                for url in main.objects(image, SC.contentUrl):
+                    if isinstance(url, URIRef):
+                        yield DOC, SC.image, url
+        for paper in main.objects(DOC, SITE["ontology/researchOutput"]):
+            if (paper, RDF.type, SC.ScholarlyArticle) in main and (paper, SC.author, DOC) in main:
+                yield page, SC.mentions, paper
 
 
 def check_embedded(main, html):
-    """Find the full local RDF copy by its meaning, independent of element ID."""
+    """Compare the whole scientific graph. Audit any homepage-only additions."""
     reader = EmbeddedGraph()
     reader.feed(html)
     reader.close()
+    matches = []
     for text in reader.documents:
-        # Active schema.org projections may rely on external contexts. They
-        # are checked separately. Never dereference a URL to find a match.
         try:
             candidate = local_jsonld(text, SITE)
         except ValueError:
+            # Supplemental scripts with external contexts are verified by pages.py.
             continue
+        if len(candidate) < len(main):
+            continue
+        extras = {t for t in profile_links(main) if t in candidate and t not in main}
+        for triple in extras:
+            candidate.remove(triple)
         if len(candidate) == len(main) and isomorphic(main, candidate):
-            return
-    raise ValueError("Missing or inconsistent complete homepage graph")
+            matches.append(extras)
+    require(len(matches) == 1, "Missing, duplicate or inconsistent active homepage graph in head")
+    return matches[0]
 
 
 def csv_graph(path):
@@ -194,13 +236,14 @@ def validate_dist(root):
     # labels are scoped to each serialization so compare graph isomorphism.
     require(isomorphic(main, jsonld(root, "graph.jsonld")), "JSON-LD and Turtle differ")
     require(isomorphic(main, csv_graph(root / "entity-facts.csv")), "CSV and Turtle differ")
-    check_embedded(main, (root / "index.html").read_text(encoding="utf-8"))
+    extras = check_embedded(main, (root / "index.html").read_text(encoding="utf-8"))
     check_catalogs(main)
     count = len(main)
     union = data_union(root, main)
     conforms, _, report = shape_result(union, turtle(root, "shapes.ttl"))
     require(conforms, str(report)[:4000])
     print(f"PASS: {count} RDF triples across JSON-LD, Turtle, CSV and homepage. "
+          f"{len(extras)} additional supported homepage statements. "
           f"Catalogs consistent. SHACL conforms on {len(union)} data union triples.")
 
 

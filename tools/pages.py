@@ -7,13 +7,15 @@ import argparse
 import json
 import re
 from collections import Counter
+from fnmatch import fnmatchcase
 from pathlib import Path
-from urllib.parse import unquote, urljoin, urlsplit
+from urllib.parse import quote, unquote, urljoin, urlsplit
 
 from lxml import etree, html
 
 ORIGIN = "https://www.ghezelbaash.ir"
 DOCTOR = ORIGIN + "/#saeed-ghezelbash"
+DATASET = ORIGIN + "/graph.jsonld/dataset"
 # Structural check for the common BCP 47 form, not a registry lookup.
 LANG = re.compile(r"[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*")
 SITEMAP = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
@@ -28,8 +30,15 @@ def as_list(value):
     return value if isinstance(value, list) else [value]
 
 
+def literal(text):
+    if isinstance(text, dict):
+        text = text.get("@value")
+    require(isinstance(text, str), "expected a text or JSON-LD string literal")
+    return text
+
+
 def compact(text):
-    return re.sub(r"\s+", "", text)
+    return re.sub(r"\s+", "", literal(text))
 
 
 def route(path):
@@ -66,8 +75,11 @@ def validate_html(doc, url):
             "missing responsive viewport")
     ids = doc.xpath("//@id")
     require(len(ids) == len(set(ids)), "duplicate HTML id")
-    robots = " ".join(doc.xpath('//head/meta[@name="robots"]/@content')).lower()
-    indexable = not re.search(r"\b(noindex|none)\b", robots)
+    robots = " ".join(m.get("content", "") for m in doc.xpath("//head/meta[@name]")
+                      if m.get("name").casefold() in {"robots", "googlebot"}).lower()
+    # A directive value such as max-image-preview:none still allows indexing.
+    directives = re.split(r"[,\s]+", re.sub(r"\s*:\s*", ":", robots))
+    indexable = not {"noindex", "none"}.intersection(directives)
     canonical = doc.xpath('//head/link[@rel="canonical"]')
     if indexable:
         require([c.get("href") for c in canonical] == [url], f"expected unique canonical {url}")
@@ -81,7 +93,7 @@ def check_breadcrumb(node, url, public, by_id=None):
     require(len(entries) >= 2, "breadcrumb needs at least two items")
     for i, ref in enumerate(entries, 1):
         entry = resolve(ref, by_id or {})
-        require(entry["position"] == i and entry["name"].strip(), "incorrect breadcrumb order or label")
+        require(entry["position"] == i and compact(entry["name"]), "incorrect breadcrumb order or label")
         item = entry.get("item", url if i == len(entries) else None)
         href = address(item, url)
         require(href in public, f"breadcrumb target outside sitemap: {href}")
@@ -172,8 +184,22 @@ def address(value, base):
     return urljoin(base, value)
 
 
-def check_schema(doc, url, public):
-    nodes, by_id = collect_nodes(active_documents(doc), url)
+def corpus_documents(documents):
+    """Identify the site's dataset by identity, independent of script IDs.
+
+    RDF equivalence of the entire document is checked in semantic.py. Only nodes
+    inside that document can describe other pages of the distributed guide.
+    """
+    for document in documents:
+        if isinstance(document, dict) and "@graph" in document and document.get("@context"):
+            _, named = collect_nodes([document], ORIGIN + "/")
+            if "Dataset" in types(named.get(DATASET, {})):
+                yield document, named
+
+
+def check_schema(doc, url, public, metrics=None):
+    documents = active_documents(doc)
+    nodes, by_id = collect_nodes(documents, url)
     pages = [n for n in nodes if any(t.endswith("Page") for t in types(n))
              and any(address(v, url) == url for v in as_list(n.get("url", n.get("@id", []))))]
     homepage = url == ORIGIN + "/"
@@ -182,6 +208,20 @@ def check_schema(doc, url, public):
         require(pages, "missing active JSON-LD page for canonical URL")
     if homepage:
         require(any("ProfilePage" in types(n) for n in pages), "missing homepage profile")
+    embedded = list(corpus_documents(documents)) if homepage else []
+    require(len(embedded) <= 1, "duplicate homepage dataset")
+    corpus = embedded[0][1] if embedded else {}
+    owners, page_urls = {}, set()
+    for node in corpus.values():
+        if not any(t.endswith("Page") for t in types(node)) or "url" not in node:
+            continue
+        for target in as_list(node["url"]):
+            owner = address(target, url)
+            page_urls.add(owner)
+            for trail in as_list(node.get("breadcrumb", [])):
+                if isinstance(trail, dict) and "@id" in trail:
+                    owners.setdefault(trail["@id"], set()).add(owner)
+    profiles = {p["@id"] for p in pages if p.get("@id") and "ProfilePage" in types(p)}
     # Exclude script/style/template and explicitly hidden content from support for claims.
     text = compact("".join(doc.xpath(
         "//body//text()[not(ancestor::script or ancestor::style or ancestor::template or ancestor::*[@hidden])]"
@@ -191,7 +231,7 @@ def check_schema(doc, url, public):
         profile = "ProfilePage" in types(page)
         if not (guide or medical or profile):
             continue
-        languages = as_list(page.get("inLanguage", []))
+        languages = [literal(lang) for lang in as_list(page.get("inLanguage", []))]
         if medical or profile or languages:
             require(doc.get("lang").lower() in [x.lower() for x in languages],
                     "JSON-LD language differs from HTML")
@@ -218,11 +258,22 @@ def check_schema(doc, url, public):
     questions = 0
     for n in nodes:
         if "BreadcrumbList" in types(n):
-            check_breadcrumb(n, url, public, by_id)
+            for owner in owners.get(n.get("@id"), {url}):
+                check_breadcrumb(n, owner, public, by_id)
         if "Question" in types(n):
-            questions += 1
             target = urlsplit(address(n.get("url", url), url))
-            require(target._replace(fragment="").geturl() == url, "question points to a different page")
+            source = target._replace(fragment="").geturl()
+            if source == url:
+                questions += 1
+            else:
+                # This homepage also contains the guide itself. Only an explicit
+                # membership in the guide can point at a different article.
+                question = corpus.get(n.get("@id"), {})
+                parents = {address(item, url) for item in as_list(question.get("isPartOf", []))}
+                require(source in public and source in page_urls and profiles & parents,
+                        "question points to a different page")
+                if metrics is not None:
+                    metrics["corpus_questions"] += 1
             if target.fragment:
                 section = doc.get_element_by_id(unquote(target.fragment), None)
                 require(section is not None, f"missing question anchor {target.fragment}")
@@ -296,11 +347,24 @@ def projection(documents):
 
 def check_reader_metadata(home, meta):
     # Runtime compatibility is tested separately by Reader navigation tests.
-    graph = script_document(meta["canonicalGraph"])
-    require(any(json.loads(s.text) == graph for s in home.xpath('//script[@type="application/json"]')),
-            "stale Reader graph metadata")
+    active = active_documents(home)
     restored = [script_document(s) for s in meta["scripts"]]
-    require(projection(restored) == projection(active_documents(home)), "stale Reader active JSON-LD")
+    if meta.get("schemaVersion") == 3:
+        require("canonicalGraph" not in meta, "v3 Reader graph must be active")
+        inert = (json.loads(s.text) for s in home.xpath("//script[@type]")
+                 if s.get("type").partition(";")[0].strip().lower() == "application/json"
+                 and s.text and '"@graph"' in s.text)
+        require(not any(corpus_documents(inert)), "duplicate inert Reader dataset")
+        direct, deferred = (list(corpus_documents(x)) for x in (active, restored))
+        require(len(direct) == len(deferred) == 1 and
+                (direct[0][0] == deferred[0][0] or
+                 projection([direct[0][0]]) == projection([deferred[0][0]])),
+                "missing, duplicate or stale Reader dataset")
+    else:
+        graph = script_document(meta["canonicalGraph"])
+        require(any(json.loads(s.text) == graph for s in home.xpath('//script[@type="application/json"]')),
+                "stale Reader graph metadata")
+    require(projection(restored) == projection(active), "stale Reader active JSON-LD")
 
 
 def article_content(doc):
@@ -334,6 +398,49 @@ def sitemap(root):
     return set(locs)
 
 
+def check_crawl(text, public, agent="googlebot"):
+    """Check local robots rules for the submitted URLs. Does not model edge overrides.
+
+    Match product groups before falling back to *. Combine repeated groups,
+    prefer the longest matching rule and allow on ties. Only * and a final $
+    have special path meaning (RFC 9309, Google Search robots specification).
+    """
+    def normalized(path):
+        # Compare UTF-8 octets, retaining escapes for reserved characters.
+        def escape(m):
+            c = chr(int(m[1], 16))
+            return c if c.isascii() and (c.isalnum() or c in "-._~") else m[0].upper()
+
+        return re.sub(r"%([0-9a-fA-F]{2})", escape, quote(path, safe="/%:?&=;+$,@!*'()[]"))
+
+    groups, agents, in_rules = {}, set(), False
+    for line in text.lstrip("\ufeff").splitlines():
+        name, sep, value = line.partition("#")[0].partition(":")
+        key, value = name.strip().casefold(), value.strip()
+        if key == "user-agent" and value:
+            if in_rules:
+                agents, in_rules = set(), False
+            agents.add(value.casefold())
+            groups.setdefault(value.casefold(), [])
+        elif sep and key in ("allow", "disallow") and agents:
+            in_rules = True
+            if not value.startswith("/"):
+                continue
+            path = normalized(value)
+            # fnmatch's ? and [ are literal in REP.
+            pattern = path.removesuffix("$").replace("[", "[[]").replace("?", "[?]")
+            if not path.endswith("$"):
+                pattern += "*"
+            for token in agents:
+                groups[token].append((len(path), key == "allow", pattern))
+    rules = groups.get(agent.casefold(), groups.get("*", []))
+    for url in sorted(public):
+        u = urlsplit(url)
+        target = normalized((u.path or "/") + ("?" + u.query if u.query else ""))
+        matches = ((score, allow) for score, allow, pattern in rules if fnmatchcase(target, pattern))
+        require(max(matches, default=(0, True))[1], f"robots.txt blocks {agent} on sitemap URL {url}")
+
+
 def check_fragments(links, ids):
     """Check ordinary same-origin HTML links, excluding text directives and non-HTML targets."""
     count = 0
@@ -351,6 +458,9 @@ def check_fragments(links, ids):
 
 def validate(root, compare_visible=None):
     public = sitemap(root)
+    robots = root / "robots.txt"
+    if robots.is_file():
+        check_crawl(robots.read_bytes()[:500 * 1024].decode("utf-8-sig", "replace"), public)
     home = None
     files = {p.relative_to(root) for p in root.rglob("*.html")}
     if compare_visible:
@@ -358,6 +468,7 @@ def validate(root, compare_visible=None):
                 "HTML inventory changed vs comparison directory")
     ids, indexed, links = {}, set(), []
     titles, descriptions = Counter(), Counter()
+    metrics = Counter()
     questions = 0
     for path in sorted(files):
         try:
@@ -375,7 +486,7 @@ def validate(root, compare_visible=None):
             links.extend((key, href) for href in doc.xpath('//a[contains(@href,"#")]/@href'))
             if doc.xpath('//meta[@name="guide-reader-resource"]'):
                 require(url in public, "Reader page missing from sitemap")
-            questions += check_schema(doc, url, public)
+            questions += check_schema(doc, url, public, metrics)
             if compare_visible:
                 require(text_view(doc) == text_view(load_page(compare_visible / path)), "static UI text changed")
         except (ValueError, KeyError, TypeError, AttributeError, IndexError, etree.Error) as exc:
@@ -384,6 +495,7 @@ def validate(root, compare_visible=None):
     require(home is not None, "missing homepage")
     records = check_reader(root, home, ids)
     return dict(html=len(files), sitemap=len(public), questions=questions, search_records=records,
+                corpus_questions=metrics["corpus_questions"],
                 internal_fragments=check_fragments(links, ids), duplicate_titles=sum(n > 1 for n in titles.values()),
                 missing_descriptions=descriptions[""],
                 duplicate_descriptions=sum(n > 1 for desc, n in descriptions.items() if desc),

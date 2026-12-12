@@ -252,60 +252,78 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     if (!fingerprint) throw new Error("Guide resource unavailable");
     return fetchContent(path, {...options, json:true, fingerprint});
   };
-  // Recognize the separate inert graph by content. Script IDs are presentation
-  // details. Leave unrelated application/json (including Reader scope) alone.
-  const graphNodes = doc => [...doc.head.querySelectorAll('script[type="application/json"]')].filter(node => {
-    // Fast path for the captured graph. Do not parse its entire payload on boot.
+  // Match the profile on any page of the Reader, including split and embedded
+  // declarations. Validation of all other claims belongs to the release checks.
+  const homeProfile = (documents, base) => {
+    const list = value => value == null ? [] : [].concat(value);
+    const address = (value, root) => {
+      const id = value?.["@id"] ?? value;
+      if (typeof id !== "string") return null;
+      try { return new URL(id, root).href; } catch { return null; }
+    };
+    const doctor = base + "#saeed-ghezelbash", pages = new Map();
+    let person = false;
+    const visit = (node, root) => {
+      if (!node || typeof node !== "object") return;
+      if (Array.isArray(node)) { for (const child of node) visit(child, root); return; }
+      for (const ctx of list(node["@context"])) {
+        if (ctx && typeof ctx === "object" && "@base" in ctx)
+          root = address(ctx["@base"], root) ?? undefined;
+      }
+      // Avoid resolving every bare IRI reference in the full graph.
+      if (node["@type"] || node.url || node.mainEntity) {
+        const types = list(node["@type"]).map(t => String(t).replace(/^(?:https?:\/\/schema\.org\/|schema:)/, ""));
+        const id = node["@id"] != null ? address(node, root) : null;
+        if (id === doctor && (types.includes("Person") || types.includes("IndividualPhysician"))) person = true;
+        if (types.includes("ProfilePage") || node.url || node.mainEntity) {
+          const key = id ?? Symbol();
+          const view = pages.get(key) ?? {profile:false, home:false, subjects:[]};
+          if (types.includes("ProfilePage")) view.profile = true;
+          if (list(node.url ?? node["@id"]).some(value => address(value?.["@value"] ?? value, root) === base)) view.home = true;
+          for (const value of list(node.mainEntity)) view.subjects.push(address(value, root));
+          pages.set(key, view);
+        }
+      }
+      for (const key in node) {
+        if (key !== "@context" && key !== "@value" && typeof node[key] === "object") visit(node[key], root);
+      }
+    };
+    for (const document of documents) {
+      if (!document?.["@context"]) return false;
+      visit(document, base);
+    }
+    let matched = false;
+    for (const view of pages.values()) {
+      if (!view.profile || !view.home) continue;
+      if (!view.subjects.length || !view.subjects.every(value => value === doctor)) return false;
+      matched = true;
+    }
+    return matched && person;
+  };
+  // Earlier releases paired the profile with a separate inert graph. The
+  // current graph is itself active JSON-LD and travels with other scripts.
+  const graphNodes = doc => [...doc.querySelectorAll('script[type="application/json"]')].filter(node => {
     if (node.id === "canonical-entity-graph") return true;
     if (!node.textContent.includes('"@graph"')) return false;
     try {
       const data = JSON.parse(node.textContent);
-      return data?.["@context"] && Array.isArray(data["@graph"]) && data["@graph"].length;
+      const link = doc.head.querySelector('link[rel="canonical"]');
+      const base = new URL(link?.getAttribute("href") || location.href, origin).origin + "/";
+      return data?.["@graph"] && homeProfile([data], base);
     } catch { return false; }
   });
   const validHomeScripts = (scripts, graph) => {
-    if (!graph || graph.type !== "application/json") return false;
-    const ids = new Set();
-    const iri = value => value?.["@id"] ?? value;
-    const list = value => value == null ? [] : [].concat(value);
-    const absolute = value => {
-      try { return new URL(iri(value), canonicalOrigin + "/").href; }
-      catch { return null; }
-    };
-    // A named node can be described across multiple JSON-LD documents.
-    const projections = [new Map(), new Map()];
-    for (const script of [...scripts, graph]) {
+    if (graph && graph.type !== "application/json") return false;
+    const ids = new Set(), active = [];
+    for (const script of graph ? [...scripts, graph] : scripts) {
       if (script.hasAttribute("src") || (script.id && ids.has(script.id))) return false;
       if (script.id) ids.add(script.id);
       const data = JSON.parse(script.textContent);
-      const inert = script === graph;
-      if (inert && (!Array.isArray(data?.["@graph"]) || !data["@graph"].length)) return false;
-      const projection = projections[Number(inert)];
-      for (const item of list(data)) {
-        if (!item?.["@context"]) return false;
-        for (const node of item["@graph"] ?? [item]) {
-          if (typeof node !== "object" || node === null) return false;
-          if (!node.url && !node.mainEntity &&
-            !list(node["@type"]).some(t => String(t).endsWith("ProfilePage"))) continue;
-          const id = node["@id"] ? absolute(node) : Symbol();
-          const view = projection.get(id) ?? {profile:false, home:false, subjects:[]};
-          if (list(node["@type"]).some(t => /^(?:https?:\/\/schema\.org\/|schema:)?ProfilePage$/.test(t))) view.profile = true;
-          if (list(node.url).some(value => absolute(value) === canonicalOrigin + "/")) view.home = true;
-          if (node.mainEntity) view.subjects.push(...list(node.mainEntity));
-          projection.set(id, view);
-        }
-      }
+      if (script === graph) {
+        if (!data?.["@graph"] || !homeProfile([data], canonicalOrigin + "/")) return false;
+      } else active.push(...[].concat(data));
     }
-    return projections.every(projection => {
-      let matched = false;
-      for (const view of projection.values()) {
-        if (!view.profile || !view.home) continue;
-        if (!view.subjects.length || !view.subjects.every(value =>
-          absolute(value) === canonicalOrigin + "/#saeed-ghezelbash")) return false;
-        matched = true;
-      }
-      return matched;
-    });
+    return homeProfile(active, canonicalOrigin + "/");
   };
   const snapshot = (doc, takeArticle = false) => {
     const article = doc.querySelector("article.medical-guide");
@@ -356,7 +374,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
       if (path === "/") {
         const graphs = graphNodes(doc);
         if (deferredHomeMetadata) return !graphs.length && !scripts.length;
-        return graphs.length === 1 && validHomeScripts(scripts, graphs[0]);
+        return graphs.length <= 1 && validHomeScripts(scripts, graphs[0]);
       }
       for (const script of scripts) JSON.parse(script.textContent);
       return scopeValue?.schemaVersion === 1 && scopeValue.sourceSignature === signature &&
@@ -573,10 +591,10 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
       d.documentElement.setAttribute(attr, state[attr]);
       d.body.setAttribute(attr, state[attr]);
     }
+    for (const node of graphNodes(d)) node.remove();
     for (const node of d.head.querySelectorAll('meta[name="description"],meta[name="author"],meta[property^="og:"],meta[property^="profile:"],meta[name^="twitter:"],meta[name="guide-source-signature"],meta[name="guide-search-resource"],#guide-reader-scope,link[rel="canonical"],link[rel="alternate"][hreflang]')) node.remove();
     for (const node of d.head.querySelectorAll('link[rel="about"],link[rel="me"]')) node.remove();
     for (const node of d.querySelectorAll('script[type="application/ld+json"]')) node.remove();
-    for (const node of graphNodes(d)) node.remove();
     for (const node of [...state.metas, state.sourceMarker, state.searchMarker, state.scopeScript, state.canonical, ...state.alternates, ...state.identityLinks].filter(Boolean))
       d.head.append(node.cloneNode(true));
     if (!state.identityLinks.some(link => link.rel === "me")) {
@@ -629,32 +647,34 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
       const state = cache.get(key);
       if (state.sourceSignature !== initialState.sourceSignature) return null;
       if (mode === "expanded" && !await loadFullSource()) return null;
-      // Restore Home's profile and complete machine graph together after both validate.
-      if (key === "/" && state.metadataPath && !state.canonicalGraphScript) {
+      // Validate the entire deferred snapshot before committing any part of it.
+      // V3 keeps the full JSON-LD in active scripts. V1/V2 also carried an
+      // inert graph whose bytes still need restoring for those older releases.
+      if (key === "/" && state.metadataPath) {
         const metadata = await fetchReaderContent(state.metadataPath, "guide-meta", {signal:controller.signal});
-        const fullGraph = metadata.canonicalGraph;
-        if (![1, 2].includes(metadata.schemaVersion) || metadata.sourceSignature !== state.sourceSignature ||
-          !Array.isArray(metadata.scripts) || !fullGraph) return null;
-        let graphText = fullGraph.text;
-        if (metadata.schemaVersion === 2) {
-          if (!Array.isArray(fullGraph.document?.["@graph"])) return null;
-          graphText = JSON.stringify(fullGraph.document)
-            .replaceAll("<", "\\u003c")
-            .replaceAll(String.fromCodePoint(0x2028), "\\u2028")
-            .replaceAll(String.fromCodePoint(0x2029), "\\u2029");
-        }
-        const dataScript = ({id,text}, type) => {
+        const version = metadata.schemaVersion, fullGraph = metadata.canonicalGraph;
+        if (![1, 2, 3].includes(version) || metadata.sourceSignature !== state.sourceSignature ||
+          !Array.isArray(metadata.scripts) || (version === 3 ? fullGraph != null : !fullGraph)) return null;
+        const dataScript = ({id,text,document}, type, structured) => {
+          if (structured) {
+            if (!document || typeof document !== "object" || text != null) throw new Error("Invalid Reader document");
+            text = JSON.stringify(document)
+              .replaceAll("<", "\\u003c")
+              .replaceAll(String.fromCodePoint(0x2028), "\\u2028")
+              .replaceAll(String.fromCodePoint(0x2029), "\\u2029");
+          }
           if (typeof text !== "string" || (id != null && typeof id !== "string"))
             throw new Error("Invalid Reader metadata");
           const script = d.createElement("script"); script.type = type;
           if (id) script.id = id;
           script.textContent = text; return script;
         };
-        const scripts = metadata.scripts.map(item => dataScript(item, "application/ld+json"));
-        const canonicalGraphScript = dataScript({id:fullGraph.id,text:graphText}, "application/json");
+        const scripts = metadata.scripts.map(item => dataScript(item, "application/ld+json", version === 3));
+        const canonicalGraphScript = fullGraph && dataScript(fullGraph, "application/json", version === 2);
         if (!validHomeScripts(scripts, canonicalGraphScript)) return null;
         state.scripts = scripts;
         state.canonicalGraphScript = canonicalGraphScript;
+        state.metadataPath = undefined;
       }
       if (current !== ticket || controller.signal.aborted) return null;
       const unchanged = key === committedPath && mode === readerMode;
@@ -683,8 +703,12 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     if (manifestPromise) return manifestPromise;
     manifestPromise = (async () => {
       const path = initialState.searchMarker?.content;
-      if (!/^[/]assets[/]guide-search[.][a-f0-9]{12}[.]json$/.test(path || "")) throw new Error("Search unavailable");
-      const data = await fetchContent(path, {json:true});
+      const match = /^[/]assets[/]guide-search[.]([a-f0-9]{12})[.]json$/.exec(path || "");
+      if (!match) throw new Error("Search unavailable");
+      // HTTPS releases verify bytes before search data is interpreted.
+      // Retain the old schema and signature checks on plain HTTP test hosts.
+      const fingerprint = globalThis.crypto?.subtle || globalThis.isSecureContext ? match[1] : undefined;
+      const data = await fetchContent(path, {json:true, fingerprint});
       const localUrl = value => {
         if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) return false;
         const url = new URL(value, origin);

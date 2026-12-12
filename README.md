@@ -2,6 +2,8 @@
 
 The files served by the site live in **`dist/`**. Edit them directly. The repository also contains inspection tools, regression tests and historical evidence. There is no site build step. Only `dist/` goes to Cloudflare Pages.
 
+Review the [single active graph experiment](docs/active-graph.md) for the current homepage layout, Reader format, partial-fetch test and search tradeoffs.
+
 ## Check a checkout
 
 Use Python 3.12 and Node 24 as in CI. From the repository root run
@@ -32,10 +34,14 @@ The browser test intercepts requests and serves the checked-out bytes locally. T
 | --- | --- |
 | verify_dist, seal, check_dist_dependencies | Payload membership and sizes, catalog checksums, fixed and runtime identities, local resources, SRI, hashed assets and Worker policy |
 | pages, evidence | Languages, canonicals, sitemap, structured claims, text and anchor links, clinical passage and evidence links, author and review scope, archive bindings |
-| semantic | RDF equivalence across four copies, declared catalog relationships and SHACL on the graph with DCAT, VoID and provenance |
+| semantic | RDF equivalence across JSON-LD, Turtle, CSV and the active homepage after accounting for directly supported profile additions, catalog relationships and SHACL with DCAT, VoID and provenance |
 | worker.test.mjs, browser_smoke.py | HTTP behavior, preview indexing, video ranges, caching, mobile and desktop search, navigation and metadata restoration |
 | quality | Descriptive metrics, byte offsets and optional differences. The byte window is a diagnostic, not proof of crawler behavior or a ranking claim. |
 | compare_shapes | Controlled, in-memory comparison of two policies. Only used to assess this migration. |
 | reader.test.mjs | Optional unit probe of the current ranking functions via `node --test tests/reader.test.mjs`. Replace this adapter if the internal API changes. Browser behavior remains the acceptance test. |
 
 The validation tools read the current wire formats. A different serialization or runtime may require adapting a parser along with the edit. The acceptance criterion is the underlying behavior or claim. See [migration evidence and release procedure](docs/migration.md).
+
+## Local verification candidate
+
+See [the local review](docs/local-review.md) for the latest Reader, Worker and policy changes. Run `python3 tools/delivery_metrics.py dist` for descriptive crawl and route measurements, and `node tests/range_matrix.mjs` for the additional conditional-request checks. No build is involved.

@@ -6,6 +6,7 @@ import base64
 import hashlib
 import json
 import mimetypes
+import re
 from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
@@ -18,41 +19,98 @@ def encode(obj):
 def integrity(data):
     return b'sha384-' + base64.b64encode(hashlib.sha384(data).digest())
 
+def document(item):
+    return item['document'] if 'document' in item else json.loads(item['text'])
+
+
+def variant(meta, name):
+    """Edit copies of the real wire data. Never synthesize a second graph for v3."""
+    modern = meta['schemaVersion'] == 3
+    doctor = ORIGIN+'/#saeed-ghezelbash'
+    original = meta['scripts']
+    if modern:
+        graph = next(entry for entry in original if '@graph' in document(entry))
+    else:
+        graph = meta['canonicalGraph']
+    graph_id = graph.get('id')
+    graph['id'] = 'alternate-full-graph'
+    graph_doc = document(graph)
+    if modern and name in ('legacy', 'legacy-v2'):
+        # Real v3 graph as legacy inert data, plus a compact active profile.
+        modern = False
+        meta['schemaVersion'] = 2
+        meta['canonicalGraph'] = graph
+        original = [{'text':encode({
+            '@context':'https://schema.org', '@type':'ProfilePage',
+            '@id':ORIGIN+'/webpage', 'url':ORIGIN+'/',
+            'mainEntity':{'@id':doctor, '@type':'Person'}
+        }).decode()}]
+    for i,entry in enumerate(original):
+        if entry is not graph:
+            entry['id'] = f'structured-data-{i}'
+
+    def entry(key, data):
+        return {'id':key, 'document':data} if modern else {'id':key, 'text':encode(data).decode()}
+
+    extra = entry('supplement', {'@context':'https://schema.org','@type':'WebSite','url':ORIGIN+'/'})
+    meta['scripts'] = [extra, *original]
+    if name in ('singleton','embedded','wrong-nested','wrong-type','wrong-base','id-only','split-profile'):
+        record = graph if modern else next(e for e in original if 'ProfilePage' in e['text'])
+        data = document(record)
+        nodes = data.get('@graph',[data])
+        def addr(v):
+            return v.get('@id', v.get('@value')) if isinstance(v,dict) else v
+        node = next(n for n in nodes if 'ProfilePage' in str(n.get('@type')) and
+                    addr(n.get('url', n.get('@id'))) == ORIGIN+'/')
+        if name == 'split-profile':
+            subject = node.pop('mainEntity')
+            meta['scripts'].append(entry('subject', {
+                '@context':data['@context'], '@id':node['@id'], 'mainEntity':subject
+            }))
+        if name == 'id-only':
+            node.pop('url', None)
+            node['@id'] = ORIGIN+'/'
+        if name == 'wrong-type':
+            who = next((n for n in nodes if n.get('@id')==doctor), node['mainEntity'])
+            who['@type'] = 'Organization'
+        if name == 'wrong-base':
+            node['@context'] = {'@base':'https://example.invalid/'}
+            node['mainEntity'] = {'@id':'#saeed-ghezelbash'}
+        if name in ('singleton','embedded','wrong-nested'):
+            if name == 'wrong-nested':
+                node['mainEntity'] = {'@id':ORIGIN+'/#unrelated'}
+            if name == 'singleton':
+                nodes.remove(node)
+                meta['scripts'].append(entry('profile', {'@context':data['@context'],'@graph':node}))
+            else:
+                nodes[nodes.index(node)] = {'@type':'WebSite','mainEntity':node}
+        if not modern:
+            record['text'] = encode(data).decode()
+    if name == 'wrong-subject':
+        meta['scripts'][0] = entry('supplement', {'@context':'https://schema.org','@type':'ProfilePage',
+                                   'url':ORIGIN+'/', 'mainEntity':{'@id':ORIGIN+'/#unrelated'}})
+    if name == 'missing-profile':
+        meta['scripts'] = [extra]
+    if name == 'duplicate':
+        extra['id'] = original[0]['id']
+    if name == 'bad-graph':
+        graph_doc['@graph'] = []
+    if name == 'legacy':
+        meta['schemaVersion'] = 1
+        graph['text'] = encode(graph_doc).decode()
+        graph.pop('document', None)
+    return graph_id
+
+
 def exercise(browser, root, candidate, case, observe=False):
+    direct = case == 'direct' or case.startswith('direct-')
+    case_name = case.removeprefix('direct-')
     old_reader = next(root.glob('assets/reader.*.js'))
     reader = (candidate or old_reader).read_bytes()
     guide_file = next(root.glob('assets/guide.*.json'))
     guide = json.loads(guide_file.read_bytes())
     meta = json.loads((root / guide['metadataPath'][1:]).read_bytes())
-    graph = meta['canonicalGraph']
-    original_graph_id = graph['id']
-    graph['id'] = 'alternate-full-graph'
-    original = meta['scripts']
-    active = [dict(e,id=f'structured-data-{i}') for i,e in enumerate(original)]
-    extra = {'id':'supplement','text':encode({'@context':'https://schema.org','@type':'WebSite','url':ORIGIN+'/'}).decode()}
-    meta['scripts'] = [extra, *active]
-    if case == 'split-profile':
-        profile = next(s for s in active if 'ProfilePage' in s['text'])
-        data = json.loads(profile['text'])
-        node = next(n for n in data.get('@graph', [data])
-                    if 'ProfilePage' in str(n.get('@type')))
-        subject = node.pop('mainEntity')
-        profile['text'] = encode(data).decode()
-        meta['scripts'].append({'id':'subject', 'text':encode({
-            '@context':data['@context'], '@id':node['@id'], 'mainEntity':subject
-        }).decode()})
-    if case == 'wrong-subject':
-        extra['text'] = encode({'@context':'https://schema.org','@type':'ProfilePage',
-                               'url':ORIGIN+'/', 'mainEntity':{'@id':ORIGIN+'/#unrelated'}}).decode()
-    if case == 'missing-profile':
-        meta['scripts'] = [extra]
-    if case == 'duplicate':
-        extra['id'] = active[0]['id']
-    if case == 'bad-graph':
-        graph['document']['@graph'] = []
-    if case == 'legacy':
-        meta['schemaVersion'] = 1
-        graph['text'] = encode(graph.pop('document')).decode()
+    original_graph_id = variant(meta, case_name)
     payload = {}
     def asset(kind, obj):
         data = encode(obj)
@@ -87,11 +145,19 @@ def exercise(browser, root, candidate, case, observe=False):
         if asset_file.suffix == '.html':
             body = body.replace(integrity(old_reader.read_bytes()),integrity(reader))
             body = body.replace(('/assets/'+guide_file.name).encode(),guide_path.encode())
+            if path == '/botox':
+                # Unrelated graph-shaped data is neither a Reader resource nor
+                # a doctor profile. It must survive metadata transactions.
+                extra_state = b'<script type="application/json" id="other-data">{"@context":"https://schema.org","@graph":[{"@type":"WebSite"}]}</script>'
+                body = body.replace(b'</body>', extra_state+b'</body>')
             if path == '/':
-                body = body.replace(f'id="{original_graph_id}"'.encode(),f'id="{graph["id"]}"'.encode())
-                for old,new in zip(original,active):
-                    body = body.replace(f'id="{old["id"]}"'.encode(),f'id="{new["id"]}"'.encode())
-                body = body.replace(b'</head>',f'<script type="application/ld+json" id="supplement">{extra["text"]}</script></head>'.encode())
+                if 'canonicalGraph' in meta:
+                    body = body.replace(f'id="{original_graph_id}"'.encode(),b'id="alternate-full-graph"')
+                body = re.sub(rb'<script\b[^>]*type="application/ld\+json"[^>]*>.*?</script>', b'', body, flags=re.S)
+                tags = b''.join(f'<script type="application/ld+json" id="{item["id"]}">'.encode() +
+                                encode(document(item)).replace(b'<',b'\\u003c') + b'</script>'
+                                for item in meta['scripts'])
+                body = body.replace(b'</head>',tags+b'</head>')
             mime = 'text/html; charset=utf-8'
         route.fulfill(body=body,content_type=mime)
     context = browser.new_context(service_workers='block')
@@ -100,31 +166,106 @@ def exercise(browser, root, candidate, case, observe=False):
         page = context.new_page()
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.goto(ORIGIN+'/botox',wait_until='domcontentloaded')
-        if case != 'direct':
+        if not direct:
             assert page.evaluate('window.expandCompleteGuide()'), case
         success = page.evaluate('window.syncGuidePageState("/", {mode:"focused"})')
-        if case != 'direct':
+        if not direct:
             assert guide['metadataPath'] in requests, requests
         else:
             assert '/' in requests, requests
         if observe:
             print('Previous runtime accepted variant:', case, success)
             return
-        if case in ('missing-profile','bad-graph','duplicate','wrong-subject'):
+        assert page.locator('#other-data').count() == 1, case
+        if case_name in ('missing-profile','bad-graph','duplicate','wrong-subject','wrong-nested','wrong-base','wrong-type'):
             assert not success, case
             assert page.locator('link[rel=canonical]').get_attribute('href')==ORIGIN+'/botox'
         else:
             assert success,case
             restored = page.eval_on_selector_all('head script[type="application/ld+json"]','nodes=>nodes.map(s=>[s.id,JSON.parse(s.textContent)])')
-            assert dict(restored)=={s['id']:json.loads(s['text']) for s in meta['scripts']}
-            actual = page.eval_on_selector('#alternate-full-graph','s=>JSON.parse(s.textContent)')
-            assert actual == (graph['document'] if 'document' in graph else json.loads(graph['text']))
+            expected = {s['id']:document(s) for s in meta['scripts']}
+            assert len(restored) == len(expected) and dict(restored) == expected, case
+            legacy = meta.get('canonicalGraph')
+            if legacy:
+                actual = page.eval_on_selector('#alternate-full-graph','s=>JSON.parse(s.textContent)')
+                assert actual == document(legacy), case
+            else:
+                assert page.locator('script#alternate-full-graph[type="application/ld+json"]').count() == 1
+                inert = page.eval_on_selector_all('script[type="application/json"]',
+                    'nodes=>nodes.map(s=>JSON.parse(s.textContent))')
+                assert expected['alternate-full-graph'] not in inert, case
             assert page.evaluate('window.syncGuidePageState("/botox", {mode:"focused"})')
             assert page.locator('#alternate-full-graph,#supplement').count()==0
+            assert page.locator('#other-data').count() == 1, case
+            if not direct:
+                assert page.evaluate('window.syncGuidePageState("/", {mode:"focused"})')
+                assert requests.count(guide['metadataPath']) == 1, requests
+                again = page.eval_on_selector_all('head script[type="application/ld+json"]',
+                    'nodes=>nodes.map(s=>[s.id,JSON.parse(s.textContent)])')
+                assert len(again) == len(expected) and dict(again) == expected, case
         assert not errors,errors
         print('PASS',case)
     finally:
         context.close()
+
+def exercise_prefix_and_search(browser, root, candidate=None):
+    """Simulate a byte-limited HTML fetch and a changed search result with the old digest."""
+    old_reader = next(root.glob('assets/reader.*.js'))
+    reader = (candidate or old_reader).read_bytes()
+    search = next(root.glob('assets/guide-search.*.json'))
+    altered = json.loads(search.read_bytes())
+    altered['records'][0]['text'] += ' test'
+    for case in ('prefix', 'stale-search'):
+        errors, requests = [], []
+        def serve(route):
+            parts = urlsplit(route.request.url)
+            path = parts.path
+            f = (root / (path[1:] or 'index.html')).resolve()
+            if not f.suffix:
+                f = f.with_suffix('.html')
+            if parts.netloc != 'www.ghezelbaash.ir' or root not in f.parents or not f.is_file():
+                route.abort()
+                return
+            requests.append(path)
+            body = f.read_bytes()
+            mime = mimetypes.guess_type(f.name)[0] or 'application/octet-stream'
+            if f == old_reader:
+                body = reader
+                mime = 'text/javascript'
+            if f == search and case == 'stale-search':
+                body = encode(altered)
+            if f.suffix == '.html':
+                body = body.replace(integrity(old_reader.read_bytes()), integrity(reader))
+                if path == '/' and case == 'prefix':
+                    body = body[:2_000_000]
+                mime = 'text/html; charset=utf-8'
+            route.fulfill(body=body, content_type=mime)
+
+        context = browser.new_context(service_workers='block')
+        context.route('**/*', serve)
+        try:
+            page = context.new_page()
+            page.on('pageerror', lambda e: errors.append(str(e)))
+            page.goto(ORIGIN+'/', wait_until='domcontentloaded')
+            assert 'قزلباش' in page.locator('main h1').first.inner_text()
+            if case == 'prefix':
+                # Inspect the crawler prefix as HTML. It may end in the article,
+                # before a deferred script or the site's interactive controls.
+                guide = json.loads(next(root.glob('assets/guide.*.json')).read_bytes())
+                meta = json.loads((root / guide['metadataPath'][1:]).read_bytes())
+                active = page.eval_on_selector_all('script[type="application/ld+json"]',
+                    'nodes=>nodes.map(s=>JSON.parse(s.textContent))')
+                assert active and active == [document(s) for s in meta['scripts']]
+            else:
+                assert page.evaluate('window.guideReaderState().documentReady')
+                accepted = page.evaluate("window.ensureGuideSearchManifest().then(() => true, () => false)")
+                assert '/assets/'+search.name in requests, requests
+                assert not accepted, case
+            assert not errors, errors
+            print('PASS', case)
+        finally:
+            context.close()
+
 
 if __name__ == '__main__':
     parser=argparse.ArgumentParser(description=__doc__)
@@ -138,7 +279,10 @@ if __name__ == '__main__':
         try:
             cases = ['direct', 'deferred', 'legacy', 'split-profile']
             if not args.observe:
-                cases.extend(['missing-profile', 'bad-graph', 'duplicate', 'wrong-subject'])
+                cases.extend(['legacy-v2', 'missing-profile', 'bad-graph', 'duplicate', 'wrong-subject'])
+                for variant in ('singleton', 'embedded', 'id-only', 'wrong-nested', 'wrong-type', 'wrong-base'):
+                    cases.extend(['direct-'+variant, variant])
+                exercise_prefix_and_search(browser, args.dist.resolve(), args.candidate)
             for case in cases:
                 exercise(browser, args.dist.resolve(), args.candidate, case, args.observe)
         finally:

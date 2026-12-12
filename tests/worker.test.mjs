@@ -250,3 +250,115 @@ test('local VideoObject IRIs resolve to graph aliases, with separate playable pa
     }
   }
 });
+
+test('If-Range requires an exact, strong date and accepts all three HTTP date formats', async () => {
+  const range = { Range: 'bytes=0-15' };
+  const later = 'Wed, 21 Oct 2015 07:28:01 GMT';
+  const dated = request => {
+    const response = assets(request);
+    response.headers.set('Date', later);
+    return response;
+  };
+  for (const date of [lastModified, 'Wednesday, 21-Oct-15 07:28:00 GMT', 'Wed Oct 21 07:28:00 2015']) {
+    await checkBody(await get(video, { ...range, 'If-Range': date }, dated), full.subarray(0, 16), 206);
+  }
+  for (const date of [later, 'Wed, 21 Oct 2015 07:27:59 GMT', '2032', '"2032"']) {
+    await checkBody(await get(video, { ...range, 'If-Range': date }, dated), full);
+  }
+  // No Date to establish the strength of the Last-Modified validator.
+  await checkBody(await get(video, { ...range, 'If-Range': lastModified }), full);
+  await checkBody(await get(video, { 'If-Modified-Since': '2032' }), full);
+});
+
+test('preconditions precede range and cache validation; If-Match requires strong tags', async () => {
+  const earlier = 'Wed, 21 Oct 2015 07:27:59 GMT';
+  const range = { Range: 'bytes=0-15' };
+  for (const headers of [{ 'If-Match': '"stale"' }, { 'If-Match': 'W/' + etag(full) },
+                         { 'If-Unmodified-Since': earlier }]) {
+    const res = await get(video, { ...headers, ...range, 'If-None-Match': '*' });
+    assert.equal(res.status, 412);
+    assert.equal(res.body, null);
+    for (const name of ['Content-Digest', 'Content-Range', 'Content-Length']) {
+      assert.equal(res.headers.has(name), false);
+    }
+  }
+  for (const tag of ['*', '"older", ' + etag(full)]) {
+    const res = await get(video, { ...range, 'If-Match': tag, 'If-Unmodified-Since': earlier });
+    await checkBody(res, full.subarray(0, 16), 206);
+  }
+});
+
+test('a range-aware cache serves only the requested slice and stores only verified full bytes', async t => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'caches');
+  t.after(() => {
+    if (previous) Object.defineProperty(globalThis, 'caches', previous);
+    else delete globalThis.caches;
+  });
+  const path = videos.at(-1)[0];
+  const data = read(path);
+  let key, stored, ranges = [], upstream = 0;
+  const cache = {
+    async match(request) {
+      if (!stored) return;
+      assert.equal(request.url, key);
+      const range = request.headers.get('Range');
+      ranges.push(range);
+      if (!range) return stored.clone();
+      const [, a, b] = /^bytes=(\d+)-(\d+)$/.exec(range);
+      const headers = new Headers(stored.headers);
+      headers.set('Content-Range', 'bytes ' + a + '-' + b + '/' + data.length);
+      headers.set('Content-Length', String(Number(b) - Number(a) + 1));
+      headers.set('Content-Digest', digest(data));
+      return new Response(data.subarray(Number(a), Number(b) + 1), { status: 206, headers });
+    },
+    async put(request, response) {
+      assert.equal(request.headers.has('Range'), false);
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get('Content-Length'), String(data.length));
+      key = request.url;
+      stored = response;
+    },
+  };
+  Object.defineProperty(globalThis, 'caches', { value: { default: cache }, configurable: true });
+  const fetch = request => { upstream++; return assets(request); };
+  const range = { Range: 'bytes=0-15' };
+  await checkBody(await get(path, range, fetch), data.subarray(0, 16), 206);
+  await checkBody(await get(path, { ...range, 'If-Range': etag(data) }, fetch), data.subarray(0, 16), 206);
+  await checkBody(await get(path, { Range: 'bytes=-8' }, fetch), data.subarray(-8), 206);
+  assert.ok(ranges.includes('bytes=0-15'));
+  assert.ok(ranges.includes('bytes=' + (data.length - 8) + '-' + (data.length - 1)));
+  const same = await get(path, { ...range, 'If-None-Match': etag(data) }, fetch);
+  assert.equal(same.status, 304);
+  assert.equal(same.headers.has('Content-Range'), false);
+  const stale = await get(path, { ...range, 'If-Range': '"stale"' }, fetch);
+  await checkBody(stale, data);
+  assert.equal(upstream, 1);
+});
+
+test('the canonical homepage delivers the same indexable HTML with or without a crawler user agent', async () => {
+  const home = read('/index.html');
+  const rules = read('/_headers').toString().split(/\r?\n/);
+  // Model only the literal rules governing the homepage in this distribution.
+  const headers = new Headers();
+  let applies = false;
+  for (const line of rules) {
+    if (line.startsWith('/')) applies = ['/*', '/', '/index.html'].includes(line.trim());
+    if (!applies || !/^\s+\S/.test(line)) continue;
+    const field = line.trim();
+    if (field.startsWith('! ')) headers.delete(field.slice(2));
+    else {
+      const sep = field.indexOf(':');
+      if (sep > 0) headers.set(field.slice(0, sep), field.slice(sep + 1).trim());
+    }
+  }
+  for (const ua of ['Mozilla/5.0', 'Googlebot/2.1']) {
+    const response = await get('/', { 'User-Agent': ua }, request => {
+      assert.equal(new URL(request.url).pathname, '/');
+      return new Response(home, { headers });
+    });
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get('Content-Type'), /^text\/html/i);
+    assert.doesNotMatch(response.headers.get('X-Robots-Tag') ?? '', /\b(?:none|noindex)\b/i);
+    assert.ok(Buffer.from(await response.arrayBuffer()).equals(home));
+  }
+});
