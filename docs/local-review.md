@@ -1,6 +1,6 @@
-# Local candidate · 2026-12-12
+# Experimental branch candidate · 2026-12-12
 
-This local revision is based on GitHub commit `ee325bd7d30fa7d5b0dd0b9931a9c626ee35e775`. Its distribution is the review candidate. It has not been sent to the remote repository or Cloudflare. The migration notes cover earlier revisions. Any mention of the earlier Reader byte size or deployment applies to that revision.
+The [active graph candidate](https://github.com/medicaldoctor91/doctor-ghezelbaash/commit/09351355d19ce0e18438e0f705f250c7fef32fc7) on [the Reader branch](https://github.com/medicaldoctor91/doctor-ghezelbaash/pull/521) builds on `ee325bd7d30fa7d5b0dd0b9931a9c626ee35e775`. The branch carries the original experiment's exact distribution. Its manifest SHA-256 is `28ad27d005a72120b234389c3d6186014d617a606445e56f6d9f505726e98574`. This review does not deploy to Cloudflare. The migration notes describe earlier revisions and their measurements.
 
 ## What to review
 

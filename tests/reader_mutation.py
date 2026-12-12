@@ -280,8 +280,8 @@ if __name__ == '__main__':
             cases = ['direct', 'deferred', 'legacy', 'split-profile']
             if not args.observe:
                 cases.extend(['legacy-v2', 'missing-profile', 'bad-graph', 'duplicate', 'wrong-subject'])
-                for variant in ('singleton', 'embedded', 'id-only', 'wrong-nested', 'wrong-type', 'wrong-base'):
-                    cases.extend(['direct-'+variant, variant])
+                for variant_name in ('singleton', 'embedded', 'id-only', 'wrong-nested', 'wrong-type', 'wrong-base'):
+                    cases.extend(['direct-'+variant_name, variant_name])
                 exercise_prefix_and_search(browser, args.dist.resolve(), args.candidate)
             for case in cases:
                 exercise(browser, args.dist.resolve(), args.candidate, case, args.observe)

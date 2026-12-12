@@ -42,6 +42,6 @@ The browser test intercepts requests and serves the checked-out bytes locally. T
 
 The validation tools read the current wire formats. A different serialization or runtime may require adapting a parser along with the edit. The acceptance criterion is the underlying behavior or claim. See [migration evidence and release procedure](docs/migration.md).
 
-## Local verification candidate
+## Experimental branch checks
 
-See [the local review](docs/local-review.md) for the latest Reader, Worker and policy changes. Run `python3 tools/delivery_metrics.py dist` for descriptive crawl and route measurements, and `node tests/range_matrix.mjs` for the additional conditional-request checks. No build is involved.
+See [the branch review](docs/local-review.md) for the Reader, Worker and policy changes. Run `python3 tools/delivery_metrics.py dist` for crawl and route measurements and `node tests/range_matrix.mjs` for the additional conditional-request checks. Run `python3 tests/reader_mutation.py dist` with Playwright Chromium to check partial HTML, stale search data and valid and invalid metadata variants.
