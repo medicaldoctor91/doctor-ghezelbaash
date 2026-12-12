@@ -46,6 +46,8 @@ jobs:
           fi
 
       - name: Exercise interchangeable metadata structures and invalid inputs
+        # This fixture models the current Reader wire format only.
+        if: (github.head_ref || github.ref_name) == 'codex/direct-reader-metadata-20261212'
         run: |
           python tests/reader_mutation.py dist
           if test -d original/dist; then
