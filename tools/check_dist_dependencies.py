@@ -58,10 +58,12 @@ class Document(HTMLParser):
             self.add(a.get('content'), 'resource', 'meta@' + a['name'])
         if tag == 'meta' and a.get('name') == 'guide-source-signature':
             self.signatures.append(a.get('content'))
-        if a.get('integrity'):
+        needs_sri = (tag == 'script' and a.get('src') or
+                     tag == 'link' and a.get('href') and 'stylesheet' in relations)
+        if needs_sri or a.get('integrity'):
             self.integrity.append({'source': self.label, 'base': self.base_url,
                                    'url': a.get('src') or a.get('href'),
-                                   'integrity': a['integrity']})
+                                   'integrity': a.get('integrity') or ''})
 
     handle_startendtag = handle_starttag
 
@@ -71,6 +73,8 @@ def digest(data, algorithm='sha256'):
 
 
 def read_worker_literals(text):
+    # Adapter for this Worker. If the registry format changes, update this
+    # decoder together with seal.py and retain the behavior tests.
     marker = 'export default createMediaRangeWorker('
     if text.count(marker) != 1:
         raise ValueError('Expected one createMediaRangeWorker default export')
@@ -278,6 +282,9 @@ def run(root, origin):
                 missing[key]['count'] += 1
                 if len(missing[key]['examples']) < 3:
                     missing[key]['examples'].append({'source': ref['source'], 'attribute': ref['attribute'], 'url': ref['url']})
+    for entity in entity_only.values():
+        errors.append({'check': 'link-about', 'path': entity['id'],
+                       'error': 'About URL lacks a local representation'})
     for row in missing.values():
         errors.append({'check': 'reference-closure', **row})
 
@@ -335,6 +342,9 @@ def run(root, origin):
         errors.append({'check': 'worker-registry', 'error': 'manifest must not participate in a fixed-hash cycle'})
 
     blocks, removals = parse_headers(content('_headers').decode())
+    for path in ('/404', '/404.html'):
+        if 'noindex' not in blocks.get(path, {}).get('x-robots-tag', '').lower():
+            errors.append({'check': 'error-page', 'path': path, 'error': 'missing noindex'})
     normalize = lambda d: {k.lower(): v for k, v in d.items()}
     global_match = normalize(policy.get('headers', {})) == blocks.get('/*', {})
     if not global_match:
@@ -350,6 +360,11 @@ def run(root, origin):
     routes = json.loads(content('_routes.json'))
     html_paths = policy.get('htmlPaths', [])
     route_errors = []
+    for path, block in blocks.items():
+        if path in redirect_rules and redirect_rules[path]['target'] == '/graph.jsonld':
+            if 'application/ld+json' not in block.get('content-type', '') or (
+                    '<' + origin + path + '>; rel=about') not in block.get('link', ''):
+                errors.append({'check': 'graph-alias', 'path': path, 'error': 'wrong graph headers'})
     for path in sorted(set(worker) | set(html_paths)):
         if not any(fnmatch.fnmatchcase(path, pattern) for pattern in routes['include']) or any(
                 fnmatch.fnmatchcase(path, pattern) for pattern in routes.get('exclude', [])):

@@ -1,0 +1,337 @@
+"""Check local dataset, archive and evidence links. No claims about live sources."""
+import argparse
+from collections import Counter
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+from urllib.parse import unquote, urlsplit
+
+if __package__:
+    from .pages import DOCTOR, ORIGIN, as_list, compact, load_page, require, route
+else:
+    from pages import DOCTOR, ORIGIN, as_list, compact, load_page, require, route
+
+SITE = ORIGIN + "/"
+GRAPH = SITE + "graph.jsonld"
+DATASET = GRAPH + "/dataset"
+DCT = "http://purl.org/dc/terms/"
+SHA = re.compile("[0-9a-f]{64}")
+ONT = SITE + "ontology/"
+OA = "http://www.w3.org/ns/oa#"
+SC = "https://schema.org/"
+
+
+def index(items, key):
+    result = {}
+    for item in items:
+        ident = item[key]
+        require(ident and ident not in result, f"Missing or repeated {key}: {ident}")
+        result[ident] = item
+    require(result, f"No records with {key}")
+    return result
+
+
+def refs(values):
+    return {v["@id"] if isinstance(v, dict) else v for v in as_list(values)}
+
+
+def check_policy(policy):
+    """A snapshot is bound to its own record and revision, independent of site edits."""
+    concept, current = policy["concept"], policy["currentArchive"]
+    require(policy["canonicalDatasetIri"] == DATASET, "Wrong dataset IRI")
+    require(concept["role"] == "general" and current["role"] == "current_exact",
+            "Confused collection and exact DOI roles")
+    index([concept, current, *policy["historical"]], "doi")
+    for item in [concept, current, *policy["historical"]]:
+        doi = item["doi"]
+        require(re.fullmatch(r"10\.5281/zenodo\.[1-9][0-9]*", doi)
+                and item["url"] == "https://doi.org/" + doi
+                and ("recordId" not in item or str(item["recordId"]) == doi.split(".")[-1]),
+                f"Zenodo record or DOI mismatch: {doi}")
+        if "sourceCommitReference" in item or item is current:
+            # Resolve only local policy pointers. Never follow a URL or filesystem path.
+            ref = item.get("sourceCommitReference", "")
+            require(ref.startswith("doi-policy.json#/"), f"Unbound archive revision: {ref}")
+            target = policy
+            for part in ref.split("#/")[1].split("/"):
+                part = part.replace("~1", "/").replace("~0", "~")
+                target = target[int(part)] if isinstance(target, list) else target[part]
+            revision = item.get("originalScientificSourceCommit", item["sourceCommit"])
+            require(target == revision and re.fullmatch("[0-9a-f]{40}|[0-9a-f]{64}", revision),
+                    f"Wrong scientific revision: {ref}")
+    binding = policy["downloadBindings"]
+    record = current["recordId"]
+    prefix = f"https://zenodo.org/records/{record}/files/"
+    bundle = binding["bundle"]
+    leaf = unquote(bundle.removeprefix(prefix))
+    require(binding["recordId"] == record and binding["publicPrefix"] == prefix
+            and binding["apiPrefix"] == prefix.replace(".org/", ".org/api/")
+            and bundle.startswith(prefix) and leaf not in ("", ".", "..")
+            and not any(c in leaf for c in "/\\?#"), "Invalid exact archive download binding")
+
+
+def check_dataset(files, graph, prov):
+    policy = files["doi-policy.json"]
+    check_policy(policy)
+    concept, current = policy["concept"], policy["currentArchive"]
+    package, croissant = files["datapackage.json"], files["croissant.json"]
+    csv = files["entity-facts.csv-metadata.json"]
+    require(files["release-provenance.json"]["doiPolicy"] == policy
+            and package["x-doi-policy"] == policy, "Divergent DOI policy copies")
+    version = graph[DATASET]["version"]
+    edition = package["edition"]
+    release = graph[DATASET]["dcat:hasCurrentVersion"]["@id"]
+    require(package["id"] == croissant["@id"] == csv[DCT + "isPartOf"]["@id"] == DATASET
+            and package["version"] == croissant["version"] == csv["https://schema.org/version"] == version
+            and croissant["dct:hasVersion"]["@id"] == csv[DCT + "hasVersion"]["@id"] == release,
+            "Inconsistent dataset or release identity")
+    require(croissant["creator"]["@id"] == csv[DCT + "creator"]["@id"] == DOCTOR
+            and DOCTOR in {c["path"] for c in package["contributors"] if c["role"] == "author"},
+            "Inconsistent dataset author")
+    doi_urls = {concept["url"], current["url"]}
+    for links in [refs(croissant["dct:references"]), refs(csv[DCT + "references"]),
+                  {s["path"] for s in package["sources"]}]:
+        require(doi_urls <= links, "Missing collection or snapshot DOI reference")
+    for nodes in [graph, prov]:
+        dataset = nodes[DATASET]
+        require(dataset["creator"]["@id"] == dataset["publisher"]["@id"] == DOCTOR
+                and dataset["version"] == dataset["dcat:version"] == version
+                and dataset["dcat:hasCurrentVersion"]["@id"] == release
+                and nodes[release]["version"] == version
+                and nodes[release]["dcterms:isVersionOf"]["@id"] == DATASET
+                and concept["url"] in refs(dataset["dcterms:relation"]), "Wrong graph dataset identity")
+        archive = nodes[current["url"]]
+        source = archive["prov:wasDerivedFrom"]["@id"]
+        require(archive["identifier"] == current["doi"] and archive["url"] == current["url"]
+                and archive["version"] == current["packagingVersion"]
+                and archive["about"]["@id"] == DATASET
+                and archive["dcterms:isVersionOf"]["@id"] == concept["url"]
+                and source.rstrip("/").split("/")[-1] == current["sourceCommit"],
+                "Wrong archive identity or source")
+    bindings = [v for v in graph.values() if "dcat:downloadURL" in v
+                and current["url"] in refs(v.get("about", []))]
+    require(len(bindings) == 1, "Missing or ambiguous exact archive distribution")
+    binding = bindings[0]
+    require(binding["dcat:downloadURL"]["@id"] == policy["downloadBindings"]["bundle"]
+            and binding["about"]["@id"] == current["url"]
+            and binding["identifier"] == "DOI:" + current["doi"]
+            and binding["dcat:accessURL"]["@id"] == concept["url"]
+            and binding["dcat:isDistributionOf"]["@id"] == DATASET, "Wrong graph archive download")
+    identifiers = [graph.get(ref.get("@id"), ref) for ref in graph[DATASET]["identifier"]
+                   if isinstance(ref, dict)]
+    for role, record in [("Zenodo Concept DOI", concept), ("Zenodo Version DOI", current)]:
+        require(any(i.get("propertyID") == role and i.get("value") == record["doi"]
+                    and i.get("url") == record["url"] for i in identifiers)
+                and any(isinstance(i, dict) and i.get("value") == record["doi"]
+                        for i in croissant["identifier"]), f"Incorrect {role} identifier")
+    for record in policy["historical"]:
+        if "entityIri" in record:
+            old = graph[record["entityIri"]]
+            require(old["version"] == record["version"] and any(
+                isinstance(i, dict) and i.get("value") == record["doi"] and i.get("url") == record["url"]
+                for i in as_list(old["identifier"])), f"Incorrect historical DOI: {record['doi']}")
+    for node in graph.values():
+        if {"Person", "PhysiciansOffice"} & set(as_list(node.get("@type"))) or node["@id"] == DATASET:
+            require(not any(urlsplit(url).hostname in ("doi.org", "dx.doi.org")
+                            for url in refs(node.get("sameAs", []))), f"DOI used as identity: {node['@id']}")
+    return {"version": version, "edition": edition}
+
+
+def check_sources(sources, graph, prov):
+    registry = SITE + "external-identity-evidence-registry"
+    assessments = set()
+    for ident, item in sources.items():
+        require(ident in graph and graph[ident].get("url", "") == item["url"]
+                and refs(graph[ident].get("supports", [])) == set(item["supports"]) <= graph.keys(),
+                f"Evidence URL or supporting links differ: {ident}")
+        require(set(item["assessmentIds"]) == {a["id"] for a in item["assessments"]},
+                f"Missing evidence assessment: {ident}")
+        for assessment in item["assessments"]:
+            key = assessment["id"]
+            assessments.add(key)
+            for nodes in (graph, prov):
+                node = nodes[key]
+                require(node["isBasedOn"] == ident and refs(node["about"]) == set(assessment["aboutIds"])
+                        and ident in assessment["aboutIds"] and node["isPartOf"]["@id"] == registry
+                        and all(assessment[prop["propertyID"]] == prop["value"]
+                                for prop in node["prov:hadMember"]), f"Assessment mismatch: {key}")
+        for obs in item["sourceObservation"]["observations"]:
+            if "evidenceIds" in obs:
+                require(ident in obs["evidenceIds"] and set(obs["evidenceIds"]) <= sources.keys()
+                        and obs["url"] == item["url"] and SHA.fullmatch(obs["sourceHashSha256"])
+                        and (obs["observedAt"] != item["observedAt"]
+                             or obs["sourceHashSha256"] == item["sourceHashSha256"]),
+                        f"Observation mismatch: {ident}")
+            else:
+                node = graph[obs["id"]]
+                require(node["observedOnSource"]["@id"] == ident
+                        and node["observationDate"]["@value"] == obs["observedAt"],
+                        f"Observation link mismatch: {ident}")
+    expected = {key for key, node in prov.items() if "prov:hadMember" in node
+                and registry in refs(node.get("isPartOf", []))}
+    require(assessments == expected, "Orphaned evidence assessment")
+
+
+def html_text(root):
+    pages = {}
+    for file in root.rglob("*.html"):
+        doc = load_page(file)
+        for child in doc.xpath("//script|//style|//template"):
+            child.drop_tree()
+        pages[ORIGIN + route(file.relative_to(root))] = {
+            node.get("id"): compact(node.text_content()) for node in doc.xpath("//*[@id]")}
+    return pages
+
+
+def check_anchor(record, pages, text):
+    url, anchor = record["sourceUrl"], record["htmlId"]
+    require(anchor and record["htmlUrl"] == url + "#" + anchor
+            and anchor in pages.get(url, {}) and compact(text)
+            and compact(text) in pages[url][anchor], f"Missing anchor or text: {record['htmlUrl']}")
+
+
+def check_facts(facts, graph, prov, sources, pages, release):
+    require(set(facts) == {i for i, n in graph.items() if "Answer" in as_list(n.get("@type"))},
+            "Graph and fact-map answers differ")
+    for ident, fact in facts.items():
+        q, a = graph[fact["questionId"]], graph[ident]
+        require(ident in refs(q["acceptedAnswer"]) and q["name"]["@value"] == fact["question"]
+                and a["text"]["@value"] == fact["answer"] and fact["physicianId"] == DOCTOR
+                and a["url"] == q["url"] and a["url"] in (fact["sourceUrl"], fact["htmlUrl"])
+                and fact["release"] == release, f"Question or answer mismatch: {ident}")
+        check_anchor(fact, pages, fact["question"])
+        require(sha256(fact["answer"].encode()).hexdigest() == fact["answerHashSha256"],
+                f"Answer hash mismatch: {ident}")
+        entry = prov[fact["passageId"]]
+        require(entry["isPartOf"]["@id"] == DATASET
+                and entry["prov:specializationOf"]["@id"] == fact["htmlUrl"]
+                and all(entry[k] == fact[k] for k in ("questionId", "answerId", "htmlUrl", "sourceUrl",
+                    "answerHashSha256", "sourceHashSha256", "passageHashSha256"))
+                and all(set(entry[k]) == set(fact[k]) <= graph.keys()
+                        for k in ("evidenceIds", "claimEvidenceIds", "entityEvidenceIds")),
+                f"Fact provenance mismatch: {ident}")
+        require(set(fact["scopedEvidenceIds"]) == {b["sourceId"] for b in fact["evidenceBindings"]},
+                f"Inconsistent scoped evidence: {ident}")
+        for binding in fact["evidenceBindings"]:
+            source = binding["sourceId"]
+            require(source in graph and graph[source].get("url")
+                    and (source in sources or SITE + "ontology/EvidenceSource" in as_list(graph[source]["@type"]))
+                    and binding["supportedText"] and binding["supportedText"] in fact["answer"],
+                    f"Invalid source or unsupported span: {ident}")
+
+
+def check_review(review, facts, prov):
+    """Validate local attestation links. The archived config bytes are external."""
+    config = review["approvedConfig"]
+    digest = config["sha256"]
+    receipts = [n for n in prov.values() if n.get(ONT + "approvedConfigSha256") == digest
+                and ONT + "approvedAnnotationCount" in n]
+    require(SHA.fullmatch(digest) and len(receipts) == 1, "Missing or ambiguous review receipt")
+    receipt = receipts[0]
+    require(receipt[SC + "reviewedBy"]["@id"] == review["reviewerId"] == DOCTOR
+            and receipt[SC + "dateCreated"]["@value"] == review["reviewedAt"]
+            and receipt[ONT + "reviewAttestationType"] == review["attestationType"]
+            and receipt[ONT + "approvedConfigSourceCommit"] == config["sourceCommit"]
+            and receipt[ONT + "approvedConfigGitBlobSha1"] == config["gitBlobSha1"],
+            "Wrong review attribution or config provenance")
+    answers, evidence = Counter(), Counter()
+    fields = ("scope", "supportNote", "verificationBasis", "sourceSection", "checkedAt",
+              "evidenceKind", "supportRelation")
+    for n in prov.values():
+        if receipt["@id"] not in refs(n.get(ONT + "reviewAttestation", [])):
+            continue
+        target = n[OA + "hasTarget"]
+        answer = target.get(OA + "hasSource", target)["@id"]
+        require(n[ONT + "approvedConfigSha256"] == digest and n[SC + "reviewedBy"]["@id"] == DOCTOR
+                and n[ONT + "answerHashSha256"] == facts[answer]["answerHashSha256"]
+                and n[ONT + "annotationApprovalStatus"] == review["approvalStatus"]
+                and n[ONT + "annotationReviewStatus"] == review["reviewStatus"],
+                f"Inconsistent review annotation: {answer}")
+        if OA + "hasSource" in target:
+            span = target[OA + "hasSelector"][OA + "exact"]
+            amended = n.get(ONT + "supportNoteReviewedAt", {}).get("@value")
+            evidence[answer, n[OA + "hasBody"]["@id"], span, amended,
+                     *(n.get(ONT + f) for f in fields)] += 1
+        else:
+            answers[answer] += 1
+    expected = Counter()
+    for key, fact in facts.items():
+        if fact.get("annotationApprovalStatus") != "physician-approved":
+            continue
+        require(fact.get("annotationReviewConfigSha256") == digest
+                and fact.get("annotationReviewedBy") == DOCTOR
+                and fact.get("annotationReviewedAt") == review["reviewedAt"]
+                and fact.get("annotationReviewStatus") == review["reviewStatus"]
+                and answers[key] == 1, f"Invalid answer approval: {key}")
+        for binding in fact["evidenceBindings"]:
+            require(binding["reviewConfigSha256"] == digest and binding["reviewedBy"] == DOCTOR
+                    and binding["reviewStatus"] == review["reviewStatus"],
+                    f"Wrong evidence reviewer: {key}")
+            expected[key, binding["sourceId"], binding["supportedText"], binding.get("supportNoteReviewedAt"),
+                     *(binding.get(f) for f in fields)] += 1
+    require(set(answers) == {i for i, f in facts.items()
+                             if f.get("annotationApprovalStatus") == "physician-approved"}
+            and len(answers) == receipt[ONT + "approvedAnnotationCount"] == config["answerCount"]
+            and evidence == expected and sum(evidence.values()) == config["evidenceBindingCount"]
+            == receipt[ONT + "approvedEvidenceBindingCount"], "Approval scope or evidence differs")
+
+
+def check_passages(passages, facts, graph, pages, release):
+    edges = set()
+    for key, row in passages.items():
+        require(row["datasetId"] == DATASET and all(row[k] == v for k, v in release.items())
+                and all(set(row[k]) <= graph.keys() for k in ("entityIds", "evidenceIds",
+                        "clinicalConceptIds", "contextConceptIds")), f"Invalid passage links: {key}")
+        check_anchor(row, pages, row["text"])
+        # Hash the documented source scope, independent of key order in the JSONL.
+        payload = {k: row[k] for k in ("htmlUrl", "language", "headingPath", "text")}
+        encoded = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()
+        require(sha256(row["text"].encode()).hexdigest() == row["textHashSha256"]
+                and sha256(encoded).hexdigest() == row["sourceHashSha256"], f"Passage hash mismatch: {key}")
+        edges.update((key, answer) for answer in row["relatedAnswerIds"])
+        if row.get("annotationReviewStatus") == "derived-from-physician-reviewed-answer":
+            require(row["relatedAnswerIds"] and row["annotationReviewedBy"] == DOCTOR
+                    and all(row["annotationReviewConfigSha256"] == facts[a]["annotationReviewConfigSha256"]
+                            for a in row["relatedAnswerIds"]), f"Wrong passage review reference: {key}")
+        for binding in row["matchedEvidenceBindings"]:
+            answer = binding["answerId"]
+            require(answer in row["relatedAnswerIds"] and binding["supportedText"] in row["text"]
+                    and any(all(k == "answerId" or b.get(k) == v for k, v in binding.items())
+                            for b in facts[answer]["evidenceBindings"]), f"Misattributed passage evidence: {key}")
+    expected = {(key, answer) for answer, fact in facts.items() for key in fact["relatedPassageIds"]}
+    require(edges == expected, "Broken reciprocal passage and answer links")
+
+
+def validate_dist(root):
+    def read(name):
+        return json.loads((root / name).read_text(encoding="utf-8"))
+
+    files = {name: read(name) for name in ("doi-policy.json", "release-provenance.json",
+            "datapackage.json", "croissant.json", "entity-facts.csv-metadata.json")}
+    graph, prov = (index(read(name)["@graph"], "@id") for name in ("graph.jsonld", "provenance.jsonld"))
+    release = check_dataset(files, graph, prov)
+    snapshot, mapping = read("evidence-snapshot.json"), read("fact-map.json")
+    require(snapshot["subject"] == mapping["canonicalEntity"] == DOCTOR
+            and mapping["sourceOfTruth"] == GRAPH and mapping["release"] == release
+            and snapshot["edition"] == release["edition"], "Evidence subject or release mismatch")
+    sources = index(snapshot["evidence"], "id")
+    facts = index(mapping["records"], "answerId")
+    check_sources(sources, graph, prov)
+    pages = html_text(root)
+    check_facts(facts, graph, prov, sources, pages, release)
+    check_review(mapping["physicianReview"], facts, prov)
+    with (root / "clinical-passages.jsonl").open(encoding="utf-8") as stream:
+        passages = index(map(json.loads, stream), "passageId")
+    check_passages(passages, facts, graph, pages, release)
+    print(f"PASS: dataset and archive links, {len(sources)} evidence records, "
+          f"{len(facts)} answers and {len(passages)} clinical passages (offline).")
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("dist", type=Path)
+    try:
+        validate_dist(cli.parse_args().dist)
+    except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
+        raise SystemExit(f"FAIL: {error}") from error

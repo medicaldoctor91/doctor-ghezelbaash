@@ -33,7 +33,8 @@ def main():
     checked = 0
     for name, entry in manifest['files'].items():
         rel = PurePosixPath(name.lstrip('/'))
-        if not name.startswith('/') or '..' in rel.parts or not rel.parts:
+        if (not rel.parts or '..' in rel.parts or name != '/' + rel.as_posix()
+                or name == '/integrity-manifest.json' or not isinstance(entry, dict)):
             errors.append({'path': name, 'error': 'Unsafe or invalid manifest path'})
             continue
         path = root.joinpath(*rel.parts)

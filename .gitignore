@@ -4,3 +4,6 @@ __pycache__/
 node_modules/
 dependency-check.json
 # dist/ is intentionally tracked and is never ignored.
+.venv/
+.pytest_cache/
+coverage/

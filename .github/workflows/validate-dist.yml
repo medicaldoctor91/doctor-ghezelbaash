@@ -1,0 +1,60 @@
+name: Validate editable dist
+on:
+  push:
+    branches: [main, codex/direct-dist-20261212]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  distribution:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: python -m pip install -r requirements.txt
+      - name: Check published representations without writing to them
+        run: |
+          python tools/validate.py
+          test -z "$(git status --porcelain --untracked-files=all -- dist)"
+      - name: Compare to the capture only for this migration
+        if: github.ref == 'refs/heads/codex/direct-dist-20261212' || github.head_ref == 'codex/direct-dist-20261212'
+        uses: actions/checkout@v6
+        with:
+          ref: 12eeae102e7668550f5928b9a4dee3d35d6f224f
+          path: original
+          persist-credentials: false
+      - name: Check migration UI and run controlled policy comparison
+        if: github.ref == 'refs/heads/codex/direct-dist-20261212' || github.head_ref == 'codex/direct-dist-20261212'
+        run: |
+          python tools/pages.py dist --compare-visible original/dist
+          python tools/quality.py dist --previous original/dist
+          python tools/compare_shapes.py original/dist dist
+      - name: Report differences against an established direct distribution
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: previous
+          persist-credentials: false
+      - name: Check text changes independently of the number of files
+        if: github.event_name == 'pull_request'
+        run: |
+          if test -f previous/dist/integrity-manifest.json; then
+            python tools/quality.py dist --previous previous/dist
+            python - <<'PY'
+          from pathlib import Path
+          from tools.quality import diff
+          changes = diff(Path("previous/dist"), Path("dist"))
+          if changes["changed_static_text"]:
+              print("::warning::Review visible text changes against explicit authorization")
+          PY
+          fi
