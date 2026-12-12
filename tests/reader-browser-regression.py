@@ -230,6 +230,29 @@ async def main():
         result['cases'].append({'name':'JavaScript-off identity, appointment, comparisons, research, travel and native directory fallback'})
         await ctx.close()
 
+        for width,height in [(320,700),(390,844),(768,1024),(1440,900)]:
+            ctx,page,state=await fixture(browser)
+            await page.set_viewport_size({'width':width,'height':height})
+            await ready(page,'/')
+            await page.evaluate('document.fonts.ready')
+            await page.locator('#guide-search-input').fill('فیلر')
+            first=page.locator('#guide-search-results a').first
+            await first.wait_for()
+            # Visibility alone does not detect a result obscured by fixed actions.
+            hit=await first.evaluate('''node=>{
+                const rect=node.getBoundingClientRect();
+                const topmost=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
+                return {usable:rect.top>=0&&rect.bottom<=innerHeight&&node.contains(topmost),
+                    top:Math.round(rect.top),bottom:Math.round(rect.bottom),url:node.href};
+            }''')
+            assert hit['usable'],(width,hit)
+            await first.click()
+            await page.wait_for_url(hit['url'])
+            await committed(page,urlsplit(hit['url']).path)
+            assert guide_count(state)==0 and manifest_count(state)==1 and not state['errors'] and not state['unexpectedRequests']
+            result['cases'].append({'name':'Home search first hit is unobstructed and clickable','width':width,'height':height,**hit})
+            await ctx.close()
+
         ctx,page,state=await fixture(browser);await ready(page,'/')
         for anchor in ['hero-physician-identity-disclosure','dr-saeed-ghezelbash-aesthetic-clinic-kermanshah']:
             await page.evaluate('id=>location.hash=id',anchor)
@@ -347,11 +370,13 @@ async def main():
         await ready(page,'/botox');await page.locator('#guide-search-input').fill('فیلر')
         await page.wait_for_function('document.querySelector("#guide-search-status").textContent.includes("انجام نشد")')
         error_status=await page.locator('#guide-search-status').text_content()
+        assert await page.locator('#guide-search-status').evaluate('(n)=>n.getBoundingClientRect().height>16 && getComputedStyle(n).clip==="auto"')
         assert await page.locator('#guide-search-results').is_hidden()
         assert await page.locator('[data-guide-reader]').count()==0
         state['failManifest']=False
         await page.locator('#guide-search-input').fill('فیلر لب')
         await page.wait_for_function('document.querySelectorAll("#guide-search-results a").length>0')
+        assert await page.locator('#guide-search[data-search-error]').count()==0
         assert await page.locator('#guide-search-input').input_value()=='فیلر لب'
         result['cases'].append({'name':'failure is explicit and typing retries latest query','errorStatus':error_status,'query':await page.locator('#guide-search-input').input_value(),'results':await page.locator('#guide-search-results a').count(),'guideRequests':guide_count(state),'errors':state['errors']})
         assert not state['unexpectedRequests'],state['unexpectedRequests']

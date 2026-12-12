@@ -2814,7 +2814,11 @@ const publicHomeAnchors = new Set();
   const localizedSearchStatus = () => searchStatusCopy[d.documentElement.lang.split("-")[0]] || searchStatusCopy.fa;
   // Async index completion may update results, but only fresh user intent opens
   // them again after Escape, focus leaving Search, or an outside pointer.
-  const closeResults = () => { searchOpen = false; results.hidden = true; };
+  const closeResults = () => {
+    searchOpen = false;
+    results.hidden = true;
+    search.removeAttribute("data-search-error");
+  };
   const requestSearch = () => {
     if (manifestStatus === "loading" || composing || norm(input.value).length < 2) return;
     manifestStatus = "loading"; search.setAttribute("aria-busy","true");
@@ -2828,9 +2832,11 @@ const publicHomeAnchors = new Set();
   };
   const render = () => {
     const q = queryInfo(input.value); results.replaceChildren();
+    search.removeAttribute("data-search-error");
     if (composing || q.original.length < 2) { results.hidden = true; status.textContent = searchCleared ? copy.cleared : copy.minimumQuery; return; }
     if (manifestStatus === "idle") requestSearch();
     if (manifestStatus !== "ready") {
+      search.toggleAttribute("data-search-error", searchOpen && manifestStatus === "error");
       results.hidden = true; status.textContent = localizedSearchStatus()[manifestStatus === "error" ? "error" : "loading"]; return;
     }
     const target = q.intent && intentTargets[q.intent];
@@ -2856,7 +2862,7 @@ const publicHomeAnchors = new Set();
 
   if(searchReady){
     if(/Mac|iPhone|iPad/.test(navigator.userAgent))search.querySelector("kbd").textContent="⌘ K";
-    input.addEventListener("compositionstart",()=>{composing=true;searchOpen=true;searchCleared=false;results.hidden=true});
+    input.addEventListener("compositionstart",()=>{composing=true;searchOpen=true;searchCleared=false;results.hidden=true;search.removeAttribute("data-search-error")});
     input.addEventListener("compositionend",()=>{composing=false;searchOpen=true;searchCleared=false;if(manifestStatus==="error")manifestStatus="idle";render()});
     input.addEventListener("input",()=>{searchOpen=true;searchCleared=false;if(manifestStatus==="error")manifestStatus="idle";render()});
     input.addEventListener("focus",()=>{if(norm(input.value).length>=2){searchOpen=true;searchCleared=false;render()}});

@@ -106,7 +106,7 @@
 .home-directory a[dir="ltr"] { text-align: left; }
 @media (max-width: 960px) {
   .public-home .entity-hero {
-    grid-template-areas: "title" "subtitle" "actions" "portrait" "trust" "search" "identity";
+    grid-template-areas: "title" "subtitle" "search" "actions" "portrait" "trust" "identity";
   }
   .public-home .hero-actions { margin-block: .4rem .75rem; }
   .public-home .hero-figure { max-width: 27rem; }
@@ -141,4 +141,18 @@
   height: auto;
   margin: .45rem 0;
   white-space: normal;
+}
+/* Announce network failures to sighted users, too. Clear on dismissal. */
+#guide-search[data-search-error] #guide-search-status {
+  clip: auto;
+  position: static;
+  margin: .4rem 0 0;
+  inline-size: auto;
+  block-size: auto;
+  white-space: normal;
+  background: #fff;
+  border: 1px solid #af5d45;
+  color: #742916;
+  padding: .75rem;
+  border-radius: .6rem;
 }
