@@ -616,6 +616,28 @@ function detectGuideIntent(text, entity, reduced = text, otherGivenName = false,
   if (any("ورم", "تورم") || /خطر|ریسک|عفونت|آسیب|نازک|مراقبت|باردار|شیرده|حساسیت|درد|اورژانس|افتادگی پلک/u.test(text) ||
     /کبودی|هشدار|نابینا|انسداد|کاندید|بعد از|پتوز|نکروز|اختلال|التهاب|تاری دید/u.test(text)) return null;
 
+  // Keep compound spellings and possessives together after emergency,
+  // correction and mixed-procedure intents have taken precedence.
+  if (filler && /(?:^| )لب(?:م|ت|ش|ها(?:م|ت|ش)?)?(?: |$)/u.test(text) &&
+      /(?:^| )(?:جا ?به? ?جا(?:یی)?|مهاجرت)(?: |$)/u.test(text) &&
+      !/عوارض|ورم|عفونت|درد|کبودی|نوبت|تلفن|وقت|شماره|آدرس|بهترین/u.test(text))
+    return "lip-filler-migration-causes";
+  if (botox && /(?:^| )بی ?بی بوتاکس(?: |$)/u.test(text) &&
+      /(?:^| )(?:امن|ایمن)(?: ?تر)?ه?(?: |$)/u.test(text) &&
+      !/عوارض|خطر|باردار|شیرده|عفونت|درد|ممنوع|نوبت|تلفن|وقت|شماره|آدرس|بهترین/u.test(text))
+    return "baby-botox-safety";
+
+  // Explicit requests for a visit can include the topic of consultation.
+  // Restrict the entire phrase to booking vocabulary after clinical triage.
+  // Never infer availability, a service offer, another office or a location.
+  const visitRequest = text.replace(/^(?:دکتر |(?:دکتر )?(?:محمد ?)?سعید )قزلباش | (?:دکتر |(?:دکتر )?(?:محمد ?)?سعید )قزلباش$/u, "");
+  if (!otherGivenName && /(?:^| )(?:نوبت|وقت|مشاوره)(?: |$)/u.test(visitRequest) &&
+      /(?:^| )(?:بگیرم|بگیریم|می ?خوام|می ?خواهم|می ?خواستم|رزرو کنم|زنگ بزنم)(?: |$)/u.test(visitRequest) &&
+      /(?:^| )(?:بوتاکس|فیلر|ژل|لیفت نخ|سابسیژن|وقت مشاوره)(?: |$)/u.test(visitRequest) &&
+      visitRequest.split(" ").every(token =>
+        /^(?:چطور|چگونه|از|به|کجا|چه|شماره|میشه|میتونم|می|خوام|خواهم|خواستم|میخوام|میخواهم|میخواستم|من|یه|یک|برای|جهت|لطفا|وقت|نوبت|رزرو|کنم|بگیرم|بگیریم|زنگ|بزنم|مشاوره|اولیه|حضوری|بوتاکس|فیلر|ژل|لب|لیفت|نخ|سابسیژن)$/u.test(token)))
+    return "saeed-ghezelbash-clinic-contact-and-location";
+
   // Descriptive questions can omit the page's technical treatment name.
   // Match their clinical subject; no provider or service offer is inferred.
   if (filler && any("لب") && /فک/u.test(text) && /فرق|تفاوت|مقایسه/u.test(text))

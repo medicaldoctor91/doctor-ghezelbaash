@@ -938,3 +938,38 @@ test('Localized clinic labels, maps, placeholders and initial assessments lead t
     'dr-saeed-ghezelbash-aesthetic-clinic-kermanshah-heading');
   assert.equal(lookup('Doctor Ghezelbaash','fa-IR')[0]?.id, identity.profiles.fa);
 });
+
+test('Explicit consultation requests with a procedure retain contact and medical boundaries', () => {
+  const cfg = api.configureGuideSearch({dataset:{
+    entityAliases:attr(widget, 'data-entity-aliases'), intentTargets:attr(widget, 'data-intent-targets'),
+    intentHeadings:attr(widget, 'data-intent-headings'),
+  }}, copy);
+  const items = cfg.engine.build(records.map(row => ({...row, answer:cfg.intentAnswers[row.id] || row.id})));
+  const lookup = text => {
+    const q = cfg.engine.queryInfo(text);
+    return api.selectGuideSearchResults(cfg.engine, items, q, identity, 'fa-IR', cfg.intentTargets[q.intent] || q.intent);
+  };
+  const contact = '/saeed-ghezelbash-clinic-contact-and-location';
+  for (const q of ['نوبت برای فیلر می‌خوام', 'چطور برای فیلر وقت بگیرم؟',
+      'میشه برای فیلر لب مشاوره بگیرم؟', 'برای بوتاکس می‌خواستم وقت بگیرم', 'برای وقت مشاوره به کجا زنگ بزنم؟'])
+    for (const prefix of ['', 'دکتر قزلباش، '])
+      assert.equal(lookup(prefix + q)[0]?.href, contact, q);
+  for (const q of ['برای فیلر از دکتر سمیرا شریفی نوبت بگیرم', 'برای بوتاکس در شیراز نوبت می‌خوام',
+      'چند وقت بعد از فیلر میشه بوتاکس کرد؟', 'بعد از فیلر تاری دید دارم وقت بگیرم؟'])
+    assert.notEqual(lookup(q)[0]?.href, contact, q);
+});
+
+test('Spaced lip filler migration and baby Botox questions keep their subject and emergency priority', () => {
+  for (const prefix of ['', 'دکتر قزلباش، ', 'دکتر سعید قزلباش، ']) {
+    for (const q of ['ژل لبم چرا جا به جا میشه؟', 'فیلر لب چطور جابه جا میشه؟',
+      'چرا فیلر لب جابه‌جا میشه؟', 'چرا ژل لب مهاجرت می‌کنه؟'])
+      assert.equal(intentHref(prefix + q), '/filler#lip-filler-migration-causes', prefix + q);
+    for (const q of ['بیبی بوتاکس واقعا امن تره؟', 'بی‌بی بوتاکس ایمن‌تر است؟'])
+      assert.equal(intentHref(prefix + q), '/aesthetic-treatment-selection#baby-botox-safety', prefix + q);
+    assert.equal(intentHref(prefix + 'بعد از جابه جا شدن فیلر لب دیدم تار شده'),
+      '/filler-complications-correction-and-aftercare#filler-vision-loss-clinical-risk');
+    assert.equal(intentHref(prefix + 'بعد از بیبی بوتاکس دوبینی دارم آیا امن تره؟'),
+      '/botox#abnormal-symptoms-after-botox');
+    assert.notEqual(intentHref(prefix + 'فیلر چانه چرا جابه جا میشه؟'), '/filler#lip-filler-migration-causes');
+  }
+});
