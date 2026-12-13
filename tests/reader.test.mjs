@@ -925,6 +925,15 @@ test('Localized clinic labels, maps, placeholders and initial assessments lead t
     for (const q of other) assert.ok(lookup(q,lang).every(hit =>
       !/clinic-information-|clinic-contact-and-location|clinic-kermanshah-heading|who-is-dr-saeed-ghezelbash-/.test(hit.id)), q);
   }
+  for (const lang of ['en', 'ar-IQ', 'ckb-IQ']) {
+    const id = 'who-is-dr-saeed-ghezelbash-' + lang.toLowerCase();
+    const intro = searchable.find(item => item.id === id);
+    assert.ok(intro);
+    for (const q of [intro.text, intro.text + ' دکتر قزلباش', 'دکتر سعید قزلباش، ' + intro.text]) {
+      assert.equal(lookup(q, 'fa-IR')[0]?.id, id, q);
+      assert.equal(lookup(q, lang)[0]?.id, id, q);
+    }
+  }
   assert.equal(lookup('کلینیک زیبایی دکتر سعید قزلباش','fa-IR')[0]?.id,
     'dr-saeed-ghezelbash-aesthetic-clinic-kermanshah-heading');
   assert.equal(lookup('Doctor Ghezelbaash','fa-IR')[0]?.id, identity.profiles.fa);

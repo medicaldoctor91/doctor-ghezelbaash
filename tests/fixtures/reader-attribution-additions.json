@@ -1,0 +1,82 @@
+[
+  {
+    "page": "/",
+    "html": "<nav class=\"hero-languages\" aria-label=\"راهنما به زبان‌های دیگر\"><a href=\"/aesthetic-guide-ar-iq\" hreflang=\"ar-IQ\" lang=\"ar-IQ\" dir=\"rtl\">العربية</a><a href=\"/aesthetic-guide-ckb-iq\" hreflang=\"ckb-IQ\" lang=\"ckb-IQ\" dir=\"rtl\">کوردی</a><a href=\"/aesthetic-guide-en\" hreflang=\"en\" lang=\"en\" dir=\"ltr\">English</a></nav>"
+  },
+  {
+    "page": "/botox",
+    "html": "<aside class=\"answer-sources\" data-sources-for=\"answer-botox-vs-filler-differences\"><small>منبع دربارهٔ <a href=\"https://www.fda.gov/consumers/consumer-updates/dermal-filler-dos-and-donts-wrinkles-lips-and-more\" rel=\"external noopener\">تفاوت کارکرد بوتاکس و فیلر (<bdi dir=\"ltr\">FDA</bdi>)</a></small></aside>"
+  },
+  {
+    "page": "/botox",
+    "html": "<aside class=\"answer-sources\" data-sources-for=\"answer-botox-natural-vs-frozen-facial-expression\"><small>منبع دربارهٔ <a href=\"https://www.aad.org/public/cosmetic/wrinkles/botulinum-toxin-faqs\" rel=\"external noopener\">اثر بر عضلات هدف و حفظ حالت چهره (<bdi dir=\"ltr\">AAD</bdi>)</a></small></aside>"
+  },
+  {
+    "page": "/botox",
+    "html": "<aside class=\"answer-sources\" data-sources-for=\"answer-botox-induced-eyelid-ptosis-causes\"><small>منبع دربارهٔ <a href=\"https://www.aad.org/public/cosmetic/wrinkles/botulinum-toxin-faqs\" rel=\"external noopener\">پرهیز از مالش و فشار پس از تزریق (<bdi dir=\"ltr\">AAD</bdi>)</a></small></aside>"
+  },
+  {
+    "page": "/filler",
+    "html": "<aside class=\"answer-sources\" data-sources-for=\"answer-filler-contraindications-and-noncandidacy\"><small>منبع دربارهٔ <a href=\"https://www.fda.gov/medical-devices/aesthetic-cosmetic-devices/dermal-fillers-soft-tissue-fillers\" rel=\"external noopener\">اطلاعات ایمنی در بارداری و شیردهی (<bdi dir=\"ltr\">FDA</bdi>)</a></small></aside>"
+  },
+  {
+    "page": "/filler",
+    "html": "<aside class=\"answer-sources\" data-sources-for=\"answer-hyaluronic-acid-filler-reversibility\"><small>منابع دربارهٔ <a href=\"https://pubmed.ncbi.nlm.nih.gov/34840662/\" rel=\"external noopener\">کاربرد هیالورونیداز برای فیلر هیالورونیک‌اسید (<bdi dir=\"ltr\">PubMed</bdi>)</a> · <a href=\"https://pubmed.ncbi.nlm.nih.gov/41517528/\" rel=\"external noopener\">تجزیهٔ آنزیمی هیالورونیک‌اسید (<bdi dir=\"ltr\">PubMed</bdi>)</a></small></aside>"
+  },
+  {
+    "page": "/filler",
+    "html": "<aside class=\"answer-sources\" data-sources-for=\"answer-filler-vascular-occlusion\"><small>منابع دربارهٔ <a href=\"https://www.fda.gov/medical-devices/aesthetic-cosmetic-devices/dermal-fillers-soft-tissue-fillers\" rel=\"external noopener\">عوارض بافتی و بینایی (<bdi dir=\"ltr\">FDA</bdi>)</a> · <a href=\"https://www.fda.gov/medical-devices/aesthetic-cosmetic-devices/dermal-fillers-soft-tissue-fillers\" rel=\"external noopener\">تزریق ناخواسته در رگ و اختلال خون‌رسانی (<bdi dir=\"ltr\">FDA</bdi>)</a></small></aside>"
+  },
+  {
+    "page": "/filler",
+    "html": "<aside class=\"answer-sources\" data-sources-for=\"answer-filler-post-treatment-warning-signs\"><small>منبع دربارهٔ <a href=\"https://www.fda.gov/medical-devices/aesthetic-cosmetic-devices/dermal-fillers-soft-tissue-fillers\" rel=\"external noopener\">اقدام فوری در تغییر بینایی و علائم سکته (<bdi dir=\"ltr\">FDA</bdi>)</a></small></aside>"
+  },
+  {
+    "page": "/filler",
+    "html": "<aside class=\"answer-sources\" data-sources-for=\"answer-filler-vision-loss-risk\"><small>منبع دربارهٔ <a href=\"https://www.fda.gov/medical-devices/aesthetic-cosmetic-devices/dermal-fillers-soft-tissue-fillers\" rel=\"external noopener\">عوارض نادر عروقی و بینایی (<bdi dir=\"ltr\">FDA</bdi>)</a></small></aside>"
+  },
+  {
+    "page": "/filler",
+    "html": "<aside class=\"answer-sources\" data-sources-for=\"answer-at-home-filler-injection-risk\"><small>منبع دربارهٔ <a href=\"https://www.fda.gov/consumers/consumer-updates/dermal-filler-dos-and-donts-wrinkles-lips-and-more\" rel=\"external noopener\">مهارت تزریق‌کننده در مدیریت عوارض (<bdi dir=\"ltr\">FDA</bdi>)</a></small></aside>"
+  },
+  {
+    "page": "/filler",
+    "html": "<aside class=\"answer-sources\" data-sources-for=\"answer-needle-free-filler-device-risk\"><small>منابع دربارهٔ <a href=\"https://www.fda.gov/consumers/consumer-updates/dermal-filler-dos-and-donts-wrinkles-lips-and-more\" rel=\"external noopener\">گزارش آسیب‌های جدی (<bdi dir=\"ltr\">FDA</bdi>)</a> · <a href=\"https://www.fda.gov/consumers/consumer-updates/dermal-filler-dos-and-donts-wrinkles-lips-and-more\" rel=\"external noopener\">فشار دستگاه و محدودیت کنترل محل تزریق (<bdi dir=\"ltr\">FDA</bdi>)</a></small></aside>"
+  },
+  {
+    "page": "/filler",
+    "html": "<aside class=\"answer-sources\" data-sources-for=\"answer-buttock-and-body-filler-safety\"><small>منبع دربارهٔ <a href=\"https://www.fda.gov/consumers/consumer-updates/dermal-filler-dos-and-donts-wrinkles-lips-and-more\" rel=\"external noopener\">وضعیت تأیید فیلرهای بدن در آمریکا (<bdi dir=\"ltr\">FDA</bdi>)</a></small></aside>"
+  },
+  {
+    "page": "/acne-pigmentation-and-scars",
+    "html": "<aside class=\"answer-sources\" data-sources-for=\"answer-acne-scar-complete-clearance-and-session-count\"><small>منبع دربارهٔ <a href=\"https://www.aad.org/public/diseases/acne/derm-treat/scars/treatment\" rel=\"external noopener\">انتخاب درمان بر پایهٔ نوع اسکار (<bdi dir=\"ltr\">AAD</bdi>)</a></small></aside>"
+  },
+  {
+    "page": "/acne-pigmentation-and-scars",
+    "html": "<aside class=\"answer-sources\" data-sources-for=\"answer-melasma-recurrence-and-multimodal-treatment\"><small>منبع دربارهٔ <a href=\"https://www.aad.org/public/diseases/a-z/melasma-treatment\" rel=\"external noopener\">محرک‌های ملاسما، محافظت در برابر آفتاب و ادامهٔ مراقبت (<bdi dir=\"ltr\">AAD</bdi>)</a></small></aside>"
+  },
+  {
+    "page": "/hair-loss-diagnostic-assessment-before-prp-and-mesotherapy",
+    "html": "<aside class=\"answer-sources\" data-sources-for=\"answer-hair-loss-red-flags\"><small>منبع دربارهٔ <a href=\"https://www.aad.org/public/diseases/hair-loss/treatment/diagnosis-treat\" rel=\"external noopener\">معاینه و بررسی‌های تشخیصی ریزش مو (<bdi dir=\"ltr\">AAD</bdi>)</a></small></aside>"
+  },
+  {
+    "page": "/hair-loss",
+    "html": "<aside class=\"answer-sources\" data-sources-for=\"answer-prp-and-mesotherapy-hair-loss-limitations\"><small>منبع دربارهٔ <a href=\"https://www.aad.org/public/diseases/hair-loss/treatment/diagnosis-treat\" rel=\"external noopener\">شرح حال و معاینهٔ پوست سر (<bdi dir=\"ltr\">AAD</bdi>)</a></small></aside>"
+  },
+  {
+    "page": "/hair-loss",
+    "html": "<aside class=\"answer-sources\" data-sources-for=\"answer-prp-hair-session-count-and-result-timeline\"><small>منبع دربارهٔ <a href=\"https://www.aad.org/public/diseases/hair-loss/treatment/diagnosis-treat\" rel=\"external noopener\">زمان ارزیابی پاسخ به پی‌آرپی مو (<bdi dir=\"ltr\">AAD</bdi>)</a></small></aside>"
+  },
+  {
+    "page": "/aesthetic-treatment-selection",
+    "html": "<aside class=\"answer-sources\" data-sources-for=\"answer-subcision-acne-scar-candidacy\"><small>منبع دربارهٔ <a href=\"https://pubmed.ncbi.nlm.nih.gov/36315903/\" rel=\"external noopener\">آزادسازی رشته‌های فیبروز در سابسیژن (<bdi dir=\"ltr\">PubMed</bdi>)</a></small></aside>"
+  },
+  {
+    "page": "/aesthetic-treatment-selection",
+    "html": "<aside class=\"answer-sources\" data-sources-for=\"answer-active-acne-and-acne-scar-treatment-sequencing\"><small>منبع دربارهٔ <a href=\"https://www.aad.org/public/diseases/acne/derm-treat/scars/treatment\" rel=\"external noopener\">کنترل آکنه پیش از درمان اسکار (<bdi dir=\"ltr\">AAD</bdi>)</a></small></aside>"
+  },
+  {
+    "page": "/aesthetic-treatment-selection",
+    "html": "<aside class=\"answer-sources\" data-sources-for=\"answer-botox-vs-filler-treatment-selection\"><small>منبع دربارهٔ <a href=\"https://www.fda.gov/consumers/consumer-updates/dermal-filler-dos-and-donts-wrinkles-lips-and-more\" rel=\"external noopener\">تفاوت کارکرد بوتاکس و فیلر (<bdi dir=\"ltr\">FDA</bdi>)</a></small></aside>"
+  }
+]

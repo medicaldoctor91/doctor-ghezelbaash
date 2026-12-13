@@ -224,6 +224,7 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
     // Use indexed headings as well as conversational question forms, and let
     // the original symptom/urgency rules resolve the remaining text first.
     const addressed = original.replace(/^(?:دکتر |(?:دکتر )?(?:محمد ?)?سعید )قزلباش | (?:دکتر |(?:دکتر )?(?:محمد ?)?سعید )قزلباش$/u, "");
+    const introduction = entity ? addressed.replace(/^(?:سلام |لطفا (?:بفرمایید )?)/u, "") : "";
     const authorQuestion = addressed !== original && addressed.split(" ").length >= 3 &&
       !/(?:^| )(?:پزشک|دکتر|بهترین|متخصص|مطب|کلینیک|شماره|نظام|ایمیل|مشاوره|ارتباط|پیام|تماس|منشی|تلفنی|مراجعه|آدرس|ادرس|نشانی|نوبت|وقت|تلفن|ویزیت|رزرو|قزلباش|کجا|کرمانشاه|کرماشان)(?: |$)/u.test(addressed) &&
       (headingKeys.has(addressed) ||
@@ -263,6 +264,7 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
     const uncertain = practiceLocation || elsewhere || Boolean(fallback && (otherGivenName || unknown(candidate) || unknown(given) && !/^(?:آقای|اقای|جناب)$/u.test(given)));
     return {
       original, phrase: reduced || original, tokens: [...new Set(filtered.length ? filtered : raw)],
+      addressedTitle: introduction && introduction !== original && headingKeys.has(introduction) ? introduction : null,
       lastToken: raw.at(-1), entity, entityOnly: entity && raw.length === 0,
       requireAll, uncertain, practiceConflict:conflictingPracticeSubject(reduced), intent: uncertain ? null : intent,
     };
@@ -766,6 +768,12 @@ function selectGuideSearchResults(engine, index, query, identity, language, targ
   if (localized) {
     const match = index.find(record => record.id === localized);
     if (match) return [match];
+  }
+  // An exact translated profile question can itself contain the name.
+  // A repeated Persian salutation must not make it an unknown office.
+  if (query.addressedTitle) {
+    const intro = index.find(row => row.id.startsWith("who-is-dr-saeed-ghezelbash-") && row.titleKey === query.addressedTitle);
+    if (intro) return [intro];
   }
   const profile = guideIdentitySearchResult(index, query, identity, language, engine.normalize);
   if (profile) return [profile];

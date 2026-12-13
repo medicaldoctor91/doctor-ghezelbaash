@@ -148,7 +148,46 @@ def check_home_claims(page, doctor, office):
     assert visible_pubmed and visible_pubmed <= authored_pubmed, 'Visible papers lost physician authorship'
 
 
-def exercise(browser, root, mobile, comparison_time=None):
+# The migration capture predates the reviewed language links and answer citations.
+# Only compare this specific baseline with the reviewed delta. All other pairs
+# retain exact, unadjusted rendered-text comparison.
+MIGRATION_HOME = "7c2fb76d4f1a7cae72818ffdb89fb874a9db59f4eda42a6ebb4ea68cda38775b"
+
+
+def migration_additions(previous):
+    if not previous or not (previous / "index.html").is_file():
+        return None
+    if hashlib.sha256((previous / "index.html").read_bytes()).hexdigest() != MIGRATION_HOME:
+        return None
+    fixture = Path(__file__).parent / "fixtures/reader-attribution-additions.json"
+    return json.loads(fixture.read_text(encoding="utf-8"))
+
+
+def rendered_text(page, path, additions):
+    if additions is None:
+        return page.locator("body").inner_text()
+    expected = [item["html"] for item in additions if path == "/" or item["page"] == path]
+    # Verify exact markup, order, destinations and attachment before measuring
+    # every other character. Restore the original nodes synchronously.
+    return page.evaluate("""expected => {
+        const nodes = [...document.querySelectorAll('nav.hero-languages, aside.answer-sources')];
+        if (nodes.length !== expected.length || nodes.some((n,i) =>
+              n.outerHTML !== expected[i] || (n.matches('aside') ?
+              n.previousElementSibling?.id !== n.dataset.sourcesFor :
+              !n.parentElement.matches('.hero-actions')))) {
+            throw Error('Unreviewed or missing Reader attribution on ' + location.pathname);
+        }
+        const markers = nodes.map(() => document.createComment('migration'));
+        try {
+            nodes.forEach((node, i) => node.replaceWith(markers[i]));
+            return document.body.innerText;
+        } finally {
+            markers.forEach((marker, i) => marker.replaceWith(nodes[i]));
+        }
+    }""", expected)
+
+
+def exercise(browser, root, mobile, comparison_time=None, additions=None):
     viewport = dict(width=390, height=844) if mobile else dict(width=1366, height=900)
     failures = []
 
@@ -191,7 +230,7 @@ def exercise(browser, root, mobile, comparison_time=None):
             expected = "قزلباش" if path == "/" else "بوتاکس"
             if expected not in heading.inner_text():
                 raise AssertionError(f"Wrong article shown for {path}")
-            return hashlib.sha256(page.locator("body").inner_text().encode()).hexdigest()
+            return hashlib.sha256(rendered_text(page, path, additions).encode()).hexdigest()
 
         def activate(link):
             if mobile:
@@ -267,11 +306,11 @@ def exercise(browser, root, mobile, comparison_time=None):
         ctx.close()
 
 
-def compare_published_text(browser, root, previous):
+def compare_published_text(browser, root, previous, additions=None):
     """Read both CSS-rendered DOMs with scripts disabled, including disclosure text."""
     files = sorted(p.relative_to(root) for p in root.rglob('*.html')
                    if (previous / p.relative_to(root)).is_file())
-    def capture(folder):
+    def capture(folder, delta=None):
         def local(route):
             request = route.request
             file = local_file(folder, request.url)
@@ -290,18 +329,19 @@ def compare_published_text(browser, root, previous):
                 # Playwright can inspect an isolated DOM even when site JS is disabled.
                 for width in (390, 1366):
                     page.set_viewport_size(dict(width=width, height=900))
-                    results[(str(file), width)] = page.evaluate("""async () => {
+                    page.evaluate("""() => {
                         if (![...document.styleSheets].some(s => s.href) &&
                             document.querySelector('link[rel=stylesheet]')) throw Error('Missing CSS');
                         for (const node of document.querySelectorAll('details')) node.open = true;
-                        const bytes = new TextEncoder().encode(document.body.innerText);
-                        return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).join('.');
                     }""")
+                    path = "/" if file.name == "index.html" else "/" + file.with_suffix("").as_posix()
+                    text = rendered_text(page, path, delta)
+                    results[(str(file), width)] = hashlib.sha256(text.encode()).hexdigest()
         finally:
             context.close()
         return results
 
-    before, after = capture(previous), capture(root)
+    before, after = capture(previous), capture(root, additions)
     changed = [name for name in before if before[name] != after[name]]
     if changed:
         raise AssertionError(f'CSS-rendered text differs with disclosures open: {changed}')
@@ -468,10 +508,11 @@ def main():
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=args.chromium, headless=True)
         try:
+            additions = migration_additions(args.compare)
             for mobile in (False, True):
                 mode = "mobile" if mobile else "desktop"
                 now = datetime.now(timezone.utc) if args.compare else None
-                actual = exercise(browser, args.dist.resolve(), mobile, now)
+                actual = exercise(browser, args.dist.resolve(), mobile, now, additions)
                 if args.compare:
                     previous = exercise(browser, args.compare.resolve(), mobile, now)
                     if actual != previous:
@@ -482,7 +523,7 @@ def main():
             check_narrow_phone_links(browser, args.dist.resolve())
             check_clinic_clock(browser, args.dist.resolve())
             if args.compare:
-                compare_published_text(browser, args.dist.resolve(), args.compare.resolve())
+                compare_published_text(browser, args.dist.resolve(), args.compare.resolve(), additions)
         finally:
             browser.close()
 
