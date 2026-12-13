@@ -973,3 +973,74 @@ test('Spaced lip filler migration and baby Botox questions keep their subject an
     assert.notEqual(intentHref(prefix + 'فیلر چانه چرا جابه جا میشه؟'), '/filler#lip-filler-migration-causes');
   }
 });
+
+test('Named and conversational office queries retain locale and reject conflicting destinations', () => {
+  const cfg = api.configureGuideSearch({dataset:{
+    entityAliases:attr(widget, 'data-entity-aliases'), intentTargets:attr(widget, 'data-intent-targets'),
+    intentHeadings:attr(widget, 'data-intent-headings'),
+  }}, copy);
+  const entries = cfg.engine.build(records.map(row => ({...row, answer:cfg.intentAnswers[row.id] || row.id})));
+  const lookup = (text, lang) => {
+    const q = cfg.engine.queryInfo(text);
+    return api.selectGuideSearchResults(cfg.engine, entries, q, identity, lang, cfg.intentTargets[q.intent] || q.intent);
+  };
+  const contact = 'saeed-ghezelbash-clinic-contact-and-location';
+  for (const [lang, positive, negative] of [
+    ['en', ['Where is the clinic?', 'How can I book an appointment?', 'phone number of Dr. Saeed Ghezelbash',
+      'Dr. Saeed Ghezelbash’s clinic address', 'Dr. Ghezelbash, Google Maps'],
+      ['Contact Dr. Alex Smith', 'appointment in London with Dr Saeed Ghezelbash', 'clinic address in Rome']],
+    ['ar-IQ', ['عنوان عيادة الدكتور سعيد قزلباش', 'رقم الهاتف', 'رقم هاتف الدكتور سعيد قزلباش', 'أين تقع العيادة؟'],
+      ['عنوان عيادة الدكتور سعيد قزلباش في بغداد', 'حجز موعد في بغداد', 'عنوان عيادة الدكتور علي']],
+    ['ckb-IQ', ['ناونیشانی کلینیکی دکتۆر سەعید قزلباش', 'ژمارەی تەلەفۆنی دکتۆر سەعید قزلباش', 'ناونیشانی کلینیک لە کرماشان'],
+      ['ناونیشانی کلینیک لە سلێمانی', 'ناونیشانی کلینیکی دکتۆر علی']],
+    ['fa-IR', ['نوبت از دکتر قزلباش در کرمانشاه میخوام', 'در لندن هستم نوبت از دکتر قزلباش میخوام',
+      'نوبت در مطب دکتر قزلباش میخواهم', 'آدرس مطب در گوگل مپ کرمانشاه'],
+      ['نوبت از دکتر قزلباش در لندن میخوام', 'نوبت از دکتر قزلباش تو لندن', 'سلام دکتر قزلباش آدرس مطب لندن',
+        'مطب دکتر قزلباش لندن کجاست', 'نوبت در مطب دکتر قزلباش در تبریز']],
+  ]) {
+    const id = lang === 'fa-IR' ? contact : 'dr-saeed-ghezelbash-aesthetic-clinic-information-' + lang.toLowerCase();
+    for (const q of positive) assert.equal(lookup(q, lang)[0]?.id, id, q);
+    for (const q of negative) assert.ok(lookup(q, lang).every(hit =>
+      !/clinic-information-|clinic-contact-and-location|clinic-kermanshah-heading|who-is-dr-saeed-ghezelbash-|^clinic-access-|^saeed-ghezelbash$/.test(hit.id)), q);
+  }
+});
+
+test('A salutation preserves the indexed answer and established warning priorities in four languages', () => {
+  const config = api.configureGuideSearch({dataset:{
+    entityAliases:attr(widget, 'data-entity-aliases'), intentTargets:attr(widget, 'data-intent-targets'),
+    intentHeadings:attr(widget, 'data-intent-headings'),
+  }}, copy);
+  const rows = config.engine.build(records.map(row => ({...row, answer:config.intentAnswers[row.id] || row.id})));
+  const lookup = (text, lang) => {
+    const q = config.engine.queryInfo(text);
+    return api.selectGuideSearchResults(config.engine, rows, q, identity, lang, config.intentTargets[q.intent] || q.intent)[0];
+  };
+  const priority = new Map([
+    ['filler-vascular-occlusion','filler-vascular-occlusion-warning-signs'],
+    ['filler-vision-loss-risk','filler-vision-loss-clinical-risk'],
+    ['exposed-thread-management','exposed-thread-do-not-manipulate'],
+    ['post-thread-lift-facial-asymmetry','post-thread-lift-asymmetry'],
+  ]);
+  const salutations = {
+    'fa-IR':['سلام دکتر قزلباش، ', 'جناب آقای دکتر سعید قزلباش، ', 'دکتر قزلباش عزیز، لطفا بفرمایید ', 'Dr. Saeed Ghezelbash, '],
+    'ar-IQ':['الدكتور سعيد قزلباش، '], 'ckb-IQ':['دکتۆر سەعید قزلباش، '], en:['Dr. Saeed Ghezelbash, '],
+  };
+  for (const row of JSON.parse(read('/fact-map.json')).records) {
+    const {language:lang, question, htmlId} = row;
+    const expected = priority.get(htmlId) || htmlId;
+    for (const prefix of ['', 'دکتر سعید قزلباش، ', ...salutations[lang]]) {
+      const hit = lookup(prefix + question, lang);
+      assert.equal(hit?.id, expected, prefix + question);
+      if (!priority.has(htmlId)) {
+        const url = new URL(row.htmlUrl);
+        assert.ok(hit.href === url.pathname + url.hash ||
+          (hit.href === url.pathname && url.hash.slice(1) === url.pathname.slice(1)), hit.href);
+      }
+    }
+  }
+  for (const [q,id] of [
+    ['سلام دکتر قزلباش، بعد از فیلر تاری دید دارم', 'filler-vision-loss-clinical-risk'],
+    ['سلام دکتر قزلباش، بوتاکس پیشگیرانه ارزش دارد؟', 'preventive-botox-value-and-candidacy'],
+    ['دکتر سعید قزلباش، برای اصلاح فیلر چه زمانی صبر کنم یا حل کنم', 'revision-decision-wait-correct-dissolve-refer'],
+  ]) assert.equal(lookup(q, 'fa-IR')?.id, id, q);
+});
