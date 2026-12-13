@@ -782,3 +782,70 @@ test('Compact widgets restore every full-guide route and intent, while preservin
     assert.ok(anchors.has(target.split('#')[1]), target);
   }
 });
+
+test('Bare locations and unrelated clinic names do not inherit local contacts', () => {
+  const configured = api.configureGuideSearch({ dataset: {
+    entityAliases: attr(widget, 'data-entity-aliases'),
+    intentTargets: attr(widget, 'data-intent-targets'),
+    intentHeadings: attr(widget, 'data-intent-headings'),
+  }}, copy);
+  const fullIndex = configured.engine.build(records.map(record => ({
+    ...record, answer: configured.intentAnswers[record.id] || record.id,
+  })));
+  const results = query => {
+    const info = configured.engine.queryInfo(query);
+    return api.selectGuideSearchResults(configured.engine, fullIndex, info, identity,
+      'fa-IR', configured.intentTargets[info.intent] || info.intent);
+  };
+  const contact = '/saeed-ghezelbash-clinic-contact-and-location';
+  for (const q of [
+    'آدرس کلینیک زیبایی امید', 'آدرس مطب دکتر سعید قزلباش لندن',
+    'نوبت دکتر قزلباش استانبول', 'شماره دکتر قزلباش ماسال',
+    'آدرس دکتر سعید قزلباش لندن', 'آدرس دکتر قزلباش استانبول',
+    'آدرس کلینیک زیبایی مهر', 'آدرس کلینیک زیبایی رویش',
+    'تلفن کلینیک زیبایی رز', 'نوبت کلینیک زیبایی آرام',
+    'آدرس مطب سعید قزلباش لندن کجاست', 'نوبت دکتر قزلباش لندن میخوام',
+    'آدرس مطب دکتر سعید قزلباش گنبد', 'دکتر سارا قزلباش',
+    'دکتر سعید محمدی', 'نوبت دکتر سعید احمدی',
+    'آدرس مطب آقای دکتر سعید قزلباش لندن', 'تلفن دکتر محمدسعید قزلباش تهران',
+    'آدرس دکتر قزلباش در استانبول', 'آدرس مطب جدید امید',
+    'آدرس دکتر سعید قزلباش بوستون', 'آدرس مطب آقای دکتر قزلباش همدان',
+    'نوبت کلینیک زیبایی شاد'
+  ]) assert.ok(results(q).every(item => ![
+    contact, '/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah',
+    '/saeed-ghezelbash-research-education-and-clinical-decisions', '/'
+  ].includes(item.href.split('#')[0])), q);
+  for (const q of [
+    'آدرس کلینیک زیبایی دکتر سعید قزلباش', 'آدرس کلینیک زیبایی دکتر محمد سعید قزلباش',
+    'آدرس کلینیک زیبایی دکتر قزلباش کجاست', 'آدرس مطب دکتر سعید قزلباش کرمانشاه',
+    'آدرس دکتر قزلباش توی نقشه', 'نوبت دکتر قزلباش کرمانشاه',
+    'آدرس دکتر قزلباش کجاست', 'نوبت دکتر قزلباش میخوام',
+    'نوبت دکتر سعید قزلباش فردا', 'آدرس دکتر قزلباش در گوگل مپ',
+    'تلفن مطب دکتر قزلباش', 'آدرس دکتر قزلباش ساختمان ویستا',
+    'نوبت دکتر قزلباش برای فردا میخوام', 'آدرس مطب دکتر سعید قزلباش رو بفرستید',
+    'از لندن میام آدرس مطب دکتر سعید قزلباش', 'آدرس مطب دکتر سعید قزلباش را می‌خواستم',
+    'آدرس مطب کلینیک سعید قزلباش کرمانشاه', 'آدرس مطب محمد سعید قزلباش',
+    'تلفن مطب قزلباش', 'آدرس دکتر قزلباش در کرمانشاه',
+    'آدرس مطب جدید', 'آدرس مطب دکتر قزلباش عوض شده؟',
+    'آدرس مطب جدید کجاست', 'آدرس کلینیک جدید',
+    'آدرس مطب جدید دکتر سعید قزلباش کجاست', 'آدرس جدید مطب',
+    'آدرس مطب فعلی', 'آدرس مطب فعلی کرمانشاه'
+  ]) assert.equal(results(q)[0]?.href, contact, q);
+});
+
+test('Labelled ORCID and Wikidata searches must identify the exact registered profile', () => {
+  for (const q of [
+    'ORCID 0009-0001-9346-8475', 'ORCID iD 0009-0001-9346-8475',
+    'https://orcid.org/0009-0001-9346-8475', 'Wikidata Q140287622',
+    'https://www.wikidata.org/wiki/Q140287622', 'https://www.wikidata.org/entity/Q140287622',
+    '0009-0001-9346-8475', 'Q140287622',
+    '۱۶۷۴۳۰'
+  ]) assert.equal(profile(q, 'fa-IR')?.id, identity.profiles.fa, q);
+  for (const q of [
+    'ORCID 0009-0001-9346-8474', 'https://orcid.org/0009-0001-9346-8474',
+    'https://orcid.org/0009-0001-9346-8475/other', 'https://example.com/0009-0001-9346-8475',
+    'Wikidata Q140287623', 'https://www.wikidata.org/wiki/Q140287623',
+    'Wikidata 167430', 'ORCID 167430',
+    'ORCID 0009-0001-9346-8475 خدمات', 'ORCID Q140287622'
+  ]) assert.equal(profile(q, 'fa-IR'), undefined, q);
+});

@@ -262,6 +262,9 @@
   Content-Type: application/xml; charset=utf-8
   Link: <https://www.ghezelbaash.ir/sitemap.xml>; rel=canonical, <https://www.ghezelbaash.ir/#saeed-ghezelbash>; rel=about
   X-Robots-Tag: noindex
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
+  Cross-Origin-Resource-Policy: cross-origin
 
 /robots.txt
   ! Cache-Control

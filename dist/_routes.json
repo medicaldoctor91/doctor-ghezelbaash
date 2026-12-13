@@ -65,6 +65,8 @@
     "/perioral-and-lip-botox",
     "/physician-expertise.md",
     "/provenance.jsonld",
+    "/provenance.jsonld/passage-*",
+    "/provenance.jsonld/entity-intent/*",
     "/prp-for-skin-and-hair",
     "/release-provenance.json",
     "/robots.txt",

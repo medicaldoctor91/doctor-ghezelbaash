@@ -45,6 +45,19 @@ function practiceLocationContext(text) {
     .replace(/(?:^| )(?:من |ما )?(?:در|تو|توی) (?:شهر |کشور )?[^ ]+ زندگی می ?کن(?:م|یم)(?= |$)/gu, " ")
     .replace(/(?:^| )(?:من |ما )?(?:در|تو|توی) (?:شهر |کشور )?[^ ]+ (?:هستم|هستیم)(?= |$)/gu, " ");
 }
+// Short direct lookups can include an unmarked name or location after
+// the practice ("آدرس کلینیک زیبایی امید", "آدرس دکتر قزلباش لندن").
+// Keep such a qualifier out of both contact shortcuts and lexical fallback.
+// Match only the direct form so patient-origin and medical clauses stay intact.
+function ambiguousPracticeLookup(text) {
+  const match = /^(?:آدرس|ادرس|نشانی|نشونی|تلفن|شماره(?: تماس| تلفن)?|لوکیشن|نوبت|رزرو(?: نوبت)?) (?:دقیق )?(?:(?:مطب|کلینیک)(?: زیبایی)? )?(?:(?:(?:آقای|اقای|جناب) )?(?:(?:دکتر|پزشک) )?(?:(?:محمد ?)?سعید )?قزلباش|کلینیک زیبایی|(?:مطب|کلینیک) (?:جدید|فعلی)) (.+)$/u.exec(text);
+  if (!match) return false;
+  const terms = match[1].split(" ");
+  if (/^(?:در|تو|توی|از|برای|واسه|روی|داخل|قبل|بعد|پس|با|به)$/u.test(terms[0])) return false;
+  const known = /^(?:کلینیک|مطب|منشی|زیبایی|سعید|قزلباش|خود|ایشان|ایشون|ویستا|ساختمان|ساختمون|میدان|میدون|17|هفده|شهریور|شماره|تلفن|تماس|موبایل|همراه|پیام|ایمیل|اینستاگرام|اینستا|شیفت|عصرها|صبحها|کجایی|کجایید|کجاین|مسیریابی|گوگل|مپ|مپس|نقشه|بلد|نشان|اینترنتی|آنلاین|انلاین|غیرحضوری|حضوری|ویزیت|روز|امروز|فردا|صبح|عصر|شب|ساعت|ساعات|جمعه|(?:یک|دو|سه|چهار|پنج)?شنبه|جدید|جدیده|قبلی|دقیق|دقیقا|بفرست(?:م|ین|ید)?|ارسال|میخاستم|بهم|میگیرم|بگیرم|بدین|میدین|کدومه|کجاست|کجاس|کجاستش|تهیه|فعلی|فعلیش|کجاستن|لطفا|لینک|کامل|میده|منو|لازم|نیاز|نیازه|لازمه|حضور|مراجعه|مراجعات|مطبش|جابه|جا|عوض|تغییر|داده|کن|شده)$/u;
+  return !known.test(terms[0]) && !PRACTICE_PARTICLES.test(terms[0]) && !PRACTICE_VERBS.test(terms[0]) &&
+    terms.slice(1).every(t => PRACTICE_PARTICLES.test(t) || PRACTICE_VERBS.test(t) || /^(?:بفرستید|بفرستین|میدین)$/u.test(t));
+}
 function foreignPracticeLocation(text) {
   // Explicit spatial qualifiers don't require a world-city whitelist. Ordinary
   // "در", "تو" and "توی" can describe a channel/time; retain those cases
@@ -223,7 +236,7 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
       && !/کرمانشاه|کرماشان|میام|بیام|سفر|شهرستان/u.test(reduced)
       && raw.some(word => otherCities.has(word));
     const requireAll = fallback && !!candidate && !stop.has(candidate) && !/^(?:قزلباش|سعید|محمدسعید)$/u.test(candidate);
-    const practiceLocation = foreignPracticeLocation(reduced) && (!intent ||
+    const practiceLocation = (foreignPracticeLocation(reduced) || ambiguousPracticeLookup(original)) && (!intent ||
       ["saeed-ghezelbash-clinic-contact-and-location", "dr-saeed-ghezelbash-aesthetic-clinic-kermanshah-heading"].includes(intent));
     const uncertain = practiceLocation || elsewhere || Boolean(fallback && (otherGivenName || unknown(candidate) || unknown(given) && !/^(?:آقای|اقای|جناب)$/u.test(given)));
     return {
@@ -304,6 +317,9 @@ function practiceIntent(phrase, entity, otherCities, specificOnly = false) {
   const possibleName = words.some((word, i) => {
     const next = words[i + 1];
     if (!next || !/^(?:دکتر|پزشک|مطب|کلینیک)$/u.test(word)) return false;
+    // A current-address qualifier is not a clinic name. Preserve
+    // ambiguity if another name or an unrecognized location follows.
+    if (/^(?:جدید|فعلی)$/u.test(next) && /^(?:آدرس|ادرس|نشانی|نشونی|لوکیشن) (?:مطب|کلینیک) (?:جدید|فعلی)(?: (?:کجاست|کجاس|چیه|چیست|کرمانشاه))?$/u.test(request)) return false;
     if (next === "داخل" && /^(?:نقشه|گوگل|مپ|google|نشان|بلد)$/u.test(words[i+2])) return false;
     if (/^(?:واقع|مستقر)$/u.test(next) && words[i + 2] === "در") return false;
     if (/^(?:(?:هماهنگ|هماهنگی) (?:کن(?:م|ی|یم|ید|ین|ند|ن)|کرد(?:م|یم))|(?:وقت|نوبت) بگیر(?:م|ی|یم|ید|ین|ند|ن))$/u
@@ -675,7 +691,12 @@ const guideIdentitySearchResult = function guideIdentitySearchResult(records, qu
 	const numbered = /^(?:پزشک|دکتر) (?:با )?شماره ([0-9]+) (?:کیه|کیست|کی هست)$/u.exec(query.phrase);
 	const verify = /^(?:کد|شماره) ([0-9]+) (?:تو|توی|در) نظام پزشکی (?:مال |برای )?(?:همین )?(?:دکتره|پزشکه|کیه)$/u.exec(query.phrase);
 	const registered = identity.identifiers.includes((lookup || reverse || owner || numbered || verify)?.[1]);
-	if (!registration && !registered && !identity.identifiers.some((identifier) => normalize(identifier) === query.original) && !query.entityOnly) return void 0;
+	// Accept an exact, labelled identifier or a canonical profile URL.
+  // Never strip a referring person's name or an unrelated provider prefix.
+  const labelled = /^(?:orcid(?: id)? |(?:https? )?orcid org )([0-9]{4} [0-9]{4} [0-9]{4} [0-9]{3}[0-9x])$/u.exec(query.original)
+    || /^(?:wikidata |(?:https? )?(?:www )?wikidata org (?:wiki|entity) )(q[0-9]+)$/u.exec(query.original);
+  const identifierQuery = labelled?.[1] ?? query.original;
+  if (!registration && !registered && !identity.identifiers.some((identifier) => normalize(identifier) === identifierQuery) && !query.entityOnly) return void 0;
 	const heading = identity.profiles[language.split("-")[0]] ?? identity.profiles.fa;
 	return records.find((record) => record.id === heading);
 };

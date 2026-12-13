@@ -387,6 +387,78 @@ def check_entity_navigation(browser, root):
         context.close()
 
 
+def check_clinic_clock(browser, root):
+    """Check cold entry and Reader navigation using Tehran time from a UTC browser."""
+    def serve(route):
+        file = local_file(root, route.request.url)
+        if file:
+            route.fulfill(path=file, content_type=MIME.get(file.suffix) or mimetypes.guess_type(str(file))[0])
+        else:
+            route.abort()
+
+    context = browser.new_context(service_workers='block', timezone_id='UTC', reduced_motion='reduce')
+    try:
+        context.route("**/*", serve)
+        page = context.new_page()
+        page.add_init_script("""{
+            window.clinicFormats = 0;
+            Intl.DateTimeFormat = new Proxy(Intl.DateTimeFormat, {construct(target, args) {
+                if (args[1]?.timeZone === 'Asia/Tehran') window.clinicFormats++;
+                return new target(...args);
+            }});
+        }""")
+        # A non-practice route should not pay the cost of the widget's time formatting.
+        page.clock.set_fixed_time(datetime.fromisoformat('2026-12-13T17:02:32+03:30'))
+        page.goto(ORIGIN + '/botox', wait_until='domcontentloaded')
+        assert page.locator('[data-clinic-open-status]').count() == 0
+        assert page.evaluate('window.clinicFormats') == 0
+        assert page.evaluate('window.syncGuidePageState("/", {mode:"focused"})')
+        widget = page.locator('[data-clinic-open-status]')
+        assert widget.get_attribute('data-state') == 'open'
+        assert 'اکنون باز است' in widget.inner_text()
+        # At the same hour on Friday the office is closed.
+        page.clock.set_fixed_time(datetime.fromisoformat('2026-12-11T17:02:32+03:30'))
+        page.goto(ORIGIN + '/', wait_until='domcontentloaded')
+        assert widget.get_attribute('data-state') == 'closed'
+        assert 'بازگشایی شنبه' in widget.inner_text()
+        print('PASS deferred clinic hours, Reader navigation, Tehran weekday and Friday')
+    finally:
+        context.close()
+
+
+def check_narrow_phone_links(browser, root):
+    """Ensure the clinic phone label stays inside the clickable region on narrow screens."""
+    def serve(route):
+        path = local_file(root, route.request.url)
+        if path and route.request.resource_type in ('document', 'stylesheet', 'script', 'font'):
+            route.fulfill(path=path, content_type=MIME.get(path.suffix) or mimetypes.guess_type(str(path))[0])
+        else:
+            route.abort()
+
+    context = browser.new_context(viewport={"width": 320, "height": 760}, is_mobile=True,
+                                  has_touch=True, service_workers='block', reduced_motion='reduce')
+    try:
+        context.route("**/*", serve)
+        page = context.new_page()
+        for path in ('/aesthetic-guide-ckb-iq', '/aesthetic-guide-en', '/aesthetic-guide-ar-iq',
+                     '/video-saeed-ghezelbash-kurdish-patient-review', '/botox'):
+            page.goto(ORIGIN + path, wait_until='domcontentloaded')
+            page.evaluate("document.fonts.ready")
+            phone = page.locator('.quick-actions a[href^="tel:"]')
+            assert phone.count() == 1, path
+            bounds = phone.evaluate("""node => {
+              const box = node.getBoundingClientRect();
+              const label = node.querySelector('[data-quick-action-label]').getBoundingClientRect();
+              return [node.scrollWidth <= node.clientWidth + 1,
+                      label.left >= box.left - 1 && label.right <= box.right + 1,
+                      box.left >= 0 && box.right <= innerWidth && box.height >= 24];
+            }""")
+            assert all(bounds), (path, bounds)
+        print('PASS phone controls on narrow Persian, Arabic, English and Kurdish views')
+    finally:
+        context.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dist", type=Path, nargs="?", default=Path("dist"))
@@ -407,6 +479,8 @@ def main():
                         raise AssertionError(f"{mode} rendered text changed at {changed}")
                 print(mode, "PASS", actual)
             check_entity_navigation(browser, args.dist.resolve())
+            check_narrow_phone_links(browser, args.dist.resolve())
+            check_clinic_clock(browser, args.dist.resolve())
             if args.compare:
                 compare_published_text(browser, args.dist.resolve(), args.compare.resolve())
         finally:

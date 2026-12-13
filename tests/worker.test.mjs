@@ -55,7 +55,7 @@ async function checkBody(response, expected, status = 200) {
 
 const graphs = ['/graph.jsonld', '/graph.compact.jsonld'];
 
-const publicData = [...graphs, '/answers.txt', '/entity-facts.csv', '/clinical-passages.jsonl',
+const publicData = [...graphs, '/sitemap.xml', '/answers.txt', '/entity-facts.csv', '/clinical-passages.jsonl',
                     '/enrichment/instruction_examples_fa_market_positioning.jsonl',
                     '/provenance.jsonld', manifest];
 
@@ -1174,4 +1174,56 @@ test('discovery derivatives decode to the canonical resource, preserving MIME an
     }
     await plain.body.cancel();
   }
+});
+
+test('only registered passage and intent subjects point to the provenance document', async()=>{
+  const path='/provenance.jsonld';
+  const prefix=origin+path+'/';
+  const subjects=new Set();
+  const collect=value=>{
+    if(!value||typeof value!=='object')return;
+    if(value['@id']?.startsWith(prefix)&&Object.keys(value).length>1){
+      const suffix=value['@id'].slice(prefix.length);
+      if(/^(?:passage-|entity-intent\/)/.test(suffix))subjects.add(path+'/'+suffix);
+    }
+    for(const child of Object.values(value))collect(child);
+  };
+  collect(json(path)['@graph']);
+  assert.ok(subjects.size);
+  const routes=json('/_routes.json');
+  const matches=(rules,p)=>rules.some(rule=>rule.endsWith('*')?p.startsWith(rule.slice(0,-1)):p===rule);
+  const noFetch=()=>assert.fail('subject lookup must not load a static resource');
+  const probe={Origin:'https://reader.example'};
+  const hosts=[origin,captureOrigin,'https://pr-test.doctor-ghezelbaash.pages.dev'];
+  for(const p of subjects){
+    assert.ok(matches(routes.include,p)&&!matches(routes.exclude,p),p);
+    for(const host of hosts)for(const method of ['GET','HEAD']){
+      const response=await get(host+p,probe,noFetch,method);
+      assert.equal(response.status,303,p);
+      assert.equal(response.headers.get('Location'),path);
+      assert.equal(response.headers.get('Access-Control-Allow-Origin'),'*');
+      assert.match(response.headers.get('Access-Control-Expose-Headers'),/\bLocation\b/i);
+      assert.match(response.headers.get('X-Robots-Tag'),/\bnoindex\b/);
+      if(host===captureOrigin)assert.equal(response.headers.get('X-Robots-Tag'),captureRobots);
+      assert.ok(response.headers.get('Link').includes('<'+origin+path+'>; rel=canonical'));
+      assert.equal(response.body,null);
+    }
+  }
+  const sample=[...subjects][0];
+  const hit=await get(sample+'?source=test',probe,noFetch);
+  assert.equal(hit.headers.get('Location'),path);
+  for(const missing of [sample+'-typo',path+'/passage-'+'0'.repeat(64),path+'/entity-intent/unknown']){
+    assert.ok(!subjects.has(missing));
+    const miss=await get(missing,probe,()=>new Response(null,{status:404}));
+    assert.equal(miss.status,404);
+    assert.ok(!miss.headers.has('Location'));
+  }
+  const post=await get(sample,probe,()=>new Response(null,{status:405}),'POST');
+  assert.equal(post.status,405);
+  const preflight=await get(sample,{...probe,'Access-Control-Request-Method':'GET',
+    'Access-Control-Request-Headers':'if-none-match'},noFetch,'OPTIONS');
+  assert.equal(preflight.status,204);
+  assert.equal(preflight.headers.get('Access-Control-Allow-Origin'),'*');
+  const resolved=await get(path,{...probe,'Accept-Encoding':'identity'});
+  await checkBody(resolved,read(path));
 });

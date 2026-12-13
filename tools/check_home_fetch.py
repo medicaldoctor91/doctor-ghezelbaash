@@ -53,6 +53,10 @@ def check(root, budget, headers):
     check_schema(doc, ORIGIN + "/", public)
     destinations = {urlsplit(urljoin(ORIGIN + "/", href))._replace(query="", fragment="").geturl()
                     for href in doc.xpath("//body//a/@href")}
+    # Exact Pages aliases also return the primary edition directly. Every
+    # such URL has its own independent body budget, including the canonical.
+    canonical_bytes = (root / "graph.jsonld").stat().st_size
+    require(canonical_bytes <= budget - headers, "Incomplete canonical JSON-LD in its own response")
     linked = root / "graph.compact.jsonld"
     if linked.is_file():
         require(len(content) <= budget - headers, "Incomplete home HTML in the simulated response")
@@ -63,6 +67,8 @@ def check(root, budget, headers):
                 through_closing_tag=end, remaining_after_graph=budget-headers-end,
                 edition_triples=len(main), homepage_only_triples=len(shortcuts),
                 active_triples=active, body_margin=budget-headers-len(content),
+                canonical_edition_bytes=canonical_bytes,
+                canonical_margin=budget-headers-canonical_bytes,
                 linked_edition_bytes=linked.stat().st_size if linked.is_file() else None,
                 sitemap_destinations=len(public & destinations), sitemap_pages=len(public),
                 paragraphs_in_window=len(doc.xpath("//body//p")), videos_in_window=len(doc.xpath("//video")),
