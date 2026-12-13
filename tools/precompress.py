@@ -1,8 +1,8 @@
-"""Check, or explicitly compile, lossless encoded CSV/NDJSON delivery variants.
+"""Check, or explicitly compile, lossless encoded data delivery variants.
 
 dist is the source. This helper never edits scientific bytes or seals a release.
 Run with --write after an intentional source edit, then review and seal normally.
-Codec bytes are deterministic for the Node/zlib/Brotli versions reported below.
+Use zopfli==0.4.3 when compiling the high-density discovery resources.
 Verification decodes stored assets, so it does not require the original encoder.
 """
 import argparse
@@ -20,6 +20,26 @@ else:
     from encoded_variants import codec, replace_registry, validate_bindings
 
 
+# Only selected immutable-by-content resources. The integrity manifest
+# computes its own identity and must never acquire a circular dependency.
+DISCOVERY = frozenset({
+    "/graph.jsonld", "/graph.compact.jsonld", "/graph.ttl", "/provenance.jsonld",
+    "/llms.txt", "/sitemap.xml", "/sbom.cdx.json",
+})
+
+
+def needs_encoding(path, entry):
+    return path in DISCOVERY or bool(re.match(r"^(?:text/csv|application/x-ndjson)(?:;|$)", entry["mediaType"]))
+
+
+def encode(path, source, coding):
+    if path in DISCOVERY and coding == "gzip":
+        # The optional compiler dependency is not needed for CI or decoding.
+        import zopfli.gzip
+        return zopfli.gzip.compress(source, numiterations=5)
+    return codec(source, coding, compress=True)
+
+
 def compile_variants(root):
     worker = root / "_worker.js"
     code = worker.read_text()
@@ -27,13 +47,13 @@ def compile_variants(root):
     old_paths = {v["path"] for entry in registry.values() for v in entry.get("encodings", {}).values()}
     outputs = {}
     for path, entry in registry.items():
-        if not re.match(r"^(?:text/csv|application/x-ndjson)(?:;|$)", entry["mediaType"]):
+        if not needs_encoding(path, entry):
             continue
         source = (root / path.lstrip("/")).read_bytes()
         digest = sha256(source).hexdigest()
         encodings = {}
         for coding in ("gzip", "br"):
-            data = codec(source, coding, compress=True)
+            data = encode(path, source, coding)
             if codec(data, coding) != source:
                 raise ValueError(f"Codec round-trip differs for {path}")
             encoded_sha = sha256(data).hexdigest()
@@ -64,7 +84,7 @@ def main():
         compile_variants(args.dist)
     registry, _ = read_worker_literals((args.dist / "_worker.js").read_text())
     for path, entry in registry.items():
-        if re.match(r"^(?:text/csv|application/x-ndjson)(?:;|$)", entry["mediaType"]) and "encodings" not in entry:
+        if needs_encoding(path, entry) and "encodings" not in entry:
             raise ValueError(f"Missing encoded derivatives for {path}; run with --write explicitly")
     checked = validate_bindings(registry, lambda path: (args.dist / path.lstrip("/")).read_bytes())
     versions = subprocess.check_output(["node", "-p", "JSON.stringify({node:process.version,zlib:process.versions.zlib,brotli:process.versions.brotli})"], text=True)

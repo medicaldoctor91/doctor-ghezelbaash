@@ -16,7 +16,14 @@ const [registry]=JSON.parse('['+source.match(/export default createMediaRangeWor
 const sha=(value,encoding='hex')=>createHash('sha256').update(value).digest(encoding);
 const codedTag=(path,coding)=>'W/"'+registry[path].sha256+'-'+coding+(registry[path].encodings?.[coding]?'-'+registry[path].encodings[coding].sha256:'')+'"';
 const result={started_utc:new Date().toISOString(),worker_sha256:sha(source),scope:'Native workerd over localhost HTTP, raw compressed bytes and native cache. Accept-Encoding reaches the runtime unchanged here; this does not verify Cloudflare ingress preservation or billed CPU.',runs:[]};
-const paths=['/entity-facts.csv','/clinical-passages.jsonl','/enrichment/instruction_examples_fa_market_positioning.jsonl'];
+const allEncoded=Object.keys(registry).filter(path=>registry[path].encodings);
+// The local gateway unconditionally renegotiates automatic MIME types,
+// even on 206 and 304 responses carrying no-transform. Check their full
+// transfers here and verify ranges and empty responses at the Pages edge.
+const paths=allEncoded.filter(path=>/\.(?:csv|jsonl|ttl)$/.test(path)||path==='/sbom.cdx.json');
+for(const required of ['/entity-facts.csv','/clinical-passages.jsonl','/enrichment/instruction_examples_fa_market_positioning.jsonl',
+ '/graph.jsonld','/graph.ttl','/graph.compact.jsonld','/provenance.jsonld','/sitemap.xml'])
+ assert.ok(allEncoded.includes(required), 'missing encoded resource '+required);
 async function request(origin,path,headers={},method='GET'){
  return new Promise((resolve,reject)=>{
   const started=performance.now();
@@ -54,6 +61,14 @@ for(const date of ['2026-08-09','2026-08-31']){
    if(h['content-length']&&method!=='HEAD'&&expected!==304)assert.equal(Number(h['content-length']),response.body.length);
    return response;
   }
+  for(const path of allEncoded.filter(path=>!paths.includes(path))){
+   for(const coding of ['identity','gzip','br']){
+    for(const phase of ['cold-or-initial','warm'])await check(path,phase,coding);
+    const head=await check(path,'HEAD',coding,{},'HEAD');
+    assert.equal(head.headers['content-encoding'],coding==='identity'?undefined:coding);
+    if(coding!=='identity')assert.equal(Number(head.headers['content-length']),registry[path].encodings[coding].bytes);
+   }
+  }
   for(const path of paths){
    const data=readFileSync(dist+path),strong='"'+sha(data)+'"',oldEdge='W/"'+sha(data)+'-edge"';
    for(const encoding of ['identity','gzip','br']){
@@ -84,22 +99,28 @@ for(const date of ['2026-08-09','2026-08-31']){
     }
    }
    await check(path,'all encodings forbidden','*;q=0',{},'GET',406);
-   for(const encoding of ['zstd, identity;q=0','deflate, identity;q=0','gzip;q=0, br;q=0, *;q=1, identity;q=0']){
-    for(const method of ['GET','HEAD'])for(const range of [false,true]){
-     const rejected=await check(path,'unavailable coding with identity excluded',encoding,range?{Range:'bytes=3-39'}:{},method,406);
-     assert.equal(rejected.headers['content-encoding'],undefined);
-     assert.equal(rejected.headers['content-range'],undefined);
-     assert.equal(rejected.headers['content-digest'],undefined);
-     assert.equal(rejected.headers['cache-control'],'no-store');
+   // Only the listed file types are guaranteed to lack automatic edge zstd.
+   // Preserve the complete exclusion matrix for CSV and NDJSON.
+   if (/\.(csv|jsonl)$/.test(path)) {
+    for(const encoding of ['zstd, identity;q=0','deflate, identity;q=0','gzip;q=0, br;q=0, *;q=1, identity;q=0']){
+     for(const method of ['GET','HEAD'])for(const range of [false,true]){
+      const rejected=await check(path,'unavailable coding with identity excluded',encoding,range?{Range:'bytes=3-39'}:{},method,406);
+      assert.equal(rejected.headers['content-encoding'],undefined);
+      assert.equal(rejected.headers['content-range'],undefined);
+      assert.equal(rejected.headers['content-digest'],undefined);
+      assert.equal(rejected.headers['cache-control'],'no-store');
+     }
     }
-   }
-   for(const encoding of ['zstd','gzip;q=0, br;q=0, *;q=1']){
-    const raw=await check(path,'unavailable coding with identity permitted',encoding);
-    assert.equal(raw.headers['content-encoding'],undefined);
-    assert.equal(raw.headers.etag,strong);
-    assert.equal(raw.headers['content-digest'],'sha-256=:'+sha(data,'base64')+':');
-    assert.match(raw.headers['cache-control'],/no-transform/);
-    await check(path,'unavailable coding identity range',encoding,{Range:'bytes=3-39'},'GET',206,data.subarray(3,40));
+    for(const encoding of ['zstd','gzip;q=0, br;q=0, *;q=1']){
+     const raw=await check(path,'unavailable coding with identity permitted',encoding);
+     assert.equal(raw.headers['content-encoding'],undefined);
+     assert.equal(raw.headers.etag,strong);
+     assert.equal(raw.headers['content-digest'],'sha-256=:'+sha(data,'base64')+':');
+     assert.match(raw.headers['cache-control'],/no-transform/);
+     await check(path,'unavailable coding identity range',encoding,{Range:'bytes=3-39'},'GET',206,data.subarray(3,40));
+    }
+   } else {
+    await check(path,'unavailable deflate with identity excluded','deflate, identity;q=0',{},'GET',406);
    }
    const cache=(await mf.getCaches()).default;
    const cached=await cache.match(new Request(new URL(path+'?sealed-media='+sha(data),origin),{headers:{'Accept-Encoding':'identity'}}));

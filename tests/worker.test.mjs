@@ -76,7 +76,7 @@ test('public data exposes validators/ranges and pins digests only for known exac
         await checkBody(res, data);
       } else {
         assert.equal(res.status, 200);
-        const native = /\.(?:csv|jsonl)$/.test(path) && ['gzip', 'br'].includes(coding);
+        const native = !!registry[path].encodings?.[coding];
         if (native) {
           assert.equal(res.headers.get('Content-Encoding'), coding);
           assert.match(res.headers.get('Cache-Control'), /no-transform/);
@@ -375,8 +375,11 @@ test('stale encoded-source bindings are never fetched; plain ranges avoid encode
   assert.deepEqual(calls, [path, path]);
 });
 
-test('precompiled CSV and NDJSON compression respects coding preferences and never encodes identity ranges', async () => {
-  for (const path of ['/entity-facts.csv', '/clinical-passages.jsonl', '/enrichment/instruction_examples_fa_market_positioning.jsonl']) {
+const discoveryFiles = ['/graph.ttl','/graph.jsonld','/graph.compact.jsonld','/provenance.jsonld',
+  '/llms.txt','/sitemap.xml','/sbom.cdx.json'];
+
+test('precompiled graph, discovery, CSV and NDJSON compression respects coding preferences and never encodes identity ranges', async () => {
+  for (const path of [...discoveryFiles, '/entity-facts.csv', '/clinical-passages.jsonl', '/enrichment/instruction_examples_fa_market_positioning.jsonl']) {
     const data = read(path);
     for (const [preference, coding] of [
       ['gzip', 'gzip'], ['br', 'br'], ['gzip;q=0.8, br;q=0.2', 'gzip'],
@@ -1088,9 +1091,13 @@ test('captured preferences select available runtime codings for text with no pre
       assert.equal(r.status, 200);
       assert.equal(r.headers.get('Content-Encoding'),coding,path);
       assert.match(r.headers.get('Cache-Control'),/no-transform/);
-      assert.equal(r.headers.has('Content-Digest'),false);
-      assert.equal(r.headers.has('Content-Length'),false);
-      await r.body.cancel();
+      if (discoveryFiles.includes(path)) {
+        await checkBody(r,transferred(path,coding));
+      } else {
+        assert.equal(r.headers.has('Content-Digest'),false);
+        assert.equal(r.headers.has('Content-Length'),false);
+        await r.body.cancel();
+      }
     }
   }
   const forced=await worker.fetch(captureRequest('/robots.txt',captureHeaders('gzip;q=0.9, br;q=0.1')), {ASSETS:{fetch:assets}});
@@ -1126,15 +1133,45 @@ test('Pages without zone compression serves registered text and WebVTT with nego
       const r=await worker.fetch(req,{ASSETS:{fetch:assets}});
       assert.equal(r.status,200);
       assert.equal(r.headers.get('Content-Encoding'),coding,path);
-      assert.equal(r.headers.get('ETag'),nativeTag(bytes,coding));
-      assert.equal(r.headers.has('Content-Digest'),false);
-      assert.equal(r.headers.has('Content-Length'),false);
+      const sealed = discoveryFiles.includes(path);
+      assert.equal(r.headers.get('ETag'),sealed ? encodedTag(path,coding) : nativeTag(bytes,coding));
       assert.match(r.headers.get('X-Robots-Tag'),/noindex/i);
       if(path.endsWith('.vtt')) assert.match(r.headers.get('Content-Type'),/^text\/vtt/);
-      // Node Response has no automatic transport encoder. Check its source.
-      assert.ok(Buffer.from(await r.arrayBuffer()).equals(bytes));
+      if (sealed) {
+        await checkBody(r,transferred(path,coding));
+      } else {
+        // Node Response has no automatic transport encoder. Check its source.
+        assert.equal(r.headers.has('Content-Digest'),false);
+        assert.equal(r.headers.has('Content-Length'),false);
+        assert.ok(Buffer.from(await r.arrayBuffer()).equals(bytes));
+      }
     }
     await checkBody(await get(path,{'Accept-Encoding':'identity'}),bytes);
     await checkBody(await get(path,{'Accept-Encoding':'gzip',Range:'bytes=0-8'}),bytes.subarray(0,9),206);
+  }
+});
+
+test('discovery derivatives decode to the canonical resource, preserving MIME and graph links on fallback', async()=>{
+  for (const path of discoveryFiles) {
+    const data=read(path);
+    const plain=await get(path,{'Accept-Encoding':'identity'});
+    for (const coding of ['gzip','br']) {
+      const expected=transferred(path,coding);
+      assert.ok((coding==='br'?brotliDecompressSync(expected):gunzipSync(expected)).equals(data));
+      for(const corrupted of [false,true]) {
+        const r=await get(path,{'Accept-Encoding':coding},req=>
+          corrupted && new URL(req.url).pathname.startsWith('/assets/encoded/') ?
+             new Response(new Uint8Array(expected.length)) : assets(req));
+        for(const field of ['Content-Type','Link','X-Robots-Tag','Access-Control-Allow-Origin'])
+          assert.equal(r.headers.get(field),plain.headers.get(field),path+' '+field);
+        assert.equal(r.headers.get('Content-Encoding'),coding);
+        if(corrupted){
+          assert.equal(r.headers.get('ETag'),nativeTag(data,coding));
+          assert.ok(!r.headers.has('Content-Length')&&!r.headers.has('Content-Digest'));
+          assert.ok(Buffer.from(await r.arrayBuffer()).equals(data));
+        }else await checkBody(r,expected);
+      }
+    }
+    await plain.body.cancel();
   }
 });

@@ -33,9 +33,9 @@
       "sha256": "fcdf50eb2fd29cd9d1c2bb2c247d654543962c90ba78e9256bd141cbe4ed4bd8"
     },
     "/_worker.js": {
-      "bytes": 63658,
+      "bytes": 67179,
       "mediaType": "text/javascript",
-      "sha256": "741fe77a15cd2f090dd54818030a199be9e7346c2fda3e4126ab211c4adc6b41"
+      "sha256": "fb716e31ca141c068364273999fed0a038267806460468f6d185f59c8e7c81a8"
     },
     "/acne-pigmentation-and-scars.html": {
       "bytes": 120060,
@@ -141,6 +141,76 @@
       "mediaType": "application/octet-stream",
       "bytes": 1406627,
       "sha256": "02a7275e1c45fa27ff21b4d3ee74c13485b89bd18f1518835d5dcb2e934b6bd3"
+    },
+    "/assets/encoded/graph.compact.jsonld-br.8d59535c8490.bin": {
+      "mediaType": "application/octet-stream",
+      "bytes": 130068,
+      "sha256": "8d59535c8490e825e8d7f80421a395f7ccd8f8a8c71afae50a0d2ac4009be2ea"
+    },
+    "/assets/encoded/graph.compact.jsonld-gzip.fba655ddcc61.bin": {
+      "mediaType": "application/octet-stream",
+      "bytes": 210244,
+      "sha256": "fba655ddcc617ad0dba54199a9bf80f67a319048c0396b7ddf4f2f616a08f0dd"
+    },
+    "/assets/encoded/graph.jsonld-br.9788a733a3f0.bin": {
+      "mediaType": "application/octet-stream",
+      "bytes": 131309,
+      "sha256": "9788a733a3f0c37689ecdefde4c660143288a346a3dcd1ce2ef328725ee3ded2"
+    },
+    "/assets/encoded/graph.jsonld-gzip.f81a2e3ee81c.bin": {
+      "mediaType": "application/octet-stream",
+      "bytes": 218176,
+      "sha256": "f81a2e3ee81c2cebfa9438c4f401a61300a92c8fc89c014e6ac609f4f7df032c"
+    },
+    "/assets/encoded/graph.ttl-br.1758b03b33c1.bin": {
+      "mediaType": "application/octet-stream",
+      "bytes": 214099,
+      "sha256": "1758b03b33c1ba18f105e44d8bfdf2e348f011990e019ee9900b5b3b987eeb96"
+    },
+    "/assets/encoded/graph.ttl-gzip.bd1d8a3fae8c.bin": {
+      "mediaType": "application/octet-stream",
+      "bytes": 322448,
+      "sha256": "bd1d8a3fae8c006686d459b34852e5a57932c2f6b09c5db872718e26170cf203"
+    },
+    "/assets/encoded/llms.txt-br.88d1854902f7.bin": {
+      "mediaType": "application/octet-stream",
+      "bytes": 5616,
+      "sha256": "88d1854902f717adc52c1bbc9aa28b40cca07f2033a61e84b6a98e69e0baa3f3"
+    },
+    "/assets/encoded/llms.txt-gzip.9a69504fd6c0.bin": {
+      "mediaType": "application/octet-stream",
+      "bytes": 6627,
+      "sha256": "9a69504fd6c0da6e0494d22e5b36f82428d28a8c3dcca88bb45d51a4a33a04cd"
+    },
+    "/assets/encoded/provenance.jsonld-br.bd20441f211f.bin": {
+      "mediaType": "application/octet-stream",
+      "bytes": 69908,
+      "sha256": "bd20441f211f70abd56613555b4981a5ece52d0d3f3b69fa6a3d63f1879e711e"
+    },
+    "/assets/encoded/provenance.jsonld-gzip.6d18c2e2251d.bin": {
+      "mediaType": "application/octet-stream",
+      "bytes": 99988,
+      "sha256": "6d18c2e2251d45631a7173022438db7ecbbc22e7159e7ccc6eba1c7ccae3cd6b"
+    },
+    "/assets/encoded/sbom.cdx.json-br.655dc628d947.bin": {
+      "mediaType": "application/octet-stream",
+      "bytes": 30591,
+      "sha256": "655dc628d94709622eb8580e406d330e12dd4fb0e8f2986bfb7a4ca80156868a"
+    },
+    "/assets/encoded/sbom.cdx.json-gzip.1bcf26de15d3.bin": {
+      "mediaType": "application/octet-stream",
+      "bytes": 34631,
+      "sha256": "1bcf26de15d3d00acb1d973bb3db4efba82ef1ab1174faf1f49526f68c4995a8"
+    },
+    "/assets/encoded/sitemap.xml-br.17960872389d.bin": {
+      "mediaType": "application/octet-stream",
+      "bytes": 2197,
+      "sha256": "17960872389da035137270635b2c2ba974c657695f420788fa65587dff428ce5"
+    },
+    "/assets/encoded/sitemap.xml-gzip.81a28ae32936.bin": {
+      "mediaType": "application/octet-stream",
+      "bytes": 2488,
+      "sha256": "81a28ae329363439f674732c55b680bdb3be310e8f5ddfceaf6b40f0ccf9e435"
     },
     "/assets/guide-meta.7b20fab5f400.json": {
       "mediaType": "application/json",
