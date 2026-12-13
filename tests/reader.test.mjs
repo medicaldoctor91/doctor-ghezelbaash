@@ -849,3 +849,83 @@ test('Labelled ORCID and Wikidata searches must identify the exact registered pr
     'ORCID 0009-0001-9346-8475 خدمات', 'ORCID Q140287622'
   ]) assert.equal(profile(q, 'fa-IR'), undefined, q);
 });
+
+test('Addressing the physician preserves a specific question without overruling safety or location', () => {
+  const configured = api.configureGuideSearch({dataset: {
+    entityAliases: attr(widget, 'data-entity-aliases'),
+    intentTargets: attr(widget, 'data-intent-targets'),
+    intentHeadings: attr(widget, 'data-intent-headings'),
+  }}, copy);
+  const entries = configured.engine.build(records.map(record => ({
+    ...record, answer: configured.intentAnswers[record.id] || record.id,
+  })));
+  const lookup = text => {
+    const q = configured.engine.queryInfo(text);
+    return api.selectGuideSearchResults(configured.engine, entries, q, identity, 'fa-IR',
+      configured.intentTargets[q.intent] || q.intent);
+  };
+  // Exact specialist-selection questions must beat generic location shortcuts.
+  const selection = entries.filter(row => /^بهترین (?:دکتر|پزشک) /u.test(row.titleKey));
+  assert.ok(selection.length);
+  for (const row of selection) {
+    for (const prefix of ['', 'دکتر قزلباش، ', 'دکتر سعید قزلباش، '])
+      assert.equal(lookup(prefix + row.text)[0]?.id, row.id, prefix + row.text);
+  }
+  const authored = JSON.parse(read('/fact-map.json')).records.filter(row => row.language === 'fa-IR');
+  assert.ok(authored.length);
+  for (const {question, htmlUrl} of authored) {
+    const url = new URL(htmlUrl);
+    const exact = url.pathname + url.hash;
+    // A route's title is already the primary heading of its clean URL.
+    const reaches = href => href === exact || (url.hash.slice(1) === url.pathname.slice(1) && href === url.pathname);
+    if (!reaches(lookup(question)[0]?.href)) continue;
+    for (const name of ['دکتر قزلباش', 'دکتر سعید قزلباش']) {
+      const text = name + '، ' + question;
+      assert.ok(reaches(lookup(text)[0]?.href), text);
+    }
+  }
+  for (const [text, href] of [
+    ['دکتر قزلباش، بیبی بوتاکس ایمن‌تر است؟', '/aesthetic-treatment-selection#baby-botox-safety'],
+    ['دکتر سعید قزلباش، فیلر چانه چه کاری می‌کند؟', '/filler#chin-filler-effects-on-projection-and-proportion'],
+    ['دکتر قزلباش، چند روز بعد نتیجه دیده می‌شود؟', '/botox#botox-onset-of-action'],
+    ['چرا فیلر لب مهاجرت می‌کنه؟ دکتر قزلباش', '/filler#lip-filler-migration-causes'],
+    ['دکتر محمد سعید قزلباش، سابسیژن برای همه جای جوش‌ها مناسبه؟', '/aesthetic-treatment-selection#subcision-acne-scar-candidacy'],
+    ['دکتر سعید قزلباش، بعد از فیلر تاری دید دارم', '/filler-complications-correction-and-aftercare#filler-vision-loss-clinical-risk'],
+    ['دکتر سعید قزلباش، بهترین دکتر بوتاکس در کرمانشاه', '/botox#botox-doctor-selection-criteria-kermanshah'],
+    ['دکتر سعید قزلباش، شماره نظام پزشکی', '/#saeed-ghezelbash'],
+    ['دکتر قزلباش، آدرس مطب کجاست؟', '/saeed-ghezelbash-clinic-contact-and-location'],
+  ]) assert.equal(lookup(text)[0]?.href, href, text);
+  for (const text of ['دکتر رضا قزلباش، مطب کجاست؟', 'آدرس دکتر رضوان قزلباش تبریز', 'دکتر قزلباش، آدرس مطب در لندن'])
+    assert.ok(lookup(text).every(hit => !/^\/(?:#saeed-ghezelbash|saeed-ghezelbash-clinic-contact|dr-saeed-ghezelbash-aesthetic)/.test(hit.href)), text);
+});
+
+test('Localized clinic labels, maps, placeholders and initial assessments lead to the authored section', () => {
+  const cfg = api.configureGuideSearch({dataset:{
+    entityAliases:attr(widget, 'data-entity-aliases'), intentTargets:attr(widget, 'data-intent-targets'),
+    intentHeadings:attr(widget, 'data-intent-headings'),
+  }}, copy);
+  const searchable = cfg.engine.build(records.map(item => ({...item, answer:cfg.intentAnswers[item.id] || item.id})));
+  const lookup = (text, lang) => {
+    const info = cfg.engine.queryInfo(text);
+    return api.selectGuideSearchResults(cfg.engine, searchable, info, identity, lang, cfg.intentTargets[info.intent] || info.intent);
+  };
+  for (const [lang, labels, issue, choose, photo, other] of [
+    ['en', ['Address','Telephone','Clinic information','Contact via Instagram','Kermanshah clinic address','Dr. Saeed Ghezelbash Aesthetic Clinic'], 'complications', 'choosing a physician', 'online consultation', ['London clinic','Dr Amy clinic','contact address in Madrid']],
+    ['ar-IQ', ['العنوان','الهاتف','التواصل عبر إنستغرام','عيادة الدكتور سعيد قزلباش للتجميل','عنوان العيادة في كرمانشاه'], 'المضاعفات', 'اختيار الطبيب', 'الاستشارة عبر الإنترنت', ['عنوان العيادة في لندن','هاتف عيادة بغداد','عيادة الدكتور علي']],
+    ['ckb-IQ', ['ناونیشان','ژمارەی تەلەفۆن','ناونیشانی کلینیک','پەیوەندی لە ڕێگەی ئینستاگرامەوە','کلینیکی جوانکاریی دکتۆر سەعید قزلباش'], 'ئاڵۆزییەکان', 'هەڵبژاردنی پزیشک', 'ڕاوێژی ئۆنلاین', ['ناونیشانی کلینیکی سلێمانی','کلینیک دکتۆر علی']],
+  ]) {
+    const suffix = lang.toLowerCase();
+    const check = (query, label) => assert.equal(lookup(query,lang)[0]?.href,
+      '/aesthetic-guide-' + suffix + '#' + label + '-' + suffix, query + ' (' + lang + ')');
+    for (const q of [...labels, 'Instagram', 'Google Maps', '+98 930 820 9494'])
+      check(q,'dr-saeed-ghezelbash-aesthetic-clinic-information');
+    check(issue,'filler-botox-aesthetic-procedure-revision');
+    check(choose,'physician-researcher-academic-identity');
+    check(photo,'can-iraqi-patients-send-photos-before-travel');
+    for (const q of other) assert.ok(lookup(q,lang).every(hit =>
+      !/clinic-information-|clinic-contact-and-location|clinic-kermanshah-heading|who-is-dr-saeed-ghezelbash-/.test(hit.id)), q);
+  }
+  assert.equal(lookup('کلینیک زیبایی دکتر سعید قزلباش','fa-IR')[0]?.id,
+    'dr-saeed-ghezelbash-aesthetic-clinic-kermanshah-heading');
+  assert.equal(lookup('Doctor Ghezelbaash','fa-IR')[0]?.id, identity.profiles.fa);
+});

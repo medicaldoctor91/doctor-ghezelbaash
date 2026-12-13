@@ -180,9 +180,11 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
     });
     return {options, prefix};
   };
+  const headingKeys = new Set();
   let count = 0, documentFrequency = new Map(), vocabulary = new Set(), averageLengths = [1, 1, 1];
   const build = (records) => {
     prepared = new WeakMap();
+    headingKeys.clear();
     documentFrequency = new Map(); vocabulary = new Set(); count = records.length;
     // Many headings share the same parent path or alias. Reuse read-only
     // fields within this build, but still count each document separately.
@@ -201,6 +203,7 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
         vocabulary.add(token);
         documentFrequency.set(token, (documentFrequency.get(token) ?? 0) + 1);
       }
+      headingKeys.add(fields[0].key);
       return { ...record, fields, titleKey: fields[0].key };
     });
     averageLengths = [0, 1, 2].map((position) =>
@@ -216,6 +219,21 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
       while (reduced.includes(match)) { reduced = reduced.replaceAll(match, " "); entity = true; }
     }
     reduced = normalize(reduced);
+    // A name at either edge can address the author of a clinical question.
+    // Preserve explicit requests for providers, bookings and other people.
+    // Use indexed headings as well as conversational question forms, and let
+    // the original symptom/urgency rules resolve the remaining text first.
+    const addressed = original.replace(/^(?:دکتر |(?:دکتر )?(?:محمد ?)?سعید )قزلباش | (?:دکتر |(?:دکتر )?(?:محمد ?)?سعید )قزلباش$/u, "");
+    const authorQuestion = addressed !== original && addressed.split(" ").length >= 3 &&
+      !/(?:^| )(?:پزشک|دکتر|بهترین|متخصص|مطب|کلینیک|شماره|نظام|ایمیل|مشاوره|ارتباط|پیام|تماس|منشی|تلفنی|مراجعه|آدرس|ادرس|نشانی|نوبت|وقت|تلفن|ویزیت|رزرو|قزلباش|کجا|کرمانشاه|کرماشان)(?: |$)/u.test(addressed) &&
+      (headingKeys.has(addressed) ||
+        !/(?:هزینه|قیمت)/u.test(addressed) &&
+        /(?:^| )(?:بوتاکس|فیلر|ژل|لیفت|نخ|جوش|اسکار|سابسیژن|جالپرو|پروفایلو|مزوبوتاکس|مزوتراپی|prp)(?: |$)/u.test(addressed) &&
+        /(?:^| )(?:چرا|آیا|چند|چطور|چگونه|چیه|چیست|کدام|کدوم|چقدر|چه|میشه|مناسبه|میتونه|ایمنه|ارزش داره)(?: |$)/u.test(addressed));
+    // Exact specialist-selection headings outrank an unrelated broad
+    // provider shortcut. No override for an urgent or symptom destination.
+    const selectionHeading = /^بهترین (?:دکتر|پزشک) /u.test(addressed) && headingKeys.has(addressed);
+    if (authorQuestion || selectionHeading) reduced = addressed;
     const raw = words(reduced), filtered = raw.filter((token) => token.length > 1 && !stop.has(token));
     // An unfamiliar name can still reach the local office via the 50% lexical
     // fallback. Do not drop an unknown word immediately after a title (or
@@ -224,7 +242,11 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
     // Words such as پروانه are both common nouns and personal names.
     // The order "title + given name + surname" disambiguates them here.
     const otherGivenName = /(?:^| )دکتر [^ ]+ قزلباش(?: |$)/u.test(reduced);
-    const intent = detectIntent(original, entity, reduced, otherGivenName, otherCities);
+    const detected = detectIntent(authorQuestion ? reduced : original, entity && !authorQuestion,
+      reduced, otherGivenName, otherCities);
+    const intent = selectionHeading && (["botox", "filler", "aesthetic-physician",
+      "dr-saeed-ghezelbash-aesthetic-clinic-kermanshah-heading"].includes(detected) ||
+      detected?.includes("-doctor-selection")) ? null : detected;
     const candidate = /(?:^| )(?:دکتر|پزشک) (?:(?:محمد ?)?سعید )?([^ ]+)/u.exec(reduced)?.[1];
     const given = /(?:^| )([^ ]+) قزلباش(?: |$)/u.exec(reduced)?.[1];
     const travel = intent === "out-of-town-aesthetic-patients-iran";
@@ -701,11 +723,60 @@ const guideIdentitySearchResult = function guideIdentitySearchResult(records, qu
 	return records.find((record) => record.id === heading);
 };
 
+// Resolve copy from the translated guide, including its contact labels, to
+// existing sections. Use whole normalized requests only. A prefix alone must
+// not redirect a request for a different physician or branch to this office.
+function localizedGuideTarget(text, language) {
+  const locale = language.toLowerCase(), clinic = "dr-saeed-ghezelbash-aesthetic-clinic-information-";
+  const here = locale === "ar-iq" || locale === "ckb-iq" || locale === "en" ? locale : "";
+  if (locale === "ar-iq" && text === "کرمانشاه") return "best-facial-aesthetic-doctor-cosmetic-surgery-kermanshah-iran-ar-iq";
+  if (/^کلینیک زیبایی دکتر (?:محمد ?)?سعید قزلباش$/u.test(text))
+    return "dr-saeed-ghezelbash-aesthetic-clinic-kermanshah-heading";
+  if (/^google maps? (?:ratings|reviews)$/u.test(text))
+    return "aesthetic-physician-ratings-patient-satisfaction-" + (here || "en");
+  if (/^(?:google maps?|instagram|(?:98 ?|0)930 ?820 ?9494)$/u.test(text))
+    return here ? clinic + here : "saeed-ghezelbash-clinic-contact-and-location";
+  if (/^(?:(?:dr )?(?:saeed )?ghezelba(?:a)?sh )?(?:kermanshah )?(?:clinic(?: information)?|(?:clinic )?(?:address|location|telephone|phone(?: number)?|contact|directions|opening hours)|contact via instagram|(?:book (?:an )?)?appointment|aesthetic clinic)(?: (?:in )?kermanshah)?$/u.test(text))
+    return clinic + (here || "en");
+  if (/^(?:(?:عنوان|رقم هاتف|هاتف|موقع|معلومات) العیادة(?: فی کرمانشاه)?|عیادة الدکتور سعید قزلباش للتجمیل(?: فی کرمانشاه)?|عیادة کرمانشاه|العیادة|العنوان|الهاتف|هاتف|اتصال|التواصل عبر انستغرام|انستغرام|خرائط جوجل|ساعات العمل|(?:حجز )?موعد)$/u.test(text))
+    return clinic + "ar-iq";
+  if (/^(?:زانیاریی کلینیک|کلینیکی جوانکاریی دکتۆر سەعید قزلباش(?: لە کرماشان)?|کلینیکی کرماشان|ناونیشان|ناونیشانی کلینیک|(?:ژمارەی )?تەلەفۆن(?:ی کلینیک)?|پەیوەندی(?: لە ڕێگەی ئینستاگرامەوە)?|ئینستاگرام|(?:وەر)?گرتنی کات|کاتەکانی کار)$/u.test(text) ||
+      locale === "ckb-iq" && text === "کلینیک") return clinic + "ckb-iq";
+  // The travel section explains the limits of the preliminary photo review.
+  const visit = "can-iraqi-patients-send-photos-before-travel-";
+  const revision = "filler-botox-aesthetic-procedure-revision-";
+  const expertise = "physician-researcher-academic-identity-";
+  if (/^(?:online consultation|initial assessment|what to do before visiting iran)$/u.test(text)) return visit + "en";
+  if (/^(?:ال)?استشارة (?:عبر الانترنت|اونلاین)$/u.test(text)) return visit + "ar-iq";
+  if (text === "ڕاوێژی ئۆنلاین") return visit + "ckb-iq";
+  if (/^(?:(?:botox|filler) )?(?:complications|side effects)$/u.test(text)) return revision + "en";
+  if (/^(?:ال)?مضاعفات(?: البوتوکس| الفیلر)?$/u.test(text)) return revision + "ar-iq";
+  if (/^ئاڵۆزییەکان(?:ی (?:بۆتۆکس|فیلەر))?$/u.test(text)) return revision + "ckb-iq";
+  if (/^(?:how to choose|choosing) (?:a )?(?:doctor|physician)$/u.test(text)) return expertise + "en";
+  if (text === "اختیار الطبیب") return expertise + "ar-iq";
+  if (text === "هەڵبژاردنی پزیشک") return expertise + "ckb-iq";
+  if (text === "الطبیب") return "who-is-dr-saeed-ghezelbash-ar-iq";
+  if (text === "پزیشک") return "who-is-dr-saeed-ghezelbash-ckb-iq";
+  if (text === "filler" && locale === "en") return "dermal-fillers-jawline-chin-full-face-balance-en";
+  if (text === "physician") return "who-is-dr-saeed-ghezelbash-en";
+}
+
 function selectGuideSearchResults(engine, index, query, identity, language, target) {
+  const localized = localizedGuideTarget(query.original, language);
+  if (localized) {
+    const match = index.find(record => record.id === localized);
+    if (match) return [match];
+  }
   const profile = guideIdentitySearchResult(index, query, identity, language, engine.normalize);
   if (profile) return [profile];
+  // An unsupported location or a third-party clinic must not acquire our
+  // contact or profile merely because it shares a word with a heading.
+  const unverifiedOffice = !target && /(?:^| )(?:clinic|address|telephone|phone|google maps|العیادة|عیادة|العنوان|الهاتف|هاتف|ناونیشان|ناونیشانی|تەلەفۆن|کلینیکی|دکتۆر)(?: |$)/u.test(query.original);
+  if (unverifiedOffice && !query.entity && /(?:^| )(?:dr|الدکتور|دکتۆر) [^ ]+/u.test(query.original)
+      && /(?:^| )(?:clinic|عیادة|کلینیک|کلینیکی)(?: |$)/u.test(query.original)) return [];
   const hits = [];
   for (const record of index) {
+    if (unverifiedOffice && record.titleKey !== query.original && /^(?:dr-saeed-ghezelbash-aesthetic-clinic-|who-is-dr-saeed-ghezelbash-|clinic-access-|frequently-asked-questions-dr-saeed-ghezelbash-|aesthetic-physician-ratings-patient-satisfaction-|saeed-ghezelbash-clinic-contact-and-location$|saeed-ghezelbash$)/.test(record.id)) continue;
     const rank = engine.score(record, query);
     if (rank < 99 || target && record.answer === target) hits.push({...record, rank});
   }

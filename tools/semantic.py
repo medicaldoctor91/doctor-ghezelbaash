@@ -267,6 +267,33 @@ def data_union(root, main):
     return main
 
 
+def responsive_portraits(main):
+    """Delivery variants of the credited master, without changing archived RDF.
+
+    Only these two responsive resources may inherit the photographer's
+    attribution. Their byte and srcset bindings are checked at delivery.
+    """
+    master = SITE['image-saeed-ghezelbash-portrait-master']
+    if not ((master, RDF.type, SC.ImageObject) in main and
+            (master, SC.creator, DOC) in main and (master, SC.about, DOC) in main):
+        return {}
+    result = {}
+    for ext in ('avif', 'webp'):
+        resource = SITE['media/images/physician/saeed-ghezelbash-portrait-768.' + ext]
+        image = URIRef(str(resource) + '#image')
+        claims = {(image, RDF.type, SC.ImageObject), (image, SC.url, resource),
+                  (image, SC.contentUrl, resource), (image, SC.isBasedOn, master),
+                  (image, SC.encodingFormat, Literal('image/' + ext)),
+                  (image, SC.about, DOC), (image, SC.creator, DOC)}
+        for field in (SC.creditText, SC.copyrightNotice, SC.license, SC.acquireLicensePage):
+            value = main.value(master, field, any=False)
+            if value is None:
+                return {}
+            claims.add((image, field, value))
+        result[image] = claims
+    return result
+
+
 def check_profile(main, html):
     """Check all RDF in the compact projection. Only paper coauthors are blank nodes."""
     reader = EmbeddedGraph()
@@ -276,6 +303,11 @@ def check_profile(main, html):
     profile = local_jsonld(reader.documents[0], SITE)
     check_profile_serialization(json.loads(reader.documents[0]))
     allowed = set(profile_links(main))
+    responsive = responsive_portraits(main)
+    for claims in responsive.values():
+        allowed.update(claims)
+        if any((subject, None, None) in profile for subject, _, _ in claims):
+            require(all(t in profile for t in claims), "Incomplete responsive portrait credit")
     extras = set()
     for s, p, obj in profile:
         if isinstance(s, BNode) or isinstance(obj, BNode):
@@ -329,6 +361,9 @@ def check_profile(main, html):
     image_subjects = {DOC} | {office for office in main.objects(DOC, SC.owns)
                               if (office, SC.owner, DOC) in main}
     for image in profile.subjects(RDF.type, SC.ImageObject):
+        if image in responsive:
+            # Already checked every required fact against the exact master.
+            continue
         for field in (SC.creator, SC.contentUrl):
             require(set(profile.objects(image, field)) == set(main.objects(image, field)),
                     f"Incomplete image attribution {image} {field}")
@@ -459,6 +494,15 @@ def check_delivery(root, main, html):
     require("/graph.jsonld" in linked, "Missing canonical edition")
     require(isomorphic(main, jsonld(root, "graph.compact.jsonld")), "Compact RDF differs from edition")
     profile, extras = check_profile(main, html)
+    for image, claims in responsive_portraits(main).items():
+        if (image, RDF.type, SC.ImageObject) not in profile:
+            continue
+        content = profile.value(image, SC.contentUrl, any=False)
+        path = urlsplit(str(content)).path
+        candidates = doc.xpath('//picture/source/@srcset | //img/@srcset')
+        require(any(entry.strip() == path + ' 768w' for srcset in candidates
+                    for entry in srcset.split(',')), f"Missing portrait srcset {path}")
+        require((root / path.lstrip('/')).is_file(), f"Missing portrait file {path}")
     return len(profile), extras
 
 

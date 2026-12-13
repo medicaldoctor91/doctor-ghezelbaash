@@ -371,3 +371,7 @@ main, .guide-reader{inline-size:100%;padding-inline:clamp(1rem, 4vw, 1.25rem)}
 #aesthetic-medicine-table-of-contents .toc-pair a{color:inherit;font:inherit;text-decoration:underline;text-underline-offset:.18em;text-decoration-color:rgb(10 107 88 / .42)}
 #aesthetic-medicine-table-of-contents .toc-pair a:is(:hover,:focus-visible){color:var(--accent-strong);text-decoration-color:currentColor}
 @media(max-width:430px){.hero-trust-item--status{padding-inline:.12rem}}
+
+.medical-guide .answer-sources{max-width:var(--reading-measure,72ch);margin:0 auto 1.35rem;line-height:1.85;overflow-wrap:anywhere;text-align:start}.answer-sources small{font-size:.9em}.answer-sources a{text-decoration:underline;text-underline-offset:.15em}
+.hero-actions .hero-languages{margin:0;grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:.25rem .9rem;flex-wrap:wrap;font-size:.92em}.hero-actions .hero-languages a{display:inline-flex;align-items:center;min-height:2.5rem;padding:.2rem .4rem;line-height:1.65;text-decoration:underline;text-underline-offset:.15em}
+@media (min-width:375px) and (max-width:480px){.entity-hero .hero-actions{row-gap:6px;margin-block-start:.4rem}.hero-actions .hero-languages a{min-height:2rem}}

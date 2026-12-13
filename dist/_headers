@@ -378,6 +378,30 @@
   Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
   Cross-Origin-Resource-Policy: cross-origin
 
+/enrichment/market-positioning-evidence.json
+  ! Cache-Control
+  ! Link
+  Cache-Control: public, max-age=0, must-revalidate
+  Cloudflare-CDN-Cache-Control: no-store
+  Content-Type: application/json; charset=utf-8
+  Link: <https://www.ghezelbaash.ir/enrichment/market-positioning-evidence.json>; rel=canonical, </linkset.json>; rel=describedby; type="application/linkset+json"
+  X-Robots-Tag: noindex, follow
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
+  Cross-Origin-Resource-Policy: cross-origin
+
+/enrichment/positioning-strategy.json
+  ! Cache-Control
+  ! Link
+  Cache-Control: public, max-age=0, must-revalidate
+  Cloudflare-CDN-Cache-Control: no-store
+  Content-Type: application/json; charset=utf-8
+  Link: <https://www.ghezelbaash.ir/enrichment/positioning-strategy.json>; rel=canonical, </linkset.json>; rel=describedby; type="application/linkset+json"
+  X-Robots-Tag: noindex, follow
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
+  Cross-Origin-Resource-Policy: cross-origin
+
 /sbom.cdx.json
   ! Cache-Control
   ! Link
