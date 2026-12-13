@@ -5,9 +5,11 @@ import json
 from pathlib import Path
 import unittest
 from urllib.parse import urldefrag, urljoin
+from rdflib import URIRef
 
 from tools import microdata, pages
 from tools.relationships import DOCTOR, HOME, refs
+from tools.semantic import SC, local_jsonld
 
 DIST = Path(__file__).resolve().parents[1] / "dist"
 CITY = HOME + "city-kermanshah"
@@ -60,6 +62,19 @@ DIRECT_LINKS = {
 def edges(doc, url):
     ids = {e.get("id"): e for e in doc.xpath("//*[@id]")}
     result = defaultdict(set)
+    if url == HOME and not doc.xpath('//*[@itemscope]'):
+        # The home profile's supported representation is active JSON-LD. Read
+        # its RDF, not only structural JSON strings: a sameAs literal must not
+        # be mistaken for an identity IRI when a context coercion is lost.
+        for data in pages.active_documents(doc):
+            graph = local_jsonld(json.dumps(data), url)
+            for subject, predicate, value in graph:
+                if not str(predicate).startswith(str(SC)):
+                    continue
+                if predicate == SC.sameAs and not isinstance(value, URIRef):
+                    continue
+                result[str(subject), str(predicate).removeprefix(str(SC))].add(str(value))
+        return result
     for scope in doc.xpath("//*[@itemscope and @itemid]"):
         subject = urljoin(url, scope.get("itemid"))
         for key, element in microdata.properties(scope, ids):
@@ -217,16 +232,21 @@ class AnswerAttribution(unittest.TestCase):
             with self.subTest(prop=prop), self.assertRaises(AssertionError):
                 self.check_selection(heading, url, nodes, props)
 
-    def test_selection_links_and_identity(self):
-        home = pages.load_page(DIST / "index.html")
+    def check_home_identity(self, home):
         _, named = pages.collect_nodes(pages.active_documents(home), HOME)
         profiles = {self.edition[HOME + "evidence-paziresh24"]["url"],
                     "https://nobatai.ir/doctors/dr-mohammad-saeed-ghazlbash"}
         office = HOME + "dr-saeed-ghezelbash-aesthetic-clinic-kermanshah"
         for nodes in (named, self.edition):
+            self.assertIn(DOCTOR, nodes)
+            self.assertIn(office, nodes)
             self.assertTrue(profiles <= refs(nodes[DOCTOR], "sameAs"))
             self.assertFalse(profiles & refs(nodes[office], "sameAs"))
         self.assertTrue(profiles <= edges(home, HOME)[DOCTOR, "sameAs"])
+
+    def test_selection_links_and_identity(self):
+        home = pages.load_page(DIST / "index.html")
+        self.check_home_identity(home)
         for slug in ("botox", "filler", "thread-lift"):
             article = pages.load_page(DIST / (slug + ".html"))
             for suffix in ("", "-kermanshah"):
@@ -236,3 +256,34 @@ class AnswerAttribution(unittest.TestCase):
                 self.assertEqual(pages.compact(start.text_content()), pages.compact(target.text_content()))
                 self.assertIn(HOME + slug + "#" + fragment,
                               {urljoin(HOME, href) for href in start.xpath(".//a/@href")})
+
+    def test_home_identity_adapter_rejects_missing_data_and_literal_links(self):
+        home = pages.load_page(DIST / "index.html")
+        self.check_home_identity(home)
+        self.assertFalse(edges(home, HOME + 'article')[DOCTOR, 'sameAs'])
+        missing = deepcopy(home)
+        for script in missing.xpath('//script[@type="application/ld+json"]'):
+            script.getparent().remove(script)
+        with self.assertRaises(AssertionError):
+            self.check_home_identity(missing)
+        bad = deepcopy(home)
+        script, = bad.xpath('//script[@type="application/ld+json"]')
+        data = json.loads(script.text)
+        data['@context']['sameAs'].pop('@type')
+        script.text = json.dumps(data)
+        # The JSON strings and visible links still exist. Their loss of RDF
+        # identity semantics must nevertheless fail the home attribution check.
+        with self.assertRaises(AssertionError):
+            self.check_home_identity(bad)
+
+    def test_home_identity_adapter_rejects_misattribution_to_the_office(self):
+        home = pages.load_page(DIST / 'index.html')
+        script, = home.xpath('//script[@type="application/ld+json"]')
+        data = json.loads(script.text)
+        nodes = pages.collect_nodes([data], HOME)[1]
+        office = HOME + 'dr-saeed-ghezelbash-aesthetic-clinic-kermanshah'
+        nodes[office]['sameAs'].append('https://nobatai.ir/doctors/dr-mohammad-saeed-ghazlbash')
+        data['@graph'] = list(nodes.values())
+        script.text = json.dumps(data)
+        with self.assertRaises(AssertionError):
+            self.check_home_identity(home)

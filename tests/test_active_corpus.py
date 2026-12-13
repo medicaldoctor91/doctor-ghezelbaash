@@ -118,3 +118,10 @@ class ActiveCorpus(unittest.TestCase):
         self.add(self.corpus, "application/json")
         with self.assertRaisesRegex(ValueError, "inert"):
             pages.check_reader_metadata(self.doc, {"schemaVersion": 3, "scripts": [entry]})
+
+    def test_dataset_description_alone_is_not_a_scientific_corpus(self):
+        card = deepcopy(self.corpus)
+        card['@graph'] = [node for node in card['@graph']
+                          if not pages.types(node) & {'Question', 'Answer'}]
+        self.assertFalse(list(pages.corpus_documents([card])))
+        self.assertEqual(len(list(pages.corpus_documents([self.corpus]))), 1)

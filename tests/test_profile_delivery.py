@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import unittest
 from urllib.parse import urljoin
+from rdflib import Graph, Literal, URIRef
 
 from tools import microdata, pages, semantic
 from tools.relationships import DOCTOR, HOME, refs
@@ -33,7 +34,8 @@ class ProfileDelivery(unittest.TestCase):
     def test_false_or_missing_identity_and_misattribution(self):
         def changed(mutator):
             payload = deepcopy(self.data)
-            nodes = {node["@id"]: node for node in payload["@graph"]}
+            nodes = pages.collect_nodes([payload], HOME)[1]
+            payload["@graph"] = list(nodes.values())
             mutator(nodes)
             tag = '<script type="application/ld+json">' + json.dumps(payload) + '</script>'
             with self.assertRaises(ValueError):
@@ -48,7 +50,9 @@ class ProfileDelivery(unittest.TestCase):
         changed(lambda g: g[self.homepage].update(mainEntity={"@id": office}))
 
     def test_reader_preserves_the_profile_without_requiring_an_inline_archive(self):
-        entry = {"document": deepcopy(self.data)}
+        payload = deepcopy(self.data)
+        payload["@graph"] = list(pages.collect_nodes([payload], HOME)[1].values())
+        entry = {"document": payload}
         meta = {"schemaVersion": 3, "scripts": [entry]}
         pages.check_reader_metadata(self.doc, meta)
         for node in entry["document"]["@graph"]:
@@ -59,6 +63,77 @@ class ProfileDelivery(unittest.TestCase):
         meta["scripts"] = []
         with self.assertRaisesRegex(ValueError, "Reader home subject"):
             pages.check_reader_metadata(self.doc, meta)
+
+    def assert_prior_claims(self, profile):
+        # Exact language/datatype-qualified RDF is checked by check_profile.
+        # This separate historical fixture protects every identity and lexical
+        # claim of the removed Microdata, not a count of nodes or HTML attributes.
+        fixture = json.loads((ROOT.parent / "tests/fixtures/home_profile_claims.json").read_text())
+        for claim in fixture["claims"]:
+            subject, predicate = URIRef(claim["subject"]), URIRef(claim["predicate"])
+            kind = URIRef if claim["kind"] == "iri" else Literal
+            self.assertTrue(any(isinstance(value, kind) and str(value) == claim["value"]
+                                for value in profile.objects(subject, predicate)), claim)
+
+    def test_prior_microdata_claims_survive_without_the_redundant_format(self):
+        profile, _ = semantic.check_profile(self.main, self.body)
+        self.assert_prior_claims(profile)
+        profile.remove((semantic.DOC, semantic.SC.telephone, None))
+        with self.assertRaises(AssertionError):
+            self.assert_prior_claims(profile)
+
+    def test_home_without_microdata_still_requires_the_complete_profile(self):
+        self.assertFalse(self.doc.xpath('//*[@itemscope or @itemprop or @itemtype or @itemid or @itemref]'))
+        self.assertEqual(microdata.check(self.doc, HOME, self.by_id, scientific=self.main), (0, 0))
+        with self.assertRaisesRegex(ValueError, "Missing page Microdata"):
+            microdata.check(self.doc, HOME, self.by_id)
+        with self.assertRaisesRegex(ValueError, "Missing page Microdata"):
+            microdata.check(self.doc, HOME + "article", self.by_id, scientific=self.main)
+        empty = deepcopy(self.doc)
+        for script in empty.xpath('//script[@type="application/ld+json"]'):
+            script.getparent().remove(script)
+        with self.assertRaisesRegex(ValueError, "active profile"):
+            microdata.check(empty, HOME, {}, scientific=self.main)
+        for key, field in ((DOCTOR, "identifier"), (self.homepage, "mainEntity"),
+                           (next(iter(refs(self.by_id[DOCTOR], "practicesAt"))), "owner")):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                payload = deepcopy(self.data)
+                nodes = pages.collect_nodes([payload], HOME)[1]
+                nodes[key].pop(field)
+                payload["@graph"] = list(nodes.values())
+                changed = deepcopy(self.doc)
+                changed.xpath('//script[@type="application/ld+json"]')[0].text = json.dumps(payload)
+                microdata.check(changed, HOME, nodes, scientific=self.main)
+
+    def test_all_documented_direct_downloads_are_required_and_can_grow(self):
+        payload = deepcopy(self.data)
+        nodes = pages.collect_nodes([payload], HOME)[1]
+        dataset = nodes[pages.DATASET]
+        payload["@graph"] = list(nodes.values())
+        dataset["distribution"].pop()
+        tag = lambda: '<head><script type="application/ld+json">' + json.dumps(payload) + '</script></head>'
+        with self.assertRaisesRegex(ValueError, "direct Dataset downloads"):
+            semantic.check_profile(self.main, tag())
+
+        payload = deepcopy(self.data)
+        nodes = pages.collect_nodes([payload], HOME)[1]
+        payload["@graph"] = list(nodes.values())
+        uri = HOME + 'additional-documented-download'
+        target = HOME + 'additional-data.json'
+        nodes[pages.DATASET]['distribution'].append({'@id': uri})
+        payload['@graph'].append({'@id': uri, '@type': 'DataDownload',
+                                 'contentUrl': target, 'encodingFormat': 'application/json'})
+        edition = Graph() + self.main
+        edition.add((URIRef(pages.DATASET), semantic.SC.distribution, URIRef(uri)))
+        edition.add((URIRef(uri), semantic.RDF.type, semantic.SC.DataDownload))
+        edition.add((URIRef(uri), semantic.SC.contentUrl, URIRef(target)))
+        edition.add((URIRef(uri), semantic.SC.encodingFormat, Literal('application/json')))
+        semantic.check_profile(edition, tag())
+
+    def test_dataset_card_does_not_replace_the_linked_corpus(self):
+        self.assertFalse(list(pages.corpus_documents([self.data])))
+        full = json.loads((ROOT / 'graph.compact.jsonld').read_text())
+        self.assertEqual(len(list(pages.corpus_documents([full]))), 1)
 
     def test_topic_hierarchy_reaches_the_same_author_in_both_formats(self):
         public = pages.sitemap(ROOT)

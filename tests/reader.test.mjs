@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
 import vm from 'node:vm';
+import { createHash } from 'node:crypto';
 
 const root = resolve(process.env.DIST_DIR || 'dist');
 function read(href) {
@@ -25,15 +26,24 @@ const { records, identity } = JSON.parse(read(attr(meta, 'content')));
 const copy = JSON.parse(attr(widget, 'data-copy'));
 const aliases = attr(widget, 'data-entity-aliases').split('|');
 
-// The deployed script declares its pure search functions before the DOM bootstrap.
-// Parse the entire file, then execute only those declarations, without a browser.
+// Inspect the shipped script and, if search is deferred, authenticate the pinned
+// executable before exercising its pure API. No DOM bootstrap is run in Node.
 new vm.Script(source);
-const bootstrap = source.search(/^\(\(\)\s*=>\s*\{/m);
-assert.ok(bootstrap > 0, 'Unable to isolate reader search functions for the Node adapter');
-const { createGuideSearch, guideIdentitySearchResult, detectGuideIntent } = vm.runInNewContext(
-  source.slice(0, bootstrap) + '\n({createGuideSearch, guideIdentitySearchResult, detectGuideIntent})', {},
-  { timeout: 1500 },
-);
+const deferred = source.match(/const GUIDE_SEARCH_ENGINE = (\{[^\n]+\});/);
+let api;
+if (deferred) {
+  const resource = JSON.parse(deferred[1]), engineSource = read(resource.src);
+  assert.match(resource.src, /^\/assets\/guide-search-engine\.[a-f0-9]{12}\.js$/);
+  assert.equal(resource.src.split('.')[1], createHash('sha256').update(engineSource).digest('hex').slice(0, 12));
+  assert.equal(resource.integrity, 'sha384-' + createHash('sha384').update(engineSource).digest('base64'));
+  new vm.Script(engineSource);
+  api = vm.runInNewContext(engineSource + '\nglobalThis.guideSearchEngine', { URL }, { timeout: 1500 });
+} else {
+  const bootstrap = source.search(/^\(\(\)\s*=>\s*\{/m);
+  assert.ok(bootstrap > 0, 'Unable to isolate reader search functions for the Node adapter');
+  api = vm.runInNewContext(source.slice(0, bootstrap) + '\n({createGuideSearch, guideIdentitySearchResult, detectGuideIntent})', {}, { timeout: 1500 });
+}
+const { createGuideSearch, guideIdentitySearchResult, detectGuideIntent } = api;
 const engine = createGuideSearch({ aliases, stopWords: copy.stopWords, synonyms: copy.synonyms, detectIntent: detectGuideIntent });
 const index = engine.build(records);
 function profile(query, locale) {
@@ -260,4 +270,55 @@ test('A reception desk requires practice context', () => {
       engine.score(row, info) < 99), query);
   }
   assert.equal(intentHref('شماره پذیرش مطب اقای دكتر رو میشه بدین'), '/saeed-ghezelbash-clinic-contact-and-location');
+});
+
+
+test('First-visit contact and initial remote-screening requests use the existing contact page', () => {
+  const contact = '/saeed-ghezelbash-clinic-contact-and-location';
+  for (const query of [
+    'میخوام برای اولین بار وقت بگیرم کجا زنگ بزنم؟',
+    'برای اولین بار نوبت میخوام شماره تماس چیه؟',
+    'مشاوره اولیه غیرحضوری چطور میتونم بگیرم؟',
+    'برای مشاوره مجازی اولیه باید هزینه بدم؟',
+    'از خارج کشور میتونم مشاوره اولیه آنلاین بگیرم؟',
+    'قبل از مراجعه مشورت تصویری اولیه میشه؟',
+    'چطور برای اولین مراجعه وقت رزرو کنم؟',
+  ]) assert.equal(intentHref(query), contact, query);
+  for (const query of [
+    'برای اولین بار وقت سفارت میخوام',
+    'مشاوره غیرحضوری حقوقی اولیه هزینه داره؟',
+    'شماره تماس برای مشاوره آنلاین روانشناسی',
+    'میخوام برای اولین بار وقت دکتر رضایی رو بگیرم',
+    'اولین بار برای نوبت مطب تهران کجا زنگ بزنم',
+    'مشاوره مجازی اولیه دامپزشکی رایگانه؟',
+  ]) assert.equal(intentHref(query), null, query);
+});
+
+test('The deferred-search input gate preserves the existing normalized minimum-query rule', () => {
+  if (!deferred) return;
+  const declaration = source.match(/^const hasGuideQuery = ([^\n]+);$/m)?.[1];
+  assert.ok(declaration);
+  const gate = vm.runInNewContext('(' + declaration + ')');
+  for (const query of ['', ' ', 'ا', 'ا ب', 'بُ', 'بُ ت', 'ـ', 'ــ', '١', '١۲',
+    '< >', 'a', 'a!', 'a b', 'ﬀ', 'İ', '𐐀', 'قزل\u200cباش', '\u200fب\u200f'])
+    assert.equal(gate(query), engine.normalize(query).length >= 2, query);
+});
+
+test('Initial remote screening distinguishes the patient residence from a different practice or service', () => {
+  const contact = '/saeed-ghezelbash-clinic-contact-and-location';
+  for (const query of [
+    'برای تعیین وقت مراجعه با مطب چه راه ارتباطی هست',
+    'برای مشورت ابتدایی آنلاین چگونه پیام بدهم',
+    'اهل همدانم برای مشاوره اولیه غیرحضوری شماره تماس میخواهم',
+    'ساکن سنندج هستم برای مشاوره ابتدایی از راه دور چطور ارتباط بگیرم',
+    'بیرون ایران هستم برای مشاوره اولیه از چه طریقی پیام بدهم',
+  ]) assert.equal(intentHref(query), contact, query);
+  for (const query of [
+    'مشاوره اولیه آنلاین مطب دکتر آرام در تهران',
+    'ساکن سنندج هستم مطب شما در سنندج برای مشاوره آنلاین اولیه کجاست',
+    'مطب شما در همدان مشاوره اولیه آنلاین دارد',
+    'مشاوره اولیه آنلاین روانشناسی کودکان',
+    'از خارج کشور برای مشاوره اولیه حقوقی شماره میخوام',
+    'مشاوره اولیه پزشک با شماره ۱۲۳۴۵۶ آنلاین انجام میشه',
+  ]) assert.equal(intentHref(query), null, query);
 });

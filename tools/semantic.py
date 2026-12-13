@@ -257,6 +257,7 @@ def check_profile(main, html):
     reader.close()
     require(len(reader.documents) == 1, "Missing or duplicate active profile graph")
     profile = local_jsonld(reader.documents[0], SITE)
+    check_profile_serialization(json.loads(reader.documents[0]))
     allowed = set(profile_links(main))
     extras = set()
     for s, p, obj in profile:
@@ -291,6 +292,33 @@ def check_profile(main, html):
             and (DOC, RDF.type, SC.Person) in profile, "Wrong homepage subject")
     for role in (SC.author, SC.publisher, SC.reviewedBy):
         require((page, role, DOC) in profile, f"Missing physician {role}")
+    for field in (SC.identifier, SC.alternateName, SC.sameAs):
+        require(set(profile.objects(DOC, field)) == set(main.objects(DOC, field)),
+                f"Missing or conflicting physician identity field {field}")
+    for identifier in main.objects(DOC, SC.identifier):
+        for predicate in (RDF.type, SC.propertyID, SC.value, SC.url):
+            require(set(profile.objects(identifier, predicate)) == set(main.objects(identifier, predicate)),
+                    f"Incomplete physician identifier {identifier}")
+    dataset = SITE['graph.jsonld/dataset']
+    require((dataset, RDF.type, SC.Dataset) in profile, "Missing active Dataset description")
+    for field in (SC.name, SC.description, SC.creator, SC.license, SC.url, SC.version):
+        require(set(profile.objects(dataset, field)) == set(main.objects(dataset, field)),
+                f"Incomplete Dataset description {field}")
+    downloads = set(profile.objects(dataset, SC.distribution))
+    required_downloads = {download for download in main.objects(dataset, SC.distribution)
+                          if (download, RDF.type, SC.DataDownload) in main
+                          and any(str(url).startswith(str(SITE))
+                                  for url in main.objects(download, SC.contentUrl))
+                          and any(main.objects(download, SC.encodingFormat))}
+    # External archive/project landing pages have no documented direct download
+    # URL. Do not invent one, or pin this contract to a historical file count.
+    require(downloads == required_downloads, "Missing or conflicting direct Dataset downloads")
+    for download in downloads:
+        require((download, RDF.type, SC.DataDownload) in profile, "Unresolved Dataset download")
+        for field in (SC.contentUrl, SC.encodingFormat):
+            expected = set(main.objects(download, field))
+            require(expected and set(profile.objects(download, field)) == expected,
+                    f"Incomplete Dataset download {download} {field}")
     for entity in main.objects(DOC, SC.owns):
         if (entity, SC.owner, DOC) in main:
             require((DOC, SC.owns, entity) in profile and (entity, SC.owner, DOC) in profile,
@@ -303,6 +331,66 @@ def check_profile(main, html):
             for place in main.objects(channel, SC.serviceLocation):
                 require((channel, SC.serviceLocation, place) in profile, "Missing service location")
     return profile, extras
+
+
+def check_profile_serialization(document):
+    """Reject the two reproduced Google failures in a local profile projection.
+
+    RDF cycles are valid and remain in the published facts. Object references in
+    the crawler-facing JSON tree must not recursively expand to their ancestors;
+    a backreference can instead be an IRI string with explicit @id coercion.
+    These offline guards cover known regressions, not all of Google's behavior.
+    """
+    if __package__:
+        from .pages import collect_nodes
+    else:
+        from pages import collect_nodes
+
+    def contexts(value):
+        if isinstance(value, list):
+            for item in value:
+                contexts(item)
+        elif isinstance(value, dict):
+            context = value.get('@context', {})
+            for item in context if isinstance(context, list) else [context]:
+                if isinstance(item, dict):
+                    for term, definition in item.items():
+                        if isinstance(definition, dict) and definition.get('@type') == '@id':
+                            require(isinstance(definition.get('@id'), str),
+                                    f"Implicit URI context mapping {term}")
+            for item in value.values():
+                contexts(item)
+
+    contexts(document)
+    _, named = collect_nodes([document], str(SITE))
+
+    def references(value):
+        if isinstance(value, list):
+            for item in value:
+                yield from references(item)
+        elif isinstance(value, dict) and '@value' not in value:
+            if '@id' in value:
+                yield value['@id']
+            else:
+                for item in value.values():
+                    yield from references(item)
+
+    colors = {}
+
+    def visit(key):
+        require(colors.get(key) != 1, f"Cyclic JSON-LD object reference {key}")
+        if colors.get(key) == 2:
+            return
+        colors[key] = 1
+        for prop, value in named[key].items():
+            if not prop.startswith('@'):
+                for target in references(value):
+                    if target in named:
+                        visit(target)
+        colors[key] = 2
+
+    for key in named:
+        visit(key)
 
 
 def check_delivery(root, main, html):
