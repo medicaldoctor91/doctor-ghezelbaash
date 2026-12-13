@@ -83,10 +83,16 @@
     "/void.ttl"
   ],
   "exclude": [
+    "/entity-facts.csv-metadata.json/distribution",
+    "/entity-facts.csv/download",
     "/filler-kermanshah*",
-    "/media/video-tracks/*",
+    "/llms-full.txt/download",
+    "/llms.txt/download",
     "/saeed-ghezelbash-aesthetic-medicine",
+    "/skin-booster-treatment-category",
     "/skin-hair-rejuvenation-kermanshah*",
-    "/thread-lift-kermanshah*"
+    "/skin-mesotherapy-for-skin-quality-not-volume",
+    "/thread-lift-kermanshah*",
+    "/thread-lift-vs-surgical-facelift-decision"
   ]
 }

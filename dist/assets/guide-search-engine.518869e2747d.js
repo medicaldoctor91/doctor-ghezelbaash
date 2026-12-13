@@ -49,11 +49,19 @@ function foreignPracticeLocation(text) {
   // Explicit spatial qualifiers don't require a world-city whitelist. Ordinary
   // "در", "تو" and "توی" can describe a channel/time; retain those cases
   // and the patient's own origin before checking a practice-location clause.
-  const context = practiceNameContext(practiceLocationContext(text));
+  let context = practiceNameContext(practiceLocationContext(text));
   // A physician address/phone lookup locates the practice even without the
   // noun "office". Parse its spatial clause instead of enumerating cities.
-  const addressLookup = /آدرس|ادرس|نشانی|نشونی|لوکیشن|مسیریابی|موقعیت|تلفن|شماره تماس|شماره (?:دکتر|پزشک)/u.test(context);
+  const addressLookup = /آدرس|ادرس|نشانی|نشونی|لوکیشن|مسیریابی|موقعیت|نقشه|(?:^| )(?:مپ|مپس|maps?)(?: |$)|تلفن|شماره تماس|شماره (?:دکتر|پزشک)/u.test(context);
   if (!/مطب|کلینیک|شعبه/u.test(context) && !addressLookup) return false;
+  // Remove only map channels. Check the remaining request for a separate
+  // city or name, including bare qualifiers before or after the map.
+  const withoutMap = context.replace(/(?:^| )(?:در|تو|توی|روی|داخل) (?:(?:اپلیکیشن|نرم افزار) )?(?:نقشه(?: گوگل)?|گوگل ?مپس?|google ?maps?|مپ|نشان|بلد)(?= |$)/gu, " ");
+  if (withoutMap !== context) {
+    context = withoutMap.replace(/ +/g, " ").trim();
+    const details = /^(?:آدرس|ادرس|نشانی|نشونی|مطب|کلینیک|منشی|زیبایی|ویستا|ساختمون|ساختمان|میدان|میدون|17|هفده|شهریور|شماره|تلفن|تماس|مسیر|مسیرو|مسیریابی|موقعیت|لوکیشن|مختصات|لینک|دقیق|دقیقا|محل|شهر|ایشون|ایشان|سعید|رفتن|برم|بیام|میام|آیم|مراجعه|جستجو|سرچ|پیدا|بزنم|بفرست(?:ید|ین|م)?|ارسال|نشان|بلد|نقشه|گوگل|مپ)$/u;
+    if (context.split(" ").some(t => t && !PRACTICE_PARTICLES.test(t) && !PRACTICE_VERBS.test(t) && !details.test(t))) return true;
+  }
   const local = /^(?:کرمانشاه|کرماشان|(?:ساختمان|ساختمون) ویستا|(?:میدان|میدون) (?:17|هفده) شهریور)(?: |$)/u;
   const clauses = context.matchAll(addressLookup ? /(?:^| )(?:در|تو|توی) (?:شهر |کشور )?/gu :
     /واقع (?:در|تو|توی) |مستقر (?:در|تو|توی) |(?:در|تو|توی) (?:شهر|کشور) |شعبه[^]*? (?:در|تو|توی) |(?:مطب|کلینیک)(?: (?:شما|ایشان|ایشون|دکتر|پزشک))* (?:در|تو|توی) /gu);
@@ -141,17 +149,27 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
   };
   for (const [key, values] of Object.entries(synonyms))
     for (const value of [values].flat()) connect(normalize(key), normalize(value));
-  const expanded = new Map();
-  const variants = (token) => {
-    if (expanded.has(token)) return expanded.get(token);
+  // Compile synonym, prefix and document-frequency work once per query.
+  // Never retain user queries after their owning object is discarded.
+  let prepared = new WeakMap();
+  const variants = (token, last) => {
     const found = new Set([token]), queue = [token];
     for (let index = 0; index < queue.length; index++)
       for (const next of neighbors.get(queue[index]) ?? [])
         if (!found.has(next)) { found.add(next); queue.push(next); }
-    const result = [...found]; expanded.set(token, result); return result;
+    let prefix = token === last;
+    const options = queue.map(word => {
+      const parts = word.split(" ");
+      if (parts.every(part => vocabulary.has(part))) prefix = false;
+      const df = Math.max(1, ...parts.map(part => documentFrequency.get(part) ?? 1));
+      const rarity = Math.min(2.5, Math.log(1 + (count - df + .5) / (df + .5)));
+      return {word, phrase:parts.length > 1 ? " " + word + " " : "", boost:1 + .12 * rarity};
+    });
+    return {options, prefix};
   };
   let count = 0, documentFrequency = new Map(), vocabulary = new Set(), averageLengths = [1, 1, 1];
   const build = (records) => {
+    prepared = new WeakMap();
     documentFrequency = new Map(); vocabulary = new Set(); count = records.length;
     // Many headings share the same parent path or alias. Reuse read-only
     // fields within this build, but still count each document separately.
@@ -214,36 +232,35 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
       requireAll, uncertain, practiceConflict:conflictingPracticeSubject(reduced), intent: uncertain ? null : intent,
     };
   };
-  const matches = (item, options, allowPrefix, position) => {
-    let best;
-    for (const option of options) {
-      let frequency = item.frequency.get(option) ?? 0, prefix = false;
-      const parts = option.split(" ");
-      if (parts.length > 1 && (" " + item.key + " ").includes(" " + option + " ")) frequency = 1;
-      if (!frequency && allowPrefix && option.length >= 3 && parts.length === 1)
+  const matches = (item, term, position) => {
+    let best = 0;
+    for (const {word, phrase, boost} of term.options) {
+      let frequency = item.frequency.get(word) ?? 0, prefix = false;
+      if (phrase && (" " + item.key + " ").includes(phrase)) frequency = 1;
+      if (!frequency && term.prefix && word.length >= 3 && !phrase)
         for (const [token, occurrences] of item.frequency)
-          if (token.startsWith(option) && occurrences > frequency) { frequency = occurrences; prefix = true; }
+          if (token.startsWith(word) && occurrences > frequency) { frequency = occurrences; prefix = true; }
       if (!frequency) continue;
-      const df = Math.max(1, ...parts.map((part) => documentFrequency.get(part) ?? 1));
-      const rarity = Math.min(2.5, Math.log(1 + (count - df + .5) / (df + .5)));
       const value = frequency * 2.2 / (frequency + 1.2 * (.25 + .75 * item.length / averageLengths[position]))
-        * (1 + .12 * rarity) * (prefix ? .7 : 1);
-      if (!best || value > best.value) best = { value };
+        * boost * (prefix ? .7 : 1);
+      if (value > best) best = value;
     }
-    return best?.value ?? 0;
+    return best;
   };
   const score = (record, query) => {
     if (query.practiceConflict && /^\/(?:saeed-ghezelbash-clinic-contact-and-location|dr-saeed-ghezelbash-aesthetic-clinic-kermanshah|saeed-ghezelbash-research-education-and-clinical-decisions)(?:#|$)/.test(record.href ?? "")) return 99;
     if (query.entityOnly) return record.level === 1 ? 0 : 99;
     if (!query.tokens.length || query.uncertain) return 99;
     let matched = 0, relevance = 0;
-    for (const token of query.tokens) {
-      const options = variants(token);
-      const allowPrefix = token === query.lastToken && !options.some((option) =>
-        option.split(" ").every((part) => vocabulary.has(part)));
-      const title = matches(record.fields[0], options, allowPrefix, 0),
-        alias = matches(record.fields[1], options, allowPrefix, 1),
-        context = matches(record.fields[2], options, allowPrefix, 2);
+    let terms = prepared.get(query);
+    if (!terms) {
+      terms = query.tokens.map(token => variants(token, query.lastToken));
+      prepared.set(query, terms);
+    }
+    for (const term of terms) {
+      const title = matches(record.fields[0], term, 0),
+        alias = matches(record.fields[1], term, 1),
+        context = matches(record.fields[2], term, 2);
       const weight = Math.max(title * 20, alias * 18, context * 6);
       if (query.requireAll && !weight) return 99;
       if (weight) { matched++; relevance += weight; }
@@ -287,6 +304,7 @@ function practiceIntent(phrase, entity, otherCities, specificOnly = false) {
   const possibleName = words.some((word, i) => {
     const next = words[i + 1];
     if (!next || !/^(?:دکتر|پزشک|مطب|کلینیک)$/u.test(word)) return false;
+    if (next === "داخل" && /^(?:نقشه|گوگل|مپ|google|نشان|بلد)$/u.test(words[i+2])) return false;
     if (/^(?:واقع|مستقر)$/u.test(next) && words[i + 2] === "در") return false;
     if (/^(?:(?:هماهنگ|هماهنگی) (?:کن(?:م|ی|یم|ید|ین|ند|ن)|کرد(?:م|یم))|(?:وقت|نوبت) بگیر(?:م|ی|یم|ید|ین|ند|ن))$/u
       .test(next + " " + words[i + 2])) return false;
@@ -664,9 +682,13 @@ const guideIdentitySearchResult = function guideIdentitySearchResult(records, qu
 
 function selectGuideSearchResults(engine, index, query, identity, language, target) {
   const profile = guideIdentitySearchResult(index, query, identity, language, engine.normalize);
-  return profile ? [profile] : index.map(record => ({...record,rank:engine.score(record,query)}))
-    .filter(record => record.rank < 99 || target && record.answer === target)
-    .sort((a,b) => (b.answer===target)-(a.answer===target) || a.rank-b.rank || a.level-b.level || a.text.length-b.text.length).slice(0,16);
+  if (profile) return [profile];
+  const hits = [];
+  for (const record of index) {
+    const rank = engine.score(record, query);
+    if (rank < 99 || target && record.answer === target) hits.push({...record, rank});
+  }
+  return hits.sort((a,b) => (b.answer===target)-(a.answer===target) || a.rank-b.rank || a.level-b.level || a.text.length-b.text.length).slice(0,16);
 }
 
 function renderGuideSearchResults(d, results, hits, copy) {

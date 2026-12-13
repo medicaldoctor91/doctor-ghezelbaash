@@ -1113,3 +1113,28 @@ test('captured bodyless 406 responses do not advertise the unavailable represent
     }
   }
 });
+
+test('Pages without zone compression serves registered text and WebVTT with negotiated native coding',async()=>{
+  const tracks=Object.keys(json(manifest).files).filter(path=>path.endsWith('.vtt'));
+  assert.ok(tracks.length);
+  for(const path of [...tracks,'/graph.ttl','/dcat.ttl','/shapes.ttl','/void.ttl','/doctor.vcf','/clinic.vcf',
+    '/entity-facts.csv-metadata.json','/sbom.cdx.json','/linkset.json']){
+    const bytes=read(path);
+    for(const coding of ['gzip','br']){
+      const req=new Request('https://test.doctor-ghezelbaash.pages.dev'+path,{headers:{'Accept-Encoding':'br, gzip'}});
+      Object.defineProperty(req,'cf',{value:{clientAcceptEncoding:coding}});
+      const r=await worker.fetch(req,{ASSETS:{fetch:assets}});
+      assert.equal(r.status,200);
+      assert.equal(r.headers.get('Content-Encoding'),coding,path);
+      assert.equal(r.headers.get('ETag'),nativeTag(bytes,coding));
+      assert.equal(r.headers.has('Content-Digest'),false);
+      assert.equal(r.headers.has('Content-Length'),false);
+      assert.match(r.headers.get('X-Robots-Tag'),/noindex/i);
+      if(path.endsWith('.vtt')) assert.match(r.headers.get('Content-Type'),/^text\/vtt/);
+      // Node Response has no automatic transport encoder. Check its source.
+      assert.ok(Buffer.from(await r.arrayBuffer()).equals(bytes));
+    }
+    await checkBody(await get(path,{'Accept-Encoding':'identity'}),bytes);
+    await checkBody(await get(path,{'Accept-Encoding':'gzip',Range:'bytes=0-8'}),bytes.subarray(0,9),206);
+  }
+});

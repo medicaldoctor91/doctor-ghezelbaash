@@ -178,6 +178,23 @@ test('Rebuilding with repeated aliases and parents gives the same scores as a fr
   }
 });
 
+test('Cached term weights and prefix eligibility refresh when rebuilding the index', () => {
+  const make = text => ({ text, retrievalAlias: '', parents: [], level: 2 });
+  const reader = createGuideSearch({ synonyms: { پوست: ['پوست صورت'] } });
+  const first = reader.build(['بوت', 'بوتاکس', 'پوست صورت', 'صورت', 'پوست'].map(make));
+  const prefix = reader.queryInfo('بوت'), phrase = reader.queryInfo('پوست');
+  assert.equal(reader.score(first[1], prefix), 99);
+  const old = reader.score(first[2], phrase);
+  const updated = ['بوتاکس', 'پوست صورت', 'صورت', 'صورت', 'صورت', 'صورت', 'ژل'].map(make);
+  const rebuilt = reader.build(updated);
+  assert.ok(reader.score(rebuilt[0], prefix) < 99);
+  assert.notEqual(reader.score(rebuilt[1], phrase), old);
+  const fresh = createGuideSearch({ synonyms: { پوست: ['پوست صورت'] } });
+  const clean = fresh.build(updated);
+  for (const q of [prefix, phrase]) assert.deepEqual(rebuilt.map(r => reader.score(r, q)),
+    clean.map(r => fresh.score(r, fresh.queryInfo(q.original))));
+});
+
 test('Registration searches require a known person, and media terms select the requested subject', () => {
   for (const q of ['شماره نظام پزشکی محمدسعید قزلباش چند است', 'کد نظام پزشکی دکتر سعید قزلباش'])
     assert.equal(profile(q, 'fa-IR')?.id, identity.profiles.fa, q);
@@ -644,6 +661,13 @@ test('Physician address requests retain unlisted foreign locations and distingui
   };
   const contact = '/saeed-ghezelbash-clinic-contact-and-location';
   for (const query of [
+    'آدرس دکتر در گوگل مپ در لندن', 'آدرس دکتر در پاریس توی گوگل مپ',
+    'آدرس دکتر روی نقشه در لندن', 'آدرس دکتر در نقشه لندن', 'آدرس مطب در گوگل مپ لندن',
+    'مطب دکتر در نقشه در لندن', 'نقشه مطب در لندن', 'آدرس مطب دکتر در گوگل مپ و در پاریس',
+    'آدرس دکتر در گوگل مپ در کشور آلمان', 'آدرس دکتر در شهر نشان',
+    'گوگل مپ مطب شما در بوستون', 'آدرس دکتر احمدی در گوگل مپ',
+    'آدرس مطب دکتر روی نقشه لندن', 'آدرس دکتر قزلباش لندن در گوگل مپ',
+    'آدرس مطب دکتر در گوگل مپ را برای پاریس میخوام', 'آدرس دکتر روی گوگل مپ شهر پاریس',
     'آدرس دکتر در لندن', 'آدرس پزشک در پاریس', 'شماره تماس دکتر در بوستون',
     'آدرس دکتر تو لندن', 'آدرس پزشک توی پاریس', 'شماره تماس دکتر تو بوستون',
     'مطب پزشک توی برلین کجاست', 'آدرس دکتر داخل لندن', 'شماره تماس دکتر در حوالی پاریس',
@@ -656,6 +680,13 @@ test('Physician address requests retain unlisted foreign locations and distingui
     '/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah',
     '/saeed-ghezelbash-research-education-and-clinical-decisions'].includes(row.href.split('#')[0])), query);
   for (const query of [
+    'آدرس دکتر در گوگل مپ', 'آدرس دکتر قزلباش توی گوگل مپ', 'آدرس دکتر در کرمانشاه در نقشه',
+    'نشانی مطب دکتر در نقشه گوگل', 'آدرس دکتر در Google Maps', 'آدرس دکتر در گوگل‌مپ',
+    'لوکیشن مطب در نشان', 'آدرس مطب توی بلد', 'لوکیشن دکتر توی گوگل مپس',
+    'آدرس دکتر توی نقشه در کرمانشاه', 'آدرس مطب دکتر در گوگل مپ را می خوام',
+    'من در لندن زندگی می کنم آدرس دکتر توی گوگل مپ کجاست',
+    'آدرس دکتر داخل گوگل مپ', 'آدرس مطب در نشان یا بلد', 'آدرس دکتر توی نرم افزار نشان',
+    'آدرس دکتر روی نقشه', 'آدرس دکتر در اپلیکیشن بلد', 'آدرس دکتر در گوگل مپ رو برای من بفرستین',
     'آدرس دکتر در کرمانشاه', 'آدرس پزشک در کرمانشاه',
     'آدرس دکتر تو کرمانشاه', 'آدرس پزشک توی کرمانشاه', 'آدرس دکتر توی اینستاگرام',
     'من تو لندن زندگی می کنم برای مراجعه آدرس مطب شما کجاست',
@@ -711,5 +742,43 @@ test('Malformed search dictionaries, row references and identity mappings fail c
   for (const [label, change] of Object.entries(corruptions)) {
     const data=structuredClone(good);change(data);
     assert.throws(()=>expandedSearch(data, good.sourceSignature), undefined, label);
+  }
+});
+test('Compact widgets restore every full-guide route and intent, while preserving localized overrides', () => {
+  const match = home.match(/<meta\s[^>]*\bname="guide-reader-resource"[^>]*>/);
+  if (!source.includes('hydrateGuideWidget') && !widget.includes('data-guide-shared')) return;
+  assert.ok(match);
+  const full = JSON.parse(read(attr(match[0], 'content'))).html;
+  const reference = full.match(/<search\s[^>]+\sid="guide-search"[^>]*>/)[0];
+  const hydrate = vm.runInNewContext(source.slice(0, bootstrap) + '\nhydrateGuideWidget', { URL });
+  const attributes = [
+    ['contentRouteMap','data-content-route-map'], ['entityAliases','data-entity-aliases'],
+    ['intentTargets','data-intent-targets'], ['intentHeadings','data-intent-headings'], ['copy','data-copy']
+  ];
+  const expected = Object.fromEntries(attributes.map(([key, name]) => [key, attr(reference, name)]));
+  const map = JSON.parse(expected.contentRouteMap);
+  const anchors = new Set([...home.matchAll(/\sid=(?:"([^"]+)"|([^\s>]+))/g)].map(m => m[1] || m[2]));
+  const legacy = {hasAttribute: () => false, dataset: {copy:'legacy'}};
+  hydrate(legacy);
+  assert.deepEqual(legacy.dataset, {copy:'legacy'});
+  for (const [path, target] of Object.entries(map)) {
+    const page = path === '/' ? home : read(path + '.html');
+    const tag = page.match(/<search\s[^>]+\sid="guide-search"[^>]*>/)?.[0];
+    assert.ok(tag && tag.includes('data-guide-shared'), path);
+    const dataset = Object.fromEntries(attributes.filter(([, name]) => tag.includes(' ' + name + '='))
+      .map(([key, name]) => [key,attr(tag, name)]));
+    const localized = attr(tag, 'lang') !== 'fa-IR';
+    const initialCopy = localized ? attr(tag, 'data-copy') : expected.copy;
+    let shared = true;
+    const compact = {dataset, hasAttribute: key => shared && key === 'data-guide-shared',
+      removeAttribute: key => { assert.equal(key, 'data-guide-shared'); shared = false; }};
+    hydrate(compact);
+    assert.equal(shared, false);
+    assert.deepEqual(JSON.parse(dataset.contentRouteMap), map, path);
+    assert.equal(dataset.entityAliases, expected.entityAliases, path);
+    for (const key of ['intentTargets','intentHeadings'])
+      assert.deepEqual(JSON.parse(dataset[key]), JSON.parse(expected[key]), path);
+    assert.deepEqual(JSON.parse(dataset.copy), JSON.parse(initialCopy), path);
+    assert.ok(anchors.has(target.split('#')[1]), target);
   }
 });

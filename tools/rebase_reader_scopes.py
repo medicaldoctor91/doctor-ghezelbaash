@@ -54,7 +54,7 @@ REBASE = r"""({source, home, scopes}) => {
     const doc = parser.parseFromString(html, 'text/html');
     // This is the Reader snapshot rule. A streamed profile script is metadata,
     // never a child participating in the editable Home article's Range paths.
-    for (const script of doc.querySelectorAll('main article > script[type="application/ld+json"]'))
+    for (const script of doc.querySelectorAll('main article > script[type="application/ld+json"],main article script[type="application/ld+json"][data-page-answers]'))
       doc.head.append(script);
     const article = doc.querySelector('article.medical-guide');
     if (!article) throw Error('Missing Home article');
