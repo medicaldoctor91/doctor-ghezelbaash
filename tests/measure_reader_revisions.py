@@ -40,6 +40,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--baseline',type=Path,required=True)
     parser.add_argument('--before',type=Path,required=True)
+    parser.add_argument('--previous-release',type=Path,help='Optional intervening release; reuse its earlier revised rows only after verifying all bytes')
     parser.add_argument('--after',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--chromium',help='Optional browser binary; otherwise use Playwright Chromium')
@@ -53,7 +54,9 @@ def main():
     practice_suites={name:{r[2]:r[3] for r in practice if r[0]==name} for name in sorted({r[0] for r in practice})}
     queries=[q for rows in suites.values() for q in rows]+[r[2] for r in practice]
     if len(queries)!=len(set(queries)):raise ValueError('Overlapping query strings')
-    paths={'production':args.baseline.resolve(),'previous_candidate':args.before.resolve(),'revised':args.after.resolve()}
+    paths={'production':args.baseline.resolve(),'previous_candidate':args.before.resolve()}
+    if args.previous_release:paths['previous_release']=args.previous_release.resolve()
+    paths['revised']=args.after.resolve()
     result={'utc':datetime.now(timezone.utc).isoformat(),'scope':'Actual search UI with exact local byte interception; no site edits; full results retained. Synthetic fixtures; page and section scores overlap.',
             'unique_queries':len(queries),'reader_unique_queries':sum(map(len,suites.values())), 'practice_unique_queries':len(practice),
             'paths':{k:str(v) for k,v in paths.items()},'versions':{},'comparisons':{}}
@@ -70,11 +73,14 @@ def main():
             home=(root/'index.html').read_text();tag=re.search(r'<script\b[^>]*\bid="site-runtime"[^>]*>',home)[0]
             reader_path=re.search(r'\bsrc="([^"]+)"',tag)[1];reader_bytes=(root/reader_path.lstrip('/')).read_bytes()
             receipt={'home_sha256':hashlib.sha256(home.encode()).hexdigest(),'reader_path':reader_path,'reader_sha256':hashlib.sha256(reader_bytes).hexdigest()}
+            search_tag=re.search(r'<meta\b[^>]*\bname="guide-search-resource"[^>]*>',home)[0]
+            search_path=re.search(r'\bcontent="([^"]+)"',search_tag)[1]
+            receipt.update(search_path=search_path,search_sha256=hashlib.sha256((root/search_path.lstrip('/')).read_bytes()).hexdigest())
             engine=re.search(rb'const GUIDE_SEARCH_ENGINE = (\{[^\n]+\});',reader_bytes)
             if engine:
                 config=json.loads(engine[1]);receipt['engine']=config;receipt['engine_sha256']=hashlib.sha256((root/config['src'].lstrip('/')).read_bytes()).hexdigest()
             if reused and version!='revised':
-                previous=reused['versions'][version]
+                previous=reused['versions']['revised' if version=='previous_release' else version]
                 assert previous['manifest_sha256']==manifest_hash, 'baseline manifest changed'
                 for rel,record in json.loads(manifest_bytes)['files'].items():
                     data=(root/rel.lstrip('/')).read_bytes()
@@ -89,7 +95,7 @@ def main():
                 save();print(version,viewport,'complete',flush=True)
             result['versions'][version]['mobile_desktop_exact_results_agree']=result['versions'][version]['results']['mobile']==result['versions'][version]['results']['desktop']
         browser.close()
-    for before in ['production','previous_candidate']:
+    for before in (name for name in paths if name != 'revised'):
         old=result['versions'][before]['results']['desktop'];new=result['versions']['revised']['results']['desktop']
         comparison={'reader':{},'practice':{}}
         for name,rows in suites.items():

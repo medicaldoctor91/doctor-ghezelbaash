@@ -6,7 +6,7 @@ Each context is fresh; engine/data network requests use normal browser transport
 import argparse
 from collections import defaultdict
 from datetime import datetime,timezone
-import gzip,hashlib,itertools,json,mimetypes,re,statistics,threading
+import gzip,hashlib,json,mimetypes,re,statistics,threading
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote,urlsplit
@@ -62,20 +62,40 @@ def measure_query(page,query):
     return page.evaluate('() => window.__readerQueryMeasurement')
 
 
+def balanced_orders(labels):
+    """Complete blocks balance position and immediate predecessor, not all permutations.
+
+    Four revisions need four periods per block. An odd number of revisions
+    needs twice as many periods after reversing the block. The first N permutations can
+    systematically keep one revision first, so it is not a balanced design.
+    """
+    labels=tuple(labels);n=len(labels)
+    if not n:raise ValueError('At least one revision is required')
+    base=[0]+[(step+1)//2 if step%2 else n-step//2 for step in range(1,n)]
+    rows=[tuple(labels[(index+offset)%n] for index in base) for offset in range(n)]
+    return rows+[tuple(reversed(row)) for row in rows] if n>1 and n%2 else rows
+
+
 def main():
     cli=argparse.ArgumentParser(description=__doc__);cli.add_argument('--dist',action='append',required=True,help='label=/absolute/dist');cli.add_argument('--output',type=Path,required=True);cli.add_argument('--chromium',help='Optional browser binary; otherwise use Playwright Chromium');cli.add_argument('--repetitions',type=int,default=6);args=cli.parse_args()
     paths=dict(x.split('=',1) for x in args.dist);servers={name:server_for(Path(path)) for name,path in paths.items()}
-    out={'utc':datetime.now(timezone.utc).isoformat(),'design':{'viewport':[390,844],'cpu_slowdown':4,'download_bits_per_second':1600000,'upload_bits_per_second':750000,'latency_ms':150,'gzip_level':9,'fresh_context_per_run':True,'requests':'Native browser requests; no request interception','metric':__doc__,'order':'Balanced permutations across paired repetitions'},'runs':[],'source_assets':{}}
+    orders=balanced_orders(paths)
+    schedule=[orders[repeat%len(orders)] if (repeat//len(orders))%2==0 else tuple(reversed(orders[repeat%len(orders)])) for repeat in range(args.repetitions)]
+    out={'utc':datetime.now(timezone.utc).isoformat(),'design':{'viewport':[390,844],'cpu_slowdown':4,'download_bits_per_second':1600000,'upload_bits_per_second':750000,'latency_ms':150,'gzip_level':9,'fresh_context_per_run':True,'requests':'Native browser requests; no request interception','metric':__doc__,'order':'Balanced crossover blocks; alternate complete blocks reverse each order','orders':schedule,'complete_balanced_blocks':args.repetitions%len(orders)==0},'runs':[],'source_assets':{}}
     for name,path in paths.items():
         root=Path(path);home=(root/'index.html').read_text();tag=re.search(r'<script\b[^>]*\bid="site-runtime"[^>]*>',home)[0]
         reader=root/re.search(r'\bsrc="([^"]+)"',tag)[1].lstrip('/');data=reader.read_bytes()
         out['source_assets'][name]={'home_sha256':hashlib.sha256(home.encode()).hexdigest(),'reader_sha256':hashlib.sha256(data).hexdigest(),'reader_gzip9_bytes':len(gzip.compress(data,compresslevel=9,mtime=0))}
-    orders=list(itertools.permutations(paths));args.output.parent.mkdir(parents=True,exist_ok=True)
+        for kind,pattern in [('search','guide-search.*.json'),('engine','guide-search-engine.*.js')]:
+            matches=list((root/'assets').glob(pattern));assert len(matches)<=1,(kind,matches)
+            if matches:
+                blob=matches[0].read_bytes();out['source_assets'][name][kind]={'path':'/assets/'+matches[0].name,'bytes':len(blob),'gzip9_bytes':len(gzip.compress(blob,compresslevel=9,mtime=0)),'sha256':hashlib.sha256(blob).hexdigest()}
+    args.output.parent.mkdir(parents=True,exist_ok=True)
     try:
         with sync_playwright() as pw:
             browser=pw.chromium.launch(executable_path=args.chromium);out['browser']=browser.version
             for repeat in range(args.repetitions):
-                for version in orders[repeat%len(orders)]:
+                for version in schedule[repeat]:
                     errors=[];context=browser.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,service_workers='block',reduced_motion='reduce')
                     page=context.new_page();page.set_default_timeout(20000);page.on('pageerror',lambda exc:errors.append(str(exc)))
                     cdp=context.new_cdp_session(page);cdp.send('Network.enable');cdp.send('Network.setCacheDisabled',{'cacheDisabled':True})

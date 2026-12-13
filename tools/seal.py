@@ -18,8 +18,10 @@ from rdflib.namespace import DCAT
 
 if __package__:
     from .check_dist_dependencies import read_worker_literals
+    from .encoded_variants import validate_bindings
 else:
     from check_dist_dependencies import read_worker_literals
+    from encoded_variants import validate_bindings
 
 SITE = "https://www.ghezelbaash.ir"
 SPDX = Namespace("http://spdx.org/rdf/terms#")
@@ -144,6 +146,9 @@ def plan(root):
 
     code = files[WORKER].decode()
     registry, policy = read_worker_literals(code)
+    # Sealing may refresh measurements, but cannot turn stale compressed bytes
+    # into a valid derivative by silently assigning them a new source hash.
+    validate_bindings(registry, files.__getitem__)
     if not registry.get(MANIFEST, {}).get("runtimeIdentity"):
         raise ValueError("The manifest needs runtime identity")
     changed = False

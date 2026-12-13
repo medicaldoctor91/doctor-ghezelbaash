@@ -135,6 +135,45 @@ class ProfileDelivery(unittest.TestCase):
         full = json.loads((ROOT / 'graph.compact.jsonld').read_text())
         self.assertEqual(len(list(pages.corpus_documents([full]))), 1)
 
+    def test_direct_media_links_keep_original_identity_and_creator_attribution(self):
+        profile, _ = semantic.check_profile(self.main, self.body)
+        images = [key for key, node in self.by_id.items()
+                  if 'ImageObject' in pages.types(node) and node.get('@reverse')]
+        self.assertTrue(images)
+
+        def changed(mutator, message):
+            payload = deepcopy(self.data)
+            nodes = pages.collect_nodes([payload], HOME)[1]
+            payload['@graph'] = list(nodes.values())
+            mutator(nodes)
+            tag = '<head><script type="application/ld+json">' + json.dumps(payload) + '</script></head>'
+            with self.assertRaisesRegex(ValueError, message):
+                semantic.check_profile(self.main, tag)
+
+        image = images[0]
+        changed(lambda g:g[image].pop('@reverse'), 'Missing named image relationship')
+        changed(lambda g:g[image].pop('contentUrl'), 'Incomplete image attribution')
+        changed(lambda g:g[image].update(url=HOME+'media/incorrect.jpg'), 'Unsupported profile claim')
+        changed(lambda g:g[image].update(creator=DOCTOR), 'Creator must resolve to a typed object')
+        changed(lambda g:g[pages.DATASET].update(creator=DOCTOR), 'Creator must resolve to a typed object')
+
+    def test_media_shortcuts_follow_only_the_source_backed_image_and_owner(self):
+        graph = Graph()
+        image, url = URIRef(HOME+'new-documented-image'), URIRef(HOME+'media/new-image.jpg')
+        unrelated = URIRef(HOME+'unrelated-person')
+        for triple in [(image,semantic.RDF.type,semantic.SC.ImageObject),
+                       (image,semantic.SC.creator,semantic.DOC),
+                       (image,semantic.SC.contentUrl,url),
+                       (semantic.DOC,semantic.SC.image,image),
+                       (unrelated,semantic.SC.image,image)]:
+            graph.add(triple)
+        links = set(semantic.profile_links(graph))
+        self.assertIn((image,semantic.SC.url,url),links)
+        self.assertIn((semantic.DOC,semantic.SC.image,url),links)
+        self.assertNotIn((unrelated,semantic.SC.image,url),links)
+        graph.remove((image,semantic.SC.creator,semantic.DOC))
+        self.assertNotIn((image,semantic.SC.url,url),set(semantic.profile_links(graph)))
+
     def test_topic_hierarchy_reaches_the_same_author_in_both_formats(self):
         public = pages.sitemap(ROOT)
         profile = self.by_id[self.homepage]

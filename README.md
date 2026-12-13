@@ -6,6 +6,8 @@ Review the [physician profile and practice review](docs/active-graph.md) for the
 
 The [13 December strengthening review](docs/strengthening-20261213.md) records the current homepage parsing fix, restored Dataset/profile coverage, deferred search delivery, conditional CORS, native compression, measured tradeoffs and inherited limitations. It supersedes earlier implementation descriptions where they differ.
 
+The [continuation review](docs/continuation-20261213.md) records the recovered remaining fixes, two additional independently reproduced defects, final local validation and a fresh balanced search-latency comparison. It also distinguishes the unresolved ingress limitation from the corrected application behavior.
+
 ## Check a checkout
 
 Use Python 3.12 and Node 24 as in CI. From the repository root run

@@ -14,6 +14,11 @@ from urllib.parse import quote, unquote, urljoin, urlsplit
 
 from lxml import etree, html
 
+if __package__:
+    from .search_projection import decode_search
+else:
+    from search_projection import decode_search
+
 ORIGIN = "https://www.ghezelbaash.ir"
 DOCTOR = ORIGIN + "/#saeed-ghezelbash"
 DATASET = ORIGIN + "/graph.jsonld/dataset"
@@ -302,6 +307,8 @@ def local_json(root, href):
 
 
 def check_search(search, ids):
+    if search.get("schemaVersion") == 2:
+        search = decode_search(search)
     require(search["records"] and search["anchors"], "empty Reader search")
     for key, href in search["anchors"].items():
         require(key in ids["/"], f"unknown Reader anchor {key}")

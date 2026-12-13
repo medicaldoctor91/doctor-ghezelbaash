@@ -261,7 +261,10 @@ def exercise_delivery(browser, root, candidate=None):
     reader = (candidate or old_reader).read_bytes()
     search = next(root.glob('assets/guide-search.*.json'))
     altered = json.loads(search.read_bytes())
-    altered['records'][0]['text'] += ' test'
+    if altered.get('schemaVersion') == 2:
+        altered['records'][0][1] += ' test'
+    else:
+        altered['records'][0]['text'] += ' test'
     guide_file = next(root.glob('assets/guide.*.json'))
     guide_path = '/assets/' + guide_file.name
     # A valid digest and outer JSON do not establish that embedded HTML is complete.

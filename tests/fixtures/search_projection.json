@@ -1,0 +1,21 @@
+{
+  "wire": {
+    "schemaVersion": 2,
+    "sourceSignature": "test-source",
+    "language": "fa-IR",
+    "anchorGroups": [["/", [["main"], "child", "extra-anchor"]], ["/english", [["english"], "section"]]],
+    "records": [[0, "عنوان", 1, []], [1, "بخش", 2, [0], null, "نام دیگر"], [3, "English", 1, [], "en"]],
+    "identity": {"identifiers": ["test-id"], "profiles": {"fa": "main", "en": "english"}}
+  },
+  "expected": {
+    "schemaVersion": 1,
+    "sourceSignature": "test-source",
+    "anchors": {"main": "/", "child": "/#child", "extra-anchor": "/#extra-anchor", "english": "/english", "section": "/english#section"},
+    "records": [
+      {"id": "main", "href": "/", "text": "عنوان", "level": 1, "parents": [], "lang": "fa-IR", "retrievalAlias": ""},
+      {"id": "child", "href": "/#child", "text": "بخش", "level": 2, "parents": ["عنوان"], "lang": "fa-IR", "retrievalAlias": "نام دیگر"},
+      {"id": "english", "href": "/english", "text": "English", "level": 1, "parents": [], "lang": "en", "retrievalAlias": ""}
+    ],
+    "identity": {"identifiers": ["test-id"], "profiles": {"fa": "main", "en": "english"}}
+  }
+}

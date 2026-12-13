@@ -1,5 +1,5 @@
 // SRI-pinned search loads on demand, parallel with its data.
-const GUIDE_SEARCH_ENGINE = {"src": "/assets/guide-search-engine.d9a6a3327c71.js", "integrity": "sha384-N7oAiC1T/VT+A9jlWDPpNE5v1Pc3UIs/eh5MRPe5UWME8U/b72K63V9BfyE5ck/i"};
+const GUIDE_SEARCH_ENGINE = {"src": "/assets/guide-search-engine.a0b63d09a03c.js", "integrity": "sha384-nh2Z/0Sz7eTsqTbL0LVIU0UJX0FrAG9YSlM2sXpj6JJleVWgWyBGl+eNBq8oBrFe"};
 const hasGuideQuery = value => String(value ?? "").normalize("NFKC").replace(/[ـ]|[^\p{L}\p{N}]/gu, "").length >= 2;
 let guideSearchRuntime, guideSearchRuntimePromise, guideSearchAttempt = 0;
 function loadGuideSearchEngine() {
@@ -32,6 +32,32 @@ function loadGuideSearchEngine() {
   return guideSearchRuntimePromise;
 }
 
+// Schema 2 anchor decoding stays independent of the lazy ranking engine.
+// Wire contract: tools/search_projection.py.
+function decodeGuideSearchManifest(data, signature, origin) {
+  const invalid = () => { throw new Error("Search source changed"); };
+  if (!data || data.schemaVersion !== 2 || data.sourceSignature !== signature ||
+      !Array.isArray(data.anchorGroups) || !data.anchorGroups.length ||
+      !Array.isArray(data.records) || !data.records.length) invalid();
+  const anchors = Object.create(null), references = [], routes = new Set();
+  for (const group of data.anchorGroups) {
+    if (!Array.isArray(group) || group.length !== 2 || typeof group[0] !== "string" ||
+        !/^\/[A-Za-z0-9._~/-]*$/.test(group[0]) || group[0].startsWith("//") || routes.has(group[0]) ||
+        !Array.isArray(group[1]) || !group[1].length) invalid();
+    const url = new URL(group[0], origin);
+    if (url.origin !== origin || url.pathname !== group[0] || url.search || url.hash) invalid();
+    routes.add(group[0]);
+    for (const entry of group[1]) {
+      const bare = Array.isArray(entry), id = bare ? entry[0] : entry;
+      if (bare && entry.length !== 1 || typeof id !== "string" ||
+          !/^[A-Za-z0-9][A-Za-z0-9_.:-]*$/.test(id) || Object.hasOwn(anchors, id)) invalid();
+      const href = group[0] + (bare ? "" : "#" + id);
+      anchors[id] = href; references.push({id, href});
+    }
+  }
+  return {...data, anchors, references};
+}
+
 const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
 (() => {
@@ -44,8 +70,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
   let committedPath = keyFor(location.pathname);
   window.guideReaderState = () => ({documentReady, fullSourceStatus, readerMode, committedPath});
 
-  // Read the current visible region without measuring every deferred source ID.
-  // Headings keep their authored IDs when primary/context nodes are rebuilt.
+  // Find the visible region by stable heading ID, without measuring deferred IDs.
   const captureReadingAnchor = () => {
     const root = d.querySelector("[data-guide-reader]") || primaryArticle();
     if (!root || !d.elementFromPoint) return null;
@@ -89,7 +114,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     const saved = window.history.state?.__completeGuideScroll;
     return settledPositions.get(saved?.entry) || saved;
   };
-  // Focused documents are ready before the optional complete reader is loaded.
+  // Focused pages are usable before the complete guide loads.
   window.saveGuideScrollState = () => {
     if (!documentReady || !primaryArticle() || keyFor(location.pathname) !== committedPath) return;
     const previous = window.history.state;
@@ -146,13 +171,12 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
         credentials: "same-origin", headers: { Accept: json ? "application/json" : "text/html" },
         priority, signal: controller.signal,
       });
-      // Reader requests always need a whole document, even when a valid
-      // graph or JSON value fits in the returned byte range.
+      // Reject partial responses even when they contain parseable HTML/JSON.
       if (!response.ok || response.status === 206 || response.headers.has("Content-Range"))
         throw new Error("Page unavailable");
       if (response.url && new URL(response.url).origin !== origin) throw new Error("Unexpected resource origin");
       if (fingerprint) {
-        // Match the SHA-256 prefix used to name the asset before interpreting its bytes.
+        // Authenticate the filename fingerprint before parsing.
         const bytes = await response.arrayBuffer();
         const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
         const actual = Array.from(new Uint8Array(digest, 0, 6), byte => byte.toString(16).padStart(2, "0")).join("");
@@ -173,8 +197,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     if (!fingerprint) throw new Error("Guide resource unavailable");
     return fetchContent(path, {...options, json:true, fingerprint});
   };
-  // Resolve the site's compact JSON-LD across scripts and nested declarations.
-  // Full vocabulary and evidence validation belongs to the release checks.
+  // Resolve nested JSON-LD across scripts; release checks validate full semantics.
   const list = value => value == null ? [] : [].concat(value);
   const address = (value, root) => {
     const id = value?.["@id"] ?? value;
@@ -205,7 +228,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     const doctor = base + "#saeed-ghezelbash", pages = new Map();
     let person = false;
     if (!declarations(documents, base, (node, root) => {
-      // Avoid resolving every bare IRI reference in the full graph.
+      // Skip bare IRI references.
       if (!node["@type"] && !node.url && !node.mainEntity) return;
       const types = list(node["@type"]).map(schemaType);
       const id = node["@id"] != null ? address(node, root) : null;
@@ -249,7 +272,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
       for (const key of Object.keys(claims))
         for (const value of list(node[key])) claims[key].add(address(value?.["@value"] ?? value, root));
     })) return false;
-    // Distinguish two pages about the same entity, such as practice and contact.
+    // Distinguish pages sharing one entity (e.g. practice/contact).
     if (!claims.url.size && page === url) claims.url.add(page);
     if (claims.url.size !== 1 || !claims.url.has(url)) return false;
     const kinds = types.get(page);
@@ -266,7 +289,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     for (const role of roles) {
       const expected = new Set();
       for (const item of article.querySelectorAll('[itemprop~="' + role + '"]')) {
-        // A video publisher or a paper's author is not the page author.
+        // Exclude nested video/paper roles from page roles.
         if (item.parentElement.closest("[itemscope]") !== article) continue;
         const id = address(item.getAttribute("itemid"), url);
         if (!id || !types.has(id)) return false;
@@ -280,8 +303,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     }
     return true;
   };
-  // Earlier releases paired the profile with a separate inert graph. The
-  // current graph is itself active JSON-LD and travels with other scripts.
+  // Recognize older inert graphs as well as current active JSON-LD.
   const graphNodes = doc => [...doc.querySelectorAll('script[type="application/json"]')].filter(node => {
     if (node.id === "canonical-entity-graph") return true;
     if (!node.textContent.includes('"@graph"')) return false;
@@ -307,8 +329,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
   };
   const snapshot = (doc, takeArticle = false) => {
     const article = doc.querySelector("article.medical-guide");
-    // The profile graph follows the introduction in the streamed HTML. Keep it outside
-    // the editable article before taking a snapshot or resolving Range paths.
+    // Move streamed JSON-LD outside the article before snapshotting Range paths.
     for (const data of doc.querySelectorAll('main article > script[type="application/ld+json"]'))
       doc.head.append(data);
     const scope = doc.getElementById("guide-reader-scope");
@@ -346,9 +367,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     const canonical = doc.head.querySelector('link[rel="canonical"]');
     const article = doc.querySelector("article.medical-guide");
     if (!canonical || !article || doc.head.querySelectorAll('link[rel="canonical"]').length !== 1) return false;
-    // DOMParser closes a truncated article at EOF. Both direct and deferred
-    // documents carry the localized Reader controls after the article, in
-    // either order. Require them before caching or adopting the article.
+    // DOMParser repairs truncated HTML: require both trailing Reader controls.
     for (const control of [doc.getElementById("guide-search"), doc.querySelector(".quick-actions")]) {
       if (!control || article.contains(control) ||
           !(article.compareDocumentPosition(control) & Node.DOCUMENT_POSITION_FOLLOWING)) return false;
@@ -402,8 +421,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
       throw new Error("Guide source changed");
     const full = homeSource.cloneNode(true);
     await yieldReader();
-    // Resolve every path against the intact source, including inert scripts,
-    // whitespace and comments, before any live Range deletes adjust its tree.
+    // Resolve paths before live Range deletion changes the source tree.
     const ranges = scope.ranges.map(({ start, end }) => {
       const first = point(full, start), last = point(full, end), range = d.createRange();
       range.setStart(first.node, first.offset);
@@ -429,8 +447,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     for (const fragment of [before, after]) {
       // Context is visible source content, never another page's discovery graph.
       for (const script of fragment.querySelectorAll("script,meta[itemprop],link[itemprop]")) script.remove();
-      // Only the current primary page can own structured claims. A Range may
-      // split a profile or leave an itemref pointing to a different page.
+      // Only primary content owns markup; split ranges can leave foreign itemrefs.
       const attributes = ["itemscope","itemprop","itemref","itemtype","itemid"];
       for (const element of fragment.querySelectorAll("[itemscope],[itemprop],[itemref],[itemtype],[itemid]"))
         for (const key of attributes) element.removeAttribute(key);
@@ -478,7 +495,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     const interactionTypes = ["pointerdown", "wheel", "keydown", "touchstart"];
     for (const type of interactionTypes) window.addEventListener(type, stop, { passive: true });
     try {
-      // Newly visible complete-guide chunks can change the layout around main.
+      // New guide chunks can move main.
       for (let pass = 0; pass < 2; pass++) {
         await waitForReaderLayout();
         if (interrupted || !current() || !anchor.isConnected) return;
@@ -536,9 +553,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
         node.className = "medical-guide guide-context";
         node.setAttribute("data-guide-context", side);
         node.setAttribute("aria-label", side === "before" ? "بخش‌های پیشین راهنمای کامل" : "بخش‌های بعدی راهنمای کامل");
-        // A split section may retain a label whose heading is now in main.
-        // Name that partial region with its context, rather than announcing
-        // several different landmarks as the same complete clinical section.
+        // Name split landmarks for their context when the heading moved to main.
         for (const section of fragment.querySelectorAll("section[aria-labelledby]")) {
           const ids = section.getAttribute("aria-labelledby").split(/\s+/).filter(Boolean);
           if (ids.some((id) => section.querySelector('[id="' + CSS.escape(id) + '"]'))) continue;
@@ -559,8 +574,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
       wrapper.append(aside(context.before, "before"), main, aside(context.after, "after"));
       oldWrapper?.remove();
     }
-    // Search owns event listeners and an active query. Move that live subtree
-    // to its source launcher instead of replacing it with an inert clone.
+    // Move live Search to preserve its handlers, query and focus.
     if (search) {
       for (const clone of d.querySelectorAll("#guide-search")) if (clone !== search) clone.remove();
       const launcher = d.querySelector("[data-guide-search-open]");
@@ -615,7 +629,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     const quickActions = d.querySelector(".quick-actions"), quickActionsUi = state.quickActionsUi;
     if (quickActions && quickActionsUi) {
       for (const attr of ["lang", "dir", "aria-label"]) quickActions.setAttribute(attr, quickActionsUi.getAttribute(attr));
-      // Keep the live links, including the back-to-top control's listeners.
+      // Preserve live quick-action handlers.
       for (const link of quickActions.querySelectorAll("[data-quick-action]")) {
         const destination = quickActionsUi.querySelector('[data-quick-action="' + CSS.escape(link.dataset.quickAction) + '"]');
         if (!destination) continue;
@@ -628,8 +642,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
       }
     }
   };
-  // One transaction prepares a focused document before history or visible HTML
-  // changes. Independent Search and complete-source fetches have their own life.
+  // Prepare before committing UI/history; optional fetches stay independent.
   window.prepareGuidePage = async (path, {mode = readerMode} = {}) => {
     const key = keyFor(path), current = ++ticket;
     navigationController?.abort();
@@ -644,9 +657,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
       const state = cache.get(key);
       if (state.sourceSignature !== initialState.sourceSignature) return null;
       if (mode === "expanded" && !await loadFullSource()) return null;
-      // Validate the entire deferred snapshot before committing any part of it.
-      // V3 keeps the full JSON-LD in active scripts. V1/V2 also carried an
-      // inert graph whose bytes still need restoring for those older releases.
+      // Validate all metadata; v1/v2 also need their inert graph restored.
       if (key === "/" && state.metadataPath) {
         const metadata = await fetchReaderContent(state.metadataPath, "guide-meta", {signal:controller.signal});
         const version = metadata.schemaVersion, fullGraph = metadata.canonicalGraph;
@@ -694,26 +705,6 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
   window.syncGuidePageState = async (path, options) =>
     window.commitGuidePage(await window.prepareGuidePage(path, options));
 
-  function validateGuideSearchManifest(data, signature, origin) {
-    const localUrl = value => {
-      if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) return false;
-      const url = new URL(value, origin);
-      return url.origin === origin && !url.search;
-    };
-    if (data.schemaVersion !== 1 || data.sourceSignature !== signature ||
-      !Array.isArray(data.records) || !data.records.length || !data.anchors || Array.isArray(data.anchors) ||
-      !Object.values(data.anchors).every(localUrl) || !data.records.every(record =>
-        typeof record.id === "string" && typeof record.text === "string" && localUrl(record.href) &&
-        Number.isInteger(record.level) && record.level >= 1 && record.level <= 6 &&
-        Array.isArray(record.parents) && record.parents.every(value => typeof value === "string") &&
-        typeof record.retrievalAlias === "string")) throw new Error("Search source changed");
-    if (data.identity && (!Array.isArray(data.identity.identifiers) ||
-      !data.identity.identifiers.every(value => typeof value === "string") || !data.identity.profiles ||
-      !Object.values(data.identity.profiles).every(id => data.records.some(record => record.id === id)))) {
-      throw new Error("Search identity changed");
-    }
-    return data;
-  }
   let manifestPromise, manifest;
   window.ensureGuideSearchManifest = () => {
     if (manifest) return Promise.resolve(manifest);
@@ -722,13 +713,11 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
       const path = initialState.searchMarker?.content;
       const match = /^[/]assets[/]guide-search[.]([a-f0-9]{12})[.]json$/.exec(path || "");
       if (!match) throw new Error("Search unavailable");
-      // HTTPS releases verify bytes before search data is interpreted.
-      // Retain the old schema and signature checks on plain HTTP test hosts.
+      // Secure contexts verify bytes; HTTP retains schema/source checks.
       const fingerprint = globalThis.crypto?.subtle || globalThis.isSecureContext ? match[1] : undefined;
       const data = await fetchContent(path, {json:true, fingerprint});
-      validateGuideSearchManifest(data, initialState.sourceSignature, origin);
-      manifest = data;
-      return data;
+      manifest = decodeGuideSearchManifest(data, initialState.sourceSignature, origin);
+      return manifest;
     })().finally(() => { manifestPromise = undefined; });
     return manifestPromise;
   };
@@ -768,8 +757,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     if (readerMode === "expanded") return Promise.resolve(true);
     if (expansion && expansionPath === committedPath && expansionTicket === ticket) return expansion;
     d.dispatchEvent(new CustomEvent("guide:mode-intent"));
-    // A mode choice owns a newer scroll pause than the topic intent it cancels.
-    // Only that generation may resume recording after this transaction settles.
+    // Only the latest mode/scroll generation may resume capture.
     const scrollGeneration = window.pauseGuideScrollState();
     const path = committedPath, current = primaryArticle(), generation = ++ticket;
     navigationController?.abort();
@@ -894,15 +882,14 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     ckb:{loading:"گەڕان ئامادە دەکرێت…",error:"بارکردنی گەڕان سەرکەوتوو نەبوو؛ دووبارە بنووسە."},
   };
   const localizedSearchStatus = () => searchStatusCopy[d.documentElement.lang.split("-")[0]] || searchStatusCopy.fa;
-  // Async index completion may update results, but only fresh user intent opens
-  // them again after Escape, focus leaving Search, or an outside pointer.
+  // Async completion may render; only user intent reopens dismissed Search.
   const closeResults = () => { searchOpen = false; results.hidden = true; };
   const requestSearch = () => {
     if (manifestStatus === "loading" || composing || !hasGuideQuery(input.value)) return;
     manifestStatus = "loading"; search.setAttribute("aria-busy","true");
     Promise.all([loadGuideSearchEngine(), window.ensureGuideSearchManifest()]).then(([runtime, data]) => {
       if (!searchEngine) ({engine:searchEngine, intentTargets, intentAnswers} = runtime.configureGuideSearch(search, initialCopy));
-      index = searchEngine.build(data.records.map(record => ({...record,answer:intentAnswers[record.id] || record.id})));
+      index = searchEngine.build(runtime.decodeGuideSearchRecords(data).map(record => ({...record,answer:intentAnswers[record.id] || record.id})));
       identity = data.identity;
       manifestStatus = "ready";
     }).catch(() => { manifestStatus = "error"; }).finally(() => {
@@ -1125,8 +1112,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     video.closest("figure")?.classList.add("video-deeplink-target");
     // Navigation remains independent of native media availability.
     if(scroll){
-      // A focused watch page owns its heading. Centering the video after that
-      // first scroll competes with newly materialized surrounding context.
+      // Preserve focused heading scroll; recentering video would compete.
       const pageHeading=location.pathname!=="/"&&video.closest("article[data-guide-primary]")?.querySelector("h1");
       if(pageHeading)moveTo(pageHeading);
       else{moveTo(video);video.scrollIntoView({block:"center"})}
@@ -1174,8 +1160,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     };
     const scrub=(event)=>{
       if([" ","Spacebar","MediaPlayPause"].includes(event.key)){
-        // Native Play events are queued; capture pending keyboard intent before
-        // its default action can present an unrelated frame at the old time.
+        // Capture keyboard seek before the queued native Play event.
         event.preventDefault();
         if(!event.repeat)spaceDown=true;
       }else if(["ArrowLeft","ArrowRight","Home","End"].includes(event.key))stop();
@@ -1185,19 +1170,15 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     const pageShow=event=>{
       if(!event.persisted)return;
       if(!current()){stop();return;}
-      // BFCache can suspend the native fetch before metadata arrives. Only an
-      // unfinished, still-owned seek retains this listener and may restart it.
-      // Completed seeks and manual scrubs have already removed the listener.
+      // BFCache: only pending owned seeks retain this listener and retry.
       if(video.readyState===0){assigned=false;video.load();}
       pump();
     };
     const warmCache=async()=>{
       warming=true;
       try{
-        // A complete, reusable HTTP response lets the native player seek from
-        // browser cache when the delivery path answered its Range request 200.
-        // Keep the authored media URL and native controls; never manufacture
-        // range support, autoplay to the offset, or replace the source by a Blob.
+        // Warm a full HTTP response for native Range-200 seeking.
+        // Keep URL/controls; no Blob, fake range support or autoplay.
         if(mediaUrl.origin!==location.origin||mediaUrl.username||mediaUrl.password)throw new Error("Invalid local video source");
         const response=await fetch(mediaUrl.href,{signal:controller.signal});
         if(response.status!==200||response.url!==mediaUrl.href||!/^video\/(?:mp4|webm)(?:;|$)/i.test(response.headers.get("Content-Type")||""))throw new Error("Invalid complete video response");
@@ -1212,8 +1193,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
       if(stopped)return;
       if(!current()){stop();return;}
       if(video.readyState<1||!Number.isFinite(video.duration))return;
-      // Bind the source chosen by the native codec/resource algorithm. The
-      // first authored alternative may differ from the selected currentSrc.
+      // Use currentSrc selected by native codec/resource matching.
       if(!mediaUrl)mediaUrl=new URL(video.currentSrc,location.href);
       const target=Math.min(seconds,video.duration);
       if(assigned){
@@ -1228,8 +1208,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
         if(target>=video.seekable.start(index)&&target<=video.seekable.end(index))available=true;
       }
       if(!available){
-        // One complete cache warmup is sufficient under this site's media
-        // cache policy. Unsupported delivery releases the gate without a loop.
+        // Warm once; unsupported delivery releases the gate without a retry loop.
         if(reloaded)stop();
         else if(!warming)warmCache();
         return;
@@ -1256,16 +1235,14 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     pump();
   };
   let navigationTicket = 0;
-  // A mode choice supersedes an in-flight topic click just like another URL
-  // choice. Its aborted request must not fall back to that superseded URL.
+  // Mode supersedes topic: an aborted click must not navigate to its stale URL.
   d.addEventListener("guide:mode-intent", () => { navigationTicket++; });
   const localPath = path => path.replace(/\/$/, "") || "/";
   const knownRoute = path => Object.hasOwn(contentRouteMap, localPath(path));
   const resolveDestination = async url => {
     if (!url.hash) return url;
     const target = targetFromHash(url.hash);
-    // An expanded context includes other pages' IDs. Their presence must not
-    // turn a historical fragment into a new URL owned by the current topic.
+    // Expanded context IDs retain their own routes, including historical hashes.
     if (target && !target.closest("[data-guide-context]") &&
       localPath(url.pathname) === localPath(location.pathname)) return url;
     let id; try { id = decodeURIComponent(url.hash.slice(1)); } catch { return null; }
@@ -1290,8 +1267,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     if (!anchor || !anchor.closest(".medical-guide") || anchor.closest("[data-route-context],#guide-search")) return;
     syncTarget(anchor);
     for(let parent=anchor;parent;parent=parent.parentElement)if(parent.tagName==="DETAILS")parent.open=true;
-    // The approximate saved coordinates materialize the surrounding chunk.
-    // Its authored anchor then preserves the reading point across reflow.
+    // Materialize around saved offsets, then restore the anchor after reflow.
     await afterLayout();
     for(let pass=0;pass<2;pass++){
       if(!current()||d.getElementById(position.anchor.id)!==anchor)return;
@@ -1327,8 +1303,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
       history.pushState({__completeGuideMode:transaction.mode},"",destination);
     if(!window.commitGuidePage(transaction)){location.assign(destination);return}
     if(searchReady)closeResults();
-    // The primary article is reconstructed from its focused HTML; resolve its
-    // live nodes only after that partition is ready, including reused players.
+    // Resolve live nodes/players only after primary reconstruction.
     const currentSelection=url.hash?null:videoFromUrl(url),currentTarget=url.hash?targetFromHash(url.hash):targetFromPath(url.pathname);
     syncTarget(currentSelection?.video||currentTarget);
     selectVideo(currentSelection,{scroll:true,focus:true});
@@ -1344,8 +1319,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
         for(const type of interactionTypes)addEventListener(type,recordInteraction,{passive:true});
         addEventListener("pageshow",recordPageShow);
         try {
-          // A newly committed partial region can materialize adjacent chunks.
-          // Keep its authored anchor at the reading inset after bounded reflow.
+          // Restore the reading inset after bounded adjacent-chunk reflow.
           await restorePosition({x:scrollX,y:scrollY,anchor:{id:currentTarget.id,top:inset}},
             ()=>!interacted&&!persisted&&ticket===navigationTicket&&
               destination===location.pathname+location.search+location.hash&&
@@ -1378,9 +1352,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
       syncTarget(target);
       selectVideo(selection);
       if(!interacted)focusTarget(position?.focus && d.getElementById(position.focus) || target);
-      // Replacing primary/context nodes can shift native scroll anchoring.
-      // Correct only a known entry after a real body commit; unchanged
-      // fragments and entries without a snapshot retain native restoration.
+      // Correct known entries only after body commits; otherwise restore natively.
       if(position&&readerRevision!==revision){
         const committedRevision=readerRevision;
         await afterLayout();
@@ -1391,8 +1363,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
       if(position){for(const type of interactionTypes)removeEventListener(type,recordInteraction);removeEventListener("pageshow",recordPageShow)}
     }
   });
-  // A reloaded historical hash can name another focused owner. Resolve the
-  // shared inventory without expanding the full source, then replace this entry.
+  // Resolve historical hashes to their owner without loading the complete guide.
   if (!restoringHistory && location.hash && !targetFromHash(location.hash)) {
     const initialUrl = location.href, generation = navigationTicket;
     try {
@@ -1410,8 +1381,7 @@ const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame((
     await window.expandCompleteGuide();
   const initialSelection=videoFromUrl(new URL(location.href)),
     initialTarget=initialSelection?.video||targetFromHash(location.hash)||(location.pathname!=="/"&&targetFromPath(location.pathname));
-  // A full-document Back load may not use BFCache. In that case the browser
-  // still owns its saved scroll position; do not apply fresh deep-link scrolling.
+  // Non-BFCache Back still owns saved scroll; skip fresh deep-link scrolling.
   let initialInteraction=Boolean(window.completeGuideInteraction);
   if(initialTarget && !restoringHistory && !initialInteraction){
     // Fresh links already resolve in their independently rendered document.

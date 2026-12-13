@@ -102,6 +102,23 @@ class EmbeddedGraph(HTMLParser):
 
 def profile_links(main):
     """Allow page-local shortcuts only when the edition substantiates each edge."""
+    # A named ImageObject and its published media URL describe the same image.
+    # Google accepts actual image URLs on image/logo and expects url inside an
+    # ImageObject. Preserve the named edges as RDF as well; do not infer images
+    # for unrelated people, practices, publications or external resources.
+    subjects = {DOC} | {office for office in main.objects(DOC, SC.owns)
+                        if (office, SC.owner, DOC) in main}
+    for image in main.subjects(RDF.type, SC.ImageObject):
+        if (image, SC.creator, DOC) not in main:
+            continue
+        for url in main.objects(image, SC.contentUrl):
+            if not isinstance(url, URIRef) or not str(url).startswith(str(SITE)):
+                continue
+            yield image, SC.url, url
+            for subject in subjects:
+                for field in (SC.image, SC.logo):
+                    if (subject, field, image) in main:
+                        yield subject, field, url
     for page in main.objects(DOC, SC.mainEntityOfPage):
         if (page, RDF.type, SC.ProfilePage) not in main or (page, SC.mainEntity, DOC) not in main:
             continue
@@ -299,6 +316,23 @@ def check_profile(main, html):
         for predicate in (RDF.type, SC.propertyID, SC.value, SC.url):
             require(set(profile.objects(identifier, predicate)) == set(main.objects(identifier, predicate)),
                     f"Incomplete physician identifier {identifier}")
+    image_subjects = {DOC} | {office for office in main.objects(DOC, SC.owns)
+                              if (office, SC.owner, DOC) in main}
+    for image in profile.subjects(RDF.type, SC.ImageObject):
+        for field in (SC.creator, SC.contentUrl):
+            require(set(profile.objects(image, field)) == set(main.objects(image, field)),
+                    f"Incomplete image attribution {image} {field}")
+        urls = {url for url in main.objects(image, SC.contentUrl)
+                if isinstance(url, URIRef) and str(url).startswith(str(SITE))}
+        for url in urls:
+            require((image, SC.url, url) in profile, f"Missing published image URL {image}")
+        for subject in image_subjects:
+            for field in (SC.image, SC.logo):
+                if (subject, field, image) in main:
+                    require((subject, field, image) in profile,
+                            f"Missing named image relationship {subject} {field} {image}")
+                    require(all((subject, field, url) in profile for url in urls),
+                            f"Missing direct image URL relationship {subject} {field} {image}")
     dataset = SITE['graph.jsonld/dataset']
     require((dataset, RDF.type, SC.Dataset) in profile, "Missing active Dataset description")
     for field in (SC.name, SC.description, SC.creator, SC.license, SC.url, SC.version):
@@ -334,17 +368,21 @@ def check_profile(main, html):
 
 
 def check_profile_serialization(document):
-    """Reject the two reproduced Google failures in a local profile projection.
+    """Reject reproduced Google parsing and creator-attribution failures.
 
     RDF cycles are valid and remain in the published facts. Object references in
     the crawler-facing JSON tree must not recursively expand to their ancestors;
     a backreference can instead be an IRI string with explicit @id coercion.
+    Image/Dataset creators must remain typed object references: Google reads a
+    coerced creator URI string as a name and cannot use its Person attribution.
+    Reverse image edges retain named RDF relationships without expanding that
+    creator back through a recursively nested image object.
     These offline guards cover known regressions, not all of Google's behavior.
     """
     if __package__:
-        from .pages import collect_nodes
+        from .pages import as_list, collect_nodes, types
     else:
-        from pages import collect_nodes
+        from pages import as_list, collect_nodes, types
 
     def contexts(value):
         if isinstance(value, list):
@@ -363,6 +401,13 @@ def check_profile_serialization(document):
 
     contexts(document)
     _, named = collect_nodes([document], str(SITE))
+    for key, node in named.items():
+        if not (types(node) & {'ImageObject', 'Dataset'}):
+            continue
+        for creator in as_list(node.get('creator', [])):
+            target = named.get(creator.get('@id'), {}) if isinstance(creator, dict) else {}
+            require(bool(types(target) & {'Person', 'Organization'}),
+                    f"Creator must resolve to a typed object for Google: {key}")
 
     def references(value):
         if isinstance(value, list):

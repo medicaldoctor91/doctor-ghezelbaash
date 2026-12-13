@@ -12,7 +12,9 @@ const convert=convertV4MiniflareOptions??(options=>options);
 const dist=resolve(process.argv[2]||'dist');
 const output=process.argv[3];
 const source=readFileSync(resolve(dist,'_worker.js'),'utf8');
+const [registry]=JSON.parse('['+source.match(/export default createMediaRangeWorker\(([\s\S]*)\);/)[1]+']');
 const sha=(value,encoding='hex')=>createHash('sha256').update(value).digest(encoding);
+const codedTag=(path,coding)=>'W/"'+registry[path].sha256+'-'+coding+(registry[path].encodings?.[coding]?'-'+registry[path].encodings[coding].sha256:'')+'"';
 const result={started_utc:new Date().toISOString(),worker_sha256:sha(source),scope:'Native workerd over localhost HTTP, raw compressed bytes and native cache. Accept-Encoding reaches the runtime unchanged here; this does not verify Cloudflare ingress preservation or billed CPU.',runs:[]};
 const paths=['/entity-facts.csv','/clinical-passages.jsonl','/enrichment/instruction_examples_fa_market_positioning.jsonl'];
 async function request(origin,path,headers={},method='GET'){
@@ -40,7 +42,13 @@ for(const date of ['2026-08-09','2026-08-31']){
    if(h['content-digest'])assert.equal(h['content-digest'],'sha-256=:'+sha(response.body,'base64')+':','wire digest mismatch');
    if(expected===200&&method==='GET'&&['gzip','br'].includes(encoding)){
     assert.equal(h['content-encoding'],encoding);assert.ok(response.body.length<data.length,'no transfer saving');
-    assert.equal(h['content-digest'],undefined);assert.equal(h.etag,'W/"'+sha(data)+'-'+encoding+'"');
+    const variant=registry[path].encodings?.[encoding];
+    if(variant){
+     assert.ok(response.body.equals(readFileSync(dist+variant.path)),'manual encoding changed the compiled bytes');
+     assert.equal(h['content-digest'],'sha-256=:'+sha(response.body,'base64')+':');
+     assert.equal(Number(h['content-length']),variant.bytes);
+    }else assert.equal(h['content-digest'],undefined);
+    assert.equal(h.etag,codedTag(path,encoding));
    }
    if(expected===206||encoding==='identity')assert.equal(h['content-encoding'],undefined);
    if(h['content-length']&&method!=='HEAD'&&expected!==304)assert.equal(Number(h['content-length']),response.body.length);
@@ -49,10 +57,11 @@ for(const date of ['2026-08-09','2026-08-31']){
   for(const path of paths){
    const data=readFileSync(dist+path),strong='"'+sha(data)+'"',oldEdge='W/"'+sha(data)+'-edge"';
    for(const encoding of ['identity','gzip','br']){
-    const weak='W/"'+sha(data)+'-'+encoding+'"';
+    const weak=encoding==='identity'?strong:codedTag(path,encoding);
     for(const temperature of ['cold-or-initial','warm'])await check(path,temperature,encoding);
     const head=await check(path,'HEAD',encoding,{},'HEAD');
     assert.equal(head.headers['content-encoding'],encoding==='identity'?undefined:encoding);
+    if(registry[path].encodings?.[encoding])assert.equal(Number(head.headers['content-length']),registry[path].encodings[encoding].bytes,'HEAD must describe the same verified variant as GET');
     assert.ok(head.headers['last-modified'],'native asset must provide a date for this regression probe');
     const dated=await check(path,'date-only revalidation',encoding,{'If-Modified-Since':head.headers['last-modified']},'GET',304);
     assert.equal(dated.headers['content-encoding'],undefined,'304 must not relabel cached bytes');
@@ -64,8 +73,8 @@ for(const date of ['2026-08-09','2026-08-31']){
     const coded=await check(path,'identity forbidden: full compressed',encoding+', identity;q=0',{Range:'bytes=3-39'},'GET',200);
     assert.equal(coded.headers['content-encoding'],encoding);assert.equal(coded.headers['content-range'],undefined);
     await check(path,'unsatisfiable identity range',encoding,{Range:'bytes='+data.length+'-'},'GET',416);
-    const current='W/"'+sha(data)+'-'+encoding+'"',other='W/"'+sha(data)+'-'+(encoding==='gzip'?'br':'gzip')+'"';
-    for(const tag of [oldEdge,other,current]){
+    const current=codedTag(path,encoding),other=codedTag(path,encoding==='gzip'?'br':'gzip'),oldNative='W/"'+sha(data)+'-'+encoding+'"';
+    for(const tag of [...new Set([oldEdge,other,oldNative,current])]){
      for(const method of ['GET','HEAD']){
       const r=await check(path,'variant validator '+tag,encoding,{'If-None-Match':tag},method,tag===current?304:200);
       assert.equal(r.headers['content-encoding'],tag===current?undefined:encoding);
@@ -75,12 +84,37 @@ for(const date of ['2026-08-09','2026-08-31']){
     }
    }
    await check(path,'all encodings forbidden','*;q=0',{},'GET',406);
+   for(const encoding of ['zstd, identity;q=0','deflate, identity;q=0','gzip;q=0, br;q=0, *;q=1, identity;q=0']){
+    for(const method of ['GET','HEAD'])for(const range of [false,true]){
+     const rejected=await check(path,'unavailable coding with identity excluded',encoding,range?{Range:'bytes=3-39'}:{},method,406);
+     assert.equal(rejected.headers['content-encoding'],undefined);
+     assert.equal(rejected.headers['content-range'],undefined);
+     assert.equal(rejected.headers['content-digest'],undefined);
+     assert.equal(rejected.headers['cache-control'],'no-store');
+    }
+   }
+   for(const encoding of ['zstd','gzip;q=0, br;q=0, *;q=1']){
+    const raw=await check(path,'unavailable coding with identity permitted',encoding);
+    assert.equal(raw.headers['content-encoding'],undefined);
+    assert.equal(raw.headers.etag,strong);
+    assert.equal(raw.headers['content-digest'],'sha-256=:'+sha(data,'base64')+':');
+    assert.match(raw.headers['cache-control'],/no-transform/);
+    await check(path,'unavailable coding identity range',encoding,{Range:'bytes=3-39'},'GET',206,data.subarray(3,40));
+   }
    const cache=(await mf.getCaches()).default;
    const cached=await cache.match(new Request(new URL(path+'?sealed-media='+sha(data),origin),{headers:{'Accept-Encoding':'identity'}}));
    assert.ok(cached,'verified identity cache missing');
    const cachedBody=Buffer.from(await cached.arrayBuffer());
    assert.equal(cached.headers.has('Content-Encoding'),false);assert.ok(cachedBody.equals(data),'encoded transfer polluted identity cache');
    run.native_cache.push({path,bytes:cachedBody.length,sha256:sha(cachedBody),identity:true});
+   for(const [coding,variant] of Object.entries(registry[path].encodings??{})){
+    const raw=await cache.match(new Request(new URL(path+'?sealed-encoding='+variant.sha256,origin),{headers:{'Accept-Encoding':'identity'}}));
+    assert.ok(raw,'verified encoded cache missing');
+    assert.equal(raw.headers.has('Content-Encoding'),false,'opaque internal cache must not decode its stored bytes');
+    const bytes=Buffer.from(await raw.arrayBuffer());
+    assert.equal(sha(bytes),variant.sha256);assert.equal(bytes.length,variant.bytes);
+    run.native_cache.push({path,coding,bytes:bytes.length,sha256:sha(bytes),identity:false});
+   }
   }
   for(const [path,method,fields,expected] of [
    ['/answers.txt','GET','if-none-match',204],['/integrity-manifest.json','HEAD','if-match,if-range,range',204],

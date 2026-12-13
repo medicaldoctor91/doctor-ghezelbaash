@@ -22,7 +22,12 @@ const widget = home.match(/<[^>]+\sid="guide-search"[^>]*>/)?.[0];
 const script = home.match(/<script\s[^>]*\bid="site-runtime"[^>]*>/)?.[0];
 const meta = home.match(/<meta\s[^>]*\bname="guide-search-resource"[^>]*>/)?.[0];
 const source = read(attr(script, 'src'));
-const { records, identity } = JSON.parse(read(attr(meta, 'content')));
+const wire = JSON.parse(read(attr(meta, 'content')));
+const bootstrap = source.search(/^\(\(\)\s*=>\s*\{/m);
+const decodeSearch = wire.schemaVersion === 2 ?
+  vm.runInNewContext(source.slice(0, bootstrap) + '\ndecodeGuideSearchManifest', { URL }) : null;
+const manifest = decodeSearch ? decodeSearch(wire, wire.sourceSignature, 'https://www.ghezelbaash.ir') : wire;
+const { identity } = manifest;
 const copy = JSON.parse(attr(widget, 'data-copy'));
 const aliases = attr(widget, 'data-entity-aliases').split('|');
 
@@ -44,6 +49,7 @@ if (deferred) {
   api = vm.runInNewContext(source.slice(0, bootstrap) + '\n({createGuideSearch, guideIdentitySearchResult, detectGuideIntent})', {}, { timeout: 1500 });
 }
 const { createGuideSearch, guideIdentitySearchResult, detectGuideIntent } = api;
+const records = decodeSearch ? api.decodeGuideSearchRecords(manifest) : manifest.records;
 const engine = createGuideSearch({ aliases, stopWords: copy.stopWords, synonyms: copy.synonyms, detectIntent: detectGuideIntent });
 const index = engine.build(records);
 function profile(query, locale) {
@@ -321,4 +327,160 @@ test('Initial remote screening distinguishes the patient residence from a differ
     'از خارج کشور برای مشاوره اولیه حقوقی شماره میخوام',
     'مشاوره اولیه پزشک با شماره ۱۲۳۴۵۶ آنلاین انجام میشه',
   ]) assert.equal(intentHref(query), null, query);
+});
+
+test('Conversational contact verbs retain names, service boundaries, and practice locations', () => {
+  const contact = '/saeed-ghezelbash-clinic-contact-and-location';
+  for (const query of [
+    'برای صحبت اولیه با دکتر در فضای مجازی به کجا پیام بدیم',
+    'از عراق برای مشاوره اولیه چطور با کلینیک ارتباط بگیرم',
+    'با مطب ارتباط برقرار کنم چطور باید اقدام کنم',
+    'چطور به دکتر پیام بفرستم',
+    'برای مشورت اولیه از خارج ایران با مطب ارتباط بگیریم',
+  ]) assert.equal(intentHref(query), contact, query);
+  for (const query of [
+    'برای صحبت اولیه با دکتر رضایی در فضای مجازی کجا پیام بدیم',
+    'از عراق برای مشاوره اولیه با کلینیک امید ارتباط بگیرم',
+    'کلینیک ارتباط تهران چه ساعتی بازه',
+    'به دکتر پیام امیری پیام بفرستم',
+    'از عراق برای مشاوره اولیه حقوقی چطور ارتباط بگیرم',
+    'با مطب شما در تهران برای مشاوره اولیه ارتباط بگیرم',
+    'به مطب برای خرید دارو پیام بفرستم',
+  ]) assert.equal(intentHref(query), null, query);
+});
+
+test('First-person origins and visit coordination are distinct from a claimed foreign office', () => {
+  const contact='/saeed-ghezelbash-clinic-contact-and-location';
+  for (const query of [
+    'از سلیمانیه می‌نویسم؛ برای مشورت اولیه با دکتر قزلباش چطور پیام بفرستم؟',
+    'ساکن اربیل هستم و می‌خواهم برای اولین ویزیت با مطب هماهنگ کنم',
+    'از اهواز میام کرمانشاه، شماره هماهنگی مراجعه به کلینیک رو میخواستم',
+    'می‌خوام قبل از رزرو وقت چند سؤال اولیه از دکتر بپرسم؛ راه تماس اینترنتی چیست؟',
+    'برای مراجعه به مطب واقع در کرمانشاه تلفن هماهنگی چیست؟',
+    'اهل سنندجم برای ویزیت با مطب هماهنگ کنم',
+    'از بغداد می نویسم برای مشورت ابتدایی به مطب پیام بفرستم',
+    'من در همدان زندگی می کنم برای اولین ویزیت تلفن مطب را میخواهم',
+    'برای معاینه با مطب هماهنگی کنیم',
+    'چطور از دکتر وقت بگیرم',
+  ]) assert.equal(intentHref(query),contact,query);
+  for (const query of [
+    'نشانی شعبه مطب دکتر قزلباش در آنکارا چیست؟',
+    'آدرس شعبه کلینیک دکتر قزلباش در تفلیس',
+    'شماره مطب دکتر قزلباش واقع در استانبول',
+    'شماره مطب در شهر تبریز',
+    'ساکن اربیل هستم شماره شعبه کلینیک در اربیل را میخواهم',
+    'از سنندج میام شماره شعبه مطب در همدان را میخواهم',
+    'اهل همدانم برای معاینه دکتر رضایی تلفن میخواهم',
+    'برای تماس با کلینیک واقع کرمانشاه شماره میخوام',
+    'شماره کلینیک هماهنگ تهران برای وقت گرفتن',
+  ]) {
+    const info=engine.queryInfo(query);
+    assert.equal(info.intent,null,query);
+    if (/شعبه|واقع در|در شهر/u.test(query))
+      assert.ok(index.every(record=>engine.score(record,info)>=99),query);
+  }
+  assert.equal(intentHref('مطب در روز جمعه چه ساعتی باز است'),contact);
+  assert.equal(intentHref('از شعبه مطب در آنکارا بعد از بوتاکس دوبینی دارم'), '/botox#abnormal-symptoms-after-botox');
+});
+
+test('Travel destinations, local landmarks and consultation qualifiers keep their scope', () => {
+  const contact='/saeed-ghezelbash-clinic-contact-and-location';
+  for (const query of [
+    'از رشت به کرمانشاه می‌آیم؛ برای رزرو ویزیت با کجا تماس بگیرم',
+    'مطب واقع در ساختمان ویستا را چطور پیدا کنم؟',
+    'دکتر که در کرمانشاه طبابت می‌کند از چه راهی مشاوره اولیه می‌دهد؟',
+    'از بغداد قصد مراجعه دارم؛ تلفن هماهنگی مطب دکتر قزلباش چیه؟',
+    'ساکن کشور عمانم و پرسش اولیه آنلاین از دکتر دارم؛ راه تماس چیست؟',
+    'از تبریز به کرمانشاه میام شماره مطب را میخواهم',
+    'ساکن شهر زنجان هستم برای ویزیت به کرمانشاه می آیم با مطب تماس بگیرم',
+  ]) assert.equal(intentHref(query),contact,query);
+  for (const query of [
+    'از کرمانشاه برای ویزیت مطب دکتر قزلباش در استانبول نوبت میخواهم',
+    'از بصره برای مشاوره اولیه چشم پزشکی آنلاین پیام میدهم',
+    'صفحه رسمی اینستاگرام مرکز مشاوره تحصیلی برای ثبت نام اولیه',
+    'شماره مطب واقع در کرمانشاه و شعبه در استانبول',
+    'مطب واقع در ساختمان دیگری را چطور پیدا کنم',
+    'مشاوره اولیه گوش و حلق و بینی آنلاین کجا پیام بدهم',
+    'مشاوره اولیه مهاجرت تلفن مرکز را میخواهم',
+  ]) {
+    assert.equal(intentHref(query),null,query);
+    const info=engine.queryInfo(query);
+    assert.ok(index.filter(row=>row.href.split('#')[0]===contact)
+      .every(row=>engine.score(row,info)>=99),query);
+  }
+  assert.equal(intentHref('بعد از بوتاکس دوبینی دارم برای مشاوره چشم پزشکی تماس بگیرم'), '/botox#abnormal-symptoms-after-botox');
+  for (const query of ['قبل از ویزیت دکتر قزلباش از صورتم چه زاویه‌هایی عکس بگیرم؟',
+    'برای هماهنگی مشاوره اولیه با مطب چه عکس هایی قبل از مراجعه آماده کنم'])
+    assert.equal(intentHref(query), '/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah#clinic-before-visit-information', query);
+});
+
+function expandedSearch(data, signature) {
+  const manifest=decodeSearch(data, signature, 'https://www.ghezelbaash.ir');
+  return JSON.parse(JSON.stringify({schemaVersion:1, sourceSignature:manifest.sourceSignature,
+    anchors:manifest.anchors, records:api.decodeGuideSearchRecords(manifest), identity:manifest.identity}));
+}
+
+test('Consultation topic connectors preserve the subject boundary and clinical education', () => {
+  const contact = '/saeed-ghezelbash-clinic-contact-and-location';
+  for (const query of [
+    'مشاوره اولیه درباره پوست و صورت از چه طریقی تماس بگیرم',
+    'برای مشورت ابتدایی راجع به مو چگونه پیام بدهم',
+    'مشاوره اولیه آنلاین در زمینه زیبایی از کجا بگیرم',
+  ]) assert.equal(intentHref(query), contact, query);
+  for (const query of [
+    'برای مشاوره اولیه درباره چشم پزشکی آنلاین به کجا پیام بدهم',
+    'مشاوره اولیه آنلاین در زمینه مهاجرت از کجا بگیرم',
+    'مشاوره اولیه راجع به قلب و عروق از چه طریقی تماس بگیرم',
+    'مشاوره مقدماتی در خصوص مالیات با کلینیک چه راه ارتباطی دارد',
+    'مشورت اولیه پیرامون ارتوپدی از کجا بگیرم',
+  ]) {
+    const info = engine.queryInfo(query);
+    assert.equal(info.intent, null, query);
+    assert.ok(index.filter(row => row.href.split('#')[0] === contact)
+      .every(row => engine.score(row, info) >= 99), query);
+  }
+  assert.equal(intentHref('بعد از بوتاکس دوبینی دارم برای مشاوره در زمینه چشم پزشکی تماس بگیرم'),
+    '/botox#abnormal-symptoms-after-botox');
+});
+
+test('Projected search expands every field; anchors remain independent of the optional engine', () => {
+  if (!decodeSearch) return;
+  const fixture = JSON.parse(readFileSync('tests/fixtures/search_projection.json', 'utf8'));
+  const actual = expandedSearch(fixture.wire, fixture.expected.sourceSignature);
+  assert.deepEqual(actual, fixture.expected);
+  assert.deepEqual(JSON.parse(JSON.stringify(decodeSearch(fixture.wire, fixture.expected.sourceSignature,
+    'https://www.ghezelbaash.ir').anchors)), fixture.expected.anchors);
+  if (process.env.REFERENCE_SEARCH_V1) {
+    const before = JSON.parse(readFileSync(process.env.REFERENCE_SEARCH_V1, 'utf8'));
+    assert.deepEqual(expandedSearch(wire, wire.sourceSignature), before, 'All original records, anchors, identity and source signature');
+  }
+});
+
+test('Malformed search dictionaries, row references and identity mappings fail closed', () => {
+  if (!decodeSearch) return;
+  const {wire:good} = JSON.parse(readFileSync('tests/fixtures/search_projection.json', 'utf8'));
+  const corruptions = {
+    version:d=>d.schemaVersion=9, signature:d=>d.sourceSignature='wrong',
+    missing_groups:d=>delete d.anchorGroups, empty_groups:d=>d.anchorGroups=[],
+    duplicate_route:d=>d.anchorGroups.push(d.anchorGroups[0]),
+    duplicate_anchor:d=>d.anchorGroups[0][1].push('child'),
+    foreign_origin:d=>d.anchorGroups[0][0]='//evil.invalid',
+    traversal:d=>d.anchorGroups[0][0]='/a/../',
+    query:d=>d.anchorGroups[0][0]='/?external=1',
+    bad_id:d=>d.anchorGroups[0][1][1]='child#foreign',
+    bad_entry:d=>d.anchorGroups[0][1][0].push('/other'),
+    empty_rows:d=>d.records=[], missing_anchor:d=>d.records[0][0]=999,
+    negative_anchor:d=>d.records[0][0]=-1, fractional_anchor:d=>d.records[0][0]=0.5,
+    duplicate_record:d=>d.records[1][0]=d.records[0][0],
+    wrong_text:d=>d.records[0][1]=null, wrong_level:d=>d.records[0][2]=7,
+    forward_parent:d=>d.records[0][3]=[1], self_parent:d=>d.records[1][3]=[1],
+    missing_parent:d=>d.records[1][3]=[99], noninteger_parent:d=>d.records[1][3]=['0'],
+    language:d=>d.language='fa_IR', row_language:d=>d.records[1][4]=false,
+    alias:d=>d.records[1][5]={text:'hidden'},
+    unknown_profile:d=>d.identity.profiles.en='absent', identifier:d=>d.identity.identifiers=[123],
+  };
+  for (const [label, change] of Object.entries(corruptions)) {
+    const data=structuredClone(good);change(data);
+    assert.throws(()=>expandedSearch(data, good.sourceSignature), undefined, label);
+  }
 });

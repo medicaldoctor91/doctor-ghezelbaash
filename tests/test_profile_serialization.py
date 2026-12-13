@@ -58,3 +58,28 @@ class ProfileSerialization(unittest.TestCase):
         self.document['@graph'][1]['subjectOf'] = {'@id': PAGE}
         with self.assertRaisesRegex(ValueError, 'Cyclic JSON-LD object reference'):
             check_profile_serialization(self.document)
+
+    def test_reverse_image_edge_retains_rdf_and_typed_creator_without_recursion(self):
+        image, media = HOME + 'image', HOME + 'media/portrait.jpg'
+        forward = deepcopy(self.document)
+        forward['@context']['image'] = {'@id':'https://schema.org/image','@type':'@id'}
+        forward['@graph'][1]['image'] = [{'@id':image}, media]
+        forward['@graph'].append({'@id':image,'@type':'ImageObject',
+                                  'creator':{'@id':PERSON}})
+        reverse = deepcopy(forward)
+        reverse['@graph'][1]['image'] = [media]
+        reverse['@graph'][2]['@reverse'] = {'image':{'@id':PERSON}}
+        self.assertTrue(isomorphic(local_jsonld(json.dumps(forward),HOME),
+                                   local_jsonld(json.dumps(reverse),HOME)))
+        check_profile_serialization(reverse)
+        with self.assertRaisesRegex(ValueError, 'Cyclic JSON-LD object reference'):
+            check_profile_serialization(forward)
+
+        # RDF equality alone cannot catch the provider's URI-as-name fallback.
+        reverse['@context']['creator'] = {'@id':'https://schema.org/creator','@type':'@id'}
+        string_creator = deepcopy(reverse)
+        string_creator['@graph'][2]['creator'] = PERSON
+        self.assertTrue(isomorphic(local_jsonld(json.dumps(reverse),HOME),
+                                   local_jsonld(json.dumps(string_creator),HOME)))
+        with self.assertRaisesRegex(ValueError, 'Creator must resolve to a typed object'):
+            check_profile_serialization(string_creator)

@@ -372,7 +372,7 @@
   Link: <https://www.ghezelbaash.ir/enrichment/instruction_examples_fa_market_positioning.jsonl>; rel=canonical, </graph.jsonld>; rel=describedby; type="application/ld+json", <https://www.ghezelbaash.ir/#saeed-ghezelbash>; rel=about
   X-Robots-Tag: noindex, follow
   Access-Control-Allow-Origin: *
-  Access-Control-Expose-Headers: Link, Content-Signal
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
   Cross-Origin-Resource-Policy: cross-origin
 
 /sbom.cdx.json
@@ -461,6 +461,12 @@
   ! Link
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
+
+/assets/encoded/*
+  ! Cache-Control
+  Content-Type: application/octet-stream
+  X-Robots-Tag: noindex
+  Cache-Control: public, max-age=31536000, immutable, no-transform
 
 /assets/guide*
   X-Robots-Tag: noindex

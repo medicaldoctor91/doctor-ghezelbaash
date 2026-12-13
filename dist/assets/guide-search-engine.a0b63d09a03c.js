@@ -2,6 +2,81 @@
 (() => {
   "use strict";
 /** Pure lexical ranking for the authored guide; safe to embed with toString(). */
+// Only search consumes record text, breadcrumbs and identity mappings. Anchor
+// routing has already validated its own dictionary in the initial Reader.
+function decodeGuideSearchRecords(data) {
+  const invalid = () => { throw new Error("Search records changed"); };
+  const language = value => typeof value === "string" && /^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/.test(value);
+  if (!data || data.schemaVersion !== 2 || !language(data.language) || !Array.isArray(data.records) ||
+      !data.records.length || !Array.isArray(data.references) || !data.references.length) invalid();
+  const references = data.references, used = new Set();
+  const records = data.records.map((row, i) => {
+    if (!Array.isArray(row) || row.length < 4 || row.length > 6 || !Number.isInteger(row[0]) ||
+        !references[row[0]] || used.has(row[0]) || typeof row[1] !== "string" || !row[1] ||
+        !Number.isInteger(row[2]) || row[2] < 1 || row[2] > 6 || !Array.isArray(row[3]) ||
+        !row[3].every(parent => Number.isInteger(parent) && parent >= 0 && parent < i) ||
+        row.length > 4 && row[4] !== null && !language(row[4]) ||
+        row.length > 5 && typeof row[5] !== "string") invalid();
+    used.add(row[0]);
+    return {...references[row[0]], text:row[1], level:row[2], parents:row[3].map(parent => data.records[parent][1]),
+      lang:row[4] ?? data.language, retrievalAlias:row[5] ?? ""};
+  });
+  const identity = data.identity, ids = new Set(records.map(record => record.id));
+  if (!identity || !Array.isArray(identity.identifiers) || !identity.identifiers.every(value => typeof value === "string") ||
+      !identity.profiles || Array.isArray(identity.profiles) || typeof identity.profiles !== "object" ||
+      !Object.values(identity.profiles).every(id => ids.has(id))) invalid();
+  return records;
+}
+
+const PRACTICE_PARTICLES = /^(?:برای|واسه|با|به|رو|را|از|در|تو|توی|روی|و|یا|یه|یک|که|هم|چه|چند|کی|کیست|کیه|کدوم|کدومه|کدام|چی|چیه|چیست|چنده|کجا|کجاست|کجاس|کجای|چطور|چطوری|چجوری|چگونه|آیا|این|اون|اونجا|اگه|اگر|وقتی|پیش|من|شما|تا|باید|ها|های|هایی|ای|ایه|رسمی|آقای|اقای|جناب|دکتر|دکتره|پزشک|کرمانشاه|کرماشان)$/u;
+const PRACTICE_VERBS = /^(?:است|هست|هستن|هستند|هستید|هستین|داره|دار(?:د|م|یم|ی|ید|ین|ند|ن)|میشه|میتونم|می|خوام|خواهم|میخوام|میخواهم|میخواستم|خواستم|بدونم|بخوام|بگیرم|بگیریم|بپرس(?:م|ی|یم|ید|ین|ند|ن)|کنم|کنیم|کنید|کنین|کنه|میکنه|کند|کرد|بدید|بدین|بگید|بگین|بفرمایید|ممنون|لطفا|باشه|باشم|باشید|باشین|میکنن|کنن|میتونیم|میتوانم|تونم|توانم)$/u;
+// First-person origin/residence clauses locate the patient, not the office.
+// Remove only the matched occurrence: another practice-location clause remains.
+function practiceNameContext(text) {
+  return text.replace(/(?:^| )(?:دکتر (?:محمد ?)?سعید|(?:دکتر )?قزلباش)(?= |$)/gu, " ")
+    .replace(/ +/g, " ").trim();
+}
+function practiceLocationContext(text) {
+  return text
+    .replace(/(?:^| )(?:ساکن|اهل) (?:شهر |کشور )?[^ ]+ (?:هستم|هستیم|ام|ایم)(?= |$)/gu, " ")
+    .replace(/(?:^| )(?:ساکن|اهل) (?:شهر |کشور )?[^ ]+(?:ام|م)(?= |$)/gu, " ")
+    .replace(/(?:^| )از (?:شهر |کشور )?[^ ]+(?= (?:به [^ ]+ )?(?:هستم|هستیم|می ?(?:آیم|ایم|آییم|اییم|ام|نویسم|نویسیم|خوام بیام|خواهم بیایم|خوایم بیایم|خواهیم بیاییم)|قصد (?:مراجعه|ویزیت|سفر|آمدن|اومدن) دار(?:م|یم))(?= |$))/gu, " ")
+    .replace(/(?:^| )(?:من |ما )?در (?:شهر |کشور )?[^ ]+ زندگی می ?کن(?:م|یم)(?= |$)/gu, " ");
+}
+function foreignPracticeLocation(text) {
+  // Explicit spatial qualifiers don't require a world-city whitelist. Ordinary
+  // "در" can describe a channel/time, so only branch, located-in or city clauses
+  // use this rule; known-city safeguards still cover shorter office lookups.
+  const context = practiceNameContext(practiceLocationContext(text));
+  if (!/مطب|کلینیک|شعبه/u.test(context)) return false;
+  const local = /^(?:کرمانشاه|کرماشان|(?:ساختمان|ساختمون) ویستا|(?:میدان|میدون) (?:17|هفده) شهریور)(?: |$)/u;
+  const clauses = context.matchAll(/واقع در |مستقر در |در (?:شهر|کشور) |شعبه[^]*? در |(?:مطب|کلینیک)(?: (?:شما|ایشان|ایشون|دکتر|پزشک))* در /gu);
+  for (const clause of clauses) {
+    const place = context.slice(clause.index + clause[0].length);
+    if (local.test(place)) continue;
+    // Bare "office in ..." can introduce a time or communication channel.
+    if (/^(?:روز|روزهای|ساعت|ساعات|شب|صبح|عصر|اینترنت|اینستاگرام|فضای مجازی|حالت|صورت|دسترس|چه|هر|تمام)(?: |$)/u.test(place)) continue;
+    return true;
+  }
+  return false;
+}
+function conflictingPracticeSubject(text) {
+  if (/دانشگاه علوم پزشکی.*(?:آدرس|شماره تماس)|داروخانه|بیمارستان|درمانگاه|دندان ?پزشک|آزمایشگاه|فرودگاه|سفارت|دامپزشک|استخدام|اداره نظام|تعویض پلاک|روان ?شناسی|روان ?شناس|حقوقی|دامپزشکی|مشاوره تغذیه|مشاوره قلب|مشاوره اطفال|مشاوره کودکان/u.test(text)) return true;
+  // An explicitly qualified consultation is not an unqualified request for
+  // this practice. Unknown domains don't inherit the published initial offer.
+  const tails = text.matchAll(/(?:^| )(?:مشاوره|مشورت)(?= |$)/gu);
+  const access = /^(?:درباره|راجع|قبل|پیش|بدون|مطب|کلینیک|زیبایی|پوست|صورت|مو|هزینه|قیمت|پول|وقت|نوبت|تلفن|شماره|تماس|پیام|اینستا|اینستاگرام|چطوریه|میگیریم|بدهید|بدهیم)$/u;
+  for (const tail of tails) {
+    const qualifier = text.slice(tail.index + tail[0].length).trimStart()
+      .replace(/^(?:(?:اولیه|ابتدایی|مقدماتی|اول|آنلاین|انلاین|اینترنتی|غیر ?حضوری|مجازی|تصویری|رایگانه?|حضوری|از راه دور)(?: |$))+/u, "")
+      // A topic connector does not identify the consultation's subject.
+      // Inspect its object before assigning the practice's contact page.
+      .replace(/^(?:درباره|راجع(?: به)?|پیرامون|در (?:مورد|زمینه|خصوص|ارتباط با))(?: |$)/u, "").split(" ")[0];
+    if (qualifier && !PRACTICE_PARTICLES.test(qualifier) && !PRACTICE_VERBS.test(qualifier) && !access.test(qualifier)) return true;
+  }
+  return false;
+}
+
 function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detectIntent = () => null } = {}) {
   const normalize = (value) => String(value ?? "")
     .normalize("NFKC").toLowerCase()
@@ -89,11 +164,13 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
       && !/کرمانشاه|کرماشان|میام|بیام|سفر|شهرستان/u.test(reduced)
       && raw.some(word => otherCities.has(word));
     const requireAll = fallback && !!candidate && !stop.has(candidate) && !/^(?:قزلباش|سعید|محمدسعید)$/u.test(candidate);
-    const uncertain = elsewhere || Boolean(fallback && (otherGivenName || unknown(candidate) || unknown(given)));
+    const practiceLocation = foreignPracticeLocation(reduced) && (!intent ||
+      ["saeed-ghezelbash-clinic-contact-and-location", "dr-saeed-ghezelbash-aesthetic-clinic-kermanshah-heading"].includes(intent));
+    const uncertain = practiceLocation || elsewhere || Boolean(fallback && (otherGivenName || unknown(candidate) || unknown(given)));
     return {
       original, phrase: reduced || original, tokens: [...new Set(filtered.length ? filtered : raw)],
       lastToken: raw.at(-1), entity, entityOnly: entity && raw.length === 0,
-      requireAll, uncertain, intent: uncertain ? null : intent,
+      requireAll, uncertain, practiceConflict:conflictingPracticeSubject(reduced), intent: uncertain ? null : intent,
     };
   };
   const matches = (item, options, allowPrefix, position) => {
@@ -115,6 +192,7 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
     return best?.value ?? 0;
   };
   const score = (record, query) => {
+    if (query.practiceConflict && /^\/(?:saeed-ghezelbash-clinic-contact-and-location|dr-saeed-ghezelbash-aesthetic-clinic-kermanshah|saeed-ghezelbash-research-education-and-clinical-decisions)(?:#|$)/.test(record.href ?? "")) return 99;
     if (query.entityOnly) return record.level === 1 ? 0 : 99;
     if (!query.tokens.length || query.uncertain) return 99;
     let matched = 0, relevance = 0;
@@ -144,21 +222,20 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
 // Match a question to a published heading. Only consume recognized words in
 // a practice lookup. In particular, a city or personal name isn't filler.
 function practiceIntent(phrase, entity, otherCities) {
-  const shortName = /(?:^| )(?:دکتر (?:محمد ?)?سعید|(?:دکتر )?قزلباش)(?= |$)/gu;
-  const short = phrase.replace(shortName, " ").replace(/ +/g, " ").trim();
+  const short = practiceNameContext(phrase);
   // Collapse conversational endings only on recognized practice words.
   const request = short
     .replace(/(?:^| )(مطب|کلینیک|نوبت|شماره|تلفن|آدرس|ساعت|پیج|ایمیل)(?:تون|تان|شون|مو|مون)(?= |$)/gu, " $1")
     .replace(/(?:^| )کرمانشاهه(?= |$)/gu, " کرمانشاه").trim();
   const named = entity || short !== phrase;
   // Reject a conflicting institution before using any contact shortcut.
-  if (/دانشگاه علوم پزشکی.*(?:آدرس|شماره تماس)|داروخانه|بیمارستان|درمانگاه|دندان ?پزشک|آزمایشگاه|فرودگاه|سفارت|دامپزشک|استخدام|اداره نظام|تعویض پلاک|روان ?شناسی|روان ?شناس|حقوقی|دامپزشکی|مشاوره تغذیه|مشاوره قلب|مشاوره اطفال|مشاوره کودکان/u.test(request)) return null;
+  if (conflictingPracticeSubject(request)) return null;
   const clinician = named || /(?:^| )(?:دکتر|پزشک|ایشون|ایشان)(?: |$)/u.test(request);
   // A reception desk can belong to any institution.
   const office = /(?:^| )(?:مطب|کلینیک|منشی)(?: |$)/u.test(request);
   const travel = /(?:قبل|پیش) (?:از )?(?:سفر|حرکت|خرید بلی?[تط])|شهر(?:های)? (?:دیگه|دیگر)|از شهرستان|بین شهری|از راه دور/u.test(request);
-  const particles = /^(?:برای|واسه|با|به|رو|را|از|در|تو|توی|روی|و|یا|یه|یک|که|هم|چه|چند|کی|کیست|کیه|کدوم|کدومه|کدام|چی|چیه|چیست|چنده|کجا|کجاست|کجاس|کجای|چطور|چطوری|چجوری|چگونه|آیا|این|اون|اونجا|اگه|اگر|وقتی|پیش|من|شما|تا|باید|ها|های|هایی|ای|ایه|رسمی|آقای|اقای|جناب|دکتر|دکتره|پزشک|کرمانشاه|کرماشان)$/u;
-  const verbs = /^(?:است|هست|هستن|هستند|هستید|هستین|داره|دارد|میشه|میتونم|می|خوام|خواهم|میخوام|میخواهم|میخواستم|خواستم|بدونم|بخوام|بگیرم|بگیریم|کنم|کنیم|کنید|کنین|کنه|میکنه|کند|کرد|بدید|بدین|بگید|بگین|بفرمایید|ممنون|لطفا|باشه|باشم|باشید|باشین|میکنن|کنن|میتونیم|میتوانم|تونم|توانم)$/u;
+  const particles = PRACTICE_PARTICLES;
+  const verbs = PRACTICE_VERBS;
   const tokens = request.split(" ").filter(word => word && !particles.test(word) && !verbs.test(word));
   const only = (...sets) => tokens.every(word => sets.some(set => set && set.test(word)));
   // In conversational queries, two cues can identify a destination even
@@ -168,23 +245,24 @@ function practiceIntent(phrase, entity, otherCities) {
   const possibleName = words.some((word, i) => {
     const next = words[i + 1];
     if (!next || !/^(?:دکتر|پزشک|مطب|کلینیک)$/u.test(word)) return false;
+    if (/^(?:واقع|مستقر)$/u.test(next) && words[i + 2] === "در") return false;
+    if (/^(?:(?:هماهنگ|هماهنگی) (?:کن(?:م|ی|یم|ید|ین|ند|ن)|کرد(?:م|یم))|(?:وقت|نوبت) بگیر(?:م|ی|یم|ید|ین|ند|ن))$/u
+      .test(next + " " + words[i + 2])) return false;
+    // A communication verb after the title is not the institution/person's
+    // name. Require the verb too: "کلینیک ارتباط تهران" remains a named place.
+    if (/^(?:ارتباط (?:بگیر(?:م|ی|یم|ید|ین|ند|ن)?|برقرار)|پیام (?:بد(?:م|ی|یم|ید|ین|ن)|بده(?:م|ی|یم|ید|ند)?|بفرست(?:م|ی|یم|ید|ین|ند)?|ارسال))$/u
+      .test(next + " " + words[i + 2])) return false;
     return !particles.test(next) && !verbs.test(next) &&
       !/^(?:قزلباش|مطب|کلینیک|زیبایی|تحصیلات|پزشکی|درس|مقاله|(?:یک|دو|سه|چهار|پنج)?شنبه|جمعه|ساعت|بازه|باز|تعطیل|فعالیت|روز|شماره|تلفن|ایمیل|تماس|آدرس|کد|نظام|ویزیت|پذیرش|خودش|انجام|مال)$/u.test(next);
   });
   const initialConsultation = /مشاوره|مشورت/u.test(request) && /اولیه|ابتدایی/u.test(request);
   const remoteChannel = /آنلاین|انلاین|اینترنتی|مجازی|تصویری|غیر ?حضوری|راه دور/u.test(request);
   const outsidePatient = /(?:خارج|بیرون)(?: از)? (?:ایران|کشور|کرمانشاه)/u.test(request);
-  // A patient's explicit residence is different from the practice's location.
-  // Allow one such city reference only for an initial remote consultation;
-  // a second city reference or a different clinician keeps the normal guard.
   const cityOf = word => otherCities.has(word) ? word :
     [word.replace(/م$/u, ""), word.replace(/ام$/u, "")].find(city => otherCities.has(city));
-  const residence = /(?:^| )(?:ساکن|اهل) ([^ ]+)(?: |$)/u.exec(request)?.[1];
-  const residenceCity = residence && cityOf(residence);
-  const patientCity = initialConsultation && remoteChannel && residenceCity &&
-    tokens.filter(word => cityOf(word) === residenceCity).length === 1 ? residenceCity : null;
-  const highConfidence = !possibleName &&
-    !tokens.some(t => cityOf(t) && cityOf(t) !== patientCity || /[0-9]{3,}/u.test(t)) &&
+  const placeTokens = practiceLocationContext(request).split(" ");
+  const highConfidence = !possibleName && !foreignPracticeLocation(request) &&
+    !placeTokens.some(t => cityOf(t) || /[0-9]{3,}/u.test(t)) &&
     !/تزریق|درمان|علائم|جراحی|قیمت|درصد|عارضه|عوارض|مشکل|قرص|دارو|پماد|لیزر|داخلی|تخفیف|فروش|حقوقی|آموزشگاه|آرایشگاه|بیمه|فروشگاه|داروخانه|هتل|بانک|رستوران|بنگاه|شرکت|پرواز|اتوبوس/u.test(request) &&
     !/(?:^| )(?:آقای|خانم|جناب) (?!دکتر(?: |$)|پزشک(?: |$)|$)/u.test(request);
   const appointment = "saeed-ghezelbash-clinic-contact-and-location";
@@ -192,13 +270,8 @@ function practiceIntent(phrase, entity, otherCities) {
   const practice = /^(?:مطب|کلینیک|منشی|پذیرش|زیبایی)$/u;
   const bio = "saeed-ghezelbash-research-education-and-clinical-decisions";
   const contactChannel = /شماره|موبایل|تماس|تلفن|ایمیل|پیج|اینستا|دایرکت|آیدی|زنگ|ارتباط|پیام/u.test(request);
-  const booking = /وقت|نوبت/u.test(request) && /گرفت|بگیر|رزرو|تعیین|هماهنگ/u.test(request);
-  // Match the kind of request plus its channel, not an exact sentence or
-  // a promise inferred from words such as "free" in the query.
-  if (highConfidence && initialConsultation && (remoteChannel || outsidePatient || contactChannel))
-    return appointment;
-  if (highConfidence && booking && (office || clinician || contactChannel || /مراجعه|ویزیت/u.test(request)))
-    return appointment;
+  const booking = /وقت|نوبت/u.test(request) && /گرفت|بگیر|رزرو|تعیین|هماهنگ/u.test(request) ||
+    /مراجعه|ویزیت|معاینه/u.test(request) && /رزرو|تعیین|هماهنگ/u.test(request);
   if (entity && /^(?:همون|همان) قزلباشه(?: یا دو نفرن)?$/u.test(request)) return bio;
   const subject = /^(?:زندگینامه|بیوگرافی|رزومه|تحصیل|تحصیلی|تحصیلات|دانشگاه|دانشگاهی|دانشجو|دانشجوی|درس|مدرک|پژوهش|پژوهشی|آموزشی|مقاله|مقالات|آموزش|مجوز|پروانه|نظام|انجمن|orcid|ا?ورکید|ارکید|اسکالر|openalex)$/u;
   const academic = /^(?:زندگی|نامه|سوابق|سابقه|حرفه|کامل|برم|علمی|فارغ|التحصیل|التحصیلی|التحصیلیش|التحصیلش|خونده|خوانده|خوندین|خواندید|تموم|کردین|پزشکی|پزشکیشو|آثار|پزشکان|توسط|طبابت|استعلام|شماره|کد|ثبت|شناسه|شناسۀ|پروفایل|گوگل|سال|سالی|بوده|اعتبار|معتبر|عضو|عضوه|عضویت|بین|المللی|چاپ|شده|منتشر|پیدا|ببینم|انگلیسی|اسم|نام|جستجو|سرچ|بزنم)$/u;
@@ -230,6 +303,12 @@ function practiceIntent(phrase, entity, otherCities) {
       /عکس|مدارک|همراه|بیارم|آماده/u.test(request) &&
       (highConfidence || only(practice, /^(?:جلسه|بار|دفعه|اسم|داروها|داروهامو|خودم|ویزیت|اول|اولین|قبل|مراجعه|میام|بررسی|ارزیابی|مشاوره|اولیه|صورتم?|عکس|زاویه|مدارک|سوابق|اطلاعات|چیزایی|چیز|درمان|درمانای|قبلی|قبلیم|همراهم?|بیارم|ببرم|آماده|لازمه|لازم|بفرستم)$/u)))
     return "clinic-before-visit-information";
+  // Specific preparation/follow-up questions precede generic contact. Taking
+  // a photo before a visit is not a request to obtain an appointment.
+  if (highConfidence && initialConsultation && (remoteChannel || outsidePatient || contactChannel || clinician || office))
+    return appointment;
+  if (highConfidence && booking && (office || clinician || contactChannel || /مراجعه|ویزیت/u.test(request)))
+    return appointment;
   // A departure city is not the location of a practice.
   const arriving = /(?:^| )از [^ ]+ (?:میام|میایم|می آیم|میخوام بیام)(?: |$)/u.test(request)
     && /معاینه|مراجعه|ویزیت/u.test(request) && /روز|جلسه|سفر|بلی?[تط]/u.test(request);
@@ -253,9 +332,9 @@ function practiceIntent(phrase, entity, otherCities) {
   // Require both the practice context and the requested kind of information.
   const hours = /ساعت|روز|صبح|عصر|شب|شنبه|جمعه|شیفت/u.test(request) &&
     /باز|بسته|تعطیل|شروع|فعالیت|کاری|هستین|مراجعه|شیفت/u.test(request);
-  const channel = /شماره|موبایل|تماس|تلفن|ایمیل|پیج|اینستا|دایرکت|آیدی|زنگ/u.test(request);
-  const map = /لوکیشن|آدرس|ادرس|نشانی|نشونی|مپ|مسیریابی|مختصات|نقشه/u.test(request);
-  if ((office || clinician) && (hours || channel || map || /نوبت|رزرو/u.test(request)) ||
+  const map = /لوکیشن|آدرس|ادرس|نشانی|نشونی|مپ|مسیریابی|مختصات|نقشه/u.test(request) ||
+    /ویستا|(?:میدان|میدون) (?:17|هفده) شهریور/u.test(request) && /پیدا|کجا|چطور|چگونه/u.test(request);
+  if ((office || clinician) && (hours || contactChannel || map || /نوبت|رزرو/u.test(request)) ||
       named && /روز|ساعت|مراجعه|ساختم/u.test(request) ||
       remote && /اول|هزینه|رایگان|پول|قیمت/u.test(request) ||
       hours && /شیفت|مطب|کلینیک/u.test(request)) return appointment;
@@ -474,7 +553,7 @@ function configureGuideSearch(search, copy) {
 }
 
 globalThis.guideSearchEngine = Object.freeze({
-  version: 1, createGuideSearch, detectGuideIntent, guideIdentitySearchResult, configureGuideSearch,
+  version: 1, decodeGuideSearchRecords, createGuideSearch, detectGuideIntent, guideIdentitySearchResult, configureGuideSearch,
   selectGuideSearchResults, renderGuideSearchResults,
 });
 })();

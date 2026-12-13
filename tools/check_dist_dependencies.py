@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Read-only checks for the extracted ghezelbaash.ir distribution.
 
-Python 3.9+ standard library only. No source checkout, package installation,
-JavaScript execution, network access, rebuild, sealing, or deployment is used.
+Python 3.9+ standard library and Node's built-in compression codecs. No source
+checkout, package installation, site JavaScript execution, network access,
+rebuild, sealing, or deployment is used.
 This checks the current artifact format; it is not a general browser or Pages
 emulator. Unsupported future formats fail or are reported rather than guessed.
 """
@@ -17,6 +18,13 @@ import json
 from pathlib import Path, PurePosixPath
 import re
 from urllib.parse import unquote, urljoin, urlsplit
+
+if __package__:
+    from .encoded_variants import validate_bindings
+    from .search_projection import decode_search
+else:
+    from encoded_variants import validate_bindings
+    from search_projection import decode_search
 
 
 RESOURCE_RELS = {'stylesheet', 'icon', 'apple-touch-icon', 'mask-icon',
@@ -209,6 +217,11 @@ def run(root, origin):
     json_asset_count = 0
     for name in sorted(n for n in files if n.startswith('assets/') and n.endswith('.json')):
         data = json.loads(content(name))
+        if Path(name).name.startswith('guide-search.'):
+            if data.get('schemaVersion') == 2:
+                data = decode_search(data)
+            elif data.get('schemaVersion') != 1:
+                raise ValueError('Unsupported Reader search schema: ' + name)
         json_asset_count += 1
         if data.get('sourceSignature'):
             signatures[data['sourceSignature']].append(name)
@@ -315,14 +328,19 @@ def run(root, origin):
 
     fingerprinted = []
     for name in sorted(files):
-        match = re.fullmatch(r'assets/[^/]+\.([0-9a-f]{12})\.(?:json|css|js)', name)
+        match = re.fullmatch(r'assets/(?:[^/]+\.([0-9a-f]{12})\.(?:json|css|js)|encoded/[^/]+\.([0-9a-f]{12})\.bin)', name)
         if match:
-            valid = digest(content(name)).startswith(match.group(1))
+            valid = digest(content(name)).startswith(match.group(1) or match.group(2))
             fingerprinted.append({'path': name, 'valid': valid})
             if not valid:
                 errors.append({'check': 'asset-filename-hash', 'path': name, 'error': 'SHA-256 prefix differs'})
 
     worker, policy = read_worker_literals(content('_worker.js').decode())
+    encoded = []
+    try:
+        encoded = validate_bindings(worker, lambda path: content(path.lstrip('/')))
+    except (ValueError, KeyError, FileNotFoundError) as error:
+        errors.append({'check': 'encoded-variants', 'error': str(error)})
     fixed, runtime = [], []
     for path, entry in worker.items():
         name = path.lstrip('/')
@@ -396,6 +414,7 @@ def run(root, origin):
         'asset_filename_hashes': fingerprinted,
         'reader_signatures': {'groups': {k: len(v) for k, v in signatures.items()}},
         'worker': {'registered_paths': len(worker), 'fixed_entries_checked': len(fixed),
+                   'encoded_variants_checked': encoded,
                    'fixed_entry_mismatches': [r for r in fixed if not r['valid']],
                    'runtime_identity_paths': runtime, 'html_paths': len(html_paths),
                    'explicit_bindings': sorted(set(re.findall(r'\benv\.([A-Za-z_$][\w$]*)', content('_worker.js').decode()))),
