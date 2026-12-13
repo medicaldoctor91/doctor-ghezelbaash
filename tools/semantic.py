@@ -312,10 +312,20 @@ def check_profile(main, html):
     for field in (SC.identifier, SC.alternateName, SC.sameAs):
         require(set(profile.objects(DOC, field)) == set(main.objects(DOC, field)),
                 f"Missing or conflicting physician identity field {field}")
-    for identifier in main.objects(DOC, SC.identifier):
-        for predicate in (RDF.type, SC.propertyID, SC.value, SC.url):
-            require(set(profile.objects(identifier, predicate)) == set(main.objects(identifier, predicate)),
-                    f"Incomplete physician identifier {identifier}")
+    identifier_subjects = {DOC}
+    identifier_subjects.update(office for office in main.objects(DOC, SC.owns)
+                               if (office, SC.owner, DOC) in main
+                               and any((office, RDF.type, kind) in main
+                                       for kind in (SC.PhysiciansOffice, SC.MedicalClinic)))
+    identifier_subjects.update(paper for paper in profile.subjects(RDF.type, SC.ScholarlyArticle)
+                               if (paper, SC.author, DOC) in main)
+    for subject in identifier_subjects:
+        require(set(profile.objects(subject, SC.identifier)) == set(main.objects(subject, SC.identifier)),
+                f"Incomplete profile identifiers {subject}")
+        for identifier in main.objects(subject, SC.identifier):
+            for predicate in (RDF.type, SC.propertyID, SC.value, SC.url):
+                require(set(profile.objects(identifier, predicate)) == set(main.objects(identifier, predicate)),
+                        f"Incomplete profile identifier {identifier}")
     image_subjects = {DOC} | {office for office in main.objects(DOC, SC.owns)
                               if (office, SC.owner, DOC) in main}
     for image in profile.subjects(RDF.type, SC.ImageObject):

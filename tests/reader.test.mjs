@@ -482,8 +482,194 @@ test('Qualified consultation validates the complete subject before promoting con
   }
   assert.equal(results('بعد از بوتاکس دوبینی دارم برای مشاوره اولیه آنلاین درباره هزینه چشم پزشکی از کجا بگیرم')[0]?.href,
     '/botox#abnormal-symptoms-after-botox');
+  // This is an access question, not a request for a revision decision.
+  // The original revision-only expectation is retained in the review evidence.
   assert.equal(results('مشاوره اولیه آنلاین درباره هزینه اصلاح فیلر از کجا بگیرم')[0]?.href,
-    '/aesthetic-treatment-failure-from-diagnostic-error#revision-decision-wait-correct-dissolve-refer');
+    contact);
+});
+
+test('Explicit practice-document questions keep their subject when a procedure is named', () => {
+  const bio = '/saeed-ghezelbash-research-education-and-clinical-decisions';
+  const office = '/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah';
+  const contact = '/saeed-ghezelbash-clinic-contact-and-location';
+  for (const [query, expected] of [
+    ['دکتر قزلباش به پزشکای دیگه هم لیفت با نخ یاد داده؟', bio],
+    ['خود دکتر راجع به بوتاکس چه کار علمی منتشر کردن؟', bio],
+    ['قبل از اینکه وقت بگیرم می خواهم مدرک پزشکی دکتر و عضویت انجمن را ببینم', bio],
+    ['واسه ژل لب که وقت بگیرم خود دکتر تزریق میکنن یا دستیارشون؟', office],
+    ['اگه بعدش ترمیم لازم باشه باز خود ایشون تصمیم میگیرن؟', office],
+    ['کلینیک قزلباش رو چه کسی تاسیس کرده؟', office],
+    ['برای مشاوره اول لازمه لیست داروهام و سابقه حساسیت رو هم بیارم؟', office + '#clinic-before-visit-information'],
+    ['برای نشون دادن کجی لب موقع خندیدن عکس بهتره یا فیلم کوتاه؟', office + '#clinic-before-visit-information'],
+    ['بعد از برگشتن به شهر خودم چه چیزایی رو میشه با عکس و تماس پیگیری کرد؟', office + '#clinic-follow-up-after-returning-home'],
+    ['رسیدم میدون هفده شهریور اسم ساختمونی که باید برم توش چیه؟', contact],
+    ['کسی از بانه هم تا حالا اومده پیش دکتر قزلباش؟', '/historical-patient-origin-summary'],
+    ['برای نظر دوم راجع به فیلر قبلیم ارزش داره از تهران بیام؟', '/out-of-town-aesthetic-patients-iran'],
+    // The guide exposes the complete license disclosure on the clinic page.
+    // Requiring its exact anchor avoids accepting an unrelated clinic result.
+    ['برای بازنشر عکسای کلینیک اجازه لازم دارم؟', office + '#media-license-title'],
+  ]) assert.equal(expected.includes('#') ? intentHref(query) : intentHref(query)?.split('#')[0], expected, query);
+  for (const query of [
+    'دکتر رضایی به پزشکای دیگه هم لیفت با نخ یاد داده؟',
+    'مطب دکتر رضایی را چه کسی تاسیس کرده؟',
+    'شماره مطب دکتر قزلباش در تهران برای اصلاح فیلر',
+    'مشاوره اولیه آنلاین درباره هزینه اصلاح خودرو از کجا بگیرم',
+    'برای بازنشر عکسای کلینیک امید اجازه لازم دارم؟',
+  ]) assert.ok(![bio, office, contact, '/media-license'].includes(intentHref(query)?.split('#')[0]), query);
+  for (const [query, expected] of [
+    ['بعد از فیلر تاری دید دارم برای مشاوره اولیه آنلاین درباره هزینه اصلاح فیلر از کجا بگیرم', '/filler-complications-correction-and-aftercare#filler-vision-loss-clinical-risk'],
+    ['بعد از بوتاکس دوبینی دارم خود دکتر برای ترمیم تصمیم میگیرن؟', '/botox#abnormal-symptoms-after-botox'],
+    ['برای اصلاح فیلر چه زمانی صبر کنم یا حل کنم', '/aesthetic-treatment-failure-from-diagnostic-error#revision-decision-wait-correct-dissolve-refer'],
+  ]) assert.equal(intentHref(query), expected, query);
+});
+
+test('Descriptive clinical queries resolve to existing authored explanations', () => {
+  for (const [query, expected] of [
+    ['تزریق بوتاکس واسه عرق کردن زیر بغل', '/botox-for-jaw-neck-body-and-hyperhidrosis#hyperhidrosis-botox-clinical-decision'],
+    ['بعد از تزریق بوتاکس یه پلکم اومده پایین', '/botox#botox-induced-eyelid-ptosis-causes'],
+    ['بوتاکس کردم ولی هنوز خط اخمم تکون میخوره', '/botox#botox-resistance-and-nonresponse'],
+    ['برای نتیجه طبیعی بوتاکس صورت چی مهمه', '/botox#natural-botox-and-preserved-facial-movement'],
+    ['ژل لب با فیلر خط فک چه فرقی داره', '/filler-material-selection-and-tissue-behavior#filler-selection-by-material-area-and-risk'],
+    ['بین PCL و PDO برای لیفت به چی توجه کنیم', '/thread-types-and-selection#thread-material-properties'],
+    ['اسکالپترا همون نخ مایع صورت حساب میشه؟', '/collagen-stimulation-sculptra-and-liquid-thread#sculptra-biostimulation-vs-thread-lift'],
+    ['اسم جراحی کوتاه کردن فاصله لب بالا تا بینی چیه', '/central-lip-lift-for-long-upper-lip'],
+    ['واسه جوانسازی پشت دست چی پیشنهاد میشه', '/hand-rejuvenation'],
+    ['از کجا بدونم غبغبم چربیه یا پوست شله', '/submental-fat-and-neck-contour#submental-fat-vs-skin-laxity-vs-retruded-chin'],
+    ['لیفت ابرو و شقیقه با نخ', '/thread-lift-by-anatomic-area#brow-thread-lift-natural-eye-position'],
+  ]) assert.equal(intentHref(query), expected, query);
+  for (const query of ['بوتاکس برای عرق کردن زیر بغل و تاری دید بعد از تزریق',
+    'بعد از تزریق ژل پلکم اومده پایین و بیناییم کم شده'])
+    assert.match(intentHref(query), /abnormal-symptoms-after-botox|filler-vision-loss-clinical-risk/, query);
+});
+
+test('Practice inquiries preserve temporal, ownership and source boundaries across wording changes', () => {
+  const bio = '/saeed-ghezelbash-research-education-and-clinical-decisions';
+  const office = '/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah';
+  const contact = '/saeed-ghezelbash-clinic-contact-and-location';
+  const configured = api.configureGuideSearch({ dataset: {
+    entityAliases: attr(widget, 'data-entity-aliases'),
+    intentTargets: attr(widget, 'data-intent-targets'),
+    intentHeadings: attr(widget, 'data-intent-headings'),
+  }}, copy);
+  const fullIndex = configured.engine.build(records.map(record => ({
+    ...record, answer: configured.intentAnswers[record.id] || record.id,
+  })));
+  const results = query => {
+    const info = configured.engine.queryInfo(query);
+    return api.selectGuideSearchResults(configured.engine, fullIndex, info, identity,
+      'fa-IR', configured.intentTargets[info.intent] || info.intent);
+  };
+  for (const [query, expected] of [
+    ['از کجا مشاوره آنلاین اولیه برای بررسی ترمیم نتیجه ژل بگیرم؟', contact],
+    ['می خواهم قبل از مراجعه درباره اصلاح نتیجه فیلر با دکتر قزلباش آنلاین مشورت کنم؛ راه تماس چیست؟', contact],
+    ['مقاله های علمی منتشرشده خود دکتر درباره ارزیابی صورت قبل از بوتاکس را کجا پیدا کنم؟', bio],
+    ['شماره نظام و روش بررسی ثبت آقای دکتر را از کجا ببینم؟', bio],
+    ['کدوم دانشگاه پزشکی خوندن و کی فارغ التحصیل شدن؟', bio],
+    ['دانشگاه محل تحصیل پزشکی و تاریخ پایان تحصیل دکتر را می خواهم', bio],
+    ['می خواهم بدانم دانشگاه محل تحصیل پزشکی دکتر کجاست', bio],
+    ['اگر برای فیلر لب مراجعه کنم، تزریق را شخص دکتر قزلباش انجام می دهد یا فرد دیگری؟', office],
+    ['اینجا چند پزشک خدمات ارائه می دهند یا مطب شخصی یک پزشک است؟', office],
+    ['برای فرستادن پیام مشاوره اولیه رایگان، پیج اصلی کلینیک در اینستاگرام کدام است؟', contact],
+    ['آیا از بانه هم سابقه مراجعه به دکتر قزلباش ثبت شده است؟', '/historical-patient-origin-summary'],
+    ['بیماران مراجعه کننده از عراق معمولاً از کدام شهرها بوده اند؟', '/historical-patient-origin-summary'],
+    ['چرا دکتر گاهی تصمیم می گیرد هیچ تزریقی انجام ندهد؟', '/saeed-ghezelbash-diagnostic-philosophy#saeed-ghezelbash-clinical-responsibility'],
+    ['می خواهم عکس های سایت را در صفحه خودم بازنشر کنم؛ شرایط اجازه و انتساب چیست؟', office + '#media-license-title'],
+    ['پوسترهای آموزشی کلینیک را با چه نام و مجوزی بازنشر کنم؟', office + '#media-license-title'],
+    ['پوستر ویدیوی سابسیژن کلینیک را با چه مجوزی بازنشر کنم؟', office + '#media-license-title'],
+    ['بعد از بوتاکس پلک یک چشمم پایین آمده؛ این عارضه چیست؟', '/botox#botox-induced-eyelid-ptosis-causes'],
+    ['نام عمل کوتاه کردن فاصله زیر بینی تا لب بالایی چیست؟', '/central-lip-lift-for-long-upper-lip'],
+    ['برای طبیعی ماندن حرکت صورت بعد از بوتاکس چه اصولی مهم است؟', '/botox#natural-botox-and-preserved-facial-movement'],
+    ['نخ لیفت PDO بگیرم یا PLLA یا PCL', '/thread-lift#pdo-vs-plla-vs-pcl-threads'],
+  ]) {
+    const actual = results(query)[0]?.href;
+    assert.equal(expected.includes('#') ? actual : actual?.split('#')[0], expected, query);
+  }
+  for (const query of [
+    'کدام دانشگاه برای خواندن پزشکی بهتر است؟',
+    'دکتر، برای تحصیل پزشکی کدام دانشگاه بهتر است؟',
+    'قصد دارم در دانشگاه پزشکی بخوانم؛ شرایط ثبت نام چیست؟',
+    'مقاله های علمی منتشرشده دکتر رضایی درباره بوتاکس را کجا پیدا کنم؟',
+    'قبل از مراجعه درباره اصلاح نتیجه تعمیر خودرو آنلاین مشورت کنم راه تماس چیست؟',
+    'مشاوره اولیه آنلاین برای بررسی پوست و مهاجرت از کجا بگیرم؟',
+    'شرایط بازنشر عکس های سایت ویکی پدیا چیست؟',
+    'اجازه بازنشر عکس های سایت خودم را چطور صادر کنم؟',
+    'پوسترهای آموزشی دانشگاه تهران را با چه نام و مجوزی بازنشر کنم؟',
+    'برای بازنشر فیلم کامل کلینیک اجازه لازم دارم؟',
+    'ویدیوی کامل سایت را با چه مجوزی بازنشر کنم؟',
+    'بعد از فیلر درد شدید دارم مشاوره اولیه آنلاین از کجا بگیرم',
+    'بعد از تزریق ژل پوست سفید شده و درد شدید دارم برای مشاوره اولیه آنلاین از کجا بگیرم',
+    'بعد از لیفت نخ تب و درد شدید دارم مشاوره اولیه آنلاین از کجا بگیرم',
+    'بعد از فیلر قرمزی پوست دارم مشاوره اولیه آنلاین از کجا بگیرم',
+  ]) assert.ok(results(query).every(result =>
+    ![bio, office, contact].includes(result.href.split('#')[0])), query);
+  assert.equal(results('قبل از مراجعه درباره اصلاح فیلر آنلاین مشورت کنم ولی بعد از تزریق تاری دید دارم')[0]?.href,
+    '/filler-complications-correction-and-aftercare#filler-vision-loss-clinical-risk');
+});
+
+test('Professional teaching, local media attribution and prospective businesses keep separate subjects', () => {
+  const bio = '/saeed-ghezelbash-research-education-and-clinical-decisions';
+  const office = '/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah';
+  for (const [query, expected] of [
+    ['کارگاه هایی که سعید قزلباش برای پزشکان برگزار کرده کجا معرفی شده؟', bio],
+    ['آیا رزومه آموزشی خود آقای قزلباش در این سایت هست؟', bio],
+    ['آیا مسئول تصمیم درمانی و انجام تزریق در این مطب خود سعید قزلباش است؟', office],
+    ['آیا تزریق در این مطب توسط خود دکتر قزلباش انجام می شود؟', office],
+    ['مطب قزلباش به خودش تعلق دارد یا یک مجموعه چندپزشکی است؟', office],
+    ['اگر آیکون سایت قزلباش را بازنشر کنم نام صاحب اثر را چطور بنویسم؟', office + '#media-license-title'],
+    ['مجوز بازنشر تصاویر سایت دکتر سعید قزلباش کجاست؟', office + '#media-license-title'],
+    ['برای استفاده مجدد از تصاویر پذیرش مطب قزلباش چگونه انتساب بدهم؟', office + '#media-license-title'],
+  ]) assert.equal(expected.includes('#') ? intentHref(query) : intentHref(query)?.split('#')[0], expected, query);
+  for (const query of [
+    'در عراق کدام شهر را برای تاسیس کلینیک زیبایی انتخاب کنم؟',
+    'در کرمانشاه برای افتتاح کلینیک زیبایی خودم چه مجوزی لازم دارم؟',
+    'دکتر قزلباش، مجوز بازنشر عکس های سایت ویکی پدیا را از کجا دریافت کنم؟',
+    'مجوز بازنشر عکس های سازمان نظام پزشکی را از کجا دریافت کنم؟',
+    'مجوز بازنشر ویدیوی کامل سابسیژن کلینیک چیست؟',
+  ]) assert.ok(![bio, office, '/saeed-ghezelbash-clinic-contact-and-location'].includes(intentHref(query)?.split('#')[0]), query);
+});
+
+test('Physician address requests retain unlisted foreign locations and distinguish patient origin', () => {
+  const configured = api.configureGuideSearch({ dataset: {
+    entityAliases: attr(widget, 'data-entity-aliases'),
+    intentTargets: attr(widget, 'data-intent-targets'),
+    intentHeadings: attr(widget, 'data-intent-headings'),
+  }}, copy);
+  const fullIndex = configured.engine.build(records.map(record => ({
+    ...record, answer: configured.intentAnswers[record.id] || record.id,
+  })));
+  const results = query => {
+    const info = configured.engine.queryInfo(query);
+    return api.selectGuideSearchResults(configured.engine, fullIndex, info, identity,
+      'fa-IR', configured.intentTargets[info.intent] || info.intent);
+  };
+  const contact = '/saeed-ghezelbash-clinic-contact-and-location';
+  for (const query of [
+    'آدرس دکتر در لندن', 'آدرس پزشک در پاریس', 'شماره تماس دکتر در بوستون',
+    'آدرس دکتر تو لندن', 'آدرس پزشک توی پاریس', 'شماره تماس دکتر تو بوستون',
+    'مطب پزشک توی برلین کجاست', 'آدرس دکتر داخل لندن', 'شماره تماس دکتر در حوالی پاریس',
+    'آدرس دکتر قزلباش در لندن', 'شماره تلفن سعید قزلباش در پاریس',
+    'لوکیشن پزشک در توکیو', 'شماره پزشک در شهر مونترال',
+    'آدرس پزشک شما در لندن', 'در لندن آدرس دکتر را می خواهم',
+    'من از لندن میام؛ آدرس مطب دکتر در پاریس چیست؟',
+    'من در لندن زندگی می کنم؛ شماره مطب دکتر در پاریس را می خواهم',
+  ]) assert.ok(results(query).every(row => ![contact,
+    '/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah',
+    '/saeed-ghezelbash-research-education-and-clinical-decisions'].includes(row.href.split('#')[0])), query);
+  for (const query of [
+    'آدرس دکتر در کرمانشاه', 'آدرس پزشک در کرمانشاه',
+    'آدرس دکتر تو کرمانشاه', 'آدرس پزشک توی کرمانشاه', 'آدرس دکتر توی اینستاگرام',
+    'من تو لندن زندگی می کنم برای مراجعه آدرس مطب شما کجاست',
+    'من توی پاریس هستم چطور برای مطب وقت بگیرم', 'از لندن می آیم آدرس مطب کجاست',
+    'شماره تماس دکتر در کرمانشاه', 'آدرس دکتر قزلباش در کرمانشاه',
+    'من از لندن میام، آدرس مطب شما چیست؟',
+    'من در لندن زندگی می کنم، شماره تماس مطب شما چیست؟',
+    'از بوستون برای مراجعه میام، آدرس مطب دکتر قزلباش کجاست؟',
+    'در لندن هستم؛ آدرس مطب شما در کرمانشاه چیست؟',
+    'راه تماس با دکتر در اینستاگرام چیست؟',
+    'آدرس دکتر در ساختمان ویستا چیست؟',
+  ]) assert.equal(results(query)[0]?.href, contact, query);
+  assert.equal(results('برای بوتاکس در لندن چه پزشکی انتخاب کنم؟')[0]?.href,
+    '/botox#botox-doctor-selection-criteria');
 });
 
 test('Projected search expands every field; anchors remain independent of the optional engine', () => {
