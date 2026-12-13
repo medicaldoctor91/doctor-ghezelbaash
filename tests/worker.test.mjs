@@ -1048,3 +1048,68 @@ test('the canonical homepage delivers the same indexable HTML with or without a 
     assert.ok(Buffer.from(await response.arrayBuffer()).equals(home));
   }
 });
+
+test('captured wildcard must not pin a digest for a codec that was never named', async () => {
+  const { instance, path, fetch, data, files, entry } = encodedFixture();
+  const get = (value, fields={}, method='GET') => instance.fetch(
+    captureRequest(path, { ...captureHeaders(value), ...fields }, {clientAcceptEncoding:'br, gzip'}, method),
+    { ASSETS: { fetch } });
+  for (const value of ['*', '*;q=0.1, identity;q=1', 'br;q=0, *;q=1','identity;q=1, gzip;q=0.1']) {
+    const response = await get(value);
+    assert.equal(response.headers.get('Content-Encoding'), null, value);
+    assert.equal(response.headers.get('ETag'), etag(data));
+    assert.match(response.headers.get('Cache-Control'), /no-transform/);
+    await checkBody(response,data);
+  }
+  for (const value of ['*;q=1, identity;q=0','br;q=0, *;q=1, identity;q=0']) {
+    for (const method of ['GET','HEAD']) {
+      const response = await get(value, {Range:'bytes=2-9'}, method);
+      assert.equal(response.status, 406);
+      assert.equal(response.headers.get('Content-Range'), null);
+      assert.equal(response.headers.get('Content-Digest'), null);
+      assert.equal(response.headers.get('Cache-Control'), 'no-store');
+      assert.equal(response.body, null);
+    }
+  }
+  for (const [value,coding] of [['gzip, *;q=1','gzip'],['br, *;q=1','br'],['*;q=1, gzip;q=0.25, identity;q=0','gzip']]) {
+    const response = await get(value);
+    assert.equal(response.headers.get('Content-Encoding'),coding);
+    await checkBody(response,files.get(entry.encodings[coding].path));
+  }
+  const id = await get('*', {Range:'bytes=2-9'});
+  await checkBody(id,data.subarray(2,10),206);
+  assert.equal((await get('*',{'If-None-Match':etag(data)})).status,304);
+});
+
+test('captured preferences select available runtime codings for text with no precompiled asset', async () => {
+  for (const path of ['/graph.ttl','/doctor.vcf','/linkset.json','/entity-facts.csv-metadata.json','/sbom.cdx.json','/dcat.ttl']) {
+    for (const coding of ['gzip','br']) {
+      const r = await worker.fetch(captureRequest(path, captureHeaders(coding+', identity;q=0')), {ASSETS:{fetch:assets}});
+      assert.equal(r.status, 200);
+      assert.equal(r.headers.get('Content-Encoding'),coding,path);
+      assert.match(r.headers.get('Cache-Control'),/no-transform/);
+      assert.equal(r.headers.has('Content-Digest'),false);
+      assert.equal(r.headers.has('Content-Length'),false);
+      await r.body.cancel();
+    }
+  }
+  const forced=await worker.fetch(captureRequest('/robots.txt',captureHeaders('gzip;q=0.9, br;q=0.1')), {ASSETS:{fetch:assets}});
+  assert.equal(forced.headers.get('Content-Encoding'),'gzip');
+  await forced.body.cancel();
+  const ordinary=await worker.fetch(captureRequest('/robots.txt',captureHeaders('gzip, br')), {ASSETS:{fetch:assets}});
+  assert.equal(ordinary.headers.has('Content-Encoding'),false);
+  await ordinary.body.cancel();
+});
+
+test('captured bodyless 406 responses do not advertise the unavailable representation MIME', async () => {
+  for (const path of ['/robots.txt','/graph.jsonld']) {
+    for (const ae of ['*;q=0','*;q=1, identity;q=0']) {
+      const response = await worker.fetch(captureRequest(path,captureHeaders(ae)), {ASSETS:{fetch:assets}});
+      assert.equal(response.status,406);
+      assert.equal(response.body,null);
+      assert.equal(response.headers.get('Content-Type'),'application/octet-stream');
+      assert.equal(response.headers.get('X-Robots-Tag'),captureRobots);
+      assert.equal(response.headers.get('Cache-Control'),'no-store');
+    }
+  }
+});

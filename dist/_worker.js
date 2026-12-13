@@ -1,13 +1,21 @@
 // Sealed range and conditional responses for registered static assets and resources.
-function acceptedCodings(acceptEncoding){
+function acceptedCodings(acceptEncoding,explicitOnly=false){
  const preferences=new Map(acceptEncoding.toLowerCase().split(',').map(token=>{
   const [coding,...parameters]=token.trim().split(';');
   const quality=parameters.find(parameter=>/^\s*q\s*=/.test(parameter));
   return [coding.trim(),quality===undefined?1:Number(quality.split('=')[1])];
  }));
- const quality=coding=>preferences.get(coding)??preferences.get('*')??0;
+ // The observed Pages path can decode a wildcard-only variant after this
+ // Worker has committed its encoded digest. Offer only named codecs when
+ // the lab has an authoritative header, keeping identity as a fallback.
+ const identityQ=explicitOnly?(preferences.get('identity')??0):0;
+ const quality=coding=>{
+  const q=preferences.get(coding)??(explicitOnly?0:preferences.get('*')??0);
+  return q<identityQ?0:q;
+ };
  const br=quality('br'),gzip=quality('gzip');
  return {
+  ordered:br>0&&gzip>0&&br!==gzip,
   compressed:['br','gzip','zstd'].some(coding=>quality(coding)>0),
   native:br>0&&br>=gzip?'br':gzip>0?'gzip':null,
   identity:preferences.has('identity')?preferences.get('identity')>0:preferences.get('*')!==0
@@ -159,8 +167,9 @@ export function createMediaRangeWorker(media,policy={}){
   const cache=meta.runtimeIdentity?null:globalThis.caches?.default;
   let key,asset,verifiedBytes;
   // The header passed to a Worker can be Cloudflare's own negotiated value.
-  const originalEncoding=capturedAcceptEncoding(request)??request.cf?.clientAcceptEncoding;
-  const coding=acceptedCodings(originalEncoding??request.headers.get('Accept-Encoding')??'');
+  const capture=capturedAcceptEncoding(request);
+  const originalEncoding=capture??request.cf?.clientAcceptEncoding;
+  const coding=acceptedCodings(originalEncoding??request.headers.get('Accept-Encoding')??'',capture!==undefined);
   // A null/missing original at the Cloudflare boundary is ambiguous. Do not
   // force a native coding from its rewritten header in that case.
   const knownEncoding=request.cf===undefined||typeof originalEncoding==='string';
@@ -222,7 +231,13 @@ export function createMediaRangeWorker(media,policy={}){
   };
   const policyOnly=policyHeaders(url);
   const pinned=/(?:^|,)\s*no-transform\s*(?:,|$)/i.test(policyOnly.get('Cache-Control'));
-  const nativeMedia=/^(?:text\/csv|application\/x-ndjson)(?:;|$)/i.test(meta.mediaType);
+  // On the isolated host only, the automatic encoder can skip these types
+  // or invert explicit weights. Let workerd compress verified source bytes
+  // when no exact precompiled variant is registered. Never pin a digest
+  // or an encoded length for runtime compression.
+  const skippedType=/^(?:text\/(?:turtle|vcard)|application\/(?:csvm|linkset|vnd\.cyclonedx)\+json)(?:;|$)/i.test(meta.mediaType);
+  const nativeMedia=/^(?:text\/csv|application\/x-ndjson)(?:;|$)/i.test(meta.mediaType)||
+   (capture!==undefined&&(skippedType||coding.ordered||!coding.identity));
   // An accepted algorithm is useful only when this representation can use it.
   // CSV/NDJSON have no automatic edge variant, so a zstd-only request cannot
   // justify sending identity bytes when the client has explicitly excluded them.
@@ -297,6 +312,10 @@ export function createMediaRangeWorker(media,policy={}){
    // 304. The cached representation already carries its own Content-Encoding.
    for(const name of ['Content-Length','Content-Range','Content-Digest','Content-Encoding'])headers.delete(name);
    if(status===412||status===406)headers.set('Cache-Control','no-store');
+   // The empty refusal has no bytes of the requested resource. Use the
+   // generic binary type for this response only. Miniflare negotiates a
+   // missing type or a compressible source type a second time, even on 406.
+   if(status===406&&capture!==undefined)headers.set('Content-Type','application/octet-stream');
    return new Response(null,{status,headers});
   };
   if(!coding.identity&&!mayTransform)return empty(406);
