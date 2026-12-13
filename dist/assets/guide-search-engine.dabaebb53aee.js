@@ -66,15 +66,28 @@ function conflictingPracticeSubject(text) {
   // this practice. Unknown domains don't inherit the published initial offer.
   const tails = text.matchAll(/(?:^| )(?:مشاوره|مشورت)(?= |$)/gu);
   const access = /^(?:درباره|راجع|قبل|پیش|بدون|مطب|کلینیک|زیبایی|پوست|صورت|مو|هزینه|قیمت|پول|وقت|نوبت|تلفن|شماره|تماس|پیام|اینستا|اینستاگرام|چطوریه|میگیریم|بدهید|بدهیم)$/u;
+  const care = /^(?:مراقبت|خدمات|بررسی|ارزیابی|درمان|شرایط|مزایا|محدودیت|مشکلات|مشکل|جوانسازی|جوان|سازی|ریزش|لک|جای|جوش|آکنه|اسکار|چین|چروک|تزریق|بوتاکس|بوتولینوم|فیلر|ژل|هیالورونیک|اسید|لیفت|نخ|مزوتراپی|پی|آر|prp|جالپرو|پروفایلو|سابسیژن|میکرونیدلینگ|لیزر|پیلینگ|شیمیایی|جلسه|جلسات|اولین|بار|(?:پوست|صورت|مو|سر|لب|گونه|پیشانی|گردن)(?:ی|م|ت|ش|مان|تان|شان|ها(?:ی)?(?:م|ت|ش|مان|تان|شان)?)?)$/u;
+  const communication = /^(?:مشاوره|مشورت|اولیه|ابتدایی|مقدماتی|اول|آنلاین|انلاین|اینترنتی|غیر|حضوری|غیرحضوری|مجازی|تصویری|رایگانه?|راه|دور|ارتباط|ارتباطی|طریق|طریقی|راهی|بدم|بدهم|بده(?:م|ی|یم|ید|ند)?|بفرست(?:م|ی|یم|ید|ین|ند)?|ارسال|بگیر(?:م|ی|یم|ید|ین|ند|ن)?|برقرار|هماهنگ|هماهنگی|بزنم|رزرو|دایرکت)$/u;
   for (const tail of tails) {
     const qualifier = text.slice(tail.index + tail[0].length).trimStart()
-      .replace(/^(?:(?:اولیه|ابتدایی|مقدماتی|اول|آنلاین|انلاین|اینترنتی|غیر ?حضوری|مجازی|تصویری|رایگانه?|حضوری|از راه دور)(?: |$))+/u, "")
-      // A topic connector does not identify the consultation's subject.
-      // Inspect its object before assigning the practice's contact page.
-      .replace(/^(?:درباره|راجع(?: به)?|پیرامون|در (?:مورد|زمینه|خصوص|ارتباط با))(?: |$)/u, "").split(" ")[0];
-    if (qualifier && !PRACTICE_PARTICLES.test(qualifier) && !PRACTICE_VERBS.test(qualifier) && !access.test(qualifier)) return true;
+      .replace(/^(?:(?:اولیه|ابتدایی|مقدماتی|اول|آنلاین|انلاین|اینترنتی|غیر ?حضوری|مجازی|تصویری|رایگانه?|حضوری|از راه دور)(?: |$))+/u, "");
+    const topic = /^(?:درباره|راجع(?: به)?|پیرامون|در (?:مورد|زمینه|خصوص|ارتباط با))(?: |$)/u.exec(qualifier);
+    // Access words such as "cost" cannot authorize the rest of a named topic.
+    // Check the full qualified phrase, including coordinated subjects; keep
+    // ordinary contact wording and first-person residence separate from scope.
+    const words = topic ? practiceLocationContext(qualifier.slice(topic[0].length)).split(" ") : [qualifier.split(" ")[0]];
+    if (words.some(word => word && !PRACTICE_PARTICLES.test(word) && !PRACTICE_VERBS.test(word) &&
+      !access.test(word) && !(topic && (care.test(word) || communication.test(word))))) return true;
   }
   return false;
+}
+
+function qualifiedConsultationAccess(text) {
+  return /مشاوره|مشورت/u.test(text) && /اولیه|ابتدایی|مقدماتی/u.test(text) &&
+    /آنلاین|انلاین|اینترنتی|غیر ?حضوری|مجازی|تصویری|راه دور/u.test(text) &&
+    /(?:مشاوره|مشورت) (?:(?:اولیه|ابتدایی|مقدماتی|اول|آنلاین|انلاین|اینترنتی|غیر ?حضوری|مجازی|تصویری|رایگانه?|حضوری|از راه دور) )*(?:درباره|راجع(?: به)?|پیرامون|در (?:مورد|زمینه|خصوص|ارتباط با)) /u.test(text) &&
+    /(?:از کجا|چطور|چگونه|چطوری|چجوری).*بگیر|(?:تماس|پیام|ارتباط).*(?:بگیر|بدهم|بدم|بفرست|برقرار)/u.test(text) &&
+    !conflictingPracticeSubject(text);
 }
 
 function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detectIntent = () => null } = {}) {
@@ -263,7 +276,8 @@ function practiceIntent(phrase, entity, otherCities) {
   const placeTokens = practiceLocationContext(request).split(" ");
   const highConfidence = !possibleName && !foreignPracticeLocation(request) &&
     !placeTokens.some(t => cityOf(t) || /[0-9]{3,}/u.test(t)) &&
-    !/تزریق|درمان|علائم|جراحی|قیمت|درصد|عارضه|عوارض|مشکل|قرص|دارو|پماد|لیزر|داخلی|تخفیف|فروش|حقوقی|آموزشگاه|آرایشگاه|بیمه|فروشگاه|داروخانه|هتل|بانک|رستوران|بنگاه|شرکت|پرواز|اتوبوس/u.test(request) &&
+    !/علائم|جراحی|درصد|عارضه|عوارض|مشکل|قرص|دارو|پماد|لیزر|داخلی|تخفیف|فروش|حقوقی|آموزشگاه|آرایشگاه|بیمه|فروشگاه|داروخانه|هتل|بانک|رستوران|بنگاه|شرکت|پرواز|اتوبوس/u.test(request) &&
+    (!/تزریق|درمان|قیمت/u.test(request) || qualifiedConsultationAccess(request)) &&
     !/(?:^| )(?:آقای|خانم|جناب) (?!دکتر(?: |$)|پزشک(?: |$)|$)/u.test(request);
   const appointment = "saeed-ghezelbash-clinic-contact-and-location";
   const practicePage = "dr-saeed-ghezelbash-aesthetic-clinic-kermanshah-heading";
@@ -434,7 +448,9 @@ function detectGuideIntent(text, entity, reduced = text, otherGivenName = false,
   if (any("ورم", "تورم") || /خطر|ریسک|عفونت|آسیب|نازک|مراقبت|باردار|شیرده|حساسیت|درد|اورژانس|افتادگی پلک/u.test(text) ||
     /کبودی|هشدار|نابینا|انسداد|کاندید|بعد از|پتوز|نکروز|اختلال|التهاب|تاری دید/u.test(text)) return null;
 
-  if (!otherGivenName && !botox && !filler && !thread && !booster) {
+  // A validated request to obtain initial consultation can name its service.
+  // The symptom, revision and clinical-safety priorities above still win.
+  if (!otherGivenName && ((!botox && !filler && !thread && !booster) || qualifiedConsultationAccess(reduced))) {
     const destination = practiceIntent(reduced, entity, otherCities);
     if (destination) return destination;
   }

@@ -123,3 +123,56 @@ gzip9 and search JSON sizes are unchanged. Total gzip9 through first search is
 80,099 bytes. The engine fingerprint, Reader SRI binding, 72 HTML references and
 release manifest are refreshed together. No search records, visible page text,
 scientific data or Worker logic change in this follow-up.
+
+## Codex follow-up: complete qualified consultation subjects
+
+Codex review of 6ab58e43 identified a remaining P2: after a topic connector,
+the guard accepted the first word «هزینه» and ignored an unrelated following
+subject. All three reported connector forms («درباره», «راجع به», «در زمینه»)
+reproduced the unwanted contact result through the shipped pure API and native
+Chromium on the existing preview before the correction.
+
+The guard now checks the complete explicitly qualified phrase. Known contact
+grammar, documented skin/hair/aesthetic terms, bounded possessive forms, and
+first-person residence clauses remain usable; an unknown or coordinated
+unrelated subject is not discarded. Compound controls include «موی سر»,
+«پوست سر» and «جای جوش», alongside negative versions ending in «و مهاجرت».
+A narrowly validated request to obtain initial remote consultation may also
+name its documented service. It remains behind the existing symptom, safety
+and revision priorities, and retains person, practice-location and other-domain
+checks. This changes retrieval of existing content, not the published offers.
+
+The frozen independent 30-case oracle first scored the narrow guard candidate
+22/30, up from the baseline's 19/30. After its results and separate compound
+probes informed the final refinement, the development replay scores 29/30.
+All 12 negative cases and six clinical controls pass. Seven previously missing
+supported consultation queries are corrected. The remaining P07 still reaches
+the same relevant revision section rather than the oracle's contact target;
+the original failed classification is retained. Its separate adjudication is
+not an oracle change. Three genuine compound regressions in the first candidate
+were reproduced and corrected before release.
+
+The final actual-HTTP native-browser replay passes 42/43 strict cases at both
+390- and 1366-pixel widths, with that same P07 discrepancy and no execution
+errors. CSP/SRI remain enabled and this replay uses no response interception.
+The six existing delivery, SRI-rejection, retry and cancellation scenarios pass.
+All 801 complete ranked result lists are unchanged against 6ab58e43 through
+the shipped API. Reapplying the original criteria retains 458/463 Reader page
+hits, 224/268 practice positives and 0/70 forbidden hits, including the existing
+migraine oracle discrepancy. The Node suite has 24 passing tests; its new test
+exercises 54 connector/subject pairs and two clinical-priority controls.
+
+The deferred engine adds 2,566 raw bytes and 571 gzip9 bytes against 6ab58e43.
+The unchanged initial Reader logic receives a new engine pin; its gzip9 size
+changes from 21,574 to 21,572 bytes incidentally. Search JSON remains 42,843
+gzip9 bytes. Total through first search is 80,668 gzip9 bytes, an increase of
+569 bytes (0.71%) for the corrected boundaries. No new latency improvement is
+claimed.
+
+The engine and Reader fingerprints, SRI, 72 HTML references and manifest are
+refreshed together. All 74 HTML documents compare exactly after substituting
+only the runtime filename/SRI; all three guide JSON assets, 12 scientific files
+and Worker source remain byte-identical. The complete read-only validation
+passes without changing payload bytes. Detailed before/after receipts are in
+codex-verification/reader-fix and codex-verification/reader-independent;
+the final combined deployment remains a separate integration gate.

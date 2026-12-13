@@ -443,6 +443,49 @@ test('Consultation topic connectors preserve the subject boundary and clinical e
     '/botox#abnormal-symptoms-after-botox');
 });
 
+test('Qualified consultation validates the complete subject before promoting contact', () => {
+  const contact = '/saeed-ghezelbash-clinic-contact-and-location';
+  const configured = api.configureGuideSearch({dataset:{
+    entityAliases:attr(widget, 'data-entity-aliases'),
+    intentTargets:attr(widget, 'data-intent-targets'),
+    intentHeadings:attr(widget, 'data-intent-headings'),
+  }}, copy);
+  const fullIndex = configured.engine.build(records.map(record => ({
+    ...record, answer:configured.intentAnswers[record.id] || record.id,
+  })));
+  const results = query => {
+    const info = configured.engine.queryInfo(query);
+    return api.selectGuideSearchResults(configured.engine, fullIndex, info, identity,
+      'fa-IR', configured.intentTargets[info.intent] || info.intent);
+  };
+  const practice = /^\/(?:saeed-ghezelbash-clinic-contact-and-location|dr-saeed-ghezelbash-aesthetic-clinic-kermanshah|saeed-ghezelbash-research-education-and-clinical-decisions)(?:#|$)/;
+  for (const connector of ['درباره', 'راجع به', 'در زمینه']) {
+    for (const subject of [
+      'هزینه مهاجرت', 'وقت تعمیر خودرو', 'نوبت ساخت خانه',
+      'شرایط عمل قلب', 'مزایا و محدودیت های تعمیر خودرو',
+      'هزینه پوست و مهاجرت', 'هزینه پی آر پی موی سر و مهاجرت',
+      'هزینه میکرونیدلینگ جای جوش و مالیات',
+    ]) {
+      const query = 'مشاوره اولیه آنلاین ' + connector + ' ' + subject + ' از کجا بگیرم';
+      assert.ok(results(query).every(result => !practice.test(result.href)), query);
+    }
+    for (const subject of [
+      'هزینه پوست و صورت', 'هزینه پی آر پی موی سر', 'هزینه پی آر پی پوست سر',
+      'هزینه میکرونیدلینگ جای جوش', 'شرایط تزریق فیلر لب',
+      'مزایا و محدودیت های لیفت با نخ', 'شرایط سابسیژن',
+      'هزینه بوتاکس پیشانی برای اولین بار', 'هزینه فیلر هیالورونیک اسید لب',
+      'مزایا و محدودیت های پیلینگ شیمیایی',
+    ]) {
+      const query = 'مشاوره اولیه آنلاین ' + connector + ' ' + subject + ' از کجا بگیرم';
+      assert.equal(results(query)[0]?.href, contact, query);
+    }
+  }
+  assert.equal(results('بعد از بوتاکس دوبینی دارم برای مشاوره اولیه آنلاین درباره هزینه چشم پزشکی از کجا بگیرم')[0]?.href,
+    '/botox#abnormal-symptoms-after-botox');
+  assert.equal(results('مشاوره اولیه آنلاین درباره هزینه اصلاح فیلر از کجا بگیرم')[0]?.href,
+    '/aesthetic-treatment-failure-from-diagnostic-error#revision-decision-wait-correct-dissolve-refer');
+});
+
 test('Projected search expands every field; anchors remain independent of the optional engine', () => {
   if (!decodeSearch) return;
   const fixture = JSON.parse(readFileSync('tests/fixtures/search_projection.json', 'utf8'));

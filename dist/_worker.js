@@ -14,6 +14,27 @@ function acceptedCodings(acceptEncoding){
  };
 }
 
+const encodingCaptureHost='encoding-lab-20261213.ghezelbaash.ir';
+const encodingCaptureRobots='noindex, nofollow, noarchive';
+function capturedAcceptEncoding(request){
+ // These headers are authoritative only behind the exact host's reviewed
+ // overwrite rules. They are neither credentials nor trusted on pages.dev.
+ if(new URL(request.url).hostname!==encodingCaptureHost)return undefined;
+ const state=request.headers.get('x-ghb-ae-state');
+ const count=request.headers.get('x-ghb-ae-count');
+ const envelope=request.headers.get('x-ghb-ae-value');
+ // Choosing identity is valid for both observed absence and an empty field.
+ // An invalid/missing capture must remain unknown, not become either state.
+ if(state==='absent'&&count==='0'&&envelope===null)return '';
+ if(state!=='present'||!/^[1-9][0-9]{0,4}$/.test(count??'')||!envelope?.startsWith('v1:'))return undefined;
+ const encoded=envelope.slice(3);
+ if(encoded.length>10924||!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(encoded))return undefined;
+ try{
+  const value=atob(encoded);
+  return btoa(value)===encoded&&value.length<=8192&&/^[\t\x20-\x7e]*$/.test(value)?value:undefined;
+ }catch{return undefined;}
+}
+
 async function restoreHtml304Headers(request,response,assets){
  if(response.status!==304)return response;
  const missing=['ETag','Cache-Control'].filter(name=>!response.headers.has(name));
@@ -22,7 +43,7 @@ async function restoreHtml304Headers(request,response,assets){
  // Pages can omit these headers on a native 304. Ask for the same
  // representation without preconditions and without transferring its body.
  const probeHeaders=new Headers(request.headers);
- const originalEncoding=request.cf?.clientAcceptEncoding;
+ const originalEncoding=capturedAcceptEncoding(request)??request.cf?.clientAcceptEncoding;
  if(originalEncoding!=null)probeHeaders.set('Accept-Encoding',originalEncoding);
  for(const name of ['If-Match','If-None-Match','If-Modified-Since','If-Unmodified-Since','If-Range','Range']){
   probeHeaders.delete(name);
@@ -101,7 +122,7 @@ export function createMediaRangeWorker(media,policy={}){
   if(match[2]&&last<start)return null;
   return start>=size?{unsatisfied:true}:{start,end:Math.min(last,size-1)};
  };
- return {async fetch(request,env,ctx){
+ const handle=async(request,env,ctx)=>{
   const url=new URL(request.url);
   let meta=media[url.pathname];
   const isRead=request.method==='GET'||request.method==='HEAD';
@@ -138,7 +159,7 @@ export function createMediaRangeWorker(media,policy={}){
   const cache=meta.runtimeIdentity?null:globalThis.caches?.default;
   let key,asset,verifiedBytes;
   // The header passed to a Worker can be Cloudflare's own negotiated value.
-  const originalEncoding=request.cf?.clientAcceptEncoding;
+  const originalEncoding=capturedAcceptEncoding(request)??request.cf?.clientAcceptEncoding;
   const coding=acceptedCodings(originalEncoding??request.headers.get('Accept-Encoding')??'');
   // A null/missing original at the Cloudflare boundary is ambiguous. Do not
   // force a native coding from its rewritten header in that case.
@@ -330,6 +351,20 @@ export function createMediaRangeWorker(media,policy={}){
   const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',content));
   headers.set('Content-Digest',`sha-256=:${btoa(String.fromCharCode(...digest))}:`);
   return new Response(content,{status:206,headers});
+ };
+ return {async fetch(request,env,ctx){
+  if(new URL(request.url).hostname!==encodingCaptureHost)return handle(request,env,ctx);
+  let response;
+  try{response=await handle(request,env,ctx);}
+  catch{return new Response('Preview unavailable',{status:500,headers:{'Cache-Control':'no-store','X-Robots-Tag':encodingCaptureRobots}});}
+  // Cover ASSETS passthroughs, redirects and early failures too. Keep mutable
+  // Worker responses intact: copying them could reset manual encoded bodies.
+  try{response.headers.set('X-Robots-Tag',encodingCaptureRobots);}
+  catch{
+   response=new Response(response.body,response);
+   response.headers.set('X-Robots-Tag',encodingCaptureRobots);
+  }
+  return response;
  }};
 }
 

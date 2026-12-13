@@ -1,4 +1,4 @@
-// MINIFLARE_MODULE=/absolute/path/to/miniflare/dist/src/index.js node tests/worker_encoding_faults.mjs dist result.json
+// MINIFLARE_MODULE=/absolute/path/to/miniflare/dist/src/index.js node tests/worker_encoding_faults.mjs dist result.json [--capture-host]
 // Real workerd manual/native transfer and cache behavior with missing/corrupt derivatives.
 import assert from 'node:assert/strict';
 import {request as httpRequest} from 'node:http';
@@ -10,6 +10,7 @@ import {gzipSync,brotliCompressSync,gunzipSync,brotliDecompressSync} from 'node:
 const {Miniflare,convertV4MiniflareOptions}=await import(process.env.MINIFLARE_MODULE||'miniflare');
 const convert=convertV4MiniflareOptions??(options=>options);
 const dist=resolve(process.argv[2]||'dist'),output=process.argv[3];
+const captureHost=process.argv.includes('--capture-host')?'encoding-lab-20261213.ghezelbaash.ir':null;
 const source=readFileSync(resolve(dist,'_worker.js'),'utf8').split('export default createMediaRangeWorker(')[0];
 const sha=(data,format='hex')=>createHash('sha256').update(data).digest(format);
 const data=Buffer.from('id,value\n'+'1,unchanged source byte semantics\n'.repeat(500));
@@ -17,9 +18,11 @@ const meta={bytes:data.length,sha256:sha(data),mediaType:'text/csv',encodings:{}
 const variants={gzip:gzipSync(data,{level:9}),br:brotliCompressSync(data)};
 for(const [coding,bytes] of Object.entries(variants))meta.encodings[coding]={path:'/assets/encoded/probe-'+coding+'.'+sha(bytes).slice(0,12)+'.bin',bytes:bytes.length,sha256:sha(bytes),sourceSha256:meta.sha256};
 const fixture=source+'export default createMediaRangeWorker('+JSON.stringify({'/probe.csv':meta})+');';
-const result={started_utc:new Date().toISOString(),worker_logic_sha256:sha(source),scope:'Local native workerd HTTP, prepared bytes and automatic fallback, not Cloudflare ingress or billed CPU.',rows:[],cache_repairs:[]};
+const result={started_utc:new Date().toISOString(),worker_logic_sha256:sha(source),capture_host:captureHost,scope:'Local native workerd HTTP, prepared bytes and automatic fallback, not Cloudflare ingress or billed CPU. Optional capture headers are simulated after the external transform boundary.',rows:[],cache_repairs:[]};
 async function request(origin,headers={},method='GET'){
  return new Promise((resolvePromise,reject)=>{
+  if(captureHost)headers={...headers,Host:captureHost,'x-ghb-ae-state':'present','x-ghb-ae-count':'1',
+   'x-ghb-ae-value':'v1:'+Buffer.from(headers['Accept-Encoding']??'').toString('base64'),'Accept-Encoding':'gzip, br'};
   const req=httpRequest(new URL('/probe.csv',origin),{method,headers},res=>{
    const chunks=[];res.on('data',chunk=>chunks.push(chunk));res.on('error',reject);
    res.on('end',()=>resolvePromise({status:res.statusCode,headers:res.headers,body:Buffer.concat(chunks)}));
@@ -50,6 +53,7 @@ try{
     ]){
      const r=await request(origin,{'Accept-Encoding':coding,...headers},method),h=r.headers;
      result.rows.push({failure,coding,label,method,status:r.status,headers:h,wire_bytes:r.body.length,wire_sha256:sha(r.body)});
+     if(captureHost)assert.equal(h['x-robots-tag'],'noindex, nofollow, noarchive');
      assert.equal(r.status,failure==='bad-source'?502:status);
      if(failure==='bad-source'){assert.equal(h['content-digest'],undefined);continue;}
      assert.equal(h.etag,tag);
@@ -73,7 +77,7 @@ try{
     }
     if(failure!=='bad-source')for(const name of ['etag','content-encoding','content-length'])assert.equal(head.headers[name],response.headers[name],name+' GET/HEAD parity');
     if(failure==='intact'){
-     const cache=(await mf.getCaches()).default,key=new Request(new URL('/probe.csv?sealed-encoding='+variant.sha256,origin),{headers:{'Accept-Encoding':'identity'}});
+     const cache=(await mf.getCaches()).default,key=new Request(new URL('/probe.csv?sealed-encoding='+variant.sha256,captureHost?'http://'+captureHost:origin),{headers:{'Accept-Encoding':'identity'}});
      await cache.put(key,new Response(Buffer.alloc(variants[coding].length),{headers:{ETag:'"wrong"','Content-Length':String(variant.bytes),'Cache-Control':'public, max-age=60'}}));
      const repaired=await request(origin,{'Accept-Encoding':coding});
      assert.ok(repaired.body.equals(variants[coding]));

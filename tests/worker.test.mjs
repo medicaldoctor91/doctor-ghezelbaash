@@ -124,6 +124,168 @@ function encodedFixture() {
   return { path, data, entry, files, instance, calls, fetch, request };
 }
 
+const captureOrigin = 'https://encoding-lab-20261213.ghezelbaash.ir';
+const captureRobots = 'noindex, nofollow, noarchive';
+const captureHeaders = (value, count = '1') => value === null
+  ? { 'x-ghb-ae-state': 'absent', 'x-ghb-ae-count': '0' }
+  : { 'x-ghb-ae-state': 'present', 'x-ghb-ae-count': count,
+      'x-ghb-ae-value': 'v1:' + Buffer.from(value, 'latin1').toString('base64') };
+function captureRequest(path, headers = {}, cf = {}, method = 'GET', host = captureOrigin) {
+  const request = new Request(host + path, { method, headers: { 'Accept-Encoding': 'gzip, br', ...headers } });
+  request.cf = cf;
+  return request;
+}
+
+test('exact-host capture restores rejected codings and identity-excluded full responses', async () => {
+  const fixture = encodedFixture(), { instance, path, fetch, files, entry } = fixture;
+  for (const value of ['*;q=0', 'zstd, identity;q=0']) for (const method of ['GET', 'HEAD']) {
+    const response = await instance.fetch(captureRequest(path, captureHeaders(value), {}, method), { ASSETS: { fetch } });
+    assert.equal(response.status, 406);
+    assert.equal(response.body, null);
+    assert.equal(response.headers.get('X-Robots-Tag'), captureRobots);
+    assert.equal(response.headers.has('Content-Encoding'), false);
+  }
+  const response = await instance.fetch(captureRequest(path, {
+    ...captureHeaders('gzip, identity;q=0'), Range: 'bytes=2-9'
+  }, { clientAcceptEncoding: 'gzip' }), { ASSETS: { fetch } });
+  assert.equal(response.headers.get('Content-Encoding'), 'gzip');
+  assert.equal(response.headers.has('Content-Range'), false);
+  assert.equal(response.headers.get('X-Robots-Tag'), captureRobots);
+  await checkBody(response, files.get(entry.encodings.gzip.path));
+});
+
+test('capture keeps q preferences and ordered duplicate-coding policy intact', async () => {
+  const { instance, path, fetch, files, entry, data } = encodedFixture();
+  for (const [value, count, coding] of [
+    ['gzip;q=0.75, br;q=0.25', '1', 'gzip'],
+    ['gzip;q=0.25, br;q=0.75', '1', 'br'],
+    ['gzip;q=0,gzip;q=1', '2', 'gzip'],
+    ['gzip;q=1,gzip;q=0', '2', null],
+    [',gzip', '2', 'gzip'],
+  ]) {
+    const response = await instance.fetch(captureRequest(path, captureHeaders(value, count),
+      { clientAcceptEncoding: 'gzip, br' }), { ASSETS: { fetch } });
+    assert.equal(response.headers.get('Content-Encoding'), coding, value);
+    await checkBody(response, coding ? files.get(entry.encodings[coding].path) : data);
+  }
+});
+
+test('observed absence and empty capture choose verified identity, including HEAD and ranges', async () => {
+  const { instance, path, fetch, data } = encodedFixture();
+  for (const value of [null, '']) {
+    const headers = captureHeaders(value), cf = { clientAcceptEncoding: 'gzip, br' };
+    const response = await instance.fetch(captureRequest(path, headers, cf), { ASSETS: { fetch } });
+    assert.equal(response.headers.has('Content-Encoding'), false);
+    assert.equal(response.headers.get('ETag'), etag(data));
+    await checkBody(response, data);
+    const head = await instance.fetch(captureRequest(path, headers, cf, 'HEAD'), { ASSETS: { fetch } });
+    assert.equal(head.status, 200);
+    assert.equal(head.body, null);
+    assert.equal(head.headers.get('Content-Length'), String(data.length));
+    assert.equal(head.headers.get('ETag'), etag(data));
+    const partial = await instance.fetch(captureRequest(path, { ...headers, Range: 'bytes=2-9' }, cf), { ASSETS: { fetch } });
+    assert.equal(partial.headers.has('Content-Encoding'), false);
+    await checkBody(partial, data.subarray(2, 10), 206);
+  }
+});
+
+test('invalid capture state, counts and payload retain the existing platform fallback', async () => {
+  const { instance, path, fetch, entry, files, data } = encodedFixture();
+  const valid = captureHeaders('*;q=0');
+  for (const headers of [
+    {}, { ...valid, 'x-ghb-ae-state': 'invalid' },
+    { ...valid, 'x-ghb-ae-state': 'present, absent' },
+    { ...valid, 'x-ghb-ae-count': '0' }, { ...valid, 'x-ghb-ae-count': '01' },
+    { ...valid, 'x-ghb-ae-count': '1, 2' }, { ...valid, 'x-ghb-ae-count': '-1' },
+    { ...valid, 'x-ghb-ae-count': '1.0' }, { ...valid, 'x-ghb-ae-count': '100000' },
+    { 'x-ghb-ae-state': 'absent', 'x-ghb-ae-count': '1' },
+    { ...captureHeaders(null), 'x-ghb-ae-value': 'v1:' },
+    { ...valid, 'x-ghb-ae-value': 'v1:Zh==' },
+    { ...valid, 'x-ghb-ae-value': valid['x-ghb-ae-value'] + ', v1:' },
+    { ...valid, 'x-ghb-ae-value': 'not-base64' },
+    captureHeaders('a'.repeat(8193)), captureHeaders('\xff'),
+  ]) {
+    const response = await instance.fetch(captureRequest(path, headers, { clientAcceptEncoding: 'br' }), { ASSETS: { fetch } });
+    assert.equal(response.headers.get('Content-Encoding'), 'br', JSON.stringify(headers).slice(0, 100));
+    await checkBody(response, files.get(entry.encodings.br.path));
+  }
+  for (const cf of [{}, { clientAcceptEncoding: null }]) {
+    const response = await instance.fetch(captureRequest(path, { ...valid, 'x-ghb-ae-count': '0' }, cf), { ASSETS: { fetch } });
+    assert.equal(response.headers.has('Content-Encoding'), false);
+    assert.equal(response.headers.get('ETag'), edgeTag(data));
+    assert.equal(response.headers.has('Content-Digest'), false);
+    assert.ok(Buffer.from(await response.arrayBuffer()).equals(data));
+  }
+});
+
+test('well-formed capture headers are ignored outside the exact experimental hostname', async () => {
+  const { instance, path, fetch, entry, files } = encodedFixture();
+  for (const host of [origin, 'https://16362eda.doctor-ghezelbaash.pages.dev',
+    'https://encoding-lab-20261213.ghezelbaash.ir.example', 'https://other.ghezelbaash.ir']) {
+    const response = await instance.fetch(captureRequest(path, captureHeaders('*;q=0'),
+      { clientAcceptEncoding: 'br' }, 'GET', host), { ASSETS: { fetch } });
+    assert.equal(response.headers.get('Content-Encoding'), 'br');
+    if (host === origin) assert.equal(response.headers.has('X-Robots-Tag'), false);
+    await checkBody(response, files.get(entry.encodings.br.path));
+  }
+});
+
+test('HTML 304 metadata restoration uses exact-host capture and keeps invalid fallback', async () => {
+  const instance = createMediaRangeWorker({}, { htmlPaths: ['/'] });
+  for (const [headers, host, expectedEncoding, expectedTag] of [
+    [captureHeaders(null), captureOrigin, '', '"html"'],
+    [captureHeaders(''), captureOrigin, '', '"html"'],
+    [captureHeaders('gzip;q=0, br;q=0, identity'), captureOrigin, 'gzip;q=0, br;q=0, identity', '"html"'],
+    [captureHeaders('br;q=0.25, gzip;q=0.75'), captureOrigin, 'br;q=0.25, gzip;q=0.75', 'W/"html"'],
+    [{ ...captureHeaders(''), 'x-ghb-ae-count': '0' }, captureOrigin, 'gzip', 'W/"html"'],
+    [captureHeaders(''), origin, 'gzip', 'W/"html"'],
+  ]) {
+    const seen = [];
+    const response = await instance.fetch(captureRequest('/', { ...headers, 'If-None-Match': '"html"', Range: 'bytes=0-1' },
+      { clientAcceptEncoding: 'gzip' }, 'GET', host), { ASSETS: { fetch(request) {
+      seen.push(request.method);
+      if (request.method === 'GET') return new Response(null, { status: 304 });
+      assert.equal(request.headers.get('Accept-Encoding'), expectedEncoding);
+      assert.equal(request.headers.has('If-None-Match'), false);
+      assert.equal(request.headers.has('Range'), false);
+      return new Response(null, { headers: { 'Content-Type': 'text/html', ETag: '"html"', 'Cache-Control': 'public, max-age=0' } });
+    } } });
+    assert.deepEqual(seen, ['GET', 'HEAD']);
+    assert.equal(response.status, 304);
+    assert.equal(response.body, null);
+    assert.equal(response.headers.get('ETag'), expectedTag);
+    assert.equal(response.headers.get('X-Robots-Tag'), host === captureOrigin ? captureRobots : null);
+  }
+});
+
+test('the whole experimental hostname stays noindex across ASSETS, redirects and failures', async () => {
+  const passthrough = createMediaRangeWorker({});
+  for (const status of [200, 404, 503]) {
+    const response = await passthrough.fetch(captureRequest('/unregistered'), { ASSETS: {
+      fetch: () => new Response('fixture', { status, headers: { 'X-Robots-Tag': 'index, follow' } })
+    } });
+    assert.equal(response.status, status);
+    assert.equal(await response.text(), 'fixture');
+    assert.equal(response.headers.get('X-Robots-Tag'), captureRobots);
+  }
+  const redirect = await passthrough.fetch(captureRequest('/redirect'), { ASSETS: {
+    fetch: () => Response.redirect(origin + '/', 302)
+  } });
+  assert.equal(redirect.status, 302);
+  assert.equal(redirect.headers.get('Location'), origin + '/');
+  assert.equal(redirect.headers.get('X-Robots-Tag'), captureRobots);
+  const fail = () => { throw new Error('fixture unavailable'); };
+  const error = await passthrough.fetch(captureRequest('/error'), { ASSETS: { fetch: fail } });
+  assert.equal(error.status, 500);
+  assert.equal(error.headers.get('X-Robots-Tag'), captureRobots);
+  assert.equal(error.headers.get('Cache-Control'), 'no-store');
+  await assert.rejects(passthrough.fetch(new Request(origin + '/error'), { ASSETS: { fetch: fail } }), /fixture unavailable/);
+  const { instance, path } = encodedFixture();
+  const invalid = await instance.fetch(captureRequest(path, captureHeaders('')), { ASSETS: { fetch: () => new Response('wrong bytes') } });
+  assert.equal(invalid.status, 502);
+  assert.equal(invalid.headers.get('X-Robots-Tag'), captureRobots);
+});
+
 test('encoded GET and HEAD select verified byte identity before validators, including cache hits', async t => {
   const old = Object.getOwnPropertyDescriptor(globalThis, 'caches'), saved = new Map();
   t.after(() => old ? Object.defineProperty(globalThis, 'caches', old) : delete globalThis.caches);

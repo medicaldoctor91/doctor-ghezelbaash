@@ -500,3 +500,6 @@ https://:project.pages.dev/*
 
 https://:version.:project.pages.dev/*
   X-Robots-Tag: noindex, nofollow, noarchive
+
+https://encoding-lab-20261213.ghezelbaash.ir/*
+  X-Robots-Tag: noindex, nofollow, noarchive
