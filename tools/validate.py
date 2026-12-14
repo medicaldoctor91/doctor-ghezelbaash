@@ -13,7 +13,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--compare-visible", type=Path, help="Same HTML routes and static UI as this earlier dist")
     parser.add_argument("--expected-manifest-sha256", help="Bind this check to one reviewed release")
+    parser.add_argument("--semantic-upgrade", action="store_true",
+                        help="With --compare-visible, verify this markup-only upgrade against the same baseline.")
     args = parser.parse_args()
+    if args.semantic_upgrade and not args.compare_visible:
+        parser.error("--semantic-upgrade needs --compare-visible with a separate baseline")
     py = sys.executable
     expected = ["--expected-manifest-sha256", args.expected_manifest_sha256] if args.expected_manifest_sha256 else []
     prior = [str(args.compare_visible.resolve())] if args.compare_visible else []
@@ -35,6 +39,14 @@ def main():
         ["node", "tests/conditional_matrix.mjs", "dist"],
         [py, "tools/quality.py", "dist"] + (["--previous", *prior] if prior else []),
     ]
+    if args.semantic_upgrade:
+        commands[1:1] = [
+            [py, "tools/check_upgrade.py", "dist", "--previous", *prior],
+            [py, "tools/check_home_fetch.py", "dist", "--headers", "50000"],
+        ]
+    else:
+        # The upgrade comparison already inspects every public page.
+        commands.insert(1, [py, "tools/page_identity.py", "dist"])
     try:
         for command in commands:
             print("+", *command, flush=True)

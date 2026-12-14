@@ -9,6 +9,11 @@ import hashlib
 import json
 from pathlib import Path, PurePosixPath
 
+if __package__:
+    from . import strict_json
+else:
+    import strict_json
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -19,9 +24,11 @@ def main():
     errors = []
     manifest_path = root / 'integrity-manifest.json'
     try:
+        if manifest_path.is_symlink():
+            raise ValueError('The integrity manifest must be a regular file')
         raw = manifest_path.read_bytes()
-        manifest = json.loads(raw)
-        if manifest.get('algorithm') != 'sha256' or not isinstance(manifest.get('files'), dict):
+        manifest = strict_json.loads(raw)
+        if not isinstance(manifest, dict) or manifest.get('algorithm') != 'sha256' or not isinstance(manifest.get('files'), dict):
             raise ValueError('Expected algorithm sha256 and a files object')
     except (OSError, ValueError) as exc:
         print(json.dumps({'status': 'FAIL', 'error': str(exc)}))

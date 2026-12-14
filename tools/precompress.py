@@ -48,6 +48,8 @@ def compile_variants(root):
     outputs = {}
     for path, entry in registry.items():
         if not needs_encoding(path, entry):
+            # Drop the binding together with the now obsolete generated files.
+            entry.pop("encodings", None)
             continue
         source = (root / path.lstrip("/")).read_bytes()
         digest = sha256(source).hexdigest()

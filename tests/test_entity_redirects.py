@@ -25,6 +25,26 @@ def named_paths(graph):
 
 
 class EntityRedirects(unittest.TestCase):
+    def check_subject_alias(self, path, route, videos):
+        # Classify by the subject before examining the candidate destination.
+        # The home heading and the provenance aliases have distinct policies.
+        if path in videos:
+            expected = ('/graph.jsonld', '200')
+        elif path.startswith('/provenance.jsonld/'):
+            expected = ('/provenance.jsonld', '200')
+        elif path == '/saeed-ghezelbash-aesthetic-medicine':
+            expected = ('/#' + path[1:], '301')
+        else:
+            expected = (DESCRIPTION, '303')
+        self.assertEqual(route, expected)
+
+    def test_service_alias_cannot_silently_become_an_html_route(self):
+        path = '/procedure-botulinum-toxin-aesthetic-treatment'
+        self.check_subject_alias(path, (DESCRIPTION, '303'), set())
+        for status in ('200', '301', '302', '303'):
+            with self.subTest(status=status), self.assertRaises(AssertionError):
+                self.check_subject_alias(path, ('/filler', status), set())
+
     def test_graph_subject_routes(self):
         full = json.loads((ROOT / 'graph.jsonld').read_bytes())
         names = set(named_paths(full))
@@ -53,11 +73,10 @@ class EntityRedirects(unittest.TestCase):
         self.assertLessEqual(len(routes['include']) + len(routes['exclude']), 100)
         self.assertNotIn(DESCRIPTION, mapping)
         for path, (target, status) in mapping.items():
-            if target not in {DESCRIPTION, '/graph.jsonld'} and not (path in names and status == '303'):
+            if path not in names and target not in {DESCRIPTION, '/graph.jsonld'}:
                 continue
             with self.subTest(path=path):
-                expected = ('/graph.jsonld', '200') if path in videos else (DESCRIPTION, '303')
-                self.assertEqual((target, status), expected)
+                self.check_subject_alias(path, (target, status), videos)
                 self.assertIn(path, names)
                 self.assertNotIn(path, files | pages)
                 routed = (any(fnmatchcase(path, rule) for rule in routes['include'])

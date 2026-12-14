@@ -8,9 +8,11 @@ import re
 from urllib.parse import unquote, urlsplit
 
 if __package__:
+    from . import strict_json
     from .pages import active_documents, address, collect_nodes, resolve, types
     from .pages import DOCTOR, ORIGIN, as_list, compact, literal, load_page, require, route
 else:
+    import strict_json
     from pages import active_documents, address, collect_nodes, resolve, types
     from pages import DOCTOR, ORIGIN, as_list, compact, literal, load_page, require, route
 
@@ -112,6 +114,7 @@ def check_dataset(files, graph, prov):
                 and archive["version"] == current["packagingVersion"]
                 and archive["about"]["@id"] == DATASET
                 and archive["dcterms:isVersionOf"]["@id"] == concept["url"]
+                and source == graph[current["url"]]["prov:wasDerivedFrom"]["@id"]
                 and source.rstrip("/").split("/")[-1] == current["sourceCommit"],
                 "Wrong archive identity or source")
     bindings = [v for v in graph.values() if "dcat:downloadURL" in v
@@ -159,6 +162,9 @@ def check_sources(sources, graph, prov):
                 node = nodes[key]
                 require(node["isBasedOn"] == ident and refs(node["about"]) == set(assessment["aboutIds"])
                         and ident in assessment["aboutIds"] and node["isPartOf"]["@id"] == registry
+                        and node["prov:hadMember"]
+                        and {p["propertyID"] for p in node["prov:hadMember"]}
+                        == {p["propertyID"] for p in graph[key]["prov:hadMember"]}
                         and all(assessment[prop["propertyID"]] == prop["value"]
                                 for prop in node["prov:hadMember"]), f"Assessment mismatch: {key}")
         for obs in item["sourceObservation"]["observations"]:
@@ -178,13 +184,47 @@ def check_sources(sources, graph, prov):
     require(assessments == expected, "Orphaned evidence assessment")
 
 
-def check_public_claims(doc, url, graph, facts, questions):
+def check_pending_claims(documents, url, pending_ids):
+    """Check the meaning of properties on pending excerpts, including aliases.
+
+    Resolve only local contexts and the site's ordinary Schema.org vocabulary.
+    This is a restricted predicate projection, not a standalone RDF validator.
+    """
+    from rdflib import Dataset
+
+    def local(value, context=False):
+        if isinstance(value, list):
+            return [local(item, context) for item in value]
+        if isinstance(value, dict):
+            require("@import" not in value, "Unsupported JSON-LD context import")
+            return {key: local(item, key == "@context") for key, item in value.items()}
+        if context and value is not None:
+            require(value in ("https://schema.org", "https://schema.org/",
+                              "http://schema.org", "http://schema.org/"),
+                    "Unresolved remote context during editorial review")
+            return {"@vocab": SC, "schema": SC}
+        return value
+
+    pending = set(pending_ids)
+    for doc in documents:
+        dataset = Dataset(default_union=True)
+        dataset.parse(data=json.dumps(local(doc)), format="json-ld", publicID=url)
+        for subject, predicate in dataset.subject_predicates():
+            if str(subject) in pending:
+                term = re.split(r"[/#:]", str(predicate))[-1]
+                require(term not in REVIEW_CLAIMS, f"Editorial review claim: {subject}")
+
+
+def check_public_claims(doc, url, graph, facts, questions, *, pending_ids=()):
     """Cross-check active Schema.org claims only where they overlap known identities.
 
     The complete graph is checked separately. Supplemental scripts, unrelated
     profiles and new questions do not have to mirror the scientific dataset.
     """
-    nodes, named = collect_nodes(active_documents(doc), url)
+    documents = active_documents(doc)
+    if pending_ids:
+        check_pending_claims(documents, url, pending_ids)
+    nodes, named = collect_nodes(documents, url)
 
     def links(node, prop):
         return {address(v, url) for key in (prop, "schema:" + prop, SC + prop)
@@ -273,6 +313,8 @@ def check_editorial_map(mapping, excerpts):
 
 def html_text(root, graph=None, facts=None, *, passages=None, editorial=None):
     pages = {}
+    pending_ids = {row[k] for row in (editorial or {}).get("records", [])
+                   for k in ("questionId", "answerId")}
     questions = {}
     by_location, excerpts = {}, []
     for passage in (passages or {}).values():
@@ -283,7 +325,7 @@ def html_text(root, graph=None, facts=None, *, passages=None, editorial=None):
         doc = load_page(file)
         url = ORIGIN + route(file.relative_to(root))
         if graph is not None:
-            named = check_public_claims(doc, url, graph, facts, questions)
+            named = check_public_claims(doc, url, graph, facts, questions, pending_ids=pending_ids)
             if editorial is not None:
                 excerpts.extend(editorial_excerpts(named, url, facts, by_location))
         for child in doc.xpath("//script|//style|//template"):
@@ -355,6 +397,7 @@ def check_review(review, facts, prov):
         target = n[OA + "hasTarget"]
         answer = target.get(OA + "hasSource", target)["@id"]
         require(n[ONT + "approvedConfigSha256"] == digest and n[SC + "reviewedBy"]["@id"] == DOCTOR
+                and n.get(SC + "lastReviewed", {}).get("@value") == review["reviewedAt"]
                 and n[ONT + "answerHashSha256"] == facts[answer]["answerHashSha256"]
                 and n[ONT + "annotationApprovalStatus"] == review["approvalStatus"]
                 and n[ONT + "annotationReviewStatus"] == review["reviewStatus"],
@@ -377,6 +420,7 @@ def check_review(review, facts, prov):
                 and answers[key] == 1, f"Invalid answer approval: {key}")
         for binding in fact["evidenceBindings"]:
             require(binding["reviewConfigSha256"] == digest and binding["reviewedBy"] == DOCTOR
+                    and binding.get("reviewedAt") == review["reviewedAt"]
                     and binding["reviewStatus"] == review["reviewStatus"],
                     f"Wrong evidence reviewer: {key}")
             expected[key, binding["sourceId"], binding["supportedText"], binding.get("supportNoteReviewedAt"),
@@ -407,7 +451,8 @@ def check_passages(passages, facts, graph, pages, release):
                             for a in row["relatedAnswerIds"]), f"Wrong passage review reference: {key}")
         for binding in row["matchedEvidenceBindings"]:
             answer = binding["answerId"]
-            require(answer in row["relatedAnswerIds"] and binding["supportedText"] in row["text"]
+            require(binding.get("sourceId") and answer in row["relatedAnswerIds"]
+                    and binding["supportedText"] in row["text"]
                     and any(all(k == "answerId" or b.get(k) == v for k, v in binding.items())
                             for b in facts[answer]["evidenceBindings"]), f"Misattributed passage evidence: {key}")
     expected = {(key, answer) for answer, fact in facts.items() for key in fact["relatedPassageIds"]}
@@ -416,7 +461,7 @@ def check_passages(passages, facts, graph, pages, release):
 
 def validate_dist(root):
     def read(name):
-        return json.loads((root / name).read_text(encoding="utf-8"))
+        return strict_json.loads((root / name).read_text(encoding="utf-8"))
 
     files = {name: read(name) for name in ("doi-policy.json", "release-provenance.json",
             "datapackage.json", "croissant.json", "entity-facts.csv-metadata.json")}
@@ -430,7 +475,7 @@ def validate_dist(root):
     facts = index(mapping["records"], "answerId")
     check_sources(sources, graph, prov)
     with (root / "clinical-passages.jsonl").open(encoding="utf-8") as stream:
-        passages = index(map(json.loads, stream), "passageId")
+        passages = index(map(strict_json.loads, stream), "passageId")
     editorial = read("editorial-answer-map.json")
     pages = html_text(root, graph, facts, passages=passages, editorial=editorial)
     check_facts(facts, graph, prov, sources, pages, release)

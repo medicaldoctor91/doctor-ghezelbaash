@@ -53,3 +53,54 @@ The validation tools read the current wire formats. A different serialization or
 See [the branch review](docs/local-review.md) for the Reader, Worker and policy changes. Run `python3 tools/delivery_metrics.py dist` for crawl and route measurements. The standard validator runs both HTTP matrices. To isolate conditional requests, run `node tests/conditional_matrix.mjs dist`. To compare revisions, run `node tests/conditional_matrix.mjs ../before/dist dist`. The last directory must have zero excluded responses. Other failures fail the check for every directory. Run `python3 tests/reader_mutation.py dist` with Playwright Chromium to check partial HTML, stale search data and valid and invalid metadata variants.
 
 See the [Reader and delivery review](docs/reader-and-delivery.md) for reproducing the two-version search comparison and interpreting compressed response integrity.
+
+## Reviewing structured data changes
+
+Both PR workflows compare the proposed checkout to the base commit. The comparison also runs on unlabelled branches. `python tools/pr_scope.py ../before/dist dist` explains the default selection.
+
+- **Strict** applies when the distribution changes while routes, static text and review cohorts remain stable. Edits to validation inputs alone also exercise this path. The `codex/semantic-` branch prefix and `semantic-upgrade` label explicitly promise stable scope and force strict mode. PR #524 and its stage-zero branch also require identical Git trees for `dist/`, including file modes.
+- **Mixed** accommodates changes to HTML inventory, public URLs, static copy or review cohorts. CI still checks shared-page attribution, identity, the current answer maps, fetch budgets, browser behavior and Worker transfers. Review the added and removed routes, content and editorial changes separately. Compare locally with `python tools/check_upgrade.py dist --previous ../before/dist --mixed`.
+- **Ordinary** applies when neither the distribution nor the monitored validation inputs have changed. The regular validator and browser tests still run.
+
+To reproduce the strict comparison with an independent pre-edit checkout and the dependencies above, run
+
+```sh
+python tools/validate.py --compare-visible ../before/dist --semantic-upgrade
+python tools/report_semantics.py ../before/dist dist > /tmp/semantic-diff.json
+python tests/browser_smoke.py dist --compare ../before/dist
+python tests/reader_paths.py dist
+python tests/reader_mutation.py dist
+python tests/reader_delivery.py dist --engines chromium --output /tmp/reader-delivery.json
+```
+
+### Reading the comparison
+
+The report covers every sitemap page. Use `--inventory` to include current statements or `--summary` for CI totals. JSON-LD is expanded offline, with script-local blank nodes and URDNA2015 normalization per page. The report preserves exact predicate IRIs in N-Quads. Blank node labels may shift when part of a graph changes. For the site's named Microdata scopes it records each distinct subject, property token, value kind and value, including item types and shared `itemref` properties. Totals sum per-page sets. They cannot be added across formats to estimate unique claims. The article observations concern direct properties only. Counts and optional fields have no pass threshold.
+
+The review gate follows 12 named roles, page identity, selected supporting facts, named question/answer links and anonymous author labels. It groups HTTP and HTTPS Schema.org vocabulary terms for comparison only, preserving entity IRIs. The site's compact identity reader must agree with expanded identity fields. A new representation may require updating the compact reader and its paired positive and negative fixtures. A shortened physician name requires the matching localized full name, a recorded short form and the separate documented honorific. No site text changes during validation.
+
+Strict mode also compares the search index, anchors, answer locations, editorial cohorts and static and rendered text. The browser exercises each focused destination and checks its canonical URL and the restored home metadata at both widths. CI runs local Worker transfer and encoding fault scenarios on strict and mixed PRs.
+
+### Physician URL and breadcrumb checks
+
+Run `python tools/page_identity.py dist` to inspect the current sitemap. The same checks run in normal validation, the PR comparison and the focused Reader. An unrelated page does not have to introduce a physician. Where the site defines the physician, the expanded JSON-LD must give that exact subject the homepage URL from the edition. The current plain string is accepted alongside a real link in that physician’s active Microdata scope. An IRI in JSON-LD can carry the link on its own. Parallel text and IRI values, another subject’s link and URL-shaped text in Microdata cannot substitute for this binding.
+
+On shared pages, keep an existing JSON-LD IRI even if Microdata also links the homepage. The `physician_url_retest` list flags changes to the value kind, explicit object form or Microdata presence. Check the full page in Google’s Rich Results Test, including the physician details and breadcrumbs. An object reference and a coerced string can produce identical RDF and different search test results. The offline checks cannot verify that external behavior.
+
+Follow each page’s expanded breadcrumb references through typed list items. Compare destinations by position, allowing the implicit final self-link. Strict mode preserves paths. Mixed mode permits an updated route hierarchy while retaining an existing linked trail. The Reader checks the focused document against its own static page at both widths.
+
+### Documenting a change in attribution
+
+On a shared URL a second format can express an existing, retained fact without another decision. A substantive addition or removal, including loss from one format, needs a matching change to `docs/semantic-changes.json`. Key this JSON object by the exact page URL. Each value must have `before_sha256` and `after_sha256` of the raw HTML and a `decisions` array. See [executable examples](tests/test_semantic_changes.py).
+
+Each decision has `add` and `remove` arrays of exact four-string tuples (format `ld` or `md`, subject, predicate, object). Use one claim per side, including both serializations if relevant. Give the named `reviewer`, a specific `reason` and an HTTP(S) `source`. Include a `quote` from the new page body for additions. Only new or revised records count. Reformatting the file or adding another page leaves existing decisions inactive. Page identity cannot be reassigned this way.
+
+Check the source, rendered visibility, meaning and reviewer's authority manually. A matching record verifies the stated change and text occurrence only. It cannot grant medical approval, verify an external account or bypass the other graph, identity and evidence checks.
+
+### Fetch budget and context provenance
+
+When the base checkout carries a different Schema.org snapshot, the comparison and the full report expand the base HTML with that snapshot in isolation. For older checkouts without a snapshot, both sides use the current pinned context.
+
+Each sitemap document and both complete JSON-LD files get a separate 2,000,000-byte window with a project reserve of at least 50,000 bytes. For larger observed header costs, rerun both `tools/check_upgrade.py dist --previous ../before/dist --headers BYTES` and `tools/check_home_fetch.py dist --headers BYTES` with Python and the measured allowance. This offline budget cannot certify the response delivered at the edge.
+
+[Schema.org JSON-LD context](tools/contexts/schema.org.jsonld) © Schema.org sponsors, distributed unchanged from the [official context](https://schema.org/docs/jsonldcontext.jsonld) under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). See [Schema.org terms](https://schema.org/docs/terms.html). The loader checks SHA-256 `65d0c5d17def9b171b7697bb0929eed17aa32f19af539e15302b6c20479b8930` and rejects unknown remote contexts. Review context updates and their measured effects together. No CI job publishes or reseals this distribution.

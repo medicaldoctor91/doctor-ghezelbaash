@@ -1,9 +1,9 @@
 """Offline semantic integrity checks on the actual website, without a build."""
 import argparse
 import csv
+from datetime import date
 from hashlib import sha256
 from html.parser import HTMLParser
-import json
 from pathlib import Path
 import re
 from urllib.parse import urlsplit
@@ -12,6 +12,12 @@ from pyshacl import validate
 from rdflib import BNode, Graph, Literal, Namespace, RDF, URIRef
 from rdflib.compare import isomorphic
 from rdflib.namespace import DCTERMS
+
+if __package__:
+    from . import strict_json
+else:
+    import strict_json
+
 
 SITE = Namespace("https://www.ghezelbaash.ir/")
 SC = Namespace("https://schema.org/")
@@ -38,7 +44,7 @@ def local_jsonld(text, base):
             for child in obj.values():
                 check(child)
 
-    check(json.loads(text))
+    check(strict_json.loads(text))
     return Graph().parse(data=text, format="json-ld", publicID=str(base))
 
 
@@ -301,7 +307,7 @@ def check_profile(main, html):
     reader.close()
     require(len(reader.documents) == 1, "Missing or duplicate active profile graph")
     profile = local_jsonld(reader.documents[0], SITE)
-    check_profile_serialization(json.loads(reader.documents[0]))
+    check_profile_serialization(strict_json.loads(reader.documents[0]))
     allowed = set(profile_links(main))
     responsive = responsive_portraits(main)
     for claims in responsive.values():
@@ -358,6 +364,19 @@ def check_profile(main, html):
             for predicate in (RDF.type, SC.propertyID, SC.value, SC.url):
                 require(set(profile.objects(identifier, predicate)) == set(main.objects(identifier, predicate)),
                         f"Incomplete profile identifier {identifier}")
+    # Validate the type even if it vanished along with the attribution.
+    # Projected role edges define the scope independently of the type being
+    # checked. Mere mentions and unprojected records do not require expansion.
+    for kind, incoming, outgoing in (
+        (SC.ImageObject, (SC.image, SC.logo, SC.primaryImageOfPage), (SC.contentUrl, SC.creator)),
+        (SC.Service, (SC.itemOffered, SC.providesService), (SC.provider, SC.availableChannel, SC.offers)),
+    ):
+        selected = {obj for edge in incoming for obj in profile.objects(None, edge)}
+        selected.update(subject for edge in outgoing for subject in profile.subjects(edge, None))
+        for key in selected:
+            if (key, RDF.type, kind) in main:
+                require((key, RDF.type, kind) in profile, f"Missing projected type {kind} on {key}")
+
     image_subjects = {DOC} | {office for office in main.objects(DOC, SC.owns)
                               if (office, SC.owner, DOC) in main}
     for image in profile.subjects(RDF.type, SC.ImageObject):
@@ -367,6 +386,11 @@ def check_profile(main, html):
         for field in (SC.creator, SC.contentUrl):
             require(set(profile.objects(image, field)) == set(main.objects(image, field)),
                     f"Incomplete image attribution {image} {field}")
+        # Exact source support was checked above. Require each documented
+        # credit field without forcing every language variant into the page.
+        for field in (SC.creditText, SC.copyrightNotice, SC.license, SC.acquireLicensePage):
+            if (image, field, None) in main:
+                require((image, field, None) in profile, f"Missing image credit {image} {field}")
         urls = {url for url in main.objects(image, SC.contentUrl)
                 if isinstance(url, URIRef) and str(url).startswith(str(SITE))}
         for url in urls:
@@ -425,26 +449,11 @@ def check_profile_serialization(document):
     These offline guards cover known regressions, not all of Google's behavior.
     """
     if __package__:
-        from .pages import as_list, collect_nodes, types
+        from .pages import as_list, check_uri_mappings, collect_nodes, types
     else:
-        from pages import as_list, collect_nodes, types
+        from pages import as_list, check_uri_mappings, collect_nodes, types
 
-    def contexts(value):
-        if isinstance(value, list):
-            for item in value:
-                contexts(item)
-        elif isinstance(value, dict):
-            context = value.get('@context', {})
-            for item in context if isinstance(context, list) else [context]:
-                if isinstance(item, dict):
-                    for term, definition in item.items():
-                        if isinstance(definition, dict) and definition.get('@type') == '@id':
-                            require(isinstance(definition.get('@id'), str),
-                                    f"Implicit URI context mapping {term}")
-            for item in value.values():
-                contexts(item)
-
-    contexts(document)
+    check_uri_mappings(document)
     _, named = collect_nodes([document], str(SITE))
     for key, node in named.items():
         if not (types(node) & {'ImageObject', 'Dataset'}):
@@ -506,6 +515,29 @@ def check_delivery(root, main, html):
     return len(profile), extras
 
 
+def check_observations_and_channels(graph):
+    """Supplement the published shapes without rewriting the scientific distribution."""
+    for node in graph.subjects(SC.propertyID, Literal("verifiedAt")):
+        if (node, RDF.type, SC.PropertyValue) not in graph:
+            continue
+        stamp = str(graph.value(node, SC.value, any=False))
+        declared = graph.value(node, DCTERMS.date, any=False)
+        try:
+            observed = date.fromisoformat(stamp)
+        except ValueError as exc:
+            raise ValueError(f"Invalid verifiedAt date for {node}: {stamp}") from exc
+        require(stamp == observed.isoformat() and isinstance(declared, Literal)
+                and declared.toPython() == observed, f"Inconsistent verifiedAt date for {node}")
+    for channel in graph.objects(None, SC.availableChannel):
+        # A correct physical location must not mask a broken digital endpoint.
+        for value in graph.objects(channel, SC.serviceUrl):
+            parts = urlsplit(str(value))
+            require(isinstance(value, URIRef) and parts.scheme == "https" and parts.hostname,
+                    f"Invalid serviceUrl on {channel}")
+        for location in graph.objects(channel, SC.serviceLocation):
+            require(isinstance(location, URIRef), f"Invalid serviceLocation on {channel}")
+
+
 def validate_dist(root):
     main = turtle(root, "graph.ttl")
     # RDFLib normalizes typed literals (e.g. double 4.98E0 vs 4.98). Blank-node
@@ -516,6 +548,7 @@ def validate_dist(root):
     check_catalogs(main)
     count = len(main)
     union = data_union(root, main)
+    check_observations_and_channels(union)
     conforms, _, report = shape_result(union, turtle(root, "shapes.ttl"))
     require(conforms, str(report)[:4000])
     print(f"PASS: {count} RDF triples across JSON-LD, Turtle and CSV. {delivered} homepage triples. "

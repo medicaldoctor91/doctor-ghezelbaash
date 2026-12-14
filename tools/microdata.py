@@ -11,6 +11,17 @@ else:
 require = pages.require
 
 
+def is_link(element):
+    """Distinguish URL-bearing elements and named scopes from string values."""
+    if 'itemscope' in element.attrib:
+        return bool(element.get('itemid'))
+    if element.tag in ('a', 'area', 'link'):
+        return bool(element.get('href'))
+    if element.tag in ('audio', 'embed', 'iframe', 'img', 'source', 'track', 'video'):
+        return bool(element.get('src'))
+    return element.tag == 'object' and bool(element.get('data'))
+
+
 def value(element, url):
     attrs = element.attrib
     if 'itemscope' in attrs:
@@ -39,6 +50,8 @@ def properties(scope, ids):
     seen = {scope}
     while stack:
         element = stack.pop()
+        if element.tag in {'template', 'noscript'}:
+            continue
         require(element not in seen, 'Duplicate or cyclic itemref')
         seen.add(element)
         for prop in element.get('itemprop', '').split():
@@ -74,7 +87,10 @@ def check(doc, url, named, *, scientific=None):
         key = urljoin(url, scope.get('itemid'))
         require(key in named, f'Unknown Microdata entity {key}')
         ref = named[key]
-        kinds = {t.removeprefix('https://schema.org/') for t in scope.get('itemtype', '').split()}
+        tokens = scope.get('itemtype', '').split()
+        require(all(t.startswith('https://schema.org/') for t in tokens),
+                f'Expected an absolute Schema.org itemtype for {key}')
+        kinds = {t.removeprefix('https://schema.org/') for t in tokens}
         require(kinds and kinds <= pages.types(ref), f'Conflicting itemtype for {key}')
         root = any(t.endswith('Page') for t in kinds) and not scope.get('itemprop')
         if root:
@@ -86,11 +102,18 @@ def check(doc, url, named, *, scientific=None):
             used.add(element)
             target = value(element, url)
             expected = set()
-            for item in pages.as_list(ref.get(prop, [])):
+            # Accept the absolute spelling of a Schema.org predicate when
+            # the compact key is absent. Never mask a stale compact claim.
+            for item in pages.as_list(ref.get(prop, ref.get('https://schema.org/' + prop, []))):
                 if isinstance(item, dict):
                     item = item.get('@id', item.get('@value'))
                 if item is not None:
                     expected.add(str(item))
+            # Only presentation whitespace on a display name is insignificant.
+            # URLs, identifiers, answer text and other fields remain exact.
+            if prop == 'name' and 'itemscope' not in element.attrib:
+                target = target.strip()
+                expected = {name.strip() for name in expected}
             require(target in expected, f'Microdata differs from JSON-LD at {key} {prop}: {target[:95]}')
             if target == pages.DOCTOR and 'itemscope' in element.attrib:
                 physician_roles.add(prop)

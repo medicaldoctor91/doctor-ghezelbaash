@@ -3,3 +3,6 @@ tools/*.py text eol=lf
 tests/*.py text eol=lf
 # Platform-specific checkout must preserve the exact payload, including Markdown.
 dist/** -text
+
+# Preserve the byte-pinned offline JSON-LD context.
+tools/contexts/*.jsonld -text
