@@ -17,9 +17,11 @@ from rdflib import Graph, Namespace
 from rdflib.namespace import DCAT
 
 if __package__:
+    from . import strict_json
     from .check_dist_dependencies import read_worker_literals
     from .encoded_variants import validate_bindings
 else:
+    import strict_json
     from check_dist_dependencies import read_worker_literals
     from encoded_variants import validate_bindings
 
@@ -101,24 +103,24 @@ def plan(root):
 
     def put_json(name, obj):
         # Retain existing formatting if all values already match.
-        if json.loads(files[name]) != obj:
+        if strict_json.loads(files[name]) != obj:
             compact = b'\n' not in files[name].strip()
             stage(name, (encode(obj, compact) + "\n").encode())
 
-    files_before = json.loads(files[MANIFEST])
+    files_before = strict_json.loads(files[MANIFEST])
     if files_before["algorithm"] != "sha256":
         raise ValueError("Unsupported manifest algorithm")
-    origin = json.loads(files["/release-provenance.json"])
+    origin = strict_json.loads(files["/release-provenance.json"])
     if origin["sourceMode"] != "direct-dist" or origin["artifactIdentity"] != MANIFEST:
         raise ValueError("Expected direct distribution provenance and a manifest reference")
     date.fromisoformat(origin["releaseDate"])
-    if origin["doiPolicy"] != json.loads(files["/doi-policy.json"]):
+    if origin["doiPolicy"] != strict_json.loads(files["/doi-policy.json"]):
         raise ValueError("Resolve the scientific provenance difference before sealing")
 
     stage("/dcat.ttl", update_dcat(files["/dcat.ttl"], files))
     for name, key, locator in [("/datapackage.json", "resources", "path"),
                                ("/croissant.json", "distribution", "contentUrl")]:
-        obj = json.loads(files[name])
+        obj = strict_json.loads(files[name])
         for entry in obj[key]:
             path = local(entry[locator])
             if not path:
@@ -135,7 +137,7 @@ def plan(root):
         put_json(name, obj)
 
     name = "/content-digest-eligibility.json"
-    eligibility = json.loads(files[name])
+    eligibility = strict_json.loads(files[name])
     for path, entry in eligibility["eligible"].items():
         size, digest = measured(files[path])
         token = b64encode(bytes.fromhex(digest)).decode()

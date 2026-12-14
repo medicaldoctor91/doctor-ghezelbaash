@@ -15,8 +15,10 @@ from urllib.parse import quote, unquote, urljoin, urlsplit
 from lxml import etree, html
 
 if __package__:
+    from . import strict_json
     from .search_projection import decode_search
 else:
+    import strict_json
     from search_projection import decode_search
 
 ORIGIN = "https://www.ghezelbaash.ir"
@@ -136,7 +138,8 @@ def types(node):
 
 
 def active_documents(doc):
-    return [json.loads(s.text) for s in doc.xpath("//script[@type]")
+    scripts = doc.xpath("//script[@type and not(@src or ancestor::template or ancestor::noscript)]")
+    return [strict_json.loads(s.text or "") for s in scripts
             if s.get("type").split(";", 1)[0].strip().lower() == "application/ld+json"]
 
 
@@ -260,6 +263,12 @@ def check_schema(doc, url, public, metrics=None, *, source=None):
         for role in roles:
             people = [resolve(p, by_id) for p in as_list(page.get(role, []))]
             require(any(p.get("@id") == DOCTOR for p in people), f"incorrect physician {role}")
+            if medical and role == "reviewedBy":
+                # The present medical edition attests only the physician. An
+                # extra reviewer needs separate evidence before publication.
+                for prefix in ("schema:", "https://schema.org/", "http://schema.org/"):
+                    people.extend(resolve(p, by_id) for p in as_list(page.get(prefix + role, [])))
+                require(all(p.get("@id") == DOCTOR for p in people), "unsupported physician reviewedBy")
         if roles:
             physician = by_id.get(DOCTOR, {})
             require(types(physician) & {"Person", "IndividualPhysician"}, "invalid physician type")
@@ -303,7 +312,7 @@ def local_json(root, href):
     require(target.scheme + "://" + target.netloc == ORIGIN, f"nonlocal Reader resource: {href}")
     path = (root / unquote(target.path).lstrip("/")).resolve()
     require(path.is_relative_to(root.resolve()), f"resource escapes dist: {href}")
-    return json.loads(path.read_text(encoding="utf-8"))
+    return strict_json.loads(path.read_text(encoding="utf-8"))
 
 
 def check_search(search, ids):
@@ -330,7 +339,7 @@ def check_search(search, ids):
 
 def script_document(record):
     """Read either a JSON document or the original string representation."""
-    return record["document"] if "document" in record else json.loads(record["text"])
+    return record["document"] if "document" in record else strict_json.loads(record["text"])
 
 
 def projection(documents):
@@ -362,7 +371,7 @@ def check_reader_metadata(home, meta):
     restored = [script_document(s) for s in meta["scripts"]]
     if meta.get("schemaVersion") == 3:
         require("canonicalGraph" not in meta, "v3 Reader graph must be active")
-        inert = (json.loads(s.text) for s in home.xpath("//script[@type]")
+        inert = (strict_json.loads(s.text) for s in home.xpath("//script[@type]")
                  if s.get("type").partition(";")[0].strip().lower() == "application/json"
                  and s.text and '"@graph"' in s.text)
         require(not any(corpus_documents(inert)), "duplicate inert Reader dataset")
@@ -386,7 +395,7 @@ def check_reader_metadata(home, meta):
                         "missing or conflicting Reader home subject")
     else:
         graph = script_document(meta["canonicalGraph"])
-        require(any(json.loads(s.text) == graph for s in home.xpath('//script[@type="application/json"]')),
+        require(any(strict_json.loads(s.text) == graph for s in home.xpath('//script[@type="application/json"]')),
                 "stale Reader graph metadata")
     require(projection(restored) == projection(active), "stale Reader active JSON-LD")
 
@@ -534,7 +543,7 @@ def validate(root, compare_visible=None):
     # the complete guide, even though its profile no longer repeats the corpus.
     linked_profile = home.xpath('//head/link[@rel="describedby" and @href="/graph.compact.jsonld"]')
     if linked_profile or not list(corpus_documents(active_documents(home))):
-        source = json.loads((root / "graph.compact.jsonld").read_bytes())
+        source = strict_json.loads((root / "graph.compact.jsonld").read_bytes())
         require(list(corpus_documents([source])), "missing linked scientific edition")
         check_schema(home, ORIGIN + "/", public, metrics, source=[source])
     return dict(html=len(files), sitemap=len(public), questions=questions, search_records=records,

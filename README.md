@@ -53,3 +53,23 @@ The validation tools read the current wire formats. A different serialization or
 See [the branch review](docs/local-review.md) for the Reader, Worker and policy changes. Run `python3 tools/delivery_metrics.py dist` for crawl and route measurements. The standard validator runs both HTTP matrices. To isolate conditional requests, run `node tests/conditional_matrix.mjs dist`. To compare revisions, run `node tests/conditional_matrix.mjs ../before/dist dist`. The last directory must have zero excluded responses. Other failures fail the check for every directory. Run `python3 tests/reader_mutation.py dist` with Playwright Chromium to check partial HTML, stale search data and valid and invalid metadata variants.
 
 See the [Reader and delivery review](docs/reader-and-delivery.md) for reproducing the two-version search comparison and interpreting compressed response integrity.
+
+## Markup-only pull requests
+
+For a structured data upgrade that preserves the current routes, visible copy and editorial scope, use a branch starting with `codex/semantic-` or the `semantic-upgrade` PR label. Both workflows compare against the PR base commit. The initial `codex/stage0-semantic-validation` PR also requires an unchanged distribution. Content and migration work keeps the ordinary checks and its own review requirements.
+
+Run the following from the repository root with a separate pre-edit distribution and the browser dependencies described above.
+
+```sh
+python tools/validate.py --compare-visible ../before/dist --semantic-upgrade
+python tests/browser_smoke.py dist --compare ../before/dist
+python tests/reader_paths.py dist
+python tests/reader_mutation.py dist
+python tests/reader_delivery.py dist --engines chromium --output /tmp/reader-delivery.json
+```
+
+The upgrade compares active question and answer IDs in both formats, their review cohorts, page identities, existing named roles per format, search records and anchors. It preserves existing roles without requiring every new property to be repeated. The role adapter reads the site's compact keys and named references. Prove an equivalent new representation with a positive and a conflicting fixture before changing that adapter. The review maps describe existing attestations and pending text. A successful check grants no new medical approval.
+
+Each sitemap document and both complete JSON-LD files get a separate 2,000,000-byte window with a project reserve of at least 50,000 bytes. For larger observed header costs, rerun both `tools/check_upgrade.py dist --previous ../before/dist --headers BYTES` and `tools/check_home_fetch.py dist --headers BYTES` with Python and the measured allowance. This offline budget cannot certify the response delivered at the edge.
+
+The browser suite exercises each focused destination from home and checks the committed route, canonical link and restored home metadata at both widths. CI also runs local Worker transfer and encoding fault scenarios on markup-only PRs. No validation job publishes or reseals the checked-out distribution.

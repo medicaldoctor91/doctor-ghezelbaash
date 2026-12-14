@@ -20,9 +20,11 @@ import re
 from urllib.parse import unquote, urljoin, urlsplit
 
 if __package__:
+    from . import strict_json
     from .encoded_variants import validate_bindings
     from .search_projection import decode_search
 else:
+    import strict_json
     from encoded_variants import validate_bindings
     from search_projection import decode_search
 
@@ -37,6 +39,8 @@ class Document(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.label, self.base_url = label, base_url
         self.references, self.integrity, self.signatures = [], [], []
+        self.focused = self.reader_resource = self.in_body = False
+        self.scope_text, self.scopes = None, []
 
     def add(self, value, category, attribute, relation=''):
         if value:
@@ -46,6 +50,17 @@ class Document(HTMLParser):
 
     def handle_starttag(self, tag, attributes):
         a = dict(attributes)
+        if tag == 'html':
+            self.focused = a.get('data-route-view') == 'focused'
+        if tag == 'body':
+            self.in_body = True
+        if tag == 'meta' and a.get('name') in RESOURCE_METAS:
+            self.reader_resource = True
+        if a.get('id') == 'guide-reader-scope':
+            if tag == 'script' and not a.get('src'):
+                self.scope_text = []
+            else:
+                self.scopes.append(None)
         if tag == 'base' and a.get('href'):
             self.base_url = urljoin(self.base_url, a['href'])
         for attribute in ('src', 'poster', 'data-poster'):
@@ -65,7 +80,7 @@ class Document(HTMLParser):
         if tag == 'meta' and a.get('name') in RESOURCE_METAS:
             self.add(a.get('content'), 'resource', 'meta@' + a['name'])
         if tag == 'meta' and a.get('name') == 'guide-source-signature':
-            self.signatures.append(a.get('content'))
+            self.signatures.append(None if self.in_body else a.get('content'))
         needs_sri = (tag == 'script' and a.get('src') or
                      tag == 'link' and a.get('href') and 'stylesheet' in relations)
         if needs_sri or a.get('integrity'):
@@ -74,6 +89,37 @@ class Document(HTMLParser):
                                    'integrity': a.get('integrity') or ''})
 
     handle_startendtag = handle_starttag
+
+    def handle_data(self, data):
+        if self.scope_text is not None:
+            self.scope_text.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == 'script' and self.scope_text is not None:
+            self.scopes.append(''.join(self.scope_text))
+            self.scope_text = None
+
+    def reader_error(self):
+        """Match the source binding checked on focused navigation by the Reader.
+        This is a signature check only. DOM range resolution belongs in browser tests.
+        """
+        home = self.label == 'index.html' or self.label.endswith('#html')
+        if not (self.focused or self.reader_resource or self.signatures or self.scopes
+                or self.scope_text is not None):
+            return None
+        if len(self.signatures) != 1 or not (self.signatures[0] or '').strip():
+            return 'Expected one nonempty Reader source marker before the body'
+        if home and not self.focused and not self.scopes and self.scope_text is None:
+            return None
+        if len(self.scopes) != 1 or self.scope_text is not None or not self.scopes[0]:
+            return 'Expected one complete inline Reader scope'
+        try:
+            scope = strict_json.loads(self.scopes[0])
+        except ValueError:
+            return 'Invalid Reader scope JSON'
+        if not isinstance(scope, dict) or scope.get('sourceSignature') != self.signatures[0]:
+            return 'Reader scope differs from page source signature'
+        return None
 
 
 def digest(data, algorithm='sha256'):
@@ -87,7 +133,7 @@ def read_worker_literals(text):
     if text.count(marker) != 1:
         raise ValueError('Expected one createMediaRangeWorker default export')
     tail = text.split(marker, 1)[1].lstrip()
-    decoder = json.JSONDecoder()
+    decoder = json.JSONDecoder(object_pairs_hook=strict_json.unique_keys, parse_constant=strict_json.invalid_constant)
     resources, end = decoder.raw_decode(tail)
     tail = tail[end:].lstrip()
     if not tail.startswith(','):
@@ -142,7 +188,7 @@ def run(root, origin):
         return cache[name]
 
     manifest_raw = content('integrity-manifest.json')
-    manifest = json.loads(manifest_raw)
+    manifest = strict_json.loads(manifest_raw)
     entries = manifest['files']
     if manifest.get('algorithm') != 'sha256' or not isinstance(entries, dict):
         raise ValueError('Unsupported integrity manifest format')
@@ -216,7 +262,7 @@ def run(root, origin):
             signatures[sig].append(name)
     json_asset_count = 0
     for name in sorted(n for n in files if n.startswith('assets/') and n.endswith('.json')):
-        data = json.loads(content(name))
+        data = strict_json.loads(content(name))
         if Path(name).name.startswith('guide-search.'):
             if data.get('schemaVersion') == 2:
                 data = decode_search(data)
@@ -240,6 +286,10 @@ def run(root, origin):
         for url in data.get('anchors', {}).values():
             references.append({'source': name, 'url': url, 'base': origin + '/',
                                'category': 'navigation', 'attribute': 'anchor', 'relation': ''})
+    for doc in documents:
+        error = doc.reader_error()
+        if error:
+            errors.append({'check': 'reader-signatures', 'path': doc.label, 'error': error})
     if len(signatures) > 1:
         errors.append({'check': 'reader-signatures', 'error': 'inconsistent sourceSignature values',
                        'groups': dict(signatures)})
@@ -248,7 +298,7 @@ def run(root, origin):
         for match in re.finditer(r'url\(\s*([\'\"]?)(.*?)\1\s*\)', content(name).decode(), re.S):
             references.append({'source': name, 'url': match.group(2), 'base': origin + '/' + name,
                                'category': 'resource', 'attribute': 'css:url', 'relation': ''})
-    webmanifest = json.loads(content('site.webmanifest'))
+    webmanifest = strict_json.loads(content('site.webmanifest'))
 
     def webmanifest_refs(value, key=''):
         if isinstance(value, dict):
@@ -264,7 +314,7 @@ def run(root, origin):
     webmanifest_refs(webmanifest)
 
     # Entity identifiers may denote graph nodes without being HTML/resource URLs.
-    graph = json.loads(content('graph.jsonld'))
+    graph = strict_json.loads(content('graph.jsonld'))
     nodes = graph.get('@graph', []) if isinstance(graph, dict) else graph
     entity_ids = {n.get('@id'): n for n in nodes if isinstance(n, dict) and n.get('@id')}
     categories = Counter()
@@ -375,7 +425,7 @@ def run(root, origin):
                        'paths': sorted(p for p in set(expected_path_headers) | set(observed_path_headers)
                                        if expected_path_headers.get(p) != observed_path_headers.get(p))})
 
-    routes = json.loads(content('_routes.json'))
+    routes = strict_json.loads(content('_routes.json'))
     html_paths = policy.get('htmlPaths', [])
     route_errors = []
     for path, block in blocks.items():

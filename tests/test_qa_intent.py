@@ -126,7 +126,9 @@ class AnswerAttribution(unittest.TestCase):
             # Editorial excerpts have an author, but cannot reuse an attested answer.
             self.assertNotIn(question, self.edition)
             self.assertNotIn(answer, self.edition)
-            source = heading.getnext()
+            # Comments do not form a visible paragraph. Keep checking the first element.
+            source = next(heading.itersiblings(tag="*"), None)
+            self.assertIsNotNone(source)
             self.assertEqual(source.tag, "p")
             self.assertTrue(source.get("id"))
             self.assertEqual(pages.compact(named[answer]["text"]), pages.compact(source.text_content()))

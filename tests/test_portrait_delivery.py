@@ -67,10 +67,16 @@ class DeliveryCredits(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Incomplete responsive portrait credit"):
                     semantic.check_profile(self.edition, payload)
 
-    def test_clinic_previews_identify_the_practice(self):
-        doc = pages.load_page(ROOT / CLINIC)
-        meta = {x.get("property") or x.get("name"): x.get("content")
-                for x in doc.xpath("//head/meta[@content]")}
+    def check_clinic_preview(self, doc):
+        # Check all occurrences of the reviewed card fields. A dict
+        # comprehension silently discarded every value except the last.
+        meta = {}
+        for element in doc.xpath("//head/meta[@property or @name]"):
+            key = element.get("property") or element.get("name") or ""
+            if key.startswith(("og:image", "twitter:image")):
+                value = element.get("content")
+                self.assertTrue(value, key)
+                self.assertEqual(meta.setdefault(key, value), value, "Conflicting " + key)
         url = HOME + "media/images/clinic/ghezelbash-clinic-interior-kermanshah-16x9.webp"
         self.assertTrue((ROOT / url.removeprefix(HOME)).is_file())
         for field in ("og:image", "og:image:secure_url", "twitter:image"):
@@ -79,3 +85,19 @@ class DeliveryCredits(unittest.TestCase):
         self.assertEqual((meta["og:image:width"], meta["og:image:height"]), ("960", "540"))
         self.assertEqual(meta["og:image:alt"], meta["twitter:image:alt"])
         self.assertIn("کلینیک", meta["og:image:alt"])
+
+    def test_clinic_previews_identify_the_practice(self):
+        self.check_clinic_preview(pages.load_page(ROOT / CLINIC))
+
+    def test_conflicting_clinic_image_in_either_order(self):
+        doc = pages.load_page(ROOT / CLINIC)
+        image = doc.xpath('//head/meta[@property="og:image"]')[0]
+        duplicate = deepcopy(image)
+        image.addprevious(duplicate)
+        self.check_clinic_preview(doc)
+        for item in (duplicate, image):
+            original = item.get("content")
+            item.set("content", HOME + "wrong.webp")
+            with self.assertRaisesRegex(AssertionError, "Conflicting og:image"):
+                self.check_clinic_preview(doc)
+            item.set("content", original)

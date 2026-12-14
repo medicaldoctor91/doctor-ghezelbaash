@@ -94,6 +94,18 @@ def check_pair(named, graph, office, links=None):
             "Missing office or ambiguous practice type")
     require(not (refs(doctor, "worksFor") & {office} or DOCTOR in refs(practice, "employee")),
             "Ownership does not establish employment")
+    for entity, field in ((DOCTOR, "worksFor"), (office, "employee")):
+        require(refs(named[entity], field) <= refs(graph[entity], field),
+                f"Unsupported employment relationship {field}")
+    # Explicit literals cannot establish identity, even when their text is
+    # the correct URL. Other projections also use context-coerced strings.
+    for entity, fields in ((doctor, ("owns", "practicesAt", "workLocation", "worksFor")),
+                           (practice, ("owner", "founder", "employee"))):
+        for field in fields:
+            for value in values(entity, field):
+                require(isinstance(value, str) or
+                        (isinstance(value, dict) and "@id" in value and "@value" not in value),
+                        f"Expected an IRI for {field}")
     for field in ("owns", "practicesAt", "workLocation"):
         require(office in refs(doctor, field) <= refs(graph[DOCTOR], field),
                 f"Missing or unsupported physician {field}")

@@ -30,6 +30,14 @@ class MicrodataTests(unittest.TestCase):
     def test_language_and_referenced_url(self):
         self.assertEqual(check(self.doc, URL, self.nodes), (3, 5))
 
+    def test_only_edge_whitespace_in_display_names_is_ignored(self):
+        name = self.doc.xpath('//span[@itemprop="name"]')[0]
+        name.text = '  پزشک  '
+        check(self.doc, URL, self.nodes)
+        name.text = 'پز شک'
+        with self.assertRaisesRegex(ValueError, 'name'):
+            check(self.doc, URL, self.nodes)
+
     def test_mixed_identity_and_stale_claim(self):
         header = self.doc.xpath('//header')[0]
         header.set('itemid', OFFICE)
