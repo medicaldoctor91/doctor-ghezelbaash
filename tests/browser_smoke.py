@@ -478,37 +478,92 @@ def check_clinic_clock(browser, root):
         context.close()
 
 
-def check_narrow_phone_links(browser, root):
-    """Ensure the clinic phone label stays inside the clickable region on narrow screens."""
+def check_action_links(browser, root):
+    """Check the actual hit targets without auto-scrolling a covered link into view."""
     def serve(route):
         path = local_file(root, route.request.url)
-        if path and route.request.resource_type in ('document', 'stylesheet', 'script', 'font'):
+        if path and route.request.resource_type in ('document', 'stylesheet', 'script', 'font', 'image'):
             route.fulfill(path=path, content_type=MIME.get(path.suffix) or mimetypes.guess_type(str(path))[0])
         else:
             route.abort()
 
-    context = browser.new_context(viewport={"width": 320, "height": 760}, is_mobile=True,
-                                  has_touch=True, service_workers='block', reduced_motion='reduce')
-    try:
-        context.route("**/*", serve)
-        page = context.new_page()
-        for path in ('/aesthetic-guide-ckb-iq', '/aesthetic-guide-en', '/aesthetic-guide-ar-iq',
-                     '/video-saeed-ghezelbash-kurdish-patient-review', '/botox'):
-            page.goto(ORIGIN + path, wait_until='domcontentloaded')
-            page.evaluate("document.fonts.ready")
-            phone = page.locator('.quick-actions a[href^="tel:"]')
-            assert phone.count() == 1, path
-            bounds = phone.evaluate("""node => {
-              const box = node.getBoundingClientRect();
-              const label = node.querySelector('[data-quick-action-label]').getBoundingClientRect();
-              return [node.scrollWidth <= node.clientWidth + 1,
-                      label.left >= box.left - 1 && label.right <= box.right + 1,
-                      box.left >= 0 && box.right <= innerWidth && box.height >= 24];
-            }""")
-            assert all(bounds), (path, bounds)
-        print('PASS phone controls on narrow Persian, Arabic, English and Kurdish views')
-    finally:
-        context.close()
+    def settle(page):
+        page.evaluate("""async () => {
+          await document.fonts.ready;
+          for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+        }""")
+
+    def check_bar(page):
+        assert page.locator('.quick-actions a[href^="tel:"]').count() == 1
+        labels = page.locator('.quick-actions [data-quick-action-label]')
+        assert labels.count() == 3
+        failed = labels.evaluate_all("""labels => labels.filter(label => {
+          const a = label.closest('a'), box = a.getBoundingClientRect(), span = label.getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(label);
+          const r = range.getBoundingClientRect();
+          return a.scrollWidth > a.clientWidth + 1 || box.left < 0 || box.right > innerWidth ||
+            span.left < box.left - 1 || span.right > box.right + 1 ||
+            box.height < 24 || r.left < box.left - 1 || r.right > box.right + 1 ||
+            !a.contains(document.elementFromPoint(r.x + r.width/2, r.y + r.height/2));
+        }).map(label => label.textContent)""")
+        assert not failed, (page.url, page.viewport_size, failed)
+
+    def check_hero(page, require_all=False):
+        settle(page)
+        links = page.locator('.hero-actions a[href]')
+        assert page.locator('.hero-actions a[href^="tel:"]').count() == 1
+        assert page.locator('.hero-languages a[hreflang]').count() == 3
+        misses = links.evaluate_all("""(links, all) => links.flatMap(a => {
+          const r = a.getBoundingClientRect(), x = r.x + r.width/2, y = r.y + r.height/2;
+          if (!all && (y < 0 || y >= innerHeight)) return [];
+          const hit = document.elementFromPoint(x, y)?.closest('a');
+          return hit === a && r.height >= 24 ? [] : [[a.href, hit?.href]];
+        })""", require_all)
+        assert not misses, (page.viewport_size, page.evaluate('scrollY'), misses)
+
+    for mobile, size in [(False, dict(width=1366, height=768)), (True, dict(width=320, height=760))]:
+        with browser.new_context(viewport=size, is_mobile=mobile,
+                                 has_touch=mobile, service_workers='block', reduced_motion='reduce') as context:
+            context.route("**/*", serve)
+            page = context.new_page()
+            for path in ('/aesthetic-guide-ckb-iq', '/aesthetic-guide-en', '/aesthetic-guide-ar-iq',
+                         '/video-saeed-ghezelbash-kurdish-patient-review', '/botox'):
+                page.goto(ORIGIN + path, wait_until='domcontentloaded')
+                settle(page)
+                check_bar(page)
+            print('PASS translated call, chat and directions labels', size)
+            if not mobile:
+                continue
+
+            page.goto(ORIGIN + '/', wait_until='load')
+            for width, height in [(320, 760), (375, 667), (390, 800), (390, 844), (720, 900), (768, 900)]:
+                page.set_viewport_size(dict(width=width, height=height))
+                page.evaluate('scrollTo(0, 0)')
+                check_hero(page)
+                if width == 375:
+                    # Capture the native touch destination without launching a call or chat.
+                    reservation = page.locator('.hero-actions a[href^="tel:"]')
+                    x, y = reservation.evaluate("""a => {
+                      window.addEventListener('click', event => {
+                        event.preventDefault();
+                        event.stopImmediatePropagation();
+                        window.hitReservation = a.contains(event.target);
+                      }, {capture:true, once:true});
+                      const r = a.getBoundingClientRect();
+                      return [r.x + r.width/2, r.y + r.height/2];
+                    }""")
+                    page.touchscreen.tap(x, y)
+                    assert page.evaluate("window.hitReservation"), (width, height)
+                if width == 390 and height == 800:
+                    page.locator('.hero-action--location').focus()
+                    page.keyboard.press('Tab')
+                    assert page.locator('.hero-languages a:focus').count() == 1
+                    check_hero(page)
+                page.evaluate('scrollTo(0, 240)')
+                check_hero(page, require_all=True)
+                check_bar(page)
+            print('PASS reservation, secondary actions and language hits across viewport changes')
 
 
 def main():
@@ -532,7 +587,7 @@ def main():
                         raise AssertionError(f"{mode} rendered text changed at {changed}")
                 print(mode, "PASS", actual)
             check_entity_navigation(browser, args.dist.resolve())
-            check_narrow_phone_links(browser, args.dist.resolve())
+            check_action_links(browser, args.dist.resolve())
             check_clinic_clock(browser, args.dist.resolve())
             if args.compare:
                 compare_published_text(browser, args.dist.resolve(), args.compare.resolve(), additions)

@@ -9,7 +9,7 @@ from tools.check_dist_dependencies import parse_headers
 
 DIST = Path(__file__).resolve().parents[1] / 'dist'
 
-# Historical evidence for tabs already holding the HTML from 9d6b775e.
+# Historical evidence for tabs already holding the HTML from 9d6b775e and 61612a6a.
 # These digests bind only old URLs. The current Reader can change independently.
 PREVIOUS = {
     'guide-meta.cf080bd263bc.json': 'cf080bd263bc2556a37e1ab089e3128f9d1edf295fb3fb3982eefe22c6cf9dae',
@@ -17,6 +17,10 @@ PREVIOUS = {
     'guide.a38014298e3a.json': 'a38014298e3aa9bec9ee2910b68a6375d0c8a22e15a5583d0362f3be7e0ba64f',
     'reader.ad45734d481b.js': 'ad45734d481bd68ab61620a0d87639267e5ee50e4217bb1d55702b72dd77ad14',
     'site.001144c7994b.css': '001144c7994b22e51a3478e9eb26d5b2d310c02493d0ec519c44daba93717fff',
+    # 61612a6a loads the pinned search engine only on the first query.
+    'reader.66d2568817b8.js': '66d2568817b85db9d8af8047688c1aaeb1196d21366006a2c7a8e6fd3121eae7',
+    'site.419202574ba5.css': '419202574ba5184e2572eebefed25501a0e6af512f60991679d57777d982ef9f',
+    'guide-search-engine.8050d58e7edd.js': '8050d58e7edd2b5da19952059a41d0b84c1d13ae5474ebae8926f26a956b38da',
 }
 
 

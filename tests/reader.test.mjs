@@ -959,6 +959,45 @@ test('Explicit consultation requests with a procedure retain contact and medical
     assert.notEqual(lookup(q)[0]?.href, contact, q);
 });
 
+test('Conversational booking and visit enquiries route to published contact without masking qualifiers', () => {
+  const cfg = api.configureGuideSearch({dataset:{
+    entityAliases:attr(widget, 'data-entity-aliases'), intentTargets:attr(widget, 'data-intent-targets'),
+    intentHeadings:attr(widget, 'data-intent-headings'),
+  }}, copy);
+  const items = cfg.engine.build(records.map(row => ({...row, answer:cfg.intentAnswers[row.id] || row.id})));
+  const lookup = text => {
+    const q = cfg.engine.queryInfo(text);
+    return api.selectGuideSearchResults(cfg.engine, items, q, identity, 'fa-IR', cfg.intentTargets[q.intent] || q.intent);
+  };
+  const contact = '/saeed-ghezelbash-clinic-contact-and-location';
+  const title = records.find(row => row.href === contact).text;
+  for (const prefix of ['', 'سلام دکتر، ', 'سلام آقای دکتر ', 'درود جناب دکتر قزلباش، ']) {
+    for (const q of [
+      'نوبت', 'رزرو نوبت لطفاً', 'نوبت مطب', 'نوبت مطب میخواستم.', 'نوبت مطب می‌خواستم',
+      'وقت می‌خوام', 'وقت بخیر، میخوام وقت بگیرم', 'برای نوبت مطب مزاحم شدم',
+      'نوبت برای تزریق بوتاکس میخوام', 'برای بوتاکس نوبت می‌خوام', 'برای تزریق ژل لب وقت بگیرم',
+      'وقت خالی دارید؟', 'آیا جمعه باز هستید؟', 'امروز مطب هستید؟', 'برای مشاوره چطور اقدام کنم؟',
+      'هزینه ویزیت', 'هزينه‌ي ويزيت چقدره؟', 'تعرفه ویزیت حضوری', 'برای ویزیت اولیه چقدر می‌گیرید؟',
+      'مشاوره تلفنی', 'مشاوره تلفنی دارید؟'
+    ]) {
+      const [hit] = lookup(prefix + q);
+      assert.equal(hit?.href, contact, prefix + q);
+      assert.equal(hit.text, title, 'Use the existing contact title without quoting a fee or promising availability');
+    }
+  }
+  for (const q of [
+    'سلام دکتر، رزرو نوبت در لندن', 'سلام دکتر، رزرو نوبت دکتر علوی', 'نوبت مطب لندن',
+    'نوبت کلینیک امید', 'سلام دکتر، نوبت مطب تبریز', 'هزینه ویزیت دکتر حسینی',
+    'مشاوره تلفنی برای کودکان', 'مشاوره تلفنی حقوقی', 'مشاوره تلفنی دکتر رضایی',
+    'سلام دکتر نوبت مطب برای تعویض پلاک میخوام', 'سلام دکتر، وقت بخیر'
+  ]) assert.ok(lookup(q).every(row => row.href !== contact), q);
+  for (const [q, id] of [
+    ['سلام دکتر، بعد از فیلر تاری دید دارم نوبت میخوام', 'filler-vision-loss-clinical-risk'],
+    ['وقت می‌خوام، بعد تزریق بوتاکس دوبینی دارم', 'abnormal-symptoms-after-botox'],
+    ['سلام دکتر، نوبت برای عفونت بعد از لیفت نخ', 'thread-lift-infection-and-tissue-reaction'],
+  ]) assert.equal(lookup(q)[0]?.id, id, q);
+});
+
 test('Spaced lip filler migration and baby Botox questions keep their subject and emergency priority', () => {
   for (const prefix of ['', 'دکتر قزلباش، ', 'دکتر سعید قزلباش، ']) {
     for (const q of ['ژل لبم چرا جا به جا میشه؟', 'فیلر لب چطور جابه جا میشه؟',
