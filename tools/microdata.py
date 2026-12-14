@@ -11,6 +11,17 @@ else:
 require = pages.require
 
 
+def is_link(element):
+    """Distinguish URL-bearing elements and named scopes from string values."""
+    if 'itemscope' in element.attrib:
+        return bool(element.get('itemid'))
+    if element.tag in ('a', 'area', 'link'):
+        return bool(element.get('href'))
+    if element.tag in ('audio', 'embed', 'iframe', 'img', 'source', 'track', 'video'):
+        return bool(element.get('src'))
+    return element.tag == 'object' and bool(element.get('data'))
+
+
 def value(element, url):
     attrs = element.attrib
     if 'itemscope' in attrs:

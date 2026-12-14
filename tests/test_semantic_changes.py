@@ -123,3 +123,24 @@ class SemanticChanges(TestCase):
         self.path.write_text('{"dupe":1,"dupe":2}')
         with self.assertRaisesRegex(ValueError, 'Duplicate JSON key'):
             self.compare(set(), set())
+
+    def test_keep_history_while_reviewing_another_page(self):
+        prior = self.previous.parent / 'docs' / self.path.name
+        archived = URL + 'archived'
+        historical = {archived: self.record}
+        prior.write_text(json.dumps(historical, sort_keys=True))
+        self.path.write_text(json.dumps({**historical, URL: self.record}, indent=2))
+        self.assertEqual(self.compare({WRONG}, {PROVIDER})['reviewed'], 1)
+        # An edited historical record is still subject to the unused-URL check.
+        historical[archived] = {**self.record, 'decisions': []}
+        self.path.write_text(json.dumps({**historical, URL: self.record}))
+        with self.assertRaisesRegex(ValueError, 'Unused'):
+            self.compare({WRONG}, {PROVIDER})
+
+    def test_reformatting_or_adding_a_record_cannot_reactivate_an_old_decision(self):
+        prior = self.previous.parent / 'docs' / self.path.name
+        prior.write_text(json.dumps({URL: self.record}, sort_keys=True))
+        for extra in ({}, {URL + 'other': self.record}):
+            self.path.write_text(json.dumps({URL: self.record, **extra}, indent=2))
+            with self.subTest(other=bool(extra)), self.assertRaisesRegex(ValueError, 'Unreviewed'):
+                self.compare({WRONG}, {PROVIDER})

@@ -143,6 +143,24 @@ def active_documents(doc):
             if s.get("type").split(";", 1)[0].strip().lower() == "application/ld+json"]
 
 
+def check_uri_mappings(value, *, terms=None):
+    """Guard the implicit term mappings rejected by the crawler-facing parser."""
+    if isinstance(value, list):
+        for item in value:
+            check_uri_mappings(item, terms=terms)
+    elif isinstance(value, dict):
+        for context in as_list(value.get('@context', [])):
+            if isinstance(context, dict):
+                for term, definition in context.items():
+                    if terms is not None and term not in terms:
+                        continue
+                    if isinstance(definition, dict) and definition.get('@type') == '@id':
+                        require(isinstance(definition.get('@id'), str),
+                                f"Implicit URI context mapping {term}")
+        for item in value.values():
+            check_uri_mappings(item, terms=terms)
+
+
 def collect_nodes(documents, url):
     """Merge named nodes from compact Schema.org projections without fetching contexts.
 

@@ -56,3 +56,19 @@ class SemanticReport(TestCase):
                              {'totals': changes['totals']})
             (base / 'index.html').unlink()
             self.assertEqual(report_semantics.report(base, head)['pages'][URL]['route'], 'added')
+
+    def test_same_html_under_different_context_pins(self):
+        # An identical document can gain or lose an IRI on a context-only update.
+        with TemporaryDirectory() as tmp, patch.object(pages, 'sitemap', return_value={URL}):
+            base, head = (Path(tmp) / side / 'dist' for side in ('before', 'after'))
+            for root in (base, head):
+                root.mkdir(parents=True)
+                (root / 'index.html').write_text(markup({'@id': '#story', 'url': URL}))
+            pin = base.parent / 'tools' / 'contexts' / 'schema.org.jsonld'
+            pin.parent.mkdir(parents=True)
+            pin.write_text(json.dumps({'@context': {'url': {'@id': 'http://schema.org/url',
+                                                            '@type': '@id'}}}))
+            for _ in range(2):
+                delta = report_semantics.report(base, head)['pages'][URL]['ld']
+                self.assertEqual(delta['removed'], [f'<{URL}#story> <http://schema.org/url> <{URL}> .'])
+                self.assertEqual(delta['added'], [f'<{URL}#story> <http://schema.org/url> "{URL}" .'])

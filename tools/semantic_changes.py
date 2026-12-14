@@ -98,12 +98,17 @@ def check(previous, root, old_roles, new_roles, *, review=None):
     """
     require(old_roles.keys() == new_roles.keys(), 'Different semantic comparison URLs')
     if review is None:
-        raw = _record(root)
-        if raw is None or raw == _record(previous):
-            review = {}
-        else:
-            review = strict_json.loads(raw)
-            require(review, 'Empty semantic change record')
+        raw, prior = _record(root), _record(previous)
+        review = {}
+        if raw is not None and raw != prior:
+            current = strict_json.loads(raw)
+            previous_rows = strict_json.loads(prior) if prior is not None else {}
+            require(isinstance(current, dict) and isinstance(previous_rows, dict),
+                    'Expected semantic changes keyed by URL')
+            require(current, 'Empty semantic change record')
+            # Keep historical evidence in the file without reusing its decisions.
+            review = {url: row for url, row in current.items()
+                      if url not in previous_rows or row != previous_rows[url]}
     require(isinstance(review, dict), 'Expected semantic changes keyed by URL')
     changes = {}
     result = {'added': 0, 'removed': 0, 'reviewed': 0}

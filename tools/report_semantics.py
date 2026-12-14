@@ -13,13 +13,13 @@ else:
     import claim_edges as edges, microdata, pages
 
 
-def snapshot(doc, url):
+def snapshot(doc, url, *, context=None):
     # Scope blank nodes to their source script, then canonicalize the whole
     # page so script order and generated blank node names do not count as edits.
     graph = []
     fields = defaultdict(lambda: defaultdict(set))
     articles = set()
-    for index, triples in edges.datasets(doc, url):
+    for index, triples in edges.datasets(doc, url, context=context):
         for triple in triples:
             for term in (triple['subject'], triple['object']):
                 if term['type'] == 'blank node':
@@ -42,8 +42,7 @@ def snapshot(doc, url):
         for kind in scope.get('itemtype', '').split():
             md.add((subject, edges.RDF_TYPE, 'IRI', kind))
         for prop, element in props:
-            link = ('itemscope' in element.attrib or element.tag in {
-                'a', 'area', 'link', 'audio', 'embed', 'iframe', 'img', 'source', 'track', 'video', 'object'})
+            link = microdata.is_link(element)
             md.add((subject, prop, 'IRI' if link else 'text', microdata.value(element, url)))
     observations = []
     for subject, kind in sorted(articles):
@@ -63,10 +62,12 @@ def files(root):
 
 def report(previous, current, *, inventory=False, summary=False):
     old, new = files(previous), files(current)
+    context = edges.previous_context(previous)
     totals, rows = Counter(), {}
     empty = {'ld': set(), 'md': set()}
     for url in sorted(old.keys() | new.keys()):
-        before, _ = snapshot(pages.load_page(old[url]), url) if url in old else (empty, [])
+        before, _ = (snapshot(pages.load_page(old[url]), url, context=context)
+                     if url in old else (empty, []))
         if url in new:
             after, articles = snapshot(pages.load_page(new[url]), url)
         else:

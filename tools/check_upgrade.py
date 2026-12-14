@@ -5,10 +5,10 @@ from pathlib import Path
 
 if __package__:
     from . import strict_json
-    from . import pages, claim_edges, semantic_changes
+    from . import pages, claim_edges, page_identity, semantic_changes
 else:
     import strict_json
-    import pages, claim_edges, semantic_changes
+    import pages, claim_edges, page_identity, semantic_changes
 
 require = pages.require
 
@@ -57,14 +57,17 @@ def preserve_roles(before, after, url):
     require(not missing, f'Lost role on {url}: {sorted(missing)[:3]}')
 
 
-def collect(root, public):
+def collect(root, public, *, context=None):
     edges, roles, owners, exact = set(), {}, {}, set()
+    identities = {}
     for f in sorted(root.rglob('*.html')):
         url = pages.ORIGIN + pages.route(f.relative_to(root))
         doc = pages.load_page(f)
-        bindings, supporting, ld, md, raw = claim_edges.project(doc, url)
+        triples = list(claim_edges.statements(doc, url, context=context))
+        bindings, supporting, ld, md, raw = claim_edges.project(doc, url, triples=triples)
         if url in public:
             require(url not in roles, f'Duplicate page: {url}')
+            identities[url] = page_identity.inspect(doc, url, triples=triples)
             roles[url] = bindings | supporting
             exact.update(raw)
             for _, subject, role, _ in bindings:
@@ -73,7 +76,7 @@ def collect(root, public):
         require(ld == md, f'Answer edges disagree: {url} {sorted(ld ^ md)[:2]}')
         edges.update(ld)
     require(roles.keys() == public, 'Missing page in comparison')
-    return edges, roles, exact
+    return edges, roles, exact, identities
 
 
 def review_sets(root):
@@ -97,8 +100,10 @@ def check(root, previous, headers=50_000, *, mixed=False):
             continue
         margins[key] = check_bytes(key, f.stat().st_size, headers)
     require(len(margins) == len(public)+2, 'Missing crawl target')
-    before, old_roles, old_exact = collect(previous, prior)
-    now, new_roles, exact = collect(root, public)
+    context = claim_edges.previous_context(previous)
+    before, old_roles, old_exact, old_pages = collect(previous, prior, context=context)
+    now, new_roles, exact, new_pages = collect(root, public)
+    retest = page_identity.compare(old_pages, new_pages, mixed=mixed)
     shared = public & prior
     changes = semantic_changes.check(previous, root, {k: old_roles[k] for k in shared},
                                      {k: new_roles[k] for k in shared})
@@ -122,6 +127,8 @@ def check(root, previous, headers=50_000, *, mixed=False):
                 minimum_margin=min(margins.values()), named_roles=counts,
                 distinct_rdf_roles=len(exact), distinct_grouped_roles=len(grouped),
                 strict_rdf_added=len(exact - old_exact), strict_rdf_removed=len(old_exact - exact),
+                context_changed=context is not None,
+                page_identity=page_identity.summary(new_pages), physician_url_retest=retest,
                 semantic_changes=changes, reference_search_results=len(old_search),
                 answer_bindings=len(now), attested=len(approved), pending=len(pending))
 

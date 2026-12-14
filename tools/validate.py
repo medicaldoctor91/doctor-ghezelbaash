@@ -44,6 +44,9 @@ def main():
             [py, "tools/check_upgrade.py", "dist", "--previous", *prior],
             [py, "tools/check_home_fetch.py", "dist", "--headers", "50000"],
         ]
+    else:
+        # The upgrade comparison already inspects every public page.
+        commands.insert(1, [py, "tools/page_identity.py", "dist"])
     try:
         for command in commands:
             print("+", *command, flush=True)

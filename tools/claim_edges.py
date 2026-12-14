@@ -1,7 +1,7 @@
 """Offline projection of site roles for the PR comparator, not a general RDF diff."""
 import json
 from collections import defaultdict
-from functools import lru_cache
+from functools import lru_cache, partial
 from hashlib import sha256
 from pathlib import Path
 from urllib.parse import urljoin
@@ -32,10 +32,25 @@ def pinned_context():
     return strict_json.loads(raw)
 
 
-def offline_loader(url, options):
+def previous_context(root):
+    """Read data only from the base checkout. Older releases lack a context pin."""
+    path = root.parent / 'tools' / 'contexts' / 'schema.org.jsonld'
+    if not path.exists():
+        return None
+    pages.require(path.resolve() == root.parent.resolve() / 'tools' / 'contexts' / path.name,
+                  'Linked base context')
+    raw = path.read_bytes()
+    if sha256(raw).hexdigest() == CONTEXT_SHA256:
+        return None
+    context = strict_json.loads(raw)
+    pages.require(isinstance(context, dict) and '@context' in context, 'Invalid base context')
+    return context
+
+
+def offline_loader(url, options, *, context=None):
     pages.require(url in (*SCHEMA, 'https://schema.org', 'http://schema.org', CONTEXT),
                   f'Unpinned JSON-LD context: {url}')
-    return {'contextUrl': None, 'documentUrl': CONTEXT, 'document': pinned_context()}
+    return {'contextUrl': None, 'documentUrl': CONTEXT, 'document': pinned_context() if context is None else context}
 
 
 def schema_key(iri):
@@ -43,20 +58,24 @@ def schema_key(iri):
     return iri.split('/')[-1] if iri.startswith(SCHEMA) and iri.count('/') == 3 else None
 
 
-def datasets(doc, url):
+def datasets(doc, url, *, context=None):
     for index, obj in enumerate(pages.active_documents(doc)):
         try:
             # Even scoped contexts must pass through the offline loader.
-            data = jsonld.to_rdf(obj, {'base': url, 'processingMode': 'json-ld-1.1',
-                                       'documentLoader': offline_loader})
+            loader = partial(offline_loader, context=context)
+            options = {'base': url, 'processingMode': 'json-ld-1.1', 'documentLoader': loader}
+            if context is not None:
+                # Never share a cached context for the same URL across two distinct pins.
+                options['contextResolver'] = jsonld.ContextResolver({}, loader)
+            data = jsonld.to_rdf(obj, options)
         except jsonld.JsonLdError as exc:
             raise ValueError(f'Invalid or unpinned JSON-LD on {url}, script {index + 1}') from exc
         pages.require(not (data.keys() - {'@default'}), f'Unexpected named graph on {url}')
         yield index, data.get('@default', [])
 
 
-def statements(doc, url):
-    for index, triples in datasets(doc, url):
+def statements(doc, url, *, context=None):
+    for index, triples in datasets(doc, url, context=context):
         for triple in triples:
             s, p, o = (triple[k] for k in ('subject', 'predicate', 'object'))
             # Blank identifiers are scoped to a single script, never to the whole page.
@@ -122,9 +141,10 @@ def check_identity_fields(doc, url, principals, triples):
                           f'Compact and expanded {key} disagree for {subject} on {url}')
 
 
-def project(doc, url):
+def project(doc, url, *, triples=None):
     """Return roles, protected supporting facts, LD/MD answers and strict RDF role keys."""
-    triples = list(statements(doc, url))
+    if triples is None:
+        triples = list(statements(doc, url))
     types, addresses, names = defaultdict(set), defaultdict(set), defaultdict(set)
     principals = {pages.DOCTOR}
     for s, p, kind, value, lexical in triples:

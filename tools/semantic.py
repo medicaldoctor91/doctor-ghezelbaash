@@ -449,26 +449,11 @@ def check_profile_serialization(document):
     These offline guards cover known regressions, not all of Google's behavior.
     """
     if __package__:
-        from .pages import as_list, collect_nodes, types
+        from .pages import as_list, check_uri_mappings, collect_nodes, types
     else:
-        from pages import as_list, collect_nodes, types
+        from pages import as_list, check_uri_mappings, collect_nodes, types
 
-    def contexts(value):
-        if isinstance(value, list):
-            for item in value:
-                contexts(item)
-        elif isinstance(value, dict):
-            context = value.get('@context', {})
-            for item in context if isinstance(context, list) else [context]:
-                if isinstance(item, dict):
-                    for term, definition in item.items():
-                        if isinstance(definition, dict) and definition.get('@type') == '@id':
-                            require(isinstance(definition.get('@id'), str),
-                                    f"Implicit URI context mapping {term}")
-            for item in value.values():
-                contexts(item)
-
-    contexts(document)
+    check_uri_mappings(document)
     _, named = collect_nodes([document], str(SITE))
     for key, node in named.items():
         if not (types(node) & {'ImageObject', 'Dataset'}):

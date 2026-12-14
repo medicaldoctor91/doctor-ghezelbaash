@@ -6,11 +6,12 @@ from pathlib import Path
 import sys
 from urllib.parse import urlsplit
 
+from lxml import html
 from playwright.sync_api import sync_playwright
 from browser_smoke import ORIGIN, MIME, home_metadata, local_file
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from tools.pages import sitemap
+from tools import page_identity, pages
 
 
 def visit(page, path):
@@ -32,7 +33,9 @@ def run(root, executable):
         else:
             route.abort()
 
-    paths = sorted(urlsplit(url).path for url in sitemap(root) if url != ORIGIN + '/')
+    paths = sorted(urlsplit(url).path for url in pages.sitemap(root) if url != ORIGIN + '/')
+    expected = {path: page_identity.inspect(pages.load_page(local_file(root, ORIGIN + path)),
+                                            ORIGIN + path) for path in paths}
     if not paths:
         raise ValueError('No focused Reader destinations')
     failures, results = [], {}
@@ -50,6 +53,9 @@ def run(root, executable):
             for path in paths:
                 try:
                     visit(page, path)
+                    actual = page_identity.inspect(html.document_fromstring(page.content()), ORIGIN + path)
+                    if actual != expected[path]:
+                        raise ValueError(f'Focused page identity differs: {actual} vs {expected[path]}')
                     visit(page, '/')
                     if home != home_metadata(page):
                         raise ValueError('Restored homepage metadata differs')
