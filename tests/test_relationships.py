@@ -60,6 +60,95 @@ class Relationships(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unresolved office page"):
             self.check()
 
+    def test_identity_types_are_explicit_and_cannot_be_crossed(self):
+        for who, types in (
+            (DOCTOR, ["IndividualPhysician"]),
+            (DOCTOR, ["Person", "IndividualPhysician", "MedicalClinic"]),
+            (DOCTOR, ["Person", "IndividualPhysician", "https://schema.org/Hospital"]),
+            (OFFICE, ["PhysiciansOffice", "schema:IndividualPhysician"]),
+        ):
+            with self.subTest(types=types), self.assertRaisesRegex(ValueError, "ambiguous"):
+                changed = {**self.active[who], "@type": types}
+                check_pair({**self.active, who: changed}, self.edition, OFFICE)
+        # A mutually contaminated edition and projection are still invalid.
+        for item in (self.edition, self.active):
+            item[DOCTOR]["@type"].append("MedicalClinic")
+        with self.assertRaisesRegex(ValueError, "ambiguous"):
+            self.check()
+
+    def test_explicit_localized_name_and_separate_title(self):
+        self.edition[DOCTOR].update(
+            name={"@value": "دکتر سعید قزلباش", "@language": "fa"},
+            alternateName=["سعید قزلباش", "محمدسعید قزلباش"],
+            honorificPrefix={"@value": "دکتر", "@language": "fa"})
+        self.active[DOCTOR].update(name="سعید قزلباش", honorificPrefix="دکتر")
+        check_pair(self.active, self.edition, OFFICE, language="fa-IR")
+        self.active[DOCTOR]["name"] = {"@value": "سعید قزلباش", "@language": "fa"}
+        check_pair(self.active, self.edition, OFFICE, language="fa-IR")
+        for prop, wrong in (
+            ("name", "پزشک دیگر"), ("name", "محمدسعید قزلباش"),
+            ("name", {"@value": "سعید قزلباش", "@language": "ar-IQ"}),
+            ("honorificPrefix", []), ("honorificPrefix", "Professor"),
+        ):
+            with self.subTest(prop=prop, value=wrong), self.assertRaises(ValueError):
+                item = {**self.active[DOCTOR], prop: wrong}
+                check_pair({**self.active, DOCTOR: item}, self.edition, OFFICE, language="fa-IR")
+        self.active[DOCTOR]["name"] = "سعید قزلباش"
+        with self.assertRaisesRegex(ValueError, "Unrecognized name"):
+            check_pair(self.active, self.edition, OFFICE, language="ar-IQ")
+        self.edition[DOCTOR]["alternateName"] = []
+        with self.assertRaisesRegex(ValueError, "Unrecognized name"):
+            check_pair(self.active, self.edition, OFFICE, language="fa-IR")
+
+    def test_qualification_belongs_to_the_documented_holder_and_issuer(self):
+        credential = HOME + "degree"
+        item = {"@id": credential, "@type": "EducationalOccupationalCredential",
+                "name": "Degree", "recognizedBy": {"@id": HOME + "university"}}
+        self.edition[DOCTOR]["hasCredential"] = {"@id": credential}
+        self.edition[credential] = item
+        self.active[DOCTOR]["hasCredential"] = credential
+        self.active[credential] = {k: v for k, v in item.items() if k != "recognizedBy"}
+        self.check()  # A projection can leave out the issuer.
+        for who, key, wrong in (
+            (OFFICE, "hasCredential", credential), (DOCTOR, "hasCredential", HOME + "unknown"),
+            (DOCTOR, "hasCredential", {"@value": credential}),
+            (DOCTOR, "hasCertification", credential), (DOCTOR, "medicalSpecialty", HOME + "new"),
+            (credential, "name", "Unverified specialty"),
+            (credential, "recognizedBy", {"@id": OFFICE}),
+        ):
+            with self.subTest(who=who, field=key), self.assertRaisesRegex(ValueError, key):
+                changed = {**self.active[who], key: wrong}
+                check_pair({**self.active, who: changed}, self.edition, OFFICE)
+
+    def test_verified_provider_cannot_expand_the_scope_of_the_offer(self):
+        service, offer = HOME + "consultation", HOME + "offer"
+        self.edition[service] = {"@type": "Service", "provider": DOCTOR, "serviceType": "Evaluation"}
+        self.edition[offer] = {"@type": "Offer", "offeredBy": DOCTOR, "itemOffered": {"@id": service}}
+        self.active = deepcopy(self.edition)
+        self.active[offer]["itemOffered"] = service
+        self.check()
+        for who, field, wrong in (
+                (service, "serviceType", "Operation"), (offer, "itemOffered", HOME + "operation"),
+                (DOCTOR, "availableService", service), (DOCTOR, "makesOffer", offer)):
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, field):
+                changed = {**self.active[who], field: wrong}
+                check_pair({**self.active, who: changed}, self.edition, OFFICE)
+
+    def test_office_cannot_replace_or_join_the_documented_physician(self):
+        for role in ("author", "publisher", "reviewedBy", "creator", "offeredBy", "provider"):
+            key = HOME + "record"
+            self.edition[key] = {"@id": key, role: {"@id": DOCTOR}}
+            self.active[key] = {"@id": key, role: DOCTOR}
+            self.check()
+            for actor in (OFFICE, [DOCTOR, OFFICE], {"@value": DOCTOR}):
+                with self.subTest(role=role, actor=actor), self.assertRaisesRegex(ValueError, role):
+                    self.active[key] = {"@id": key, role: actor}
+                    self.check()
+        self.active[key] = {"@id": key, "provider": DOCTOR}
+        self.active[HOME + "new"] = {"@id": HOME + "new", "schema:offeredBy": DOCTOR}
+        with self.assertRaisesRegex(ValueError, "offeredBy"):
+            self.check()
+
     def test_equivalent_links_and_localized_names(self):
         self.edition[DOCTOR]["email"] = ["mailto:doctor@example.org", "office@example.org"]
         self.active[DOCTOR]["email"] = "doctor@example.org"

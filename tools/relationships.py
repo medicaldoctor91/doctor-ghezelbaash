@@ -84,13 +84,120 @@ def check_actions(named, graph, entity, links):
             require(refs(node, "target") & links, f"Missing action link for {key}")
 
 
-def check_pair(named, graph, office, links=None):
+def labels(node, key):
+    """Retain the language of a projected name or title, including untagged text."""
+    result = set()
+    for value in values(node, key):
+        lang = ""
+        if isinstance(value, dict):
+            lang = value.get("@language", "")
+            value = value.get("@value")
+        require(isinstance(value, str) and value and isinstance(lang, str),
+                f"Invalid {key} label")
+        result.add((value, lang.lower()))
+    return result
+
+
+def check_names(node, source, language):
+    names = labels(node, "name")
+    original = labels(source, "name")
+    allowed = original.copy()
+    # Removing a title is authorized only by a matching localized full name,
+    # a documented short form and the separately projected title. A shared
+    # surname or membership in alternateName is insufficient.
+    if source["@id"] == DOCTOR:
+        aliases = labels(source, "alternateName")
+        projected = labels(node, "honorificPrefix")
+        titles = labels(source, "honorificPrefix")
+        require(all(any(t == v and (not tag or tag == k) for t, k in titles)
+                    for v, tag in projected), "Unrecognized honorificPrefix")
+        for title, lang in titles:
+            if not lang or not ({(title, lang), (title, "")} & projected):
+                continue
+            for full, tag in original:
+                if tag == lang and full.startswith(title + " "):
+                    short = full[len(title) + 1:]
+                    if {(short, lang), (short, "")} & aliases:
+                        allowed.add((short, lang))
+    # Explicit tags must match the source. For plain text use the document
+    # language, falling back from a regional tag to its parent language.
+    locale = (language or "").lower()
+
+    def matches(text, tag):
+        if tag:
+            return (text, tag) in allowed
+        return any(text == name and
+                   (not locale or not lang or locale == lang or locale.startswith(lang + "-"))
+                   for name, lang in allowed)
+
+    require(names and all(matches(*name) for name in names),
+            f"Unrecognized name for {source['@id']}")
+
+
+def check_claims(named, graph, entity):
+    node, source = named[entity], graph[entity]
+    for field in ("alternateName", "additionalType", "jobTitle", "medicalSpecialty", "memberOf",
+                  "affiliation", "award", "skills", "alumniOf", "hasCredential", "hasCertification",
+                  "availableService", "makesOffer", "hasOfferCatalog"):
+        require(refs(node, field) <= refs(source, field), f"Unsupported {field} for {entity}")
+    for field in ("hasCredential", "hasCertification"):
+        require(role_targets(node, field) == refs(node, field), f"Expected an IRI for {field}")
+    for key in refs(node, "hasCredential") | refs(node, "hasCertification"):
+        # A projection may link without repeating every detail of the record.
+        if key not in named:
+            continue
+        item, original = named[key], graph.get(key, {})
+        require(original and pages.types(item) <= pages.types(original),
+                f"Unsupported credential type at {key}")
+        for field in ("name", "identifier", "url", "recognizedBy", "issuedBy", "credentialCategory",
+                      "educationalLevel", "competencyRequired", "certificationStatus", "validIn",
+                      "expires", "about", "prov:wasDerivedFrom"):
+            require(refs(item, field) <= refs(original, field),
+                    f"Unsupported credential {field} at {key}")
+
+
+def role_targets(item, role):
+    # Authorship can include inline coauthors without identifiers.
+    return {v.get("@id") if isinstance(v, dict) else v for v in values(item, role)}
+
+
+def check_actors(named, graph, office):
+    # Organization-compatible roles can still be wrongly assigned to the
+    # practice. Check the actual endpoint even on a shallow projection.
+    actors = {DOCTOR, office}
+    for key, node in named.items():
+        source = graph.get(key, {})
+        for role in ("provider", "offeredBy", "author", "publisher", "reviewedBy",
+                     "creator", "mainEntity", "founder", "owner"):
+            # Some editorial answers and derived images are HTML-only. The
+            # upgrade gate compares their roles against the previous HTML.
+            if not source and role not in ("provider", "offeredBy"):
+                continue
+            actual = role_targets(node, role)
+            expected = role_targets(source, role)
+            if actual and (actual | expected) & actors:
+                require(actual <= expected and actual & actors == expected & actors,
+                        f"Unverified {role} at {key}")
+            if role in ("provider", "offeredBy") and DOCTOR in expected:
+                kind = "Service" if role == "provider" else "Offer"
+                if kind in pages.types(node):
+                    compare_fields(node, source, (role,))
+                if role == "offeredBy" and actual:
+                    require(role_targets(node, "itemOffered") == role_targets(source, "itemOffered"),
+                            f"Misassigned itemOffered at {key}")
+                if role == "provider" and actual:
+                    require(refs(node, "serviceType") <= refs(source, "serviceType"),
+                            f"Unsupported serviceType at {key}")
+
+
+def check_pair(named, graph, office, links=None, *, language=None):
     doctor, practice = named.get(DOCTOR, {}), named.get(office, {})
-    require("IndividualPhysician" in pages.types(doctor) and
-            not pages.types(doctor) & {"Organization", "PhysiciansOffice", "LocalBusiness"},
+    require({"Person", "IndividualPhysician"} <= pages.types(doctor) <= pages.types(graph[DOCTOR])
+            and not pages.types(doctor) & {"Organization", "MedicalOrganization", "MedicalClinic",
+                                           "PhysiciansOffice", "Hospital", "LocalBusiness"},
             "Missing physician or ambiguous physician type")
-    require("PhysiciansOffice" in pages.types(practice) and
-            not pages.types(practice) & {"Person", "IndividualPhysician"},
+    require("PhysiciansOffice" in pages.types(practice) <= pages.types(graph[office])
+            and not pages.types(practice) & {"Person", "IndividualPhysician"},
             "Missing office or ambiguous practice type")
     require(not (refs(doctor, "worksFor") & {office} or DOCTOR in refs(practice, "employee")),
             "Ownership does not establish employment")
@@ -120,22 +227,14 @@ def check_pair(named, graph, office, links=None):
         require(any(kind.endswith("Page") for kind in pages.types(page))
                 and office in refs(page, "mainEntity"), f"Unresolved office page {key}")
         compare_fields(page, source, ("url", "mainEntity", "author", "publisher"))
-    for key, node in named.items():
-        for kind, field in (("Service", "provider"), ("Offer", "offeredBy")):
-            if kind not in pages.types(node):
-                continue
-            documented = refs(graph.get(key, {}), field)
-            if DOCTOR in documented:
-                compare_fields(node, graph[key], (field,))
-            elif refs(node, field) & {office, DOCTOR}:
-                require(refs(node, field) <= documented, f"Unverified {field} at {key}")
+    check_actors(named, graph, office)
 
     # A person and a practice can share a phone number or a handle. An identifier
     # is scoped by its issuer. Compare its record, not just its string value.
     for entity, other in ((DOCTOR, office), (office, DOCTOR)):
         node, expected = named[entity], graph[entity]
-        require(refs(node, "name") and refs(node, "name") <= refs(expected, "name"),
-                f"Unrecognized name for {entity}")
+        check_names(node, expected, language)
+        check_claims(named, graph, entity)
         compare_fields(node, expected, ("url", "telephone", "address"))
         require(emails(node) <= emails(expected), f"Unsupported email for {entity}")
         aliases = refs(node, "sameAs") | owl_aliases(node)
@@ -240,7 +339,7 @@ def validate(root):
                     check_subject(named, subjects[office][url])
                 if (office in named or office in refs(named.get(DOCTOR, {}), "practicesAt")
                         or url in subjects[office]):
-                    check_pair(named, graph, office, links)
+                    check_pair(named, graph, office, links, language=doc.get("lang"))
                     checked += 1
         except (ValueError, KeyError) as error:
             raise ValueError(f"{url}: {error}") from error

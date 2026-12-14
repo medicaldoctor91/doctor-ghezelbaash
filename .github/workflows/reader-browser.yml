@@ -1,7 +1,7 @@
 name: Reader in Chromium
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled, unlabeled, ready_for_review]
+    types: [opened, synchronize, reopened, labeled, unlabeled, ready_for_review, edited]
   push:
     branches: ['codex/direct-dist-20261212', 'codex/direct-reader-metadata-20261212']
     paths:
@@ -17,12 +17,24 @@ jobs:
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    env:
-      SEMANTIC_UPGRADE: ${{ github.event_name == 'pull_request' && (github.head_ref == 'codex/stage0-semantic-validation' || startsWith(github.head_ref, 'codex/semantic-') || contains(github.event.pull_request.labels.*.name, 'semantic-upgrade')) }}
     steps:
       - uses: actions/checkout@v6
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
+      - name: Read the immutable pull request base
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: previous
+          persist-credentials: false
+      - name: Ensure stage zero changes no published files, including modes
+        if: github.event_name == 'pull_request' && (github.event.pull_request.number == 524 || github.head_ref == 'codex/stage0-semantic-validation')
+        run: |
+          head_tree=$(git rev-parse HEAD:dist)
+          base_tree=$(git -C previous rev-parse HEAD:dist)
+          test "$head_tree" = "$base_tree"
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -36,16 +48,28 @@ jobs:
           ref: 12eeae102e7668550f5928b9a4dee3d35d6f224f
           path: original
           persist-credentials: false
-      - name: Read the immutable pull request base
-        if: env.SEMANTIC_UPGRADE == 'true'
-        uses: actions/checkout@v6
-        with:
-          ref: ${{ github.event.pull_request.base.sha }}
-          path: previous
-          persist-credentials: false
-      - name: Exercise desktop and mobile Reader, search and history
+      - name: Determine comparison scope from both distributions
+        id: scope
+        if: github.event_name == 'pull_request'
+        env:
+          MARKUP_ONLY: ${{ github.event.pull_request.number == 524 || github.head_ref == 'codex/stage0-semantic-validation' || startsWith(github.head_ref, 'codex/semantic-') || contains(github.event.pull_request.labels.*.name, 'semantic-upgrade') }}
         run: |
-          if test "$SEMANTIC_UPGRADE" = true; then
+          if test "$MARKUP_ONLY" = true; then
+            python tools/pr_scope.py previous/dist dist --markup-only
+          else
+            python tools/pr_scope.py previous/dist dist
+          fi
+      - name: Exercise desktop and mobile Reader, search and history
+        env:
+          COMPARISON: ${{ steps.scope.outputs.mode }}
+        run: |
+          if test "$GITHUB_EVENT_NAME" = pull_request; then
+            case "$COMPARISON" in
+              ordinary|mixed|strict) ;;
+              *) echo "::error::No valid PR comparison mode"; exit 1 ;;
+            esac
+          fi
+          if test "$COMPARISON" = strict; then
             python tests/browser_smoke.py dist --compare previous/dist
           elif test -d original/dist; then
             python tests/browser_smoke.py dist --compare original/dist

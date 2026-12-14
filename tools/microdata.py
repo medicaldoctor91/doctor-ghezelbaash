@@ -39,6 +39,8 @@ def properties(scope, ids):
     seen = {scope}
     while stack:
         element = stack.pop()
+        if element.tag in {'template', 'noscript'}:
+            continue
         require(element not in seen, 'Duplicate or cyclic itemref')
         seen.add(element)
         for prop in element.get('itemprop', '').split():

@@ -54,22 +54,43 @@ See [the branch review](docs/local-review.md) for the Reader, Worker and policy 
 
 See the [Reader and delivery review](docs/reader-and-delivery.md) for reproducing the two-version search comparison and interpreting compressed response integrity.
 
-## Markup-only pull requests
+## Reviewing structured data changes
 
-For a structured data upgrade that preserves the current routes, visible copy and editorial scope, use a branch starting with `codex/semantic-` or the `semantic-upgrade` PR label. Both workflows compare against the PR base commit. The initial `codex/stage0-semantic-validation` PR also requires an unchanged distribution. Content and migration work keeps the ordinary checks and its own review requirements.
+Both PR workflows compare the proposed checkout to the base commit. The comparison also runs on unlabelled branches. `python tools/pr_scope.py ../before/dist dist` explains the default selection.
 
-Run the following from the repository root with a separate pre-edit distribution and the browser dependencies described above.
+- **Strict** applies when the distribution changes while routes, static text and review cohorts remain stable. Edits to validation inputs alone also exercise this path. The `codex/semantic-` branch prefix and `semantic-upgrade` label explicitly promise stable scope and force strict mode. PR #524 and its stage-zero branch also require identical Git trees for `dist/`, including file modes.
+- **Mixed** accommodates changes to HTML inventory, public URLs, static copy or review cohorts. CI still checks shared-page attribution, identity, the current answer maps, fetch budgets, browser behavior and Worker transfers. Review the added and removed routes, content and editorial changes separately. Compare locally with `python tools/check_upgrade.py dist --previous ../before/dist --mixed`.
+- **Ordinary** applies when neither the distribution nor the monitored validation inputs have changed. The regular validator and browser tests still run.
+
+To reproduce the strict comparison with an independent pre-edit checkout and the dependencies above, run
 
 ```sh
 python tools/validate.py --compare-visible ../before/dist --semantic-upgrade
+python tools/report_semantics.py ../before/dist dist > /tmp/semantic-diff.json
 python tests/browser_smoke.py dist --compare ../before/dist
 python tests/reader_paths.py dist
 python tests/reader_mutation.py dist
 python tests/reader_delivery.py dist --engines chromium --output /tmp/reader-delivery.json
 ```
 
-The upgrade compares active question and answer IDs in both formats, their review cohorts, page identities, existing named roles per format, search records and anchors. It preserves existing roles without requiring every new property to be repeated. The role adapter reads the site's compact keys and named references. Prove an equivalent new representation with a positive and a conflicting fixture before changing that adapter. The review maps describe existing attestations and pending text. A successful check grants no new medical approval.
+### Reading the comparison
+
+The report covers every sitemap page. Use `--inventory` to include current statements or `--summary` for CI totals. JSON-LD is expanded offline, with script-local blank nodes and URDNA2015 normalization per page. The report preserves exact predicate IRIs in N-Quads. Blank node labels may shift when part of a graph changes. For the site's named Microdata scopes it records each distinct subject, property token, value kind and value, including item types and shared `itemref` properties. Totals sum per-page sets. They cannot be added across formats to estimate unique claims. The article observations concern direct properties only. Counts and optional fields have no pass threshold.
+
+The review gate follows 12 named roles, page identity, selected supporting facts, named question/answer links and anonymous author labels. It groups HTTP and HTTPS Schema.org vocabulary terms for comparison only, preserving entity IRIs. The site's compact identity reader must agree with expanded identity fields. A new representation may require updating the compact reader and its paired positive and negative fixtures. A shortened physician name requires the matching localized full name, a recorded short form and the separate documented honorific. No site text changes during validation.
+
+Strict mode also compares the search index, anchors, answer locations, editorial cohorts and static and rendered text. The browser exercises each focused destination and checks its canonical URL and the restored home metadata at both widths. CI runs local Worker transfer and encoding fault scenarios on strict and mixed PRs.
+
+### Documenting a change in attribution
+
+On a shared URL a second format can express an existing, retained fact without another decision. A substantive addition or removal, including loss from one format, needs a matching change to `docs/semantic-changes.json`. Key this JSON object by the exact page URL. Each value must have `before_sha256` and `after_sha256` of the raw HTML and a `decisions` array. See [executable examples](tests/test_semantic_changes.py).
+
+Each decision has `add` and `remove` arrays of exact four-string tuples (format `ld` or `md`, subject, predicate, object). Use one claim per side, including both serializations if relevant. Give the named `reviewer`, a specific `reason` and an HTTP(S) `source`. Include a `quote` from the new page body for additions. An unchanged record has no effect on future work. Page identity cannot be reassigned this way.
+
+Check the source, rendered visibility, meaning and reviewer's authority manually. A matching record verifies the stated change and text occurrence only. It cannot grant medical approval, verify an external account or bypass the other graph, identity and evidence checks.
+
+### Fetch budget and context provenance
 
 Each sitemap document and both complete JSON-LD files get a separate 2,000,000-byte window with a project reserve of at least 50,000 bytes. For larger observed header costs, rerun both `tools/check_upgrade.py dist --previous ../before/dist --headers BYTES` and `tools/check_home_fetch.py dist --headers BYTES` with Python and the measured allowance. This offline budget cannot certify the response delivered at the edge.
 
-The browser suite exercises each focused destination from home and checks the committed route, canonical link and restored home metadata at both widths. CI also runs local Worker transfer and encoding fault scenarios on markup-only PRs. No validation job publishes or reseals the checked-out distribution.
+[Schema.org JSON-LD context](tools/contexts/schema.org.jsonld) © Schema.org sponsors, distributed unchanged from the [official context](https://schema.org/docs/jsonldcontext.jsonld) under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). See [Schema.org terms](https://schema.org/docs/terms.html). The loader checks SHA-256 `65d0c5d17def9b171b7697bb0929eed17aa32f19af539e15302b6c20479b8930` and rejects unknown remote contexts. Review context updates and their measured effects together. No CI job publishes or reseals this distribution.
