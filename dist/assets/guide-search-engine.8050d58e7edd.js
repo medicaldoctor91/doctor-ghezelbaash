@@ -898,6 +898,21 @@ function selectGuideSearchResults(engine, index, query, identity, language, targ
     const rank = engine.score(record, query);
     if (rank < 99 || target && record.answer === target) hits.push({...record, rank});
   }
+  // A location/subject filter may mistake an authored title for an
+  // unrelated practice lookup. Only recover an unambiguous complete title,
+  // before any name or location was stripped. Never displace an intent.
+  if (!hits.length && !target && (query.uncertain || query.practiceConflict)) {
+    const exact = index.filter(row => row.titleKey === query.original);
+    if (exact.length === 1) return exact;
+  }
+  // A complete indexed title is stronger than a generic service shortcut.
+  // Restrict the exception to reviewed shortcuts. Preserve clinical warning,
+  // specialty boundary, profile, permission and unrelated-party decisions.
+  if (target && query.original.split(" ").length >= 4 &&
+      /^(?:aesthetic-physician|filler|second-opinion|hyperhidrosis-botox-clinical-decision|filler-brand-authenticity-vs-clinical-suitability|filler-nodules-lumps-and-differential|filler-timing-dental-work-herpes-vaccination-infection|thread-type-selection-questions|cone-threads-vs-cog-threads|brow-thread-lift-natural-eye-position|hand-rejuvenation|aptos-vs-silhouette-diagnosis-before-brand|submental-fat-vs-skin-laxity-vs-retruded-chin|jalupro-vs-profhilo-selection)$/.test(query.intent)) {
+    const exact = hits.filter(row => row.titleKey === query.original);
+    if (exact.length === 1) target = exact[0].answer;
+  }
   return hits.sort((a,b) => (b.answer===target)-(a.answer===target) || a.rank-b.rank || a.level-b.level || a.text.length-b.text.length).slice(0,16);
 }
 

@@ -1,0 +1,1383 @@
+/** Pure lexical ranking for the authored guide; safe to embed with toString(). */
+function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detectIntent = () => null } = {}) {
+  const normalize = (value) => String(value ?? "")
+    .normalize("NFKC").toLowerCase()
+    .replace(/[\u0640\p{M}\u200e\u200f\u061c\u202a-\u202e\u2066-\u2069]/gu, "")
+    .replace(/[يى]/g, "ی").replace(/ك/g, "ک").replace(/[أإٱ]/g, "ا")
+    .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
+    .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
+    .replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+  const words = (value) => normalize(value).split(" ").filter(Boolean);
+  const stop = new Set(stopWords.map(normalize));
+  const names = [...new Set(aliases.map(normalize).filter((name) => name.length > 2))]
+    .sort((left, right) => right.length - left.length);
+  const neighbors = new Map();
+  const connect = (left, right) => {
+    if (!left || !right || left === right) return;
+    if (!neighbors.has(left)) neighbors.set(left, new Set());
+    if (!neighbors.has(right)) neighbors.set(right, new Set());
+    neighbors.get(left).add(right); neighbors.get(right).add(left);
+  };
+  for (const [key, values] of Object.entries(synonyms))
+    for (const value of [values].flat()) connect(normalize(key), normalize(value));
+  const expanded = new Map();
+  const variants = (token) => {
+    if (expanded.has(token)) return expanded.get(token);
+    const found = new Set([token]), queue = [token];
+    for (let index = 0; index < queue.length; index++)
+      for (const next of neighbors.get(queue[index]) ?? [])
+        if (!found.has(next)) { found.add(next); queue.push(next); }
+    const result = [...found]; expanded.set(token, result); return result;
+  };
+  let count = 0, documentFrequency = new Map(), vocabulary = new Set(), averageLengths = [1, 1, 1];
+  const field = (value) => {
+    const key = normalize(value), frequency = new Map(), tokens = words(key);
+    for (const token of tokens) frequency.set(token, (frequency.get(token) ?? 0) + 1);
+    return { key, frequency, length: tokens.length };
+  };
+  const build = (records) => {
+    documentFrequency = new Map(); vocabulary = new Set(); count = records.length;
+    const index = records.map((record) => {
+      const fields = [field(record.text), field(record.retrievalAlias ?? ""), field((record.parents ?? []).join(" "))];
+      for (const token of new Set(fields.flatMap((item) => [...item.frequency.keys()]))) {
+        vocabulary.add(token);
+        documentFrequency.set(token, (documentFrequency.get(token) ?? 0) + 1);
+      }
+      return { ...record, fields, titleKey: fields[0].key };
+    });
+    averageLengths = [0, 1, 2].map((position) =>
+      Math.max(1, index.reduce((sum, item) => sum + item.fields[position].length, 0) / Math.max(1, count)));
+    return index;
+  };
+  const queryInfo = (value) => {
+    const original = normalize(value);
+    let reduced = " " + original + " ", entity = false;
+    for (const name of names) {
+      const match = " " + name + " ";
+      while (reduced.includes(match)) { reduced = reduced.replaceAll(match, " "); entity = true; }
+    }
+    reduced = normalize(reduced);
+    const raw = words(reduced), filtered = raw.filter((token) => token.length > 1 && !stop.has(token));
+    return {
+      original, phrase: reduced || original, tokens: [...new Set(filtered.length ? filtered : raw)],
+      lastToken: raw.at(-1), entity, entityOnly: entity && raw.length === 0,
+      intent: detectIntent(original, entity),
+    };
+  };
+  const matches = (item, options, allowPrefix, position) => {
+    let best;
+    for (const option of options) {
+      let frequency = item.frequency.get(option) ?? 0, prefix = false;
+      const parts = option.split(" ");
+      if (parts.length > 1 && (" " + item.key + " ").includes(" " + option + " ")) frequency = 1;
+      if (!frequency && allowPrefix && option.length >= 3 && parts.length === 1)
+        for (const [token, occurrences] of item.frequency)
+          if (token.startsWith(option) && occurrences > frequency) { frequency = occurrences; prefix = true; }
+      if (!frequency) continue;
+      const df = Math.max(1, ...parts.map((part) => documentFrequency.get(part) ?? 1));
+      const rarity = Math.min(2.5, Math.log(1 + (count - df + .5) / (df + .5)));
+      const value = frequency * 2.2 / (frequency + 1.2 * (.25 + .75 * item.length / averageLengths[position]))
+        * (1 + .12 * rarity) * (prefix ? .7 : 1);
+      if (!best || value > best.value) best = { value };
+    }
+    return best?.value ?? 0;
+  };
+  const score = (record, query) => {
+    if (query.entityOnly) return record.level === 1 ? 0 : 99;
+    if (!query.tokens.length) return 99;
+    let matched = 0, relevance = 0;
+    for (const token of query.tokens) {
+      const options = variants(token);
+      const allowPrefix = token === query.lastToken && !options.some((option) =>
+        option.split(" ").every((part) => vocabulary.has(part)));
+      const title = matches(record.fields[0], options, allowPrefix, 0),
+        alias = matches(record.fields[1], options, allowPrefix, 1),
+        context = matches(record.fields[2], options, allowPrefix, 2);
+      const weight = Math.max(title * 20, alias * 18, context * 6);
+      if (weight) { matched++; relevance += weight; }
+    }
+    const coverage = matched / query.tokens.length;
+    if (!matched || (query.tokens.length > 1 && coverage < .5)) return 99;
+    let rank = record.level * 2 + Math.round((1 - coverage) * 80) - relevance - (query.entity ? 3 : 0);
+    if (record.titleKey === query.phrase) rank -= 100;
+    else if (record.titleKey.startsWith(query.phrase)) rank -= 80;
+    else if (query.phrase.length > 2 && (" " + record.titleKey + " ").includes(" " + query.phrase + " ")) rank -= 60;
+    else if (record.fields[1].key === query.phrase) rank -= 55;
+    return rank;
+  };
+  return { normalize, queryInfo, build, score };
+}
+
+const guideIdentitySearchResult = function guideIdentitySearchResult(records, query, identity, language, normalize) {
+	if (!identity) return void 0;
+	if (!identity.identifiers.some((identifier) => normalize(identifier) === query.original) && !query.entityOnly) return void 0;
+	const heading = identity.profiles[language.split("-")[0]] ?? identity.profiles.fa;
+	return records.find((record) => record.id === heading);
+};
+const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+(() => {
+  const d = document, cache = new Map(), origin = location.origin;
+  const keyFor = (path) => path.replace(/\/$/, "") || "/";
+  const focused = () => d.documentElement.dataset.routeView === "focused";
+  const primaryArticle = () => d.querySelector("main article.medical-guide");
+  let homeSource, homeState, expansion, expansionPath, expansionTicket, ticket = 0, navigationController;
+  let documentReady = Boolean(primaryArticle()), fullSourceStatus = "idle", readerMode = "focused";
+  let committedPath = keyFor(location.pathname);
+  window.guideReaderState = () => ({documentReady, fullSourceStatus, readerMode, committedPath});
+
+  // Read the current visible region without measuring every deferred source ID.
+  // Headings keep their authored IDs when primary/context nodes are rebuilt.
+  const captureReadingAnchor = () => {
+    const root = d.querySelector("[data-guide-reader]") || primaryArticle();
+    if (!root || !d.elementFromPoint) return null;
+    let visible;
+    for (const y of [Math.min(240, window.innerHeight * .25), Math.min(80, window.innerHeight * .1), 24]) {
+      for (const fraction of [.5, .35, .65]) {
+        const x = window.innerWidth * fraction, hit = d.elementFromPoint(x, y);
+        if (!hit || !root.contains(hit) || hit.closest("[data-route-context],#guide-search")) continue;
+        const caret = d.caretRangeFromPoint?.(x, y)?.startContainer;
+        const parent = caret?.nodeType === 3 ? caret.parentElement : null;
+        const candidate = parent && root.contains(parent) ? parent : hit;
+        if (candidate && root.contains(candidate)) { visible = candidate; break; }
+      }
+      if (visible) break;
+    }
+    if (!visible) return null;
+    let anchor = visible.closest("[id]");
+    if (!anchor || !root.contains(anchor) || !anchor.matches("h1,h2,h3,h4,h5,h6,p,li,figcaption,video,table,td,th")) {
+      const headings = root.querySelectorAll("h1[id],h2[id],h3[id],h4[id],h5[id],h6[id]");
+      anchor = [...headings].reverse().find((node) => !node.closest("[data-route-context]") &&
+        (node.contains(visible) || Boolean(node.compareDocumentPosition(visible) & 4)));
+    }
+    if (!anchor || !root.contains(anchor) || anchor.closest("[data-route-context],#guide-search")) return null;
+    const top = anchor.getBoundingClientRect().top;
+    return Number.isFinite(top) ? { id: anchor.id, top } : null;
+  };
+  let scrollPaused = true, scrollGeneration = 0, scrollTimer, lastScrollWrite = -Infinity, entrySequence = 0;
+  const settledPositions = new Map();
+  const rememberPosition = () => {
+    const previous = window.history.state?.__completeGuideScroll;
+    const position = { x: window.scrollX, y: window.scrollY, mode:readerMode,
+      focus:d.activeElement?.id || null,
+      entry: typeof previous?.entry === "string" ? previous.entry : `${performance.timeOrigin}-${++entrySequence}` };
+    const anchor = captureReadingAnchor();
+    if (anchor) position.anchor = anchor;
+    settledPositions.set(position.entry, position);
+    if (settledPositions.size > 100) settledPositions.delete(settledPositions.keys().next().value);
+    return position;
+  };
+  window.readGuideScrollState = () => {
+    const saved = window.history.state?.__completeGuideScroll;
+    return settledPositions.get(saved?.entry) || saved;
+  };
+  // Focused documents are ready before the optional complete reader is loaded.
+  window.saveGuideScrollState = () => {
+    if (!documentReady || !primaryArticle() || keyFor(location.pathname) !== committedPath) return;
+    const previous = window.history.state;
+    const position = rememberPosition(), anchor = position.anchor;
+    const saved = previous?.__completeGuideScroll;
+    if (saved?.entry === position.entry && saved?.x === position.x && saved?.y === position.y &&
+      saved?.mode === position.mode && saved?.focus === position.focus &&
+      saved?.anchor?.id === anchor?.id && saved?.anchor?.top === anchor?.top) return;
+    try {
+      window.history.replaceState({
+        ...(previous && typeof previous === "object" ? previous : {}),
+        __completeGuideScroll: position,
+        __completeGuideMode: readerMode,
+      }, "");
+      lastScrollWrite = performance.now();
+    } catch { /* Native history remains usable if the browser refuses a write. */ }
+  };
+  const scheduleScrollState = () => {
+    clearTimeout(scrollTimer);
+    if (scrollPaused) return;
+    const generation = scrollGeneration;
+    scrollTimer = setTimeout(() => {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (scrollPaused || generation !== scrollGeneration || !primaryArticle() || keyFor(location.pathname) !== committedPath) return;
+        rememberPosition();
+        const delay = 500 - (performance.now() - lastScrollWrite);
+        if (delay <= 0) window.saveGuideScrollState();
+        else scrollTimer = setTimeout(() => {
+          if (!scrollPaused && generation === scrollGeneration) window.saveGuideScrollState();
+        }, delay);
+      }));
+    }, 120);
+  };
+  window.pauseGuideScrollState = () => {
+    clearTimeout(scrollTimer); scrollPaused = true;
+    return ++scrollGeneration;
+  };
+  window.resumeGuideScrollState = (generation) => {
+    if (generation !== scrollGeneration) return;
+    scrollPaused = false; window.saveGuideScrollState();
+  };
+  window.addEventListener("scroll", scheduleScrollState, { passive: true });
+  window.addEventListener("popstate", window.pauseGuideScrollState);
+  window.addEventListener("pagehide", () => { if (!scrollPaused) window.saveGuideScrollState(); });
+  const yieldReader = () => globalThis.scheduler?.yield ? scheduler.yield() : new Promise(resolve => setTimeout(resolve, 0));
+  const fetchContent = async (path, { json = false, fingerprint, priority = "auto", signal } = {}) => {
+    const controller = new AbortController();
+    const cancel = () => controller.abort();
+    if (signal?.aborted) controller.abort();
+    else signal?.addEventListener("abort", cancel, {once:true});
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    try {
+      const response = await fetch(path, {
+        credentials: "same-origin", headers: { Accept: json ? "application/json" : "text/html" },
+        priority, signal: controller.signal,
+      });
+      if (!response.ok) throw new Error("Page unavailable");
+      if (response.url && new URL(response.url).origin !== origin) throw new Error("Unexpected resource origin");
+      if (fingerprint) {
+        // Match the SHA-256 prefix used to name the asset before interpreting its bytes.
+        const bytes = await response.arrayBuffer();
+        const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
+        const actual = Array.from(new Uint8Array(digest, 0, 6), byte => byte.toString(16).padStart(2, "0")).join("");
+        if (controller.signal.aborted || actual !== fingerprint) throw new Error("Guide resource hash mismatch");
+        return JSON.parse(new TextDecoder().decode(bytes));
+      }
+      return json ? await response.json() : await response.text();
+    } finally { clearTimeout(timeout); signal?.removeEventListener("abort", cancel); }
+  };
+  const fetchHtml = (path, signal) => fetchContent(path, {signal});
+  const readerFingerprint = (path, kind) => {
+    if (typeof path !== "string") return null;
+    const match = /^[/]assets[/](guide|guide-meta)[.]([a-f0-9]{12})[.]json$/.exec(path);
+    return match?.[1] === kind ? match[2] : null;
+  };
+  const fetchReaderContent = (path, kind, options = {}) => {
+    const fingerprint = readerFingerprint(path, kind);
+    if (!fingerprint) throw new Error("Guide resource unavailable");
+    return fetchContent(path, {...options, json:true, fingerprint});
+  };
+  const snapshot = (doc, takeArticle = false) => {
+    const article = doc.querySelector("article.medical-guide");
+    const scope = doc.getElementById("guide-reader-scope");
+    const copy = node => node && d.importNode(node, true);
+    return {
+      title: doc.title,
+      lang: doc.documentElement.getAttribute("lang"),
+      dir: doc.documentElement.getAttribute("dir"),
+      article: article && (takeArticle ? d.adoptNode(article) : copy(article)),
+      sourceSignature: doc.head.querySelector('meta[name="guide-source-signature"]')?.getAttribute("content"),
+      scope: scope ? JSON.parse(scope.textContent) : null,
+      sourceMarker: copy(doc.head.querySelector('meta[name="guide-source-signature"]')),
+      searchMarker: copy(doc.head.querySelector('meta[name="guide-search-resource"]')),
+      scopeScript: copy(scope),
+      metas: [...doc.head.querySelectorAll('meta[name="description"],meta[name="author"],meta[property^="og:"],meta[property^="profile:"],meta[name^="twitter:"]')].map(copy),
+      canonical: copy(doc.head.querySelector('link[rel="canonical"]')),
+      alternates: [...doc.head.querySelectorAll('link[rel="alternate"][hreflang]')].map(copy),
+      identityLinks: [...doc.head.querySelectorAll('link[rel="about"],link[rel="me"]')].map(copy),
+      scripts: [...doc.querySelectorAll('script[type="application/ld+json"]')].filter(node=>node.id!=="canonical-entity-graph").map(copy),
+      canonicalGraphScript: copy(doc.getElementById("canonical-entity-graph")),
+      searchUi: copy(doc.getElementById("guide-search")),
+      quickActionsUi: copy(doc.querySelector(".quick-actions")),
+    };
+  };
+  const initialArticle = primaryArticle();
+  initialArticle?.setAttribute("data-guide-primary", "");
+  if (initialArticle) for (const attr of ["lang", "dir"]) {
+    const value = initialArticle.getAttribute(attr) || d.documentElement.getAttribute(attr);
+    if (value) initialArticle.setAttribute(attr, value);
+  }
+  const initialState = snapshot(d);
+  const canonicalOrigin = new URL(initialState.canonical?.getAttribute("href") || location.href, origin).origin;
+  const isPageDocument = (doc, path, deferredHomeMetadata = false) => {
+    const canonical = doc.head.querySelector('link[rel="canonical"]');
+    if (!canonical || !doc.querySelector("article.medical-guide")) return false;
+    try {
+      const url = new URL(canonical.getAttribute("href"), canonicalOrigin);
+      const signature = doc.head.querySelector('meta[name="guide-source-signature"]')?.content;
+      const scope = doc.getElementById("guide-reader-scope");
+      const scopeValue = scope && JSON.parse(scope.textContent);
+      const boundary = value => value && Array.isArray(value.path) && value.path.length <= 64 &&
+        value.path.every(index => Number.isInteger(index) && index >= 0) && Number.isInteger(value.offset) && value.offset >= 0;
+      for (const script of doc.querySelectorAll('script[type="application/ld+json"],#canonical-entity-graph')) JSON.parse(script.textContent);
+      if (url.origin !== canonicalOrigin || keyFor(url.pathname) !== path || url.search || url.hash ||
+        signature !== initialState.sourceSignature) return false;
+      if (path === "/") {
+        if (deferredHomeMetadata) return true;
+        const profiles = doc.querySelectorAll('script[type="application/ld+json"]');
+        const fullGraph = doc.getElementById("canonical-entity-graph");
+        return profiles.length === 1 && profiles[0].id === "homepage-profile-jsonld" &&
+          profiles[0].parentElement === doc.head && fullGraph?.type === "application/json" &&
+          fullGraph.parentElement === doc.head;
+      }
+      return scopeValue?.schemaVersion === 1 && scopeValue.sourceSignature === signature &&
+        boundary(scopeValue.insertion) && Array.isArray(scopeValue.ranges) && scopeValue.ranges.length > 0 &&
+        scopeValue.ranges.every(range => boundary(range.start) && boundary(range.end));
+    } catch { return false; }
+  };
+  cache.set(keyFor(location.pathname), initialState);
+  if (!focused() && initialArticle) {
+    homeState = initialState;
+    homeSource = homeState.article;
+    fullSourceStatus = "ready";
+  }
+
+  const point = (root, value) => {
+    if (!value || !Array.isArray(value.path) || value.path.length > 64 ||
+      !Number.isInteger(value.offset) || value.offset < 0) throw new Error("Invalid guide boundary");
+    let node = root;
+    for (const index of value.path) {
+      if (!Number.isInteger(index) || index < 0 || !node.childNodes[index])
+        throw new Error("Missing guide boundary");
+      node = node.childNodes[index];
+    }
+    const length = node.nodeType === 3 || node.nodeType === 8 ? node.data.length : node.childNodes.length;
+    if (value.offset > length) throw new Error("Invalid guide boundary offset");
+    return { node, offset: value.offset };
+  };
+  const partition = async (primary, state) => {
+    const scope = state.scope;
+    if (!homeSource || !scope || scope.schemaVersion !== 1 || !scope.sourceSignature ||
+      scope.sourceSignature !== homeState.sourceSignature || state.sourceSignature !== homeState.sourceSignature ||
+      !Array.isArray(scope.ranges) || !scope.ranges.length)
+      throw new Error("Guide source changed");
+    const full = homeSource.cloneNode(true);
+    await yieldReader();
+    // Resolve every path against the intact source, including inert scripts,
+    // whitespace and comments, before any live Range deletes adjust its tree.
+    const ranges = scope.ranges.map(({ start, end }) => {
+      const first = point(full, start), last = point(full, end), range = d.createRange();
+      range.setStart(first.node, first.offset);
+      range.setEnd(last.node, last.offset);
+      if (range.collapsed) throw new Error("Empty guide boundary");
+      return range;
+    });
+    for (let index = 1; index < ranges.length; index++) {
+      const previous = ranges[index - 1].cloneRange(), next = ranges[index].cloneRange();
+      previous.collapse(false); next.collapse(true);
+      if (previous.compareBoundaryPoints(0, next) > 0) throw new Error("Overlapping guide boundaries");
+    }
+    const insertion = point(full, scope.insertion), anchor = d.createRange();
+    anchor.setStart(insertion.node, insertion.offset); anchor.collapse(true);
+    for (const range of [...ranges].reverse()) range.deleteContents();
+    await yieldReader();
+    const prefix = d.createRange();
+    prefix.setStart(full, 0); prefix.setEnd(anchor.startContainer, anchor.startOffset);
+    const before = prefix.extractContents(), after = d.createDocumentFragment();
+    after.append(...full.childNodes);
+    const seen = new Set([...primary.querySelectorAll("[id]")].map((node) => node.id));
+    if (primary.id) seen.add(primary.id);
+    for (const fragment of [before, after]) {
+      // Context is visible source content, never another page's discovery graph.
+      for (const script of fragment.querySelectorAll("script")) script.remove();
+      for (const link of fragment.querySelectorAll('a[rel~="me"]')) {
+        link.relList.remove("me");
+        if (!link.rel) link.removeAttribute("rel");
+      }
+      for (const image of fragment.querySelectorAll("img")) {
+        image.setAttribute("loading", "lazy");
+        if (image.getAttribute("fetchpriority") === "high") image.setAttribute("fetchpriority", "auto");
+      }
+      for (const node of fragment.querySelectorAll("[id]")) {
+        if (seen.has(node.id)) node.removeAttribute("id");
+        else seen.add(node.id);
+      }
+      // The focused resource owns the reader's sole H1.
+      for (const heading of fragment.querySelectorAll("h1")) {
+        const replacement = d.createElement("h2");
+        for (const attr of heading.attributes) replacement.setAttribute(attr.name, attr.value);
+        replacement.append(...heading.childNodes); heading.replaceWith(replacement);
+      }
+      await yieldReader();
+    }
+    return { before, after };
+  };
+  const readingAnchor = () => {
+    const controls = d.activeElement?.closest("[data-guide-mode-controls]");
+    if (controls) return { node: controls, rect: controls.getBoundingClientRect() };
+    const anchor = captureReadingAnchor();
+    return anchor ? { id: anchor.id, rect: { top: anchor.top } } : null;
+  };
+  const restoreAnchor = async (position, current) => {
+    const anchor = position.node ?? d.getElementById(position.id);
+    if (!anchor) return;
+    anchor.closest(".render-chunk")?.classList.add("is-target-chunk");
+    for (let parent = anchor; parent; parent = parent.parentElement)
+      if (parent.localName === "details") parent.open = true;
+    const align = () => {
+      const delta = anchor.getBoundingClientRect().top - position.rect.top;
+      if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: "instant" });
+    };
+    align();
+    let interrupted = false;
+    const stop = () => { interrupted = true; };
+    const interactionTypes = ["pointerdown", "wheel", "keydown", "touchstart"];
+    for (const type of interactionTypes) window.addEventListener(type, stop, { passive: true });
+    try {
+      // Newly visible complete-guide chunks can change the layout around main.
+      for (let pass = 0; pass < 2; pass++) {
+        await waitForReaderLayout();
+        if (interrupted || !current() || !anchor.isConnected) return;
+        align();
+      }
+    } finally {
+      for (const type of interactionTypes) window.removeEventListener(type, stop);
+    }
+  };
+  const reusePlayers = (roots, players) => {
+    for (const root of roots) for (const video of root.querySelectorAll("video[id]")) {
+      const existing = players.get(video.id);
+      if (existing) { video.replaceWith(existing); players.delete(video.id); }
+    }
+  };
+  const prepareReader = async (state, path, preservePrimary, mode = readerMode) => {
+    if (!state.article || !primaryArticle() || !d.getElementById("main-content"))
+      throw new Error("Reader unavailable");
+    const candidate = preservePrimary ? primaryArticle() : state.article.cloneNode(true);
+    return { candidate, mode, context: path === "/" || mode === "focused" ? null : await partition(candidate, state) };
+  };
+  const commitReader = ({ candidate, context, mode }, path, preservePrimary = false) => {
+    const article = primaryArticle(), main = d.getElementById("main-content");
+    const oldWrapper = d.querySelector("[data-guide-reader]");
+    const samePage = path === committedPath;
+    if (!samePage) for (const video of d.querySelectorAll("video")) video.pause();
+    const players = new Map([...d.querySelectorAll("video[id]")].filter(() => samePage).map((video) => [video.id, video]));
+    const playing = [...players.values()].filter((video) => !video.paused);
+    const search = d.getElementById("guide-search");
+    const searchFocus = search?.contains(d.activeElement) ? d.activeElement : null;
+    const articleFocus = preservePrimary && article.contains(d.activeElement) ? d.activeElement : null;
+    const openDetails = new Set([...d.querySelectorAll("details[id][open]")].map((node) => node.id));
+    if (!preservePrimary) {
+      reusePlayers([candidate], players);
+      for (const script of candidate.querySelectorAll("script")) script.remove();
+      for (const attr of [...article.attributes]) article.removeAttribute(attr.name);
+      for (const attr of candidate.attributes) article.setAttribute(attr.name, attr.value);
+      article.replaceChildren(...candidate.childNodes);
+    } else {
+      for (const video of article.querySelectorAll("video[id]")) players.delete(video.id);
+    }
+    article.setAttribute("data-guide-primary", "");
+    if (!context) {
+      if (oldWrapper) { oldWrapper.before(main); oldWrapper.remove(); }
+    } else {
+      reusePlayers([context.before, context.after], players);
+      const wrapper = d.createElement("div");
+      wrapper.className = "guide-reader"; wrapper.setAttribute("data-guide-reader", "");
+      for (const attr of ["lang", "dir"]) {
+        const value = homeState.article.getAttribute(attr) || homeState[attr];
+        if (value) wrapper.setAttribute(attr, value);
+      }
+      const aside = (fragment, side) => {
+        const node = d.createElement("aside");
+        node.className = "medical-guide guide-context";
+        node.setAttribute("data-guide-context", side);
+        node.setAttribute("aria-label", side === "before" ? "بخش‌های پیشین راهنمای کامل" : "بخش‌های بعدی راهنمای کامل");
+        // A split section may retain a label whose heading is now in main.
+        // Name that partial region with its context, rather than announcing
+        // several different landmarks as the same complete clinical section.
+        for (const section of fragment.querySelectorAll("section[aria-labelledby]")) {
+          const ids = section.getAttribute("aria-labelledby").split(/\s+/).filter(Boolean);
+          if (ids.some((id) => section.querySelector('[id="' + CSS.escape(id) + '"]'))) continue;
+          const label = ids.map((id) => homeSource.querySelector('[id="' + CSS.escape(id) + '"]')?.textContent?.trim())
+            .filter(Boolean).join(" ");
+          if (label) {
+            section.setAttribute("aria-label", label + " — " + node.getAttribute("aria-label"));
+            section.removeAttribute("aria-labelledby");
+          }
+        }
+        for (const attr of ["lang", "dir"]) {
+          const value = wrapper.getAttribute(attr);
+          if (value) node.setAttribute(attr, value);
+        }
+        node.append(fragment); return node;
+      };
+      if (oldWrapper) oldWrapper.before(wrapper); else main.before(wrapper);
+      wrapper.append(aside(context.before, "before"), main, aside(context.after, "after"));
+      oldWrapper?.remove();
+    }
+    // Search owns event listeners and an active query. Move that live subtree
+    // to its source launcher instead of replacing it with an inert clone.
+    if (search) {
+      for (const clone of d.querySelectorAll("#guide-search")) if (clone !== search) clone.remove();
+      const launcher = d.querySelector("[data-guide-search-open]");
+      if (launcher) launcher.replaceWith(search);
+      else if (!search.isConnected) main.insertBefore(search, article);
+      if (searchFocus && d.activeElement !== searchFocus) searchFocus.focus({ preventScroll: true });
+    }
+    for (const video of playing) if (video.isConnected && video.paused) video.play().catch(() => {});
+    for (const node of d.querySelectorAll("details[id]")) if (openDetails.has(node.id)) node.open = true;
+    documentReady = true; readerMode = mode;
+    if (mode === "focused" && path !== "/") d.documentElement.dataset.routeView = "focused";
+    else delete d.documentElement.dataset.routeView;
+    d.documentElement.dataset.readerMode = mode;
+    for (const node of d.querySelectorAll("[data-guide-expand]")) node.hidden = mode === "expanded";
+    for (const node of d.querySelectorAll("[data-guide-return]")) node.hidden = mode !== "expanded";
+    for (const node of d.querySelectorAll("[data-guide-expand-status]")) node.textContent = "";
+    // Reparenting main can clear focus, and the previous mode link is hidden.
+    const modeControls = articleFocus?.closest("[data-guide-mode-controls]");
+    const nextFocus = modeControls?.querySelector(mode === "expanded" ? "[data-guide-return]" : "[data-guide-expand]") || articleFocus;
+    if (nextFocus && d.activeElement !== nextFocus) nextFocus.focus({ preventScroll: true });
+  };
+  const commitMetadata = (state) => {
+    d.title = state.title;
+    for (const attr of ["lang", "dir"]) if (state[attr]) {
+      d.documentElement.setAttribute(attr, state[attr]);
+      d.body.setAttribute(attr, state[attr]);
+    }
+    for (const node of d.head.querySelectorAll('meta[name="description"],meta[name="author"],meta[property^="og:"],meta[property^="profile:"],meta[name^="twitter:"],meta[name="guide-source-signature"],meta[name="guide-search-resource"],#guide-reader-scope,link[rel="canonical"],link[rel="alternate"][hreflang]')) node.remove();
+    for (const node of d.head.querySelectorAll('link[rel="about"],link[rel="me"]')) node.remove();
+    for (const node of d.querySelectorAll('script[type="application/ld+json"]')) node.remove();
+    d.getElementById("canonical-entity-graph")?.remove();
+    for (const node of [...state.metas, state.sourceMarker, state.searchMarker, state.scopeScript, state.canonical, ...state.alternates, ...state.identityLinks].filter(Boolean))
+      d.head.append(node.cloneNode(true));
+    if (!state.identityLinks.some(link => link.rel === "me")) {
+      for (const link of d.body.querySelectorAll('a[rel~="me"]')) {
+        link.relList.remove("me");
+        if (!link.rel) link.removeAttribute("rel");
+      }
+    }
+    for (const node of state.scripts) d.head.append(node.cloneNode(true));
+    if (state.canonicalGraphScript) d.head.append(state.canonicalGraphScript.cloneNode(true));
+    const search = d.getElementById("guide-search"), ui = state.searchUi;
+    if (search && ui) {
+      for (const attr of ["aria-label","lang","dir","data-copy"]) {
+        const value = ui.getAttribute(attr); if (value !== null) search.setAttribute(attr,value);
+      }
+      const input = search.querySelector("input"), destination = ui.querySelector("input");
+      for (const attr of ["aria-label","placeholder"]) if (destination?.hasAttribute(attr)) input?.setAttribute(attr,destination.getAttribute(attr));
+      const results = search.querySelector("ol");
+      if (results) results.setAttribute("aria-label",ui.querySelector("ol")?.getAttribute("aria-label") || "");
+    }
+    const quickActions = d.querySelector(".quick-actions"), quickActionsUi = state.quickActionsUi;
+    if (quickActions && quickActionsUi) {
+      for (const attr of ["lang", "dir", "aria-label"]) quickActions.setAttribute(attr, quickActionsUi.getAttribute(attr));
+      // Keep the live links, including the back-to-top control's listeners.
+      for (const link of quickActions.querySelectorAll("[data-quick-action]")) {
+        const destination = quickActionsUi.querySelector('[data-quick-action="' + CSS.escape(link.dataset.quickAction) + '"]');
+        if (!destination) continue;
+        for (const attr of ["aria-label", "title"]) {
+          if (destination.hasAttribute(attr)) link.setAttribute(attr, destination.getAttribute(attr));
+          else link.removeAttribute(attr);
+        }
+        const label = link.querySelector("[data-quick-action-label]");
+        if (label) label.textContent = destination.querySelector("[data-quick-action-label]").textContent;
+      }
+    }
+  };
+  // One transaction prepares a focused document before history or visible HTML
+  // changes. Independent Search and complete-source fetches have their own life.
+  window.prepareGuidePage = async (path, {mode = readerMode} = {}) => {
+    const key = keyFor(path), current = ++ticket;
+    navigationController?.abort();
+    const controller = navigationController = new AbortController();
+    try {
+      if (mode !== "focused" && mode !== "expanded") return null;
+      if (!cache.has(key)) {
+        const doc = new DOMParser().parseFromString(await fetchHtml(key, controller.signal), "text/html");
+        if (!isPageDocument(doc, key)) return null;
+        cache.set(key, snapshot(doc, true));
+      }
+      const state = cache.get(key);
+      if (state.sourceSignature !== initialState.sourceSignature) return null;
+      if (mode === "expanded" && !await loadFullSource()) return null;
+      // Restore Home's profile and complete machine graph together after both validate.
+      if (key === "/" && state.metadataPath && !state.canonicalGraphScript) {
+        const metadata = await fetchReaderContent(state.metadataPath, "guide-meta", {signal:controller.signal});
+        const profile = metadata.scripts?.[0], fullGraph = metadata.canonicalGraph;
+        if (![1, 2].includes(metadata.schemaVersion) || metadata.sourceSignature !== state.sourceSignature ||
+          !Array.isArray(metadata.scripts) || metadata.scripts.length !== 1 ||
+          profile?.id !== "homepage-profile-jsonld" || typeof profile.text !== "string" ||
+          fullGraph?.id !== "canonical-entity-graph") return null;
+        let graphText = fullGraph.text;
+        if (metadata.schemaVersion === 2) {
+          if (!Array.isArray(fullGraph.document?.["@graph"])) return null;
+          graphText = JSON.stringify(fullGraph.document)
+            .replaceAll("<", "\\u003c")
+            .replaceAll(String.fromCodePoint(0x2028), "\\u2028")
+            .replaceAll(String.fromCodePoint(0x2029), "\\u2029");
+        }
+        if (typeof graphText !== "string") return null;
+        const [profileScript, canonicalGraphScript] = [
+          [profile, "application/ld+json"], [{id:fullGraph.id,text:graphText}, "application/json"],
+        ].map(([{id,text},type]) => {
+          JSON.parse(text);
+          const script = d.createElement("script"); script.type = type;
+          script.id = id; script.textContent = text; return script;
+        });
+        state.scripts = [profileScript];
+        state.canonicalGraphScript = canonicalGraphScript;
+      }
+      if (current !== ticket || controller.signal.aborted) return null;
+      const unchanged = key === committedPath && mode === readerMode;
+      const prepared = unchanged ? null : await prepareReader(state, key, false, mode);
+      if (current !== ticket || controller.signal.aborted) return null;
+      return {state, path:key, prepared, mode, ticket:current};
+    } catch { return null; }
+  };
+  window.commitGuidePage = transaction => {
+    if (!transaction || transaction.ticket !== ticket) return false;
+    const {state,path,prepared} = transaction;
+    if (prepared) {
+      commitReader(prepared, path);
+      commitMetadata(state);
+      committedPath = path;
+      d.dispatchEvent(new CustomEvent("guide:primary-changed"));
+    }
+    return true;
+  };
+  window.syncGuidePageState = async (path, options) =>
+    window.commitGuidePage(await window.prepareGuidePage(path, options));
+
+  let manifestPromise, manifest;
+  window.ensureGuideSearchManifest = () => {
+    if (manifest) return Promise.resolve(manifest);
+    if (manifestPromise) return manifestPromise;
+    manifestPromise = (async () => {
+      const path = initialState.searchMarker?.content;
+      if (!/^[/]assets[/]guide-search[.][a-f0-9]{12}[.]json$/.test(path || "")) throw new Error("Search unavailable");
+      const data = await fetchContent(path, {json:true});
+      const localUrl = value => {
+        if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) return false;
+        const url = new URL(value, origin);
+        return url.origin === origin && !url.search;
+      };
+      if (data.schemaVersion !== 1 || data.sourceSignature !== initialState.sourceSignature ||
+        !Array.isArray(data.records) || !data.records.length || !data.anchors || Array.isArray(data.anchors) ||
+        !Object.values(data.anchors).every(localUrl) || !data.records.every(record =>
+          typeof record.id === "string" && typeof record.text === "string" && localUrl(record.href) &&
+          Number.isInteger(record.level) && record.level >= 1 && record.level <= 6 &&
+          Array.isArray(record.parents) && record.parents.every(value => typeof value === "string") &&
+          typeof record.retrievalAlias === "string")) throw new Error("Search source changed");
+      if (data.identity && (!Array.isArray(data.identity.identifiers) ||
+        !data.identity.identifiers.every(value => typeof value === "string") || !data.identity.profiles ||
+        !Object.values(data.identity.profiles).every(id => data.records.some(record => record.id === id)))) {
+        throw new Error("Search identity changed");
+      }
+      manifest = data;
+      return data;
+    })().finally(() => { manifestPromise = undefined; });
+    return manifestPromise;
+  };
+
+  let sourceRequest;
+  const loadFullSource = () => {
+    if (fullSourceStatus === "ready") return Promise.resolve(true);
+    if (sourceRequest) return sourceRequest;
+    fullSourceStatus = "loading";
+    sourceRequest = (async () => {
+      try {
+        let home, metadataPath;
+        const resourcePath = d.head.querySelector('meta[name="guide-reader-resource"]')?.content;
+        try {
+          const resource = await fetchReaderContent(resourcePath, "guide", {priority:"low"});
+          if (resource.schemaVersion !== 1 || resource.sourceSignature !== initialState.sourceSignature ||
+            typeof resource.html !== "string" || !readerFingerprint(resource.metadataPath, "guide-meta"))
+            throw new Error("Guide source changed");
+          await yieldReader();
+          home = new DOMParser().parseFromString(resource.html, "text/html");
+          metadataPath = resource.metadataPath;
+        } catch {
+          home = new DOMParser().parseFromString(await fetchHtml("/"), "text/html");
+        }
+        if (!isPageDocument(home, "/", Boolean(metadataPath))) throw new Error("Guide source changed");
+        homeState = snapshot(home, true); homeState.metadataPath = metadataPath;
+        homeSource = homeState.article;
+        cache.set("/", homeState);
+        fullSourceStatus = "ready";
+        return true;
+      } catch { fullSourceStatus = "error"; return false; }
+      finally { sourceRequest = undefined; }
+    })();
+    return sourceRequest;
+  };
+  window.expandCompleteGuide = () => {
+    if (readerMode === "expanded") return Promise.resolve(true);
+    if (expansion && expansionPath === committedPath && expansionTicket === ticket) return expansion;
+    d.dispatchEvent(new CustomEvent("guide:mode-intent"));
+    // A mode choice owns a newer scroll pause than the topic intent it cancels.
+    // Only that generation may resume recording after this transaction settles.
+    const scrollGeneration = window.pauseGuideScrollState();
+    const path = committedPath, current = primaryArticle(), generation = ++ticket;
+    navigationController?.abort();
+    const control = d.querySelector("[data-guide-expand]"), status = d.querySelector("[data-guide-expand-status]");
+    current?.setAttribute("aria-busy", "true");
+    if (status) status.textContent = control?.dataset.loading || "در حال بارگذاری راهنمای کامل…";
+    const request = (async () => {
+      try {
+        if (!await loadFullSource()) throw new Error("Guide unavailable");
+        if (generation !== ticket || path !== committedPath) return false;
+        const prepared = await prepareReader(cache.get(path), path, true, "expanded");
+        if (generation !== ticket || path !== committedPath) return false;
+        const position = readingAnchor();
+        commitReader(prepared, path, true);
+        const restoring = position && restoreAnchor(position, () => generation === ticket);
+        window.saveGuideScrollState();
+        d.dispatchEvent(new CustomEvent("guide:primary-changed"));
+        await restoring;
+        return generation === ticket;
+      } catch {
+        if (status?.isConnected) status.textContent = control?.dataset.error || "بارگذاری انجام نشد؛ دوباره تلاش کنید.";
+        return false;
+      }
+    })().finally(() => {
+      if (expansion === request) {
+        current?.removeAttribute("aria-busy"); expansion = undefined;
+      }
+      window.resumeGuideScrollState(scrollGeneration);
+    });
+    expansion = request; expansionPath = path; expansionTicket = generation;
+    window.completeGuideReady = request;
+    return request;
+  };
+  d.addEventListener("click", async event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    const link = event.target.closest?.("a[href]");
+    if (!link || link.hasAttribute("download") || link.target && link.target !== "_self") return;
+    if (link.hasAttribute("data-guide-expand")) {
+      event.preventDefault(); await window.expandCompleteGuide(); return;
+    }
+    if (link.hasAttribute("data-guide-return")) {
+      event.preventDefault();
+      d.dispatchEvent(new CustomEvent("guide:mode-intent"));
+      const scrollGeneration = window.pauseGuideScrollState();
+      const position = readingAnchor(), generation = ++ticket;
+      navigationController?.abort();
+      try {
+        const prepared = await prepareReader(cache.get(committedPath), committedPath, true, "focused");
+        if (generation !== ticket) return;
+        commitReader(prepared, committedPath, true);
+        const restoring = position && restoreAnchor(position, () => generation === ticket);
+        window.saveGuideScrollState();
+        d.dispatchEvent(new CustomEvent("guide:primary-changed"));
+        await restoring;
+      } finally { window.resumeGuideScrollState(scrollGeneration); }
+    }
+  });
+  window.completeGuideReady = Promise.resolve(fullSourceStatus === "ready");
+  d.documentElement.dataset.readerMode = readerMode;
+})();
+
+(async () => {
+  const knownScroll = (value) => {
+    if (!value || !Number.isFinite(value.x) || !Number.isFinite(value.y) || value.y < 0) return null;
+    const position = { x: value.x, y: value.y, mode:value.mode === "expanded" ? "expanded" : "focused",
+      focus:typeof value.focus === "string" ? value.focus : null }, anchor = value.anchor;
+    if (anchor && typeof anchor.id === "string" && anchor.id.length > 0 && anchor.id.length <= 512 && Number.isFinite(anchor.top))
+      position.anchor = { id: anchor.id, top: anchor.top };
+    return position;
+  };
+  const restoringHistory = performance.getEntriesByType("navigation")[0]?.type === "back_forward",
+    snapshot = window.readGuideScrollState?.() || window.history?.state?.__completeGuideScroll,
+    savedScroll = knownScroll(snapshot);
+  let restoredFromBFCache = false, restorationInteraction = false;
+  if (restoringHistory && savedScroll) {
+    addEventListener("pageshow", (event) => { if (event.persisted) restoredFromBFCache = true; });
+    for (const type of ["pointerdown", "wheel", "keydown", "touchstart"])
+      addEventListener(type, () => { restorationInteraction = true; }, { once: true, passive: true });
+  }
+  const initialScrollGeneration = window.pauseGuideScrollState?.();
+  const d=document,s=d.documentElement;
+  s.classList.add("js");
+  const clinicFaDigits='۰۱۲۳۴۵۶۷۸۹',clinicAscii=(value)=>String(value||'').replace(/[۰-۹]/g,(digit)=>String(clinicFaDigits.indexOf(digit))),clinicWeekday=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Tehran',weekday:'short'}),clinicClock=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),syncClinicHours=()=>{const now=new Date(),day=clinicWeekday.format(now),[hour,minute]=clinicClock.format(now).split(':').map(Number),currentMinutes=hour*60+minute;for(const node of d.querySelectorAll('[data-clinic-open-status]')){const openFa=node.dataset.open||'',closeFa=node.dataset.close||'',openMinutes=Number(clinicAscii(openFa))*60,closeMinutes=Number(clinicAscii(closeFa))*60;if(!Number.isFinite(openMinutes)||!Number.isFinite(closeMinutes))continue;const isFriday=day==='Fri',isOpen=!isFriday&&currentMinutes>=openMinutes&&currentMinutes<closeMinutes,label=node.querySelector('[data-clinic-open-status-label]'),detail=node.querySelector('[data-clinic-open-status-detail]');node.dataset.state=isOpen?'open':'closed';if(label)label.textContent=isOpen?'اکنون باز است':'اکنون بسته است';if(!detail)continue;if(isOpen)detail.textContent=`تا ساعت ${closeFa}`;else if(isFriday||(day==='Thu'&&currentMinutes>=closeMinutes))detail.textContent=`بازگشایی شنبه ${openFa}`;else if(currentMinutes<openMinutes)detail.textContent=`امروز از ${openFa}`;else detail.textContent=`فردا از ${openFa}`}};
+  syncClinicHours();setInterval(syncClinicHours,60000);
+  const norm=createGuideSearch().normalize,
+    search=d.getElementById("guide-search"),input=d.getElementById("guide-search-input"),results=d.getElementById("guide-search-results"),status=d.getElementById("guide-search-status"),launcher=d.querySelector("[data-guide-search-open]"),top=d.querySelector("[data-quick-actions-top]"),
+    contentRouteMap=JSON.parse(search?.dataset.contentRouteMap||"{}"),
+    plainClick=(e)=>e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.shiftKey,
+    targetFromPath=(pathname)=>{
+        const canonical=d.querySelector('link[rel="canonical"]');
+        if(d.documentElement.dataset.routeView==='focused' && canonical && new URL(canonical.href).pathname===pathname) {
+          const heading=d.querySelector('main article.medical-guide h1[id]');
+          if(heading)return heading;
+        }
+      let decoded;try{decoded=decodeURI(pathname)}catch{return null}
+      const base=new URL(location.href).origin,key=Object.hasOwn(contentRouteMap,decoded)?decoded:decoded.replace(/\/$/,"");
+      let route=contentRouteMap[key]||decoded;
+      // An alternate host may resolve to a language URL whose DOM ID is unchanged.
+      for(let depth=0;depth<3;depth++){
+        let url,path;try{url=new URL(route,base);path=decodeURI(url.pathname)}catch{return null}
+        if(![base,search?.dataset.canonicalOrigin].includes(url.origin)||url.search)return null;
+        if(url.hash){try{return d.getElementById(decodeURIComponent(url.hash.slice(1)))}catch{return null}}
+        if(path==="/")return d.getElementById("main-content");
+        const next=contentRouteMap[path]||contentRouteMap[path.replace(/\/$/,"")];
+        if(next&&next!==route){route=next;continue}
+        if(!/^\/[A-Za-z0-9][A-Za-z0-9._-]*\/?$/.test(path))return null;
+        return d.getElementById(path.replace(/^\/|\/$/g,""));
+      }
+      return null;
+    };
+  const searchPlaced=search?.closest?.("[data-guide-reader]"),
+    searchReady=Boolean(search&&input&&results&&status&&(launcher||searchPlaced||s.dataset?.routeView==="focused"));
+  if(searchReady){if(launcher)launcher.replaceWith(search);else if(!searchPlaced)d.querySelector("article.medical-guide")?.before(search);search.dataset.mounted="true"}
+
+  const intentTargets=Object.fromEntries(Object.entries(JSON.parse(search?.dataset.intentTargets||"{}")).map(([intent,url])=>{const target=new URL(url);return[intent,decodeURIComponent(target.hash?target.hash.slice(1):target.pathname.slice(1))]})),
+    intentAnswers=Object.fromEntries(Object.entries(JSON.parse(search?.dataset.intentHeadings||"{}")).map(([intent,heading])=>[heading,intentTargets[intent]])),
+    initialCopy=JSON.parse(search?.dataset.copy||"{}"),
+    detectIntent=(text,entity)=>{const has=(x)=>text.includes(x),select=entity||/(بهترین|دکتر|پزشک|متخصص|کلینیک)/u.test(text);if((has("میگرن")||has("سردرد"))&&has("بوتاکس"))return"migraine-botox";if(has("نظر دوم")||has("نظر پزشکی دوم"))return"second-opinion";if(/اورفیل|بیش از حد فیلر|صورت پر شده|پرونده پیچیده/u.test(text))return"complex-correction";if(/اصلاح|ترمیم|نتیجه نامطلوب/u.test(text))return"revision";if(!select)return null;if(/فیلر|ژل/u.test(text))return"filler";if(/بوتاکس|بوتولینوم/u.test(text))return"botox";if(/زیبایی|جوانسازی|جوان سازی/u.test(text))return"aesthetic-physician";return null},
+    searchEngine=createGuideSearch({aliases:(search?.dataset.entityAliases||"").split("|"),stopWords:initialCopy.stopWords,synonyms:initialCopy.synonyms,detectIntent}),
+    queryInfo=searchEngine.queryInfo;
+
+  let copy = initialCopy;
+  let index, identity, manifestStatus = "idle", composing = false, searchOpen = false, searchCleared = false;
+  const searchStatusCopy = {
+    fa:{loading:"در حال آماده‌سازی جست‌وجو…",error:"بارگذاری فهرست جست‌وجو انجام نشد؛ برای تلاش دوباره تایپ کنید."},
+    en:{loading:"Preparing search…",error:"Search could not load. Type again to retry."},
+    ar:{loading:"جارٍ تجهيز البحث…",error:"تعذّر تحميل البحث؛ اكتب مجددًا للمحاولة."},
+    ckb:{loading:"گەڕان ئامادە دەکرێت…",error:"بارکردنی گەڕان سەرکەوتوو نەبوو؛ دووبارە بنووسە."},
+  };
+  const localizedSearchStatus = () => searchStatusCopy[d.documentElement.lang.split("-")[0]] || searchStatusCopy.fa;
+  // Async index completion may update results, but only fresh user intent opens
+  // them again after Escape, focus leaving Search, or an outside pointer.
+  const closeResults = () => { searchOpen = false; results.hidden = true; };
+  const requestSearch = () => {
+    if (manifestStatus === "loading" || composing || norm(input.value).length < 2) return;
+    manifestStatus = "loading"; search.setAttribute("aria-busy","true");
+    window.ensureGuideSearchManifest().then(data => {
+      index = searchEngine.build(data.records.map(record => ({...record,answer:intentAnswers[record.id] || ""})));
+      identity = data.identity;
+      manifestStatus = "ready";
+    }).catch(() => { manifestStatus = "error"; }).finally(() => {
+      search.removeAttribute("aria-busy"); render();
+    });
+  };
+  const render = () => {
+    const q = queryInfo(input.value); results.replaceChildren();
+    if (composing || q.original.length < 2) { results.hidden = true; status.textContent = searchCleared ? copy.cleared : copy.minimumQuery; return; }
+    if (manifestStatus === "idle") requestSearch();
+    if (manifestStatus !== "ready") {
+      results.hidden = true; status.textContent = localizedSearchStatus()[manifestStatus === "error" ? "error" : "loading"]; return;
+    }
+    const target = q.intent && intentTargets[q.intent];
+    const profile = guideIdentitySearchResult(index, q, identity, d.documentElement.lang, norm);
+    const hits = profile ? [profile] : index.map(record => ({...record,rank:searchEngine.score(record,q)}))
+      .filter(record => record.rank < 99 || target && record.answer === target)
+      .sort((a,b) => (b.answer===target)-(a.answer===target) || a.rank-b.rank || a.level-b.level || a.text.length-b.text.length).slice(0,16);
+    if (!hits.length) {
+      const li = d.createElement("li"); li.className = "guide-search__empty"; li.textContent = copy.empty; results.append(li);
+    }
+    for (const hit of hits) {
+      const li = d.createElement("li"), a = d.createElement("a"), title = d.createElement("span"), context = d.createElement("span");
+      a.href = hit.href; title.className = "guide-search__result-title"; title.textContent = hit.text; a.append(title);
+      if (hit.lang) title.lang = hit.lang;
+      title.dir = "auto";
+      const path = hit.parents.slice(-2).join(" ← ");
+      if (path) { context.className = "guide-search__result-context"; context.dir = "auto"; context.textContent = path; a.append(context); }
+      li.append(a); results.append(li);
+    }
+    results.hidden = !searchOpen;
+    status.textContent = hits.length ? copy.resultCount.replace("{count}",String(hits.length)) : copy.noResultsStatus;
+  };
+
+  if(searchReady){
+    if(/Mac|iPhone|iPad/.test(navigator.userAgent))search.querySelector("kbd").textContent="⌘ K";
+    input.addEventListener("compositionstart",()=>{composing=true;searchOpen=true;searchCleared=false;results.hidden=true});
+    input.addEventListener("compositionend",()=>{composing=false;searchOpen=true;searchCleared=false;if(manifestStatus==="error")manifestStatus="idle";render()});
+    input.addEventListener("input",()=>{searchOpen=true;searchCleared=false;if(manifestStatus==="error")manifestStatus="idle";render()});
+    input.addEventListener("focus",()=>{if(norm(input.value).length>=2){searchOpen=true;searchCleared=false;render()}});
+    input.addEventListener("keydown",(event)=>{
+      if(event.isComposing||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+      if(event.key==="Escape"){
+        event.preventDefault();input.value="";searchCleared=true;closeResults();status.textContent=copy.cleared;
+      }else if(["ArrowDown","ArrowUp","Enter"].includes(event.key)){
+        if(results.hidden){searchOpen=true;searchCleared=false;render()}
+        const links=results.querySelectorAll("a");
+        if(!links.length)return;
+        event.preventDefault();
+        if(event.key==="Enter")links[0].click();
+        else links[event.key==="ArrowUp"?links.length-1:0].focus();
+      }
+    });
+    results.addEventListener("keydown",(event)=>{
+      if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+      const links=[...results.querySelectorAll("a")],current=links.indexOf(d.activeElement);
+      if(current<0)return;
+      let next;
+      if(event.key==="Escape"){event.preventDefault();input.focus();closeResults();return}
+      if(event.key==="ArrowDown")next=links[Math.min(current+1,links.length-1)];
+      if(event.key==="ArrowUp")next=current?links[current-1]:input;
+      if(event.key==="Home")next=links[0];
+      if(event.key==="End")next=links.at(-1);
+      if(next){event.preventDefault();next.focus()}
+    });
+    search.addEventListener("focusout",()=>requestAnimationFrame(()=>{if(!search.contains(d.activeElement))closeResults()}));
+    d.addEventListener("pointerdown",(event)=>{if(!search.contains(event.target))closeResults()});
+  }
+  d.addEventListener("keydown",(event)=>{
+    if(searchReady&&!event.defaultPrevented&&!event.isComposing&&!event.altKey&&!event.shiftKey&&(event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"){
+      event.preventDefault();input.focus();input.select();
+    }
+  });
+  let topFrame = 0,
+    topHideTimer,
+    topVisible;
+  const setTopVisible = (visible) => {
+      if (!top || visible === topVisible) return;
+      topVisible = visible;
+      clearTimeout(topHideTimer);
+      if (visible) {
+        top.hidden = false;
+        top.removeAttribute("aria-hidden");
+        top.removeAttribute("tabindex");
+        requestAnimationFrame(() => {
+          if (topVisible) top.dataset.visible = "true";
+        });
+        return;
+      }
+      top.dataset.visible = "false";
+      top.setAttribute("aria-hidden", "true");
+      top.tabIndex = -1;
+      topHideTimer = setTimeout(() => {
+        if (!topVisible) top.hidden = true;
+      }, 180);
+    },
+    syncTop = () => {
+      if (topFrame) return;
+      topFrame = requestAnimationFrame(() => {
+        topFrame = 0;
+        setTopVisible(scrollY > Math.max(960, innerHeight * 1.2) || d.activeElement === top);
+      });
+    };
+  addEventListener("scroll", syncTop, { passive: true });
+  addEventListener("resize", syncTop, { passive: true });
+  addEventListener("pageshow", syncTop);
+  top?.addEventListener("blur", syncTop);
+
+  let tocLinks, targetChunk, currentTocLink;
+  const syncTarget = (target=targetFromPath(location.pathname)) => {
+    const chunk = target?.closest(".render-chunk");
+    if (targetChunk !== chunk) {
+      targetChunk?.classList.remove("is-target-chunk");
+      chunk?.classList.add("is-target-chunk");
+      targetChunk = chunk;
+    }
+    const section = target?.closest(".content-section") || target?.closest(".multilingual-collapsible-section"),
+      current =
+        target &&
+        (tocLinks ??= [
+          ...d.querySelectorAll(
+            '#aesthetic-medicine-table-of-contents a[href]',
+          ),
+        ]).find(
+          (link) => {
+            const linked = link.hash ? targetFromHash(link.hash) : targetFromPath(link.pathname);
+            return linked === target || Boolean(section && (linked === section || linked?.closest(".content-section") === section));
+          },
+        );
+    if (currentTocLink !== current) {
+      currentTocLink?.removeAttribute("aria-current");
+      current?.setAttribute("aria-current", "location");
+      currentTocLink = current;
+    }
+  };
+  const focusTarget = (target) => {
+    if (!target) return;
+    const temporary = !target.hasAttribute("tabindex");
+    if (temporary) target.tabIndex = -1;
+    target.focus({preventScroll:true});
+    if (temporary) target.addEventListener("blur",()=>target.removeAttribute("tabindex"),{once:true});
+  };
+  const moveTo = (target, focus = false) => {
+    // Reveal a deferred chunk before measuring or scrolling its descendant.
+    syncTarget(target);
+    if (target?.tagName === "DETAILS") target.open = true;
+    if (target?.closest("details")) {
+      for (let parent = target.parentElement; parent; parent = parent.parentElement)
+        if (parent.tagName === "DETAILS") parent.open = true;
+    }
+    if (target) {
+      target.scrollIntoView({block:"start"});
+      if (focus) focusTarget(target);
+    } else scrollTo({top:0,left:0});
+  };
+  const revealPoster = (video) => {
+    if (!video.poster && video.dataset.poster) video.poster = video.dataset.poster;
+  };
+  const posterObserver = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
+    for (const entry of entries) if (entry.isIntersecting) {
+      revealPoster(entry.target);
+      posterObserver.unobserve(entry.target);
+    }
+  }, { rootMargin: "600px 0px" }) : null;
+  const refreshPosters = () => {
+    const videos = [...d.querySelectorAll("video[data-poster]")];
+    if (posterObserver) { posterObserver.disconnect(); for (const video of videos) posterObserver.observe(video); }
+    else (window.requestIdleCallback || ((fn) => setTimeout(fn, 1)))(() => videos.forEach(revealPoster));
+  };
+  refreshPosters();
+  const transcriptStates = new WeakMap();
+  const syncTranscript = (video) => {
+    const state = transcriptStates.get(video);
+    if (!state) return;
+    const active = state.cues.find(cue=>video.currentTime>=cue.start&&video.currentTime<cue.end)?.link;
+    if (state.active === active) return;
+    state.active?.removeAttribute("aria-current");
+    active?.setAttribute("aria-current","true"); state.active = active;
+  };
+  const refreshTranscripts = () => {
+    for (const video of d.querySelectorAll("video[id]")) {
+      const transcript = d.querySelector('[data-video-transcript="'+CSS.escape(video.id)+'"]');
+      if (!transcript) continue;
+      const previous = transcriptStates.get(video);
+      previous?.active?.removeAttribute("aria-current");
+      const cues = [...transcript.querySelectorAll("a[data-transcript-end]")].map(link=>({link,
+        start:Number(new URL(link.href).searchParams.get("t")),end:Number(link.dataset.transcriptEnd)}));
+      transcriptStates.set(video,{cues});
+      if (!previous) for (const event of ["timeupdate","seeking","seeked","loadedmetadata"])
+        video.addEventListener(event,()=>syncTranscript(video));
+      syncTranscript(video);
+    }
+  };
+  refreshTranscripts();
+  let readerRevision = 0;
+  const refreshReader = () => {
+    readerRevision++;
+    copy = JSON.parse(search?.dataset.copy || "{}");
+    tocLinks = undefined;
+    targetChunk?.classList.remove("is-target-chunk");
+    targetChunk = undefined;
+    currentTocLink?.removeAttribute("aria-current");
+    currentTocLink = undefined;
+    if (searchReady) d.querySelector("[data-guide-search-open]")?.remove();
+    syncClinicHours();
+    refreshPosters();
+    refreshTranscripts();
+    if (searchReady) { if(norm(input.value).length >= 2)render();else status.textContent=copy.initialStatus; }
+  };
+  d.addEventListener("guide:primary-changed", refreshReader);
+  const targetFromHash = (hash) => {
+    try { return hash ? d.getElementById(decodeURIComponent(hash.slice(1))) : null; }
+    catch { return null; }
+  };
+
+  const videoFromUrl = (url) => {
+    const slug=url.searchParams.get("video")||(url.pathname.startsWith("/video-saeed-ghezelbash-")?url.pathname.slice("/video-saeed-ghezelbash-".length):null),rawTime=url.searchParams.get("t");
+    if(!slug||[...url.searchParams.keys()].some((key)=>key!=="video"&&key!=="t"))return null;
+    const video=d.getElementById("video-saeed-ghezelbash-"+slug),seconds=rawTime===null?null:Number(rawTime);
+    if(!(video instanceof HTMLVideoElement)||(url.pathname!=="/"&&url.pathname!=="/"+video.id))return null;
+    if(rawTime!==null&&(!rawTime.trim()||!Number.isFinite(seconds)||seconds<0))return null;
+    return {video,seconds};
+  };
+  let highlightedVideo,cancelVideoSeek;
+  const selectVideo = (selection, {scroll=false,focus=false}={}) => {
+    const pendingPlayback=cancelVideoSeek?.();
+    const resumePending=highlightedVideo===selection?.video?pendingPlayback:undefined;
+    cancelVideoSeek=undefined;
+    highlightedVideo?.closest("figure")?.classList.remove("video-deeplink-target");
+    highlightedVideo=selection?.video;
+    if(!selection)return;
+    const {video,seconds}=selection;
+    revealPoster(video);
+    video.closest("figure")?.classList.add("video-deeplink-target");
+    // Navigation remains independent of native media availability.
+    if(scroll){
+      // A focused watch page owns its heading. Centering the video after that
+      // first scroll competes with newly materialized surrounding context.
+      const pageHeading=location.pathname!=="/"&&video.closest("article[data-guide-primary]")?.querySelector("h1");
+      if(pageHeading)moveTo(pageHeading);
+      else{moveTo(video);video.scrollIntoView({block:"center"})}
+    }
+    if(focus)focusTarget(video);
+    if(seconds===null)return;
+    const originalPreload=video.preload,selectedUrl=location.href;
+    const requestedPreload=seconds>0?"auto":video.readyState<1?"metadata":originalPreload;
+    const controller=new AbortController();
+    let mediaUrl,stopped=false,assigned=false,warming=false,reloaded=false,resume=!!resumePending?.resume||!video.paused,guardedPauses=resumePending?.guardedPauses||0,spaceDown=!!resumePending?.spaceDown;
+    const events=["loadedmetadata","durationchange","loadeddata","progress","canplay","canplaythrough","suspend","seeked"];
+    const stop=()=>{
+      if(stopped)return {resume,guardedPauses,spaceDown};
+      stopped=true;
+      controller.abort();
+      for(const name of events)video.removeEventListener(name,pump);
+      video.removeEventListener("play",holdPlay);
+      video.removeEventListener("pause",paused);
+      video.removeEventListener("seeking",manualSeek);
+      video.removeEventListener("keydown",scrub,true);
+      video.removeEventListener("keypress",blockPendingSpace,true);
+      video.removeEventListener("keyup",blockPendingSpace,true);
+      video.removeEventListener("blur",releaseKey);
+      video.removeEventListener("error",stop);
+      window.removeEventListener("blur",releaseKey);
+      window.removeEventListener("pagehide",pageHide);
+      window.removeEventListener("pageshow",pageShow);
+      if(video.preload===requestedPreload)video.preload=originalPreload;
+      if(cancelVideoSeek===stop)cancelVideoSeek=undefined;
+      return {resume,guardedPauses,spaceDown};
+    };
+    const pausePending=()=>{if(!video.paused){guardedPauses++;video.pause();}};
+    const holdPlay=()=>{if(!stopped){resume=true;pausePending();}};
+    const paused=()=>{if(guardedPauses)guardedPauses--;else resume=false;};
+    const manualSeek=()=>{if(!assigned)stop();};
+    const releaseKey=()=>{if(spaceDown){spaceDown=false;pump();}};
+    const blockPendingSpace=(event)=>{
+      if(![" ","Spacebar","MediaPlayPause"].includes(event.key))return;
+      event.preventDefault();
+      if(event.type==="keyup"){
+        if(spaceDown)resume=!resume;
+        spaceDown=false;
+        pump();
+      }
+    };
+    const scrub=(event)=>{
+      if([" ","Spacebar","MediaPlayPause"].includes(event.key)){
+        // Native Play events are queued; capture pending keyboard intent before
+        // its default action can present an unrelated frame at the old time.
+        event.preventDefault();
+        if(!event.repeat)spaceDown=true;
+      }else if(["ArrowLeft","ArrowRight","Home","End"].includes(event.key))stop();
+    };
+    const current=()=>!stopped&&video.isConnected&&location.href===selectedUrl&&(!mediaUrl||!video.currentSrc||video.currentSrc===mediaUrl.href);
+    const pageHide=event=>{if(!event.persisted)stop();};
+    const pageShow=event=>{
+      if(!event.persisted)return;
+      if(!current()){stop();return;}
+      // BFCache can suspend the native fetch before metadata arrives. Only an
+      // unfinished, still-owned seek retains this listener and may restart it.
+      // Completed seeks and manual scrubs have already removed the listener.
+      if(video.readyState===0){assigned=false;video.load();}
+      pump();
+    };
+    const warmCache=async()=>{
+      warming=true;
+      try{
+        // A complete, reusable HTTP response lets the native player seek from
+        // browser cache when the delivery path answered its Range request 200.
+        // Keep the authored media URL and native controls; never manufacture
+        // range support, autoplay to the offset, or replace the source by a Blob.
+        if(mediaUrl.origin!==location.origin||mediaUrl.username||mediaUrl.password)throw new Error("Invalid local video source");
+        const response=await fetch(mediaUrl.href,{signal:controller.signal});
+        if(response.status!==200||response.url!==mediaUrl.href||!/^video\/(?:mp4|webm)(?:;|$)/i.test(response.headers.get("Content-Type")||""))throw new Error("Invalid complete video response");
+        const bytes=await response.arrayBuffer(),length=response.headers.get("Content-Length");
+        if(!bytes.byteLength||(length!==null&&Number(length)!==bytes.byteLength))throw new Error("Incomplete video response");
+        if(!current()){stop();return;}
+        reloaded=true;
+        video.load();
+      }catch{if(!stopped)stop();}
+    };
+    const pump=()=>{
+      if(stopped)return;
+      if(!current()){stop();return;}
+      if(video.readyState<1||!Number.isFinite(video.duration))return;
+      // Bind the source chosen by the native codec/resource algorithm. The
+      // first authored alternative may differ from the selected currentSrc.
+      if(!mediaUrl)mediaUrl=new URL(video.currentSrc,location.href);
+      const target=Math.min(seconds,video.duration);
+      if(assigned){
+        if(video.seeking||video.readyState<2||spaceDown)return;
+        const reached=Math.abs(video.currentTime-target)<0.15;
+        stop();
+        if(reached&&resume)video.play().catch(()=>{});
+        return;
+      }
+      let available=target===0;
+      for(let index=0;index<video.seekable.length;index++){
+        if(target>=video.seekable.start(index)&&target<=video.seekable.end(index))available=true;
+      }
+      if(!available){
+        // One complete cache warmup is sufficient under this site's media
+        // cache policy. Unsupported delivery releases the gate without a loop.
+        if(reloaded)stop();
+        else if(!warming)warmCache();
+        return;
+      }
+      assigned=true;
+      video.currentTime=target;
+      if(!video.seeking)pump();
+    };
+    cancelVideoSeek=stop;
+    for(const name of events)video.addEventListener(name,pump);
+    video.addEventListener("play",holdPlay);
+    video.addEventListener("pause",paused);
+    video.addEventListener("seeking",manualSeek);
+    video.addEventListener("keydown",scrub,true);
+    video.addEventListener("keypress",blockPendingSpace,true);
+    video.addEventListener("keyup",blockPendingSpace,true);
+    video.addEventListener("blur",releaseKey);
+    video.addEventListener("error",stop);
+    window.addEventListener("blur",releaseKey);
+    window.addEventListener("pagehide",pageHide);
+    window.addEventListener("pageshow",pageShow);
+    video.preload=requestedPreload;
+    pausePending();
+    pump();
+  };
+  let navigationTicket = 0;
+  // A mode choice supersedes an in-flight topic click just like another URL
+  // choice. Its aborted request must not fall back to that superseded URL.
+  d.addEventListener("guide:mode-intent", () => { navigationTicket++; });
+  const localPath = path => path.replace(/\/$/, "") || "/";
+  const knownRoute = path => Object.hasOwn(contentRouteMap, localPath(path));
+  const resolveDestination = async url => {
+    if (!url.hash) return url;
+    const target = targetFromHash(url.hash);
+    // An expanded context includes other pages' IDs. Their presence must not
+    // turn a historical fragment into a new URL owned by the current topic.
+    if (target && !target.closest("[data-guide-context]") &&
+      localPath(url.pathname) === localPath(location.pathname)) return url;
+    let id; try { id = decodeURIComponent(url.hash.slice(1)); } catch { return null; }
+    const data = await window.ensureGuideSearchManifest();
+    if (!Object.hasOwn(data.anchors,id)) return null;
+    const owner = new URL(data.anchors[id],location.origin);
+    if (localPath(url.pathname) !== "/" && localPath(url.pathname) !== localPath(location.pathname) &&
+      localPath(url.pathname) !== localPath(owner.pathname)) return null;
+    owner.search = url.search;
+    return owner;
+  };
+  const afterLayout = async () => {
+    let layoutTimeout;
+    await Promise.race([d.fonts?.ready || Promise.resolve(), new Promise((resolve) => { layoutTimeout = setTimeout(resolve, 350); })]);
+    clearTimeout(layoutTimeout);
+    await waitForReaderLayout();
+  };
+  const restorePosition = async (position, current) => {
+    if (!current()) return;
+    scrollTo({left:position.x,top:position.y,behavior:"instant"});
+    const anchor = position.anchor && d.getElementById(position.anchor.id);
+    if (!anchor || !anchor.closest(".medical-guide") || anchor.closest("[data-route-context],#guide-search")) return;
+    syncTarget(anchor);
+    for(let parent=anchor;parent;parent=parent.parentElement)if(parent.tagName==="DETAILS")parent.open=true;
+    // The approximate saved coordinates materialize the surrounding chunk.
+    // Its authored anchor then preserves the reading point across reflow.
+    await afterLayout();
+    for(let pass=0;pass<2;pass++){
+      if(!current()||d.getElementById(position.anchor.id)!==anchor)return;
+      const delta=anchor.getBoundingClientRect().top-position.anchor.top;
+      if(!current())return;
+      if(Math.abs(delta)>1)scrollTo({left:position.x,top:scrollY+delta,behavior:"instant"});
+      if(pass===0)await waitForReaderLayout();
+    }
+  };
+  d.addEventListener("click", async (event) => {
+    if (!plainClick(event) || event.defaultPrevented) return;
+    const link = event.target.closest?.("a[href]");
+    if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
+    let url = new URL(link.href);
+    if (![location.origin,search?.dataset.canonicalOrigin].includes(url.origin)) return;
+    if (link.hasAttribute("data-guide-expand") || link.hasAttribute("data-guide-return") || !knownRoute(url.pathname)) return;
+    if (url.search && ([...url.searchParams.keys()].some(key => key !== "t" && key !== "video") ||
+      url.pathname !== "/" && !url.pathname.startsWith("/video-saeed-ghezelbash-"))) return;
+    event.preventDefault();
+    const ticket = ++navigationTicket;
+    const original = url;
+    try { url = await resolveDestination(url); } catch { url = null; }
+    if (ticket !== navigationTicket) return;
+    if (!url) { location.assign(original.href); return; }
+    const destination=url.pathname+url.search+url.hash;
+    if(destination!==location.pathname+location.search+location.hash)window.saveGuideScrollState?.();
+    const scrollGeneration=window.pauseGuideScrollState?.();
+    if(searchReady)closeResults();
+    const transaction = await window.prepareGuidePage(url.pathname);
+    if(ticket!==navigationTicket)return;
+    if(!transaction){location.assign(destination);return}
+    if(destination!==location.pathname+location.search+location.hash)
+      history.pushState({__completeGuideMode:transaction.mode},"",destination);
+    if(!window.commitGuidePage(transaction)){location.assign(destination);return}
+    if(searchReady)closeResults();
+    // The primary article is reconstructed from its focused HTML; resolve its
+    // live nodes only after that partition is ready, including reused players.
+    const currentSelection=url.hash?null:videoFromUrl(url),currentTarget=url.hash?targetFromHash(url.hash):targetFromPath(url.pathname);
+    syncTarget(currentSelection?.video||currentTarget);
+    selectVideo(currentSelection,{scroll:true,focus:true});
+    if(!currentSelection) {
+      moveTo(currentTarget,true);
+      if(currentTarget?.id) {
+        const committedRevision=readerRevision,
+          interactionTypes=["pointerdown","wheel","keydown","touchstart"],
+          inset=parseFloat(getComputedStyle(d.documentElement).scrollPaddingBlockStart)||16;
+        let interacted=false,persisted=false;
+        const recordInteraction=()=>{interacted=true;},
+          recordPageShow=(event)=>{if(event.persisted)persisted=true;};
+        for(const type of interactionTypes)addEventListener(type,recordInteraction,{passive:true});
+        addEventListener("pageshow",recordPageShow);
+        try {
+          // A newly committed partial region can materialize adjacent chunks.
+          // Keep its authored anchor at the reading inset after bounded reflow.
+          await restorePosition({x:scrollX,y:scrollY,anchor:{id:currentTarget.id,top:inset}},
+            ()=>!interacted&&!persisted&&ticket===navigationTicket&&
+              destination===location.pathname+location.search+location.hash&&
+              readerRevision===committedRevision);
+        } finally {
+          for(const type of interactionTypes)removeEventListener(type,recordInteraction);
+          removeEventListener("pageshow",recordPageShow);
+        }
+      }
+    }
+    window.resumeGuideScrollState?.(scrollGeneration);
+  });
+  addEventListener("popstate", async () => {
+    const ticket = ++navigationTicket,url = new URL(location.href), revision = readerRevision,
+      position = knownScroll(window.readGuideScrollState?.() || window.history?.state?.__completeGuideScroll), interactionTypes = ["pointerdown", "wheel", "keydown", "touchstart"];
+    const scrollGeneration=window.pauseGuideScrollState?.();
+    let interacted = false, persisted = false;
+    const recordInteraction = () => { interacted = true; }, recordPageShow = (event) => { if(event.persisted)persisted=true; };
+    if(position){
+      for(const type of interactionTypes)addEventListener(type,recordInteraction,{passive:true});
+      addEventListener("pageshow",recordPageShow);
+    }
+    try{
+      const committed = window.syncGuidePageState ? await window.syncGuidePageState(url.pathname,
+        {mode:history.state?.__completeGuideMode === "expanded" ? "expanded" : "focused"}) : undefined;
+      if(ticket!==navigationTicket||url.href!==location.href)return;
+      if(committed===false){location.assign(url.pathname+url.search+url.hash);return}
+      const selection=videoFromUrl(new URL(location.href));
+      const target=selection?.video||targetFromHash(location.hash)||targetFromPath(location.pathname);
+      syncTarget(target);
+      selectVideo(selection);
+      if(!interacted)focusTarget(position?.focus && d.getElementById(position.focus) || target);
+      // Replacing primary/context nodes can shift native scroll anchoring.
+      // Correct only a known entry after a real body commit; unchanged
+      // fragments and entries without a snapshot retain native restoration.
+      if(position&&readerRevision!==revision){
+        const committedRevision=readerRevision;
+        await afterLayout();
+        await restorePosition(position,()=>!interacted&&!persisted&&ticket===navigationTicket&&url.href===location.href&&readerRevision===committedRevision);
+      }
+      window.resumeGuideScrollState?.(scrollGeneration);
+    }finally{
+      if(position){for(const type of interactionTypes)removeEventListener(type,recordInteraction);removeEventListener("pageshow",recordPageShow)}
+    }
+  });
+  // A reloaded historical hash can name another focused owner. Resolve the
+  // shared inventory without expanding the full source, then replace this entry.
+  if (!restoringHistory && location.hash && !targetFromHash(location.hash)) {
+    const initialUrl = location.href, generation = navigationTicket;
+    try {
+      const resolved = await resolveDestination(new URL(initialUrl));
+      if (resolved && generation === navigationTicket && initialUrl === location.href) {
+        const transaction = await window.prepareGuidePage(resolved.pathname,{mode:"focused"});
+        if (generation === navigationTicket && initialUrl === location.href && transaction) {
+          history.replaceState(history.state,"",resolved.pathname+resolved.search+resolved.hash);
+          window.commitGuidePage(transaction);
+        }
+      }
+    } catch { /* An unknown hash retains its native URL and independently usable page. */ }
+  }
+  if (restoringHistory && savedScroll?.mode === "expanded" && !restorationInteraction && !restoredFromBFCache)
+    await window.expandCompleteGuide();
+  const initialSelection=videoFromUrl(new URL(location.href)),
+    initialTarget=initialSelection?.video||targetFromHash(location.hash)||(location.pathname!=="/"&&targetFromPath(location.pathname));
+  // A full-document Back load may not use BFCache. In that case the browser
+  // still owns its saved scroll position; do not apply fresh deep-link scrolling.
+  let initialInteraction=Boolean(window.completeGuideInteraction);
+  if(initialTarget && !restoringHistory && !initialInteraction){
+    // Fresh links already resolve in their independently rendered document.
+    selectVideo(initialSelection,{scroll:true,focus:Boolean(initialSelection)});
+    if(!initialSelection)moveTo(initialTarget);
+    for(const type of ["pointerdown","wheel","keydown"])
+      addEventListener(type,()=>{initialInteraction=true},{once:true,passive:true});
+    if(!initialSelection && initialTarget.id) {
+      const inset=parseFloat(getComputedStyle(d.documentElement).scrollPaddingBlockStart)||16;
+      await restorePosition({x:scrollX,y:scrollY,anchor:{id:initialTarget.id,top:inset}},
+        ()=>!initialInteraction&&!window.completeGuideInteraction&&!restoredFromBFCache);
+    }
+  }else {
+    syncTarget(initialSelection?.video || targetFromPath(location.pathname));
+    selectVideo(initialSelection);
+  }
+  addEventListener("pageshow", (event) => {
+    // BFCache and browser history own restored scroll; loading must not steal it.
+    if(event.persisted||restoringHistory||!initialTarget?.isConnected||initialInteraction)return;
+    const rect=initialTarget.getBoundingClientRect();
+    if(rect.bottom<=0||rect.top>=innerHeight)moveTo(initialTarget);
+  });
+  if (restoringHistory && savedScroll && !initialInteraction) {
+    await afterLayout();
+    if (!restoredFromBFCache && !restorationInteraction && !window.completeGuideInteraction)
+      await restorePosition(savedScroll,()=>!restoredFromBFCache&&!restorationInteraction&&!window.completeGuideInteraction);
+  }
+  window.resumeGuideScrollState?.(initialScrollGeneration);
+})();

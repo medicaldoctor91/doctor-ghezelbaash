@@ -20,9 +20,10 @@ import re
 
 
 FOLLOWING = {
-    'p': frozenset('address article aside blockquote details dialog div dl fieldset '
-                   'figcaption figure footer form h1 h2 h3 h4 h5 h6 header hgroup '
-                   'hr main menu nav ol p pre search section table ul'.split()),
+    # Use the intersection with libxml's HTML parser. In particular, dropping
+    # </p> before nav, figure or details captures the next block as prose.
+    'p': frozenset('address blockquote div dl fieldset form h1 h2 h3 h4 h5 h6 '
+                   'hr menu ol p pre table ul'.split()),
     'li': frozenset({'li'}),
     'dt': frozenset({'dt', 'dd'}),
     'dd': frozenset({'dt', 'dd'}),

@@ -1,4 +1,6 @@
 """Conservative lexical shortening must preserve text and parsing boundaries."""
+import json
+from pathlib import Path
 import unittest
 
 from lxml import html
@@ -22,6 +24,34 @@ def parsed(source):
 
 
 class HtmlCompaction(unittest.TestCase):
+    def test_block_boundaries_survive_extraction(self):
+        for block in ('figure', 'nav', 'details', 'section', 'article', 'aside', 'footer'):
+            source = f'<main><p>passage</p><{block}>next</{block}></main>'
+            with self.subTest(block=block):
+                candidate, _ = compact(source)
+                self.assertEqual(parsed(candidate), parsed(source))
+
+    def test_home_paragraphs_match_the_explicit_reader_markup(self):
+        dist = Path(__file__).resolve().parents[1] / 'dist'
+        home = (dist / 'index.html').read_text(encoding='utf-8')
+        guide, = (dist / 'assets').glob('guide.*.json')
+        reader = json.loads(guide.read_bytes())['html']
+
+        def paragraphs(raw):
+            doc = html.document_fromstring(raw)
+            for node in doc.xpath('//script|//style|//template'):
+                node.drop_tree()
+            return [p.text_content() for p in doc.xpath(
+                '//article[contains(concat(" ",normalize-space(@class)," "), " medical-guide ")]//p')]
+
+        expected = paragraphs(reader)
+        self.assertTrue(expected)
+        actual = paragraphs(home)
+        self.assertEqual(len(expected), len(actual))
+        for index, (before, after) in enumerate(zip(expected, actual)):
+            with self.subTest(paragraph=index):
+                self.assertEqual(before, after)
+
     def test_allowed_omissions_and_quote_elision_preserve_parsed_content(self):
         for source in CASES:
             with self.subTest(source=source):

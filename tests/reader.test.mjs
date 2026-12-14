@@ -1095,3 +1095,54 @@ test('Five legacy ranking differences retain the specific answers, disclosure sc
       'اجازه بازنشر پوستر و عکس بیمار کلینیک', 'حق انتشار عکس من توسط کلینیک'])
     assert.ok(lookup(q).every(r => r.id !== 'media-license-title'), q);
 });
+
+test('Full indexed headings reach their own destination, behind only a reviewed warning or specialty boundary', () => {
+  const cfg = api.configureGuideSearch({dataset:{
+    entityAliases:attr(widget, 'data-entity-aliases'), intentTargets:attr(widget, 'data-intent-targets'),
+    intentHeadings:attr(widget, 'data-intent-headings'),
+  }}, copy);
+  const entries = cfg.engine.build(records.map(row => ({...row, answer:cfg.intentAnswers[row.id] || row.id})));
+  const lookup = (text, lang, rows = entries) => {
+    const q = cfg.engine.queryInfo(text);
+    return api.selectGuideSearchResults(cfg.engine, rows, q, identity, lang, cfg.intentTargets[q.intent] || q.intent);
+  };
+
+  // Check authored destinations rather than locking the size or ordering of the index.
+  const priority = new Map();
+  for (const [first, seconds] of [
+    ['therapeutic-botox-specialty-boundaries', [
+      'migraine-botox-candidacy-criteria', 'headache-after-botox', 'botox-for-migraine-search-intent',
+      'migraine-botox-candidacy', 'cosmetic-forehead-botox-vs-migraine-botox', 'when-migraine-botox-is-inappropriate']],
+    ['gastric-botox-specialty-and-setting-boundaries', [
+      'gastric-botox-weight-loss-limitations', 'gastric-botox-for-rapid-weight-loss-expectations', 'gastric-botox-specialty-boundaries']],
+    ['bladder-botox-urology-boundary', ['bladder-botox-safety']],
+    ['filler-vascular-occlusion-warning-signs', ['filler-vascular-occlusion', 'filler-vascular-occlusion-clinical-reality']],
+    ['filler-vision-loss-clinical-risk', ['filler-vision-loss-risk']],
+    ['exposed-thread-do-not-manipulate', ['exposed-thread-management']],
+    ['post-thread-lift-asymmetry', ['post-thread-lift-facial-asymmetry']],
+  ]) for (const second of seconds) priority.set(second, first);
+
+  for (const row of entries) {
+    const hits = lookup(row.text, row.lang);
+    const first = priority.get(row.id);
+    if (first) assert.equal(hits[0]?.id, first, row.text);
+    assert.equal(hits[first ? 1 : 0]?.href, row.href, row.text);
+  }
+
+  // These were rejected by the practice filter even when copied verbatim.
+  for (const id of ['dystonia-spasticity-specialty-assessment', 'thread-lift-vs-other-procedures',
+      'saeed-ghezelbash-clinic-contact-and-location']) {
+    const row = entries.find(item => item.id === id);
+    assert.ok(row, id);
+    assert.equal(lookup(row.text, row.lang)[0]?.id, id);
+    // An ambiguous normalized title must not override that filter.
+    const duplicate = {...row, id:'another-section', href:row.href.split('#')[0] + '#another-section'};
+    assert.equal(lookup(row.text, row.lang, [...entries, duplicate]).length, 0, row.text);
+  }
+
+  const booking = 'رزرو نوبت و مشاوره آنلاین اولیه رایگان؛ آدرس و تماس رسمی کلینیک دکتر سعید قزلباش در کرمانشاه';
+  for (const other of [booking.replace('کرمانشاه','تهران'), booking + ' در شیراز',
+      booking.replace('سعید قزلباش','حامد محمدی'), booking.replace('سعید قزلباش','محمد قزلباش')]) {
+    assert.equal(lookup(other, 'fa-IR').length, 0, other);
+  }
+});

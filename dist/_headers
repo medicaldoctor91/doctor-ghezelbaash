@@ -498,6 +498,12 @@
 /assets/guide*
   X-Robots-Tag: noindex
 
+/compat/*
+  ! Link
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+  X-Robots-Tag: noindex
+
 /media/*
   ! Link
   ! Cache-Control

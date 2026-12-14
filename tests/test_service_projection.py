@@ -91,6 +91,26 @@ class ServiceProjection(unittest.TestCase):
                             self.assertLessEqual(places, refs(projection[DOCTOR], "practicesAt"))
         self.assertSetEqual(seen, expected)
 
+    def test_treatment_selection_offer_links_are_typed_iris(self):
+        # The nested @id back-references on this heavily linked page made the
+        # Google parser lose every detected item. Keep the same RDF edges.
+        slug = "aesthetic-treatment-selection"
+        doc = pages.load_page(DIST / (slug + ".html"))
+        core, = (d for d in pages.active_documents(doc)
+                 if any(n.get("@id") == DOCTOR for n in d.get("@graph", [])))
+        physician, = (n for n in core["@graph"] if n.get("@id") == DOCTOR)
+        mapping = core["@context"]
+        self.assertIsInstance(mapping, list)
+        self.assertEqual(mapping[0], "https://schema.org")
+        terms = {k: v for block in mapping[1:] for k, v in block.items()}
+        self.assertEqual(terms["makesOffer"], {"@id": "schema:makesOffer", "@type": "@id"})
+        ids = physician["makesOffer"]
+        self.assertTrue(ids and all(isinstance(v, str) and v.startswith(HOME) for v in ids))
+        self.assertEqual(len(ids), len(set(ids)))
+        offers = {node["@id"] for node in core["@graph"] if "Offer" in pages.types(node)
+                  and refs(node, "offeredBy") == {DOCTOR}}
+        self.assertSetEqual(set(ids), offers)
+
     def test_reviewed_offers_and_reverse_answer_links(self):
         for slug, services in REVIEWED.items():
             url = HOME + slug
