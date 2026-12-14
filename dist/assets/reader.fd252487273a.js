@@ -1,5 +1,5 @@
 // SRI-pinned search loads on demand, parallel with its data.
-const GUIDE_SEARCH_ENGINE = {"src": "/assets/guide-search-engine.bab44fb3483c.js", "integrity": "sha384-6dWmvug2KT412V1aTiStg+yO+qSfpuEKmH1rDw61ec/nrMIoCsPf0/NIiGTbUD2Y"};
+const GUIDE_SEARCH_ENGINE = {"src": "/assets/guide-search-engine.98bf242f7a52.js", "integrity": "sha384-ZpYccByeftW0TFp2skCzLGLalFSCpwtWx5pauLsqok9GF4G9nzfLoXRfLzspMcGR"};
 const hasGuideQuery = value => String(value ?? "").normalize("NFKC").replace(/[ـ]|[^\p{L}\p{N}]/gu, "").length >= 2;
 let guideSearchRuntime, guideSearchRuntimePromise, guideSearchAttempt = 0;
 function loadGuideSearchEngine() {

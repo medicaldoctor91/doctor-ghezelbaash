@@ -148,31 +148,43 @@ def check_home_claims(page, doctor, office):
     assert visible_pubmed and visible_pubmed <= authored_pubmed, 'Visible papers lost physician authorship'
 
 
-# The migration capture predates the reviewed language links and answer citations.
-# Only compare this specific baseline with the reviewed delta. All other pairs
-# retain exact, unadjusted rendered-text comparison.
+# Two historical comparisons have different, reviewed additions. Every other
+# comparison remains exact, without exclusions.
 MIGRATION_HOME = "7c2fb76d4f1a7cae72818ffdb89fb874a9db59f4eda42a6ebb4ea68cda38775b"
+BEFORE_SERVICE_CREDITS = "57f07772f96ec4fb83c6db4b31f91e1d99839cb7e7c4fd9730b8cd8572fa43e4"
 
 
 def migration_additions(previous):
     if not previous or not (previous / "index.html").is_file():
         return None
-    if hashlib.sha256((previous / "index.html").read_bytes()).hexdigest() != MIGRATION_HOME:
+    digest = hashlib.sha256((previous / "index.html").read_bytes()).hexdigest()
+    if digest not in (MIGRATION_HOME, BEFORE_SERVICE_CREDITS):
         return None
-    fixture = Path(__file__).parent / "fixtures/reader-attribution-additions.json"
-    return json.loads(fixture.read_text(encoding="utf-8"))
+    fixtures = Path(__file__).parent / "fixtures"
+    legacy = json.loads((fixtures / "reader-attribution-additions.json").read_text(
+        encoding="utf-8")) if digest == MIGRATION_HOME else None
+    credits = json.loads((fixtures / "service-credits.json").read_text(encoding="utf-8"))
+    return legacy, credits
 
 
 def rendered_text(page, path, additions):
     if additions is None:
         return page.locator("body").inner_text()
-    expected = [item["html"] for item in additions if path == "/" or item["page"] == path]
+    legacy, credits = additions
+    expected = [item["html"] for item in legacy or [] if path == "/" or item["page"] == path]
+    # Service notes belong to individual guides, outside the attested answers.
+    expected.extend(item["html"] for item in credits if item["page"] == path)
     # Verify exact markup, order, destinations and attachment before measuring
     # every other character. Restore the original nodes synchronously.
-    return page.evaluate("""expected => {
-        const nodes = [...document.querySelectorAll('nav.hero-languages, aside.answer-sources')];
+    return page.evaluate("""([expected, migration]) => {
+        const nodes = migration ? [...document.querySelectorAll('nav.hero-languages, aside.answer-sources')] : [];
+        nodes.push(...document.querySelectorAll('[data-service-credit]'));
         if (nodes.length !== expected.length || nodes.some((n,i) =>
-              n.outerHTML !== expected[i] || (n.matches('aside') ?
+              n.outerHTML !== expected[i] || (n.matches('[data-service-credit]') ?
+              !n.parentElement.matches('main article.medical-guide') ||
+              !n.nextElementSibling?.matches('meta[itemprop=inLanguage]') ||
+              !n.getClientRects().length || getComputedStyle(n).visibility !== 'visible' :
+              n.matches('aside') ?
               n.previousElementSibling?.id !== n.dataset.sourcesFor :
               !n.parentElement.matches('.hero-actions')))) {
             throw Error('Unreviewed or missing Reader attribution on ' + location.pathname);
@@ -184,7 +196,7 @@ def rendered_text(page, path, additions):
         } finally {
             markers.forEach((marker, i) => marker.replaceWith(nodes[i]));
         }
-    }""", expected)
+    }""", [expected, legacy is not None])
 
 
 def exercise(browser, root, mobile, comparison_time=None, additions=None):

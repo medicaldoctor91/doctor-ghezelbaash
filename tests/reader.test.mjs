@@ -1044,3 +1044,54 @@ test('A salutation preserves the indexed answer and established warning prioriti
     ['دکتر سعید قزلباش، برای اصلاح فیلر چه زمانی صبر کنم یا حل کنم', 'revision-decision-wait-correct-dissolve-refer'],
   ]) assert.equal(lookup(q, 'fa-IR')?.id, id, q);
 });
+
+test('Five legacy ranking differences retain the specific answers, disclosure scope and warning routes', () => {
+  const cfg = api.configureGuideSearch({dataset:{
+    entityAliases:attr(widget, 'data-entity-aliases'), intentTargets:attr(widget, 'data-intent-targets'),
+    intentHeadings:attr(widget, 'data-intent-headings'),
+  }}, copy);
+  const entries = cfg.engine.build(records.map(row => ({...row, answer:cfg.intentAnswers[row.id] || row.id})));
+  const lookup = text => {
+    const q = cfg.engine.queryInfo(text);
+    return api.selectGuideSearchResults(cfg.engine, entries, q, identity, 'fa-IR', cfg.intentTargets[q.intent] || q.intent);
+  };
+  // Keep the original 801-query comparison intact. Check the actual destination
+  // down to the heading, including legitimate alternatives to old page labels.
+  for (const [href, queries] of [
+    ['/thread-lift-contraindications#ideal-thread-lift-candidate', [
+      'لیفت صورت با نخ برای چه کسی خوبه', 'لیفت نخ به درد کیا میخوره؟',
+      'لیفت با نخ به درد چه افرادی می‌خوره؟', 'لیفت نخ واسه کی مناسبه؟']],
+    ['/thread-lift-contraindications#thread-lift-noncandidacy-and-treatment-refusal', ['چه کسایی نباید لیفت نخ کنن؟']],
+    ['/aesthetic-treatment-selection#iranian-vs-imported-botox-clinical-selection', ['بوتاکس ایرانی در مقایسه با محصول خارجی چه فرقی داره']],
+    ['/botox#iranian-vs-imported-botox-products', ['بوتاکس ایرانی بهتره یا خارجی؟', 'فرق بوتاکس ایرانی با خارجی']],
+    ['/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah#media-license-title', [
+      'برای بازنشر عکسای کلینیک اجازه لازم دارم؟', 'شرایط کپی عکس های مطب چیه؟', 'حق انتشار تصاویر کلینیک با کیه؟']],
+    ['/botox-contraindications-and-precautions#migraine-botox-candidacy', [
+      'دنبال اطلاعات بوتاکس برای درمان میگرن مزمن هستم', 'شما بوتاکس میگرن مزمن انجام میدین؟',
+      'در کرمانشاه بوتاکس میگرن مزمن انجام میدید؟', 'آیا برای میگرن مزمن بوتاکس می‌زنید؟']],
+    ['/aesthetic-treatment-failure-from-diagnostic-error#revision-intake-information', [
+      'از شهر دیگه برای گرفتن نظر دوم میام. چه اطلاعاتی از تزریق‌های قبلیم قبل سفر لازم دارید؟',
+      'برا بررسی تزریق قبلی چه مدارکی بیارم؟', 'برای ارزیابی ژل قبلی چه سوابقی بفرستم؟']],
+    ['/botox#abnormal-symptoms-after-botox', ['بعد از بوتاکس میگرن دوبینی دارم']],
+    ['/filler-complications-correction-and-aftercare#filler-vision-loss-clinical-risk', ['برای بررسی فیلر قبلی چه مدارکی بیارم تاری دید دارم']],
+  ]) {
+    for (const q of queries) for (const prefix of ['', 'سلام دکتر سعید قزلباش، '])
+      assert.equal(lookup(prefix + q)[0]?.href, href, prefix + q);
+  }
+  assert.equal(lookup('بعد از لیفت نخ درد دارم')[0]?.id, 'post-thread-lift-pain-and-red-flags');
+  assert.equal(lookup('بهترین برند بوتاکس برای میگرن')[0]?.id, 'therapeutic-botox-specialty-boundaries');
+  for (const q of ['مجوز تصاویر بیمار کلینیک', 'اجازه بازنشر تصاویر قبل و بعد بیمارای کلینیک رو دارم؟',
+      'کپی تصاویر کلینیک امید', 'بازنشر عکس کلینیک دکتر محمدی', 'مجوز بازنشر ویدیوی کامل سابسیژن کلینیک چیست؟'])
+    assert.ok(lookup(q).every(r => r.id !== 'media-license-title'), q);
+  for (const q of ['برای بررسی تزریق قبلی واکسن چه مدارکی بیارم', 'برای بررسی تزریق قبلی چه مدارکی برای بیمه لازمه؟'])
+    assert.notEqual(lookup(q)[0]?.id, 'revision-intake-information', q);
+  for (const q of ['لیفت با نخ به درد کیا نمیخوره؟', 'لیفت با نخ به درد چه کسی نمی‌خوره؟', 'چه کسی نباید لیفت نخ کند؟'])
+    assert.equal(lookup(q)[0]?.id, 'thread-lift-noncandidacy-and-treatment-refusal', q);
+  assert.equal(lookup('دکتر سعید قزلباش بوتاکس ایرانی بهتره یا خارجی باردارم')[0]?.id, 'botox-during-pregnancy-and-breastfeeding');
+  assert.equal(lookup('پوستر ویدیوی تجربه مراجع کرد کلینیک را با چه مجوزی بازنشر کنم؟')[0]?.id, 'media-license-title');
+  for (const q of ['حق انتشار عکس دکتر سعید قزلباش در مطب', 'بازنشر عکس مطب در تهران',
+      'حق انتشار پوستر عکس قبل و بعد بیماران کلینیک', 'کپی عکس دکتر محمدی در کلینیک',
+      'کپی عکس قبل از عمل بینی مطب', 'حق انتشار عکس مطب در تهران', 'کپی ویدیوی سابسیژن و پوستر مطب',
+      'اجازه بازنشر پوستر و عکس بیمار کلینیک', 'حق انتشار عکس من توسط کلینیک'])
+    assert.ok(lookup(q).every(r => r.id !== 'media-license-title'), q);
+});

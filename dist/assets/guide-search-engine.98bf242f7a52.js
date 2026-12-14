@@ -256,6 +256,10 @@ function createGuideSearch({ aliases = [], stopWords = [], synonyms = {}, detect
     const authorQuestion = addressed !== original && addressed.split(" ").length >= 3 &&
       !/(?:^| )(?:پزشک|دکتر|بهترین|متخصص|مطب|کلینیک|شماره|نظام|ایمیل|مشاوره|ارتباط|پیام|تماس|منشی|تلفنی|مراجعه|آدرس|ادرس|نشانی|نوبت|وقت|تلفن|ویزیت|رزرو|قزلباش|کجا|کرمانشاه|کرماشان)(?: |$)/u.test(addressed) &&
       (headingKeys.has(addressed) ||
+        // A known name can introduce a comparison without any question word.
+        /(?:^| )بوتاکس(?: |$)/u.test(addressed) && /ایرانی/u.test(addressed) && /خارجی/u.test(addressed) &&
+        /(?:^| )(?:فرق|تفاوت|مقایسه|بهتره|بهتر است)(?: |$)/u.test(addressed) &&
+        addressed.split(" ").every(t => /^(?:بوتاکس|ایرانی|خارجی|یا|با|و|در|فرق|تفاوت|مقایسه|بهتره|بهتر|است|محصول|نوع|برند)$/u.test(t)) ||
         !/(?:هزینه|قیمت)/u.test(addressed) &&
         /(?:^| )(?:بوتاکس|فیلر|ژل|لیفت|نخ|جوش|اسکار|سابسیژن|جالپرو|پروفایلو|مزوبوتاکس|مزوتراپی|prp)(?: |$)/u.test(addressed) &&
         /(?:^| )(?:چرا|آیا|چند|چطور|چگونه|چیه|چیست|کدام|کدوم|چقدر|چه|میشه|مناسبه|میتونه|ایمنه|ارزش داره)(?: |$)/u.test(addressed));
@@ -531,6 +535,22 @@ function practiceIntent(phrase, entity, otherCities, specificOnly = false) {
   return null;
 }
 
+function imageRightsQuery(text) {
+  return /بازنشر|استفاده مجدد|مجوز|اجازه|کپی|حق (?:نشر|انتشار)/u.test(text) &&
+    /عکس|تصویر|تصاویر|پوستر|آیکون|نماد/u.test(text);
+}
+// Never infer permission to republish patient photos or footage from a
+// disclosure covering office imagery, icons and selected video posters.
+function outsideImageLicense(text) {
+  // The poster for the Kurdish testimonial is listed. Its footage and
+  // individual portraits (including photos of the physician) are separate.
+  const subject = text.replace(/پوستر(?:های?)? (?:ویدیوی? |ویدئوی? )?تجربه مراجع کرد(?:ی)?(?= |$)/gu, "");
+  if (/قبل|بعد|بیمار|مراجع|مشتری|شخصی|نمونه ?کار|عمل|تزریق|جراحی/u.test(subject) ||
+      /(?:عکس|تصویر|تصاویر)(?:ای|های?)? (?:های? )?(?:من|دکتر|پزشک|سعید|قزلباش)(?: |$)/u.test(subject)) return true;
+  // A poster of a video can be licensed. A poster plus separate footage cannot.
+  return /فیلم|ویدیو|ویدئو|کلیپ/u.test(subject.replace(/پوستر(?:های?)? (?:فیلم|ویدیو|ویدئو|کلیپ)/gu, ""));
+}
+
 // Return a configured intent or an existing search record ID. The manifest
 // supplies the actual destination and label. Never construct a clinic URL.
 function detectGuideIntent(text, entity, reduced = text, otherGivenName = false, otherCities = []) {
@@ -542,10 +562,16 @@ function detectGuideIntent(text, entity, reduced = text, otherGivenName = false,
   // Resolve the owner of the requested media before practice-ownership cues.
   // A physician mentioned elsewhere does not license another named source.
   const mediaContext = practiceNameContext(reduced);
-  const mediaLookup = /بازنشر|استفاده مجدد|مجوز|اجازه/u.test(text) && /عکس|تصویر|تصاویر|پوستر|آیکون|نماد/u.test(text);
-  const foreignMediaSource = /(?:^| )(?:دانشگاه|سازمان)(?: |$)/u.test(mediaContext) ||
+  const mediaLookup = imageRightsQuery(text);
+  const foreignMediaSource = [...otherCities].some(city => words.has(city)) ||
+    /(?:^| )(?:دانشگاه|سازمان)(?: |$)/u.test(mediaContext) ||
     /(?:^| )(?:سایت|وب سایت|کلینیک|مطب) (?!(?:اجازه|رو|را|خود|شما|برای|چه|آیا|چیست|چیه|است|هست|منتشر|استفاده|کجا|کجاست|چطور|چگونه|در|با|از|و|به)(?: |$))[^ ]+/u.test(mediaContext);
-  if (mediaLookup && !otherGivenName && !foreignMediaSource &&
+  // Colloquial rights questions must identify one of our image sources,
+  // without additional subjects, unrelated names, locations or symptoms.
+  const scopedMedia = !/کپی|حق (?:نشر|انتشار)/u.test(text) ||
+    mediaContext.split(" ").every(t => PRACTICE_PARTICLES.test(t) || PRACTICE_VERBS.test(t) ||
+      /^(?:سلام|کپی|حق|نشر|انتشار|بازنشر|شرایط|مجوز|اجازه|لازم|لازمه|عکس|تصویر|تصاویر|عکسای|عکسها|عکسهای|پوستر|نماد|آیکون|سایت|وب|مطب|کلینیک|صاحب|اثر|نام|انتساب)$/u.test(t));
+  if (mediaLookup && scopedMedia && !outsideImageLicense(text) && !otherGivenName && !foreignMediaSource &&
       (entity || mediaContext !== reduced || /(?:^| )(?:سایت|وب سایت|کلینیک|مطب)(?: |$)/u.test(mediaContext)))
     return "media-license-title";
   // Resolve only the requested media subject. Otherwise leave the ranking
@@ -606,12 +632,26 @@ function detectGuideIntent(text, entity, reduced = text, otherGivenName = false,
     if (inquiry) return inquiry;
   }
   if (/نظر (پزشکی )?دوم/u.test(text)) return "second-opinion";
+  // Only the prior treatment dossier, not a first visit or insurance claim.
+  if (/مدارک|اطلاعات|سوابق/u.test(text) && /(?:بررسی|ارزیابی|بازخوانی)/u.test(text) &&
+      /(?:^| )(?:تزریق|فیلر|ژل|بوتاکس|نخ)(?: ?های?)? قبلی/u.test(text) &&
+      practiceNameContext(reduced).split(" ").every(t => PRACTICE_PARTICLES.test(t) || PRACTICE_VERBS.test(t) ||
+        /^(?:سلام|برا|بررسی|ارزیابی|بازخوانی|تزریق|ژل|فیلر|بوتاکس|نخ|تزریقهای|قبلی|قبلیم|مدارک|مدارکی|اطلاعات|اطلاعاتی|سوابق|سوابقی|بیارم|ببرم|بفرستم|لازم|لازمه|نیاز|دارید|هست)$/u.test(t)))
+    return "revision-intake-information";
   if (/اورفیل|بیش از حد فیلر|صورت پر شده|پرونده پیچیده/u.test(text)) return "complex-correction";
   if (filler && any("اصلاح") && any("بد", "نامناسب", "خراب")) return "filler-correction-without-overfilling";
   if (/اصلاح|ترمیم|نتیجه نامطلوب/u.test(text)) return "revision";
   if (botox && any("سردرد") && any("بعد", "پس")) return "headache-after-botox";
   if (botox && any("میگرن") && /پیشانی|پیشونی/u.test(text) && /فرق|تفاوت|مقایسه|یکی|همان|همون/u.test(text))
     return "migraine-botox-vs-cosmetic-forehead-botox";
+  // The candidacy section explicitly describes provision of this service.
+  // Keep diagnosis, adverse effects, brand and specialty questions separate.
+  if (botox && any("میگرن") && !otherGivenName &&
+      /(?:مزمن|انجام می ?(?:دین|دید|دهید|دن|دهند)|می ?زن(?:ید|ین|ن|ند)|ارائه می ?کن(?:ید|ین|ن|ند))/u.test(text) &&
+      !after && !brand && !kind && !best &&
+      practiceNameContext(reduced).split(" ").every(t => PRACTICE_PARTICLES.test(t) || PRACTICE_VERBS.test(t) ||
+        /^(?:بوتاکس|بوتولینوم|توکسین|میگرن|مزمن|انجام|ارائه|تزریق|چطوریه|دین|دید|دهید|دن|دهند|میدین|میدید|میدهید|میدن|میدهند|میزنید|میزنین|میزنن|میزنند|زنید|زنین|زنن|زنند|میکنید|میکنند|اطلاعات|دنبال|سلام)$/u.test(t)))
+    return "migraine-botox-candidacy";
   if (botox && /میگرن|سردرد/u.test(text))
     return text.includes("درمان میگرن") ? "migraine-botox-candidacy" : "migraine-botox";
   if (botox && /تعریق|عرق/u.test(text) && !/بعد|جبران|عوارض|خطر/u.test(text)) return "hyperhidrosis-botox-clinical-decision";
@@ -644,6 +684,16 @@ function detectGuideIntent(text, entity, reduced = text, otherGivenName = false,
     if (botox && /درمانی|دیستونی|اسپاسم|اسپاستی/u.test(text)) return "therapeutic-botox-indications";
   }
   if (booster && /مراقبت/u.test(text) && !/عوارض|عفونت|درد/u.test(text)) return "skin-booster-and-biostimulator-aftercare";
+  // Only a complete candidacy question can use the idiom «به درد ... میخوره».
+  // Actual pain or other symptom wording must continue to the clinical rules.
+  if (thread && any("لیفت") && /(?:^| )(?:کی|کیا|کسایی|چه (?:کسی|کسانی|کسایی|افرادی)|کاندید)(?: |$)/u.test(text)) {
+    const suitability = practiceNameContext(reduced).replace(/به درد (?=(?:کی|چه )[^ ]* .*(?:می ?خوره|می ?خورد))/u, "");
+    if (suitability.split(" ").every(t =>
+        /^(?:سلام|لطفا|آیا|لیفت|صورت|با|نخ|برای|واسه|چه|کی|کیا|کسی|کسایی|کسانی|افرادی|کیست|است|هست|هستند|مناسب|مناسبه|مناسبی|کاندید|ن?می|خوره|ن?میخوره|خورد|ن?میخورد|خوب|خوبه|نباید|کنه|کنن|کند|کنند|نیست|نیستن|نیستند)$/u.test(t))) {
+      if (any("نباید", "نیست", "نیستن", "نیستند") || /نمی ?خور/u.test(suitability)) return "thread-lift-noncandidacy-and-treatment-refusal";
+      if (/مناسب|کاندید|خوب|می ?خور/u.test(suitability)) return "ideal-thread-lift-candidate";
+    }
+  }
   // Leave ambiguous or more specific clinical questions to lexical ranking.
   if (any("ورم", "تورم") || /خطر|ریسک|عفونت|آسیب|نازک|مراقبت|باردار|شیرده|حساسیت|درد|اورژانس|افتادگی پلک/u.test(text) ||
     /کبودی|هشدار|نابینا|انسداد|کاندید|بعد از|پتوز|نکروز|اختلال|التهاب|تاری دید/u.test(text)) return null;
@@ -840,8 +890,10 @@ function selectGuideSearchResults(engine, index, query, identity, language, targ
   const unverifiedOffice = !target && /(?:^| )(?:clinic|address|telephone|phone|contact|appointment|location|google maps|العیادة|عیادة|العنوان|الهاتف|هاتف|موعد|ناونیشان|ناونیشانی|تەلەفۆنی?|کلینیکی|دکتۆر)(?: |$)/u.test(query.original);
   if (unverifiedOffice && !query.entity && /(?:^| )(?:dr|الدکتور|دکتۆر) [^ ]+/u.test(query.original)
       && /(?:^| )(?:clinic|contact|appointment|عیادة|موعد|کلینیک|کلینیکی)(?: |$)/u.test(query.original)) return [];
+  const excludeLicense = imageRightsQuery(query.original) && query.intent !== "media-license-title";
   const hits = [];
   for (const record of index) {
+    if (excludeLicense && record.id === "media-license-title") continue;
     if (unverifiedOffice && record.titleKey !== query.original && /^(?:dr-saeed-ghezelbash-aesthetic-clinic-|who-is-dr-saeed-ghezelbash-|clinic-access-|physician-researcher-academic-identity-|frequently-asked-questions-dr-saeed-ghezelbash-|aesthetic-physician-ratings-patient-satisfaction-|saeed-ghezelbash-clinic-contact-and-location$|saeed-ghezelbash$)/.test(record.id)) continue;
     const rank = engine.score(record, query);
     if (rank < 99 || target && record.answer === target) hits.push({...record, rank});
