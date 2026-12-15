@@ -2,8 +2,9 @@
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
-from tools import pages
+from tools import claim_edges, pages
 from tools.relationships import DOCTOR, HOME, refs
 
 
@@ -94,22 +95,59 @@ class ServiceProjection(unittest.TestCase):
     def test_treatment_selection_offer_links_are_typed_iris(self):
         # The nested @id back-references on this heavily linked page made the
         # Google parser lose every detected item. Keep the same RDF edges.
-        slug = "aesthetic-treatment-selection"
-        doc = pages.load_page(DIST / (slug + ".html"))
-        core, = (d for d in pages.active_documents(doc)
-                 if any(n.get("@id") == DOCTOR for n in d.get("@graph", [])))
-        physician, = (n for n in core["@graph"] if n.get("@id") == DOCTOR)
+        doc = pages.load_page(DIST / "aesthetic-treatment-selection.html")
+        self.assert_selection_offers(doc)
+
+    @staticmethod
+    def offer_declarations(documents):
+        return [(d, n) for d in documents for n in d.get("@graph", [])
+                if n.get("@id") == DOCTOR and "makesOffer" in n]
+
+    def assert_selection_offers(self, doc):
+        # The URL can be a separate declaration of the same physician.
+        # Only one declaration may supply the compact offer list.
+        owners = self.offer_declarations(pages.active_documents(doc))
+        self.assertEqual(len(owners), 1, "Expected one physician offer list")
+        core, physician = owners[0]
         mapping = core["@context"]
         self.assertIsInstance(mapping, list)
         self.assertEqual(mapping[0], "https://schema.org")
         terms = {k: v for block in mapping[1:] for k, v in block.items()}
         self.assertEqual(terms["makesOffer"], {"@id": "schema:makesOffer", "@type": "@id"})
         ids = physician["makesOffer"]
-        self.assertTrue(ids and all(isinstance(v, str) and v.startswith(HOME) for v in ids))
+        self.assertIsInstance(ids, list)
+        self.assertTrue(ids and all(isinstance(v, str) and v.startswith(HOME) for v in ids),
+                        "Offer references must be compact strings")
         self.assertEqual(len(ids), len(set(ids)))
         offers = {node["@id"] for node in core["@graph"] if "Offer" in pages.types(node)
                   and refs(node, "offeredBy") == {DOCTOR}}
         self.assertSetEqual(set(ids), offers)
+        # A local context can override an apparently correct document context.
+        expanded = {(kind, value) for subject, predicate, kind, value, _ in
+                    claim_edges.statements(doc, HOME + "aesthetic-treatment-selection")
+                    if subject == DOCTOR and claim_edges.schema_key(predicate) == "makesOffer"}
+        self.assertSetEqual(expanded, {("IRI", offer) for offer in offers},
+                            "Expanded physician offers must be IRIs")
+
+    def test_selection_offer_regressions(self):
+        for fault, expected in (("duplicate", "one physician offer list"),
+                                ("nested", "compact strings"),
+                                ("literal", "must be IRIs")):
+            with self.subTest(fault=fault):
+                doc = pages.load_page(DIST / "aesthetic-treatment-selection.html")
+                docs = pages.active_documents(doc)
+                (data, owner), = self.offer_declarations(docs)
+                ids = owner["makesOffer"]
+                if fault == "duplicate":
+                    data["@graph"].append({"@id": DOCTOR, "makesOffer": ids[:1]})
+                elif fault == "nested":
+                    ids[0] = {"@id": ids[0]}
+                else:
+                    owner["@context"] = {"makesOffer": {"@id": "schema:makesOffer",
+                                                        "@type": "http://www.w3.org/2001/XMLSchema#string"}}
+                with patch.object(pages, "active_documents", return_value=docs):
+                    with self.assertRaisesRegex(AssertionError, expected):
+                        self.assert_selection_offers(doc)
 
     def test_reviewed_offers_and_reverse_answer_links(self):
         for slug, services in REVIEWED.items():
