@@ -40,7 +40,7 @@
     "/acne-pigmentation-and-scars.html": {
       "bytes": 125975,
       "mediaType": "text/html",
-      "sha256": "25a607451f44778b0a87922e4128336d08af5772a9294ae277ca35edc05013d5"
+      "sha256": "029521288a0e207632d7bfb145e834fc074a2dc27d4c2036b01bcb7a5c2aba33"
     },
     "/acne-scar-resurfacing-microneedling-fractional-laser-and-peeling.html": {
       "bytes": 68164,
@@ -65,12 +65,12 @@
     "/aesthetic-guide-ar-iq.html": {
       "bytes": 133578,
       "mediaType": "text/html",
-      "sha256": "717a6e3f4d87787e6ad40ebeb6340bf83a41b636bf9d7bf5e8fbcdfafa91fe1f"
+      "sha256": "ba9302fb3e3d42232737ff42966703ff122b5a9b6a9d5c9697b9630b67c91669"
     },
     "/aesthetic-guide-ckb-iq.html": {
       "bytes": 143856,
       "mediaType": "text/html",
-      "sha256": "7e853ec45ea5552885e848ff583eed6df9f5ff774777fc9ff134bbbf7d4ad7ed"
+      "sha256": "ad032307ac7b01d7274f998a91144a4430720efee83514502273d0e5617e95cc"
     },
     "/aesthetic-guide-en.html": {
       "bytes": 122577,
@@ -280,7 +280,7 @@
     "/botox.html": {
       "bytes": 150880,
       "mediaType": "text/html",
-      "sha256": "fdb381d9a2375bef942d20ada49398dc850553a361d426599de526c56a23b6e1"
+      "sha256": "ca6838fdf4b9318046af1d85e9f31f886ba1aeb751a779acf211c88d1e5f8c3a"
     },
     "/buccal-fat-removal-facial-fullness-assessment.html": {
       "bytes": 66341,
@@ -485,7 +485,7 @@
     "/filler.html": {
       "bytes": 207140,
       "mediaType": "text/html",
-      "sha256": "7f19aa3f8dee92d086288f7c09b0a680a4b0d69e401a3aa049d4623aa3fda793"
+      "sha256": "a06b84932fff6fc87757df5d67c8bf1efb896d982864b4620aeff8b636a947ae"
     },
     "/fonts/vazirmatn-nl-wght.woff2": {
       "bytes": 47972,
@@ -520,12 +520,12 @@
     "/hair-loss-diagnostic-assessment-before-prp-and-mesotherapy.html": {
       "bytes": 97731,
       "mediaType": "text/html",
-      "sha256": "015d9f14ca06636e35035d0a048cde3bf1702a5457c846e459afdf8433c8befe"
+      "sha256": "134429d744c1ee8d5cf7db127a971ea01749917e190aff1047ab277d827f4600"
     },
     "/hair-loss.html": {
       "bytes": 106376,
       "mediaType": "text/html",
-      "sha256": "4e0e23b66e50abeafa7cbabf4705b39db1010377da32c6df73d7c8748a656e0c"
+      "sha256": "e4facd31b8ea529409c28cf176f62e7d4970a4fb301e6d5d1b0da28e3c5cad1e"
     },
     "/hand-rejuvenation.html": {
       "bytes": 63546,
