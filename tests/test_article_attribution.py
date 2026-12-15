@@ -90,3 +90,48 @@ class Articles(unittest.TestCase):
         script = next(s for s in doc.xpath('//script[@type="application/ld+json"]') if author in s.text)
         script.text = script.text.replace(json.dumps(author, ensure_ascii=False), '"Other author"', 1)
         self.assertTrue(old - claim_edges.project(doc, url)[1])
+
+    def check_social(self, doc, url):
+        article = projection(doc, url).get(url + "#article")
+        actual = [(m.get("property"), m.get("content")) for m in
+                  doc.xpath('//head/meta[starts-with(@property,"article:")]')]
+        if not article:
+            self.assertEqual(actual, [])
+            return
+        self.assertEqual(refs(article, "author"), {DOCTOR})
+        self.assertEqual(doc.xpath('//head/meta[@property="og:type"]/@content'), ["article"])
+        prefix = doc.get("prefix", "").split()
+        self.assertEqual([prefix[i + 1] for i, key in enumerate(prefix[:-1]) if key == "article:"],
+                         ["https://ogp.me/ns/article#"])
+        modified = article["dateModified"]
+        self.assertEqual(doc.xpath('//body//time[@itemprop="dateModified"]/@datetime'), [modified])
+        self.assertEqual(actual, [("article:author", HOME), ("article:modified_time", modified)])
+
+    def test_social_by_subject_and_visible_date(self):
+        profile = pages.load_page(self.files[HOME])
+        self.assertEqual(profile.xpath('//head/meta[@property="og:type"]/@content'), ["profile"])
+        self.assertEqual(refs(projection(profile, HOME)[DOCTOR], "url"), {HOME})
+        for url, file in self.files.items():
+            with self.subTest(url=url):
+                self.check_social(pages.load_page(file), url)
+
+    def test_social_rejects_stale_missing_duplicate_and_wrong_namespace(self):
+        url = HOME + "botox"
+        doc = pages.load_page(self.files[url])
+        self.check_social(doc, url)
+        for fault in ("missing", "duplicate", "stale", "namespace", "fragment"):
+            bad = deepcopy(doc)
+            author, = bad.xpath('//head/meta[@property="article:author"]')
+            modified, = bad.xpath('//head/meta[@property="article:modified_time"]')
+            if fault == "missing":
+                author.drop_tree()
+            elif fault == "duplicate":
+                author.addnext(deepcopy(author))
+            elif fault == "stale":
+                modified.set("content", "2000-01-01")
+            elif fault == "namespace":
+                bad.set("prefix", bad.get("prefix").replace("/article#", "/profile#"))
+            else:
+                author.set("content", DOCTOR)
+            with self.subTest(fault=fault), self.assertRaises(AssertionError):
+                self.check_social(bad, url)

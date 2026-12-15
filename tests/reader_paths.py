@@ -1,5 +1,6 @@
 """Verify every sitemap route through focused Reader navigation, with local bytes."""
 import argparse
+import hashlib
 import json
 import mimetypes
 from pathlib import Path
@@ -24,6 +25,54 @@ def visit(page, path):
         raise ValueError(f'{path}: {state}')
 
 
+def metadata(doc):
+    """Compare ordered social values, effective prefixes and complete active scripts."""
+    rows = []
+    for element in doc.xpath('//head/meta'):
+        key = element.get('property') or element.get('name', '')
+        if key in ('description', 'author') or key.startswith(('og:', 'profile:', 'article:', 'twitter:', 'cc:')):
+            rows.append((key, element.get('content'), element.get('about'), element.get('prefix')))
+    links = [(e.get('rel'), e.get('href'), e.get('hreflang')) for e in doc.xpath('//head/link')
+             if e.get('rel') in ('canonical', 'about', 'me', 'license', 'author') or e.get('hreflang')]
+    fingerprints = [hashlib.sha256(json.dumps(obj, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+                    for obj in pages.active_documents(doc)]
+    return dict(lang=doc.get('lang'), direction=doc.get('dir'), prefix=doc.get('prefix'),
+                head_prefix=doc.find('head').get('prefix'), title=doc.findtext('head/title'),
+                rows=rows, links=sorted(links), scripts=sorted(fingerprints))
+
+
+def check_metadata(page, expected, path):
+    actual = metadata(html.document_fromstring(page.content()))
+    for key, value in expected[path].items():
+        if actual[key] != value:
+            raise ValueError(f'{path} {key} differs from direct HTML: {actual[key]} vs {value}')
+
+
+def transitions(page, expected):
+    # Exercise cached state as well as a fresh article with deferred home metadata.
+    page.goto(ORIGIN + '/botox')
+    check_metadata(page, expected, '/botox')
+    for path in ('/active-acne', '/aesthetic-guide-en', '/aesthetic-guide-ar-iq',
+                 '/aesthetic-guide-ckb-iq', '/saeed-ghezelbash-clinic-contact-and-location', '/'):
+        visit(page, path)
+        check_metadata(page, expected, path)
+
+    page.goto(ORIGIN + '/')
+    page.evaluate('window.__sameDocument = true')
+    page.get_by_role('searchbox').first.fill('پزشک بوتاکس')
+    result = page.locator('#guide-search-results a[href^="/botox#"]:visible').first
+    result.press('Enter')
+    for action, path in ((None, '/botox'), (page.go_back, '/'), (page.go_forward, '/botox'),
+                         (page.reload, '/botox')):
+        if action:
+            action()
+        page.wait_for_function("""path => location.pathname === path &&
+            document.querySelector('link[rel=canonical]')?.href === location.origin + path""", arg=path)
+        if action != page.reload and not page.evaluate('window.__sameDocument'):
+            raise ValueError('Expected same-document history')
+        check_metadata(page, expected, path)
+
+
 def run(root, executable):
     def serve(route):
         file = local_file(root, route.request.url)
@@ -36,6 +85,7 @@ def run(root, executable):
     paths = sorted(urlsplit(url).path for url in pages.sitemap(root) if url != ORIGIN + '/')
     expected = {path: page_identity.inspect(pages.load_page(local_file(root, ORIGIN + path)),
                                             ORIGIN + path) for path in paths}
+    direct = {path: metadata(pages.load_page(local_file(root, ORIGIN + path))) for path in ['/', *paths]}
     if not paths:
         raise ValueError('No focused Reader destinations')
     failures, results = [], {}
@@ -49,20 +99,24 @@ def run(root, executable):
             page.on('pageerror', lambda e, w=width: failures.append([w, 'runtime', str(e)]))
             page.goto(ORIGIN + '/', wait_until='load')
             home = home_metadata(page)
+            check_metadata(page, direct, '/')
             passed = 0
             for path in paths:
                 try:
                     visit(page, path)
+                    check_metadata(page, direct, path)
                     actual = page_identity.inspect(html.document_fromstring(page.content()), ORIGIN + path)
                     if actual != expected[path]:
                         raise ValueError(f'Focused page identity differs: {actual} vs {expected[path]}')
                     visit(page, '/')
+                    check_metadata(page, direct, '/')
                     if home != home_metadata(page):
                         raise ValueError('Restored homepage metadata differs')
                     passed += 1
                 except Exception as exc:
                     failures.append([width, path, str(exc)[:320]])
                     page.goto(ORIGIN + '/', wait_until='load')
+            transitions(page, direct)
             results[width] = dict(round_trips=len(paths), passed=passed)
             context.close()
         print(json.dumps(dict(chromium=browser.version, results=results, failures=failures)))

@@ -56,3 +56,15 @@ class OpenTabs(unittest.TestCase):
                 payload = path.read_bytes()
                 for url in stale:
                     self.assertFalse(url in payload, f'Current {path.name} refers to {url!r}')
+
+    def test_retained_reader_scripts_keep_their_immutable_route(self):
+        rules = [line.split() for line in (DIST / '_redirects').read_text().splitlines()]
+        for script in (DIST / 'compat').rglob('reader.*.js'):
+            original = '/assets/' + script.name
+            with self.subTest(script=script):
+                self.assertEqual(script.name, 'reader.' + sha256(script.read_bytes()).hexdigest()[:12] + '.js')
+                self.assertEqual([r for r in rules if r and r[0] == original],
+                                 [[original, '/' + script.relative_to(DIST).as_posix(), '200']])
+                self.assertFalse((DIST / original[1:]).exists())
+                for page in DIST.rglob('*.html'):
+                    self.assertNotIn(original, page.read_text(), page)
