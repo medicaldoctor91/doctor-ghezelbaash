@@ -58,24 +58,24 @@
       "sha256": "e1737d69d08dd42044a25e49c54dff9abdcc47b18924c71e92a77707c5ac4aba"
     },
     "/aesthetic-clinical-decision-pathway.html": {
-      "bytes": 84309,
+      "bytes": 84399,
       "mediaType": "text/html",
-      "sha256": "ceea27a718ceb3f7b889141c9878f062376c493157cc3979c2115761941e4007"
+      "sha256": "a9d44e60d6d57f6de85e645f754cff0a69a686059e6d99ebd8470f023b5a9c7f"
     },
     "/aesthetic-guide-ar-iq.html": {
-      "bytes": 128739,
+      "bytes": 128829,
       "mediaType": "text/html",
-      "sha256": "94a9d4a2ae2063547dd845e50dbf3d38de4904c650302ad5765e29201598b76e"
+      "sha256": "0b048b140dea80444aff3cbede014be9c21b919ce968bfabf82ab489e728c7e3"
     },
     "/aesthetic-guide-ckb-iq.html": {
-      "bytes": 138967,
+      "bytes": 139057,
       "mediaType": "text/html",
-      "sha256": "3610c87a0e673e691ec68da8849771dd0bc323b4db087299de1ecf67fe373ad4"
+      "sha256": "f3d6f07e127c295d24237aac901171903aabe29f2dc5b2ad03f8dfb7c07d5356"
     },
     "/aesthetic-guide-en.html": {
-      "bytes": 116109,
+      "bytes": 116199,
       "mediaType": "text/html",
-      "sha256": "926cfdff86e4ba049d4578d6615a68109cc8b4f91fc1ea1745bf38757daa5a15"
+      "sha256": "892cc27679c3d6dcf41ced8720ccfc9295836265f9ab471de0e3bc64a10552db"
     },
     "/aesthetic-terminology-and-treatment-errors.html": {
       "bytes": 78486,
@@ -468,9 +468,9 @@
       "sha256": "9584e62bb65c1eb7c8dc9e45e5850c1dc1ced99f334c6149c48ee0a168411e71"
     },
     "/filler.html": {
-      "bytes": 191625,
+      "bytes": 191659,
       "mediaType": "text/html",
-      "sha256": "52b84dc5f473d824dd67f2b0a1aa78cc618852442196e57de8aed1ae8e93cc3a"
+      "sha256": "bd13d795586b618c98f1e4a496e693b697ee25cf580670155b8e13536cb77ff3"
     },
     "/fonts/vazirmatn-nl-wght.woff2": {
       "bytes": 47972,
