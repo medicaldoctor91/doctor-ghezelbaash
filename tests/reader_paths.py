@@ -5,7 +5,7 @@ import json
 import mimetypes
 from pathlib import Path
 import sys
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 from lxml import html
 from playwright.sync_api import sync_playwright
@@ -79,7 +79,14 @@ def transitions(page, expected, dates):
 
 
 def run(root, executable):
+    retired = {'/assets/' + p.name for p in (root / 'compat').rglob('*') if p.is_file()}
+
     def serve(route):
+        path = unquote(urlsplit(route.request.url).path)
+        if path.startswith('/compat/') or path in retired:
+            failures.append([width, 'retired asset requested', path])
+            route.abort()
+            return
         file = local_file(root, route.request.url)
         if file:
             mime = MIME.get(file.suffix) or mimetypes.guess_type(str(file))[0]
