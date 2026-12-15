@@ -200,10 +200,50 @@ class EditorialProjection(unittest.TestCase):
             media_type, = refs(nodes[key], "encodingFormat")
             delivered[media] = media_type
         self.assertEqual(delivered, sources)
-        tracks = {urljoin(url, e.get("src")) for e in doc.xpath(
-            '//video//track[@kind="captions" or @kind="subtitles"]')}
+        tracks = doc.xpath('//video//track[@kind="captions" or @kind="subtitles"]')
         self.assertTrue(tracks)
-        self.assertEqual(tracks, refs(nodes[video], "caption"))
-        captions = {microdata.value(el, url) for _, key, props in claim_edges.microdata_scopes(doc, url)
-                    if key == video for prop, el in props if prop == "caption"}
-        self.assertEqual(captions, tracks)
+        targets = {urljoin(url, track.attrib["src"]) for track in tracks}
+        self.assertEqual(targets, refs(nodes[video], "caption"))
+        self.assertEqual(targets, refs(self.edition[video], "caption"))
+        for track in tracks:
+            media = urljoin(url, track.attrib["src"])
+            with self.subTest(media=media):
+                self.assertIn((video, "caption", media), iris)
+                for node in (nodes[media], self.edition[media]):
+                    self.assertIn("MediaObject", pages.types(node))
+                    self.assertEqual(refs(node, "encodingFormat"), {"text/vtt"})
+                    self.assertEqual(refs(node, "contentUrl"), {media})
+                    self.assertEqual(refs(node, "inLanguage"), {track.attrib["srclang"]})
+
+    def test_video_caption_links_are_typed_if_present_in_microdata(self):
+        url, doc, nodes = projection("video-saeed-ghezelbash-subcision-technique")
+        video = HOME + "video-subcision-technique"
+
+        def check_links(page):
+            # A track's src alone is a URL. The downloadable caption is a
+            # MediaObject in JSON-LD and need not be repeated in Microdata.
+            for _, key, props in claim_edges.microdata_scopes(page, url):
+                if key != video:
+                    continue
+                for prop, el in props:
+                    if (claim_edges.schema_key(prop) or prop) != "caption" or not microdata.is_link(el):
+                        continue
+                    self.assertIn("itemscope", el.attrib, "Bare caption URL")
+                    self.assertIn("https://schema.org/MediaObject", el.get("itemtype", "").split())
+                    self.assertIn(microdata.value(el, url), refs(nodes[video], "caption"))
+
+        check_links(doc)
+        for media in refs(nodes[video], "caption"):
+            with self.subTest(media=media):
+                example = html.fragment_fromstring(
+                    '<figure itemscope itemtype="https://schema.org/VideoObject">'
+                    '<video><track itemprop="caption"></video></figure>')
+                example.set("itemid", video)
+                track = example.find(".//track")
+                track.set("src", media)
+                with self.assertRaisesRegex(AssertionError, "Bare caption URL"):
+                    check_links(example)
+                track.set("itemscope", "")
+                track.set("itemtype", "https://schema.org/MediaObject")
+                track.set("itemid", media)
+                check_links(example)
