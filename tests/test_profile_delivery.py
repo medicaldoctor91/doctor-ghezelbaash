@@ -6,7 +6,7 @@ import unittest
 from urllib.parse import urljoin
 from rdflib import Graph, Literal, URIRef
 
-from tools import microdata, pages, semantic
+from tools import claim_edges, microdata, pages, semantic
 from tools.relationships import DOCTOR, HOME, refs
 
 ROOT = Path(__file__).resolve().parents[1] / "dist"
@@ -30,6 +30,35 @@ class ProfileDelivery(unittest.TestCase):
         self.assertFalse(any(profile.subjects(semantic.RDF.type, semantic.SC.BreadcrumbList)))
         self.assertTrue(self.doc.xpath('//head/link[@rel="describedby" and @href="/graph.compact.jsonld"]'))
         self.assertTrue(self.doc.xpath('//body//a[@href="/graph.jsonld"]'))
+
+    def test_biography_cites_the_papers_with_their_own_headlines_and_authors(self):
+        # Select the works from the edition, not from the page under test.
+        _, edition = pages.collect_nodes([json.loads((ROOT / "graph.jsonld").read_bytes())], HOME)
+        papers = {HOME + "article-omega-3-bipolar-i-2016",
+                  HOME + "article-mdd-attachment-dissociation-trauma-2021"}
+        path = ROOT / "saeed-ghezelbash-research-education-and-clinical-decisions.html"
+        url = HOME + path.stem
+        doc = pages.load_page(path)
+        _, nodes = pages.collect_nodes(pages.active_documents(doc), url)
+        profile, = [node for node in nodes.values() if "ProfilePage" in pages.types(node)
+                    and url in refs(node, "url")]
+        self.assertEqual(refs(profile, "mainEntity"), {DOCTOR})
+        self.assertLessEqual(papers, refs(profile, "citation"))
+        triples = list(claim_edges.statements(doc, url))
+        links = {urljoin(url, href) for href in doc.xpath("//body//a/@href")}
+        for key in papers:
+            with self.subTest(paper=key):
+                source, paper = edition[key], nodes[key]
+                self.assertIn("ScholarlyArticle", pages.types(paper))
+                self.assertEqual(refs(paper, "url"), refs(source, "url"))
+                self.assertTrue(links & (refs(source, "url") | refs(source, "sameAs")))
+                self.assertEqual(paper["author"], source["author"])
+                self.assertIn({"@id": DOCTOR}, paper["author"])
+                title, = refs(source, "headline")
+                self.assertEqual(refs(paper, "name"), {title})
+                headlines = {(kind, value) for subject, predicate, kind, _, value in triples
+                             if subject == key and claim_edges.schema_key(predicate) == "headline"}
+                self.assertEqual(headlines, {("literal", title)})
 
     def test_false_or_missing_identity_and_misattribution(self):
         def changed(mutator):
