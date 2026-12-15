@@ -1227,3 +1227,57 @@ test('only registered passage and intent subjects point to the provenance docume
   const resolved=await get(path,{...probe,'Accept-Encoding':'identity'});
   await checkBody(resolved,read(path));
 });
+
+test('local HTTP preview encodes runtime tracks once and preserves sealed and range bytes',
+     {timeout: 20000}, async t => {
+  const {spawn} = await import('node:child_process');
+  const {once} = await import('node:events');
+  const {request} = await import('node:http');
+  const {fileURLToPath} = await import('node:url');
+  const file = fileURLToPath(new URL('../tools/preview.mjs', import.meta.url));
+  const child = spawn(process.execPath, [file, '0'], {stdio:['ignore','pipe','inherit']});
+  t.after(() => child.kill());
+  const [message] = await once(child.stdout, 'data');
+  const local = message.toString().match(/http:\/\/127\.0\.0\.1:\d+/)?.[0];
+  assert.ok(local, 'No loopback preview address');
+  const wire = async (path, coding, headers = {}, method = 'GET') => {
+    const req = request(local + path, {method, headers:{'Accept-Encoding':coding,...headers}});
+    const response = once(req, 'response');
+    req.end();
+    const [res] = await response;
+    const chunks = [];
+    for await (const chunk of res) chunks.push(chunk);
+    assert.equal(res.headers['cache-control'], 'no-store');
+    assert.match(res.headers['x-robots-tag'], /noindex/);
+    return {status:res.statusCode, headers:res.headers, body:Buffer.concat(chunks)};
+  };
+  const tracks = Object.keys(registry).filter(p => p.endsWith('.vtt'));
+  assert.ok(tracks.length);
+  for (const [coding, decode] of [['gzip',gunzipSync], ['br',brotliDecompressSync]]) {
+    for (const path of tracks) {
+      const row = await wire(path, coding);
+      assert.equal(row.status, 200);
+      assert.match(row.headers['content-type'], /^text\/vtt/);
+      assert.equal(row.headers['content-encoding'], coding);
+      assert.deepEqual(decode(row.body), read(path));
+      const range = await wire(path, coding, {Range:'bytes=0-8'});
+      assert.equal(range.status, 206);
+      assert.equal(range.headers['content-encoding'], undefined);
+      assert.deepEqual(range.body, read(path).subarray(0, 9));
+      const cached = await wire(path, coding, {'If-None-Match':row.headers.etag});
+      assert.equal(cached.status, 304);
+      assert.equal(cached.body.length, 0);
+    }
+    const sealed = Object.keys(registry).find(p => registry[p].encodings?.[coding]);
+    assert.ok(sealed);
+    const row = await wire(sealed, coding);
+    assert.equal(row.headers['content-encoding'], coding);
+    assert.deepEqual(row.body, transferred(sealed, coding));
+    assert.deepEqual(decode(row.body), read(sealed));
+    const head = await wire(sealed, coding, {}, 'HEAD');
+    assert.equal(head.status, 200);
+    assert.equal(head.headers['content-length'], String(row.body.length));
+    assert.equal(head.body.length, 0);
+  }
+  assert.deepEqual((await wire(tracks[0], 'identity')).body, read(tracks[0]));
+});

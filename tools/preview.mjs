@@ -5,6 +5,8 @@ import { readFile, realpath } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve, sep } from 'node:path';
 import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
+import { createBrotliCompress, createGzip } from 'node:zlib';
 import worker from '../dist/_worker.js';
 
 const root = await realpath(fileURLToPath(new URL('../dist/', import.meta.url)));
@@ -55,16 +57,17 @@ async function asset(request) {
 
 const port = Number(process.argv[2] || 8173);
 const host = '127.0.0.1';
-const origin = 'http://' + host + ':' + port;
+// Port 0 lets the kernel allocate a free loopback port for isolated HTTP tests.
+const authority = () => host + ':' + server.address().port;
 const server = createServer(async (req,res) => {
   try {
-    if (req.headers.host !== host+':'+port || !req.url.startsWith('/') || req.url.startsWith('//')) {
+    if (req.headers.host !== authority() || !req.url.startsWith('/') || req.url.startsWith('//')) {
       res.writeHead(400); res.end(); return;
     }
     if (!['GET','HEAD'].includes(req.method)) {
       res.writeHead(405,{Allow:'GET, HEAD'}); res.end(); return;
     }
-    const request = new Request(origin + req.url,{method:req.method,headers:req.headers});
+    const request = new Request('http://' + authority() + req.url,{method:req.method,headers:req.headers});
     const path = decodeURIComponent(new URL(request.url).pathname);
     const result = invokes(path) ? await worker.fetch(request,{ASSETS:{fetch:asset}}) : await asset(request);
     const h = new Headers(result.headers);
@@ -75,11 +78,19 @@ const server = createServer(async (req,res) => {
     if (h.has('Content-Security-Policy')) h.set('Content-Security-Policy',
       h.get('Content-Security-Policy').replace('upgrade-insecure-requests;', ''));
     res.writeHead(result.status, Object.fromEntries(h));
-    if (!result.body || req.method === 'HEAD') res.end();
-    else Readable.fromWeb(result.body).on('error', () => res.destroy()).pipe(res);
+    if (!result.body || req.method === 'HEAD') { res.end(); return; }
+    // Node's Response ignores the Worker encodeBody option. Runtime coding
+    // has no length or digest. Sealed transfers and ranges already carry
+    // their exact bytes and must never pass through a second encoder.
+    const coding = result.status === 200 && !h.has('Content-Length') && !h.has('Content-Digest')
+      ? h.get('Content-Encoding') : null;
+    const source = Readable.fromWeb(result.body);
+    if (coding === 'br') await pipeline(source, createBrotliCompress(), res);
+    else if (coding === 'gzip') await pipeline(source, createGzip(), res);
+    else await pipeline(source, res);
   } catch {
     if (!res.headersSent) res.writeHead(400);
     res.end();
   }
 });
-server.listen(port,host,()=>console.log('Local preview  '+origin+'/   Stop with Ctrl+C'));
+server.listen(port,host,()=>console.log('Local preview  http://'+authority()+'/   Stop with Ctrl+C'));
