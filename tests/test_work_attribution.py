@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 import unittest
 
+from pyld import jsonld
 from rdflib import URIRef
 from rdflib.namespace import PROV
 
@@ -30,6 +31,18 @@ def eligible(edition):
     return result
 
 
+def credit_subjects(value):
+    """Count separate declarations before conversion to an RDF set."""
+    if isinstance(value, list):
+        for item in value:
+            yield from credit_subjects(item)
+    elif isinstance(value, dict):
+        for _ in value.get(PREDICATE, []):
+            yield value.get('@id')
+        for child in value.values():
+            yield from credit_subjects(child)
+
+
 class WorkAttribution(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -41,9 +54,24 @@ class WorkAttribution(unittest.TestCase):
         expected = Counter((s, 'IRI', DOCTOR) for s in typed & self.works)
         actual = Counter((s, k, v) for s, p, k, v, _ in triples if p == PREDICATE)
         self.assertEqual(actual, expected, url)
+        expanded = [jsonld.expand(obj, {'base': url, 'documentLoader': claim_edges.offline_loader})
+                    for obj in pages.active_documents(doc)]
+        self.assertEqual(Counter(credit_subjects(expanded)), Counter(typed & self.works), url)
+        roles = set()
         for s, p, k, v, _ in triples:
             if s in typed & self.works and claim_edges.schema_key(p) in ('author', 'creator'):
                 self.assertEqual((k, v), ('IRI', DOCTOR))
+                roles.add((s, claim_edges.schema_key(p)))
+        # Require the local byline where it is projected. Some distribution
+        # records and summaries only carry the creator in the full edition.
+        for s, p, kind, value, _ in triples:
+            if s not in self.works or p != claim_edges.RDF_TYPE or kind != 'IRI':
+                continue
+            t = claim_edges.schema_key(value)
+            if t in ('Article', 'Answer') or (t and t.endswith('Page')):
+                self.assertIn((s, 'author'), roles, url)
+            if t in ('VideoObject', 'ImageObject'):
+                self.assertIn((s, 'creator'), roles, url)
         return actual
 
     def test_only_defined_works_in_this_html(self):
@@ -51,6 +79,25 @@ class WorkAttribution(unittest.TestCase):
             url = pages.ORIGIN + pages.route(file.relative_to(DIST))
             with self.subTest(url=url):
                 self.check_projection(pages.load_page(file), url)
+
+    def test_rdflib_matches_expanded_attribution(self):
+        # A second processor reads the compact documents, not PyLD's output.
+        # Substitute the same pinned context and reject all other remote imports.
+        for file in DIST.rglob('*.html'):
+            url = pages.ORIGIN + pages.route(file.relative_to(DIST))
+            doc = pages.load_page(file)
+            wanted = Counter((s, URIRef(v)) for s, p, k, v, _ in claim_edges.statements(doc, url)
+                             if p == PREDICATE and k == 'IRI')
+            seen = Counter()
+            for data in pages.active_documents(doc):
+                if '@context' in data:
+                    data['@context'] = [
+                        claim_edges.offline_loader(c, {})['document']['@context']
+                        if isinstance(c, str) else c
+                        for c in pages.as_list(data['@context'])]
+                graph = semantic.local_jsonld(json.dumps(data), url)
+                seen.update((str(s), o) for s, o in graph.subject_objects(PROV.wasAttributedTo))
+            self.assertEqual(seen, wanted, url)
 
     def test_joint_work_with_only_one_named_author(self):
         graph = semantic.Graph()
@@ -73,6 +120,17 @@ class WorkAttribution(unittest.TestCase):
         data = json.loads(original)
         article, = [x for x in data['@graph'] if x.get('@id') == work and 'at' in x]
         wrong = next(x['@id'] for x in data['@graph'] if 'PhysiciansOffice' in pages.types(x))
+        # The RDF set can conceal a second copy in the very same document.
+        for change in ('repeat node', 'erase author'):
+            modified = json.loads(original)
+            item = next(x for x in modified['@graph'] if x.get('@id') == work)
+            if change == 'repeat node':
+                modified['@graph'].append(item.copy())
+            else:
+                del item['author']
+            script.text = json.dumps(modified)
+            with self.subTest(change=change), self.assertRaises(AssertionError):
+                self.check_projection(doc, url)
         for value in ({'@value': DOCTOR}, {'@id': wrong}, None):
             with self.subTest(value=value):
                 article['at'] = value
