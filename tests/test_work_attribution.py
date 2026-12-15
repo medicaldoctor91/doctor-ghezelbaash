@@ -118,7 +118,34 @@ class WorkAttribution(unittest.TestCase):
                       if work in e.text and PREDICATE in e.text)
         original = script.text
         data = json.loads(original)
-        article, = [x for x in data['@graph'] if x.get('@id') == work and 'at' in x]
+        article, = [x for x in data['@graph'] if x.get('@id') == work and 'author' in x]
+
+        def credit_term(item):
+            # Locate the predicate by expansion so the fixture edits the real
+            # attribution even when the compact term is renamed.
+            terms = []
+            for key, value in item.items():
+                if key.startswith('@'):
+                    continue
+                probe = {'@context': data['@context'], '@id': work, key: value}
+                expanded = jsonld.expand(probe, {'base': url, 'documentLoader': claim_edges.offline_loader})
+                if any(PREDICATE in subject for subject in expanded):
+                    terms.append(key)
+            self.assertEqual(len(terms), 1)
+            return terms[0]
+
+        term = credit_term(article)
+        alias = 'alternateCredit' if term != 'alternateCredit' else 'anotherCredit'
+        renamed = json.loads(original, object_hook=lambda obj: {
+            alias if key == term else key: value for key, value in obj.items()})
+        script.text = json.dumps(renamed)
+        self.assertEqual(self.check_projection(doc, url), rows)
+        renamed_article, = [x for x in renamed['@graph'] if x.get('@id') == work and alias in x]
+        renamed_article[alias] = {'@value': DOCTOR}
+        script.text = json.dumps(renamed)
+        with self.assertRaises(AssertionError):
+            self.check_projection(doc, url)
+
         wrong = next(x['@id'] for x in data['@graph'] if 'PhysiciansOffice' in pages.types(x))
         # The RDF set can conceal a second copy in the very same document.
         for change in ('repeat node', 'erase author'):
@@ -133,7 +160,7 @@ class WorkAttribution(unittest.TestCase):
                 self.check_projection(doc, url)
         for value in ({'@value': DOCTOR}, {'@id': wrong}, None):
             with self.subTest(value=value):
-                article['at'] = value
+                article[term] = value
                 script.text = json.dumps(data)
                 with self.assertRaises(AssertionError):
                     self.check_projection(doc, url)

@@ -42,7 +42,7 @@ class Articles(unittest.TestCase):
         expected = full
         if lang.split("-")[0] == "fa":
             title, expected = full.split(" ", 1)
-            self.assertEqual(person["honorificPrefix"], title)
+            self.assertIn(person["honorificPrefix"], (title, {"@value": title}))
             self.assertIn(expected, refs(source, "alternateName"))
             self.assertIn(full, refs(person, "alternateName"))
         self.assertEqual(person["name"], expected)
@@ -67,9 +67,16 @@ class Articles(unittest.TestCase):
         doc = pages.load_page(self.files[url])
         named = projection(doc, url)
         self.check_byline(doc, url, named)
+        for title in ("دکتر", {"@value": "دکتر"}):
+            equivalent = deepcopy(named)
+            equivalent[DOCTOR]["honorificPrefix"] = title
+            self.check_byline(doc, url, equivalent)
         office, = refs(named[DOCTOR], "practicesAt")
         for key, prop, wrong in (
             (DOCTOR, "honorificPrefix", []),
+            (DOCTOR, "honorificPrefix", {"@value": "استاد"}),
+            (DOCTOR, "honorificPrefix", {"@value": "دکتر", "@language": "ar"}),
+            (DOCTOR, "honorificPrefix", {"@value": "دکتر", "@type": "xsd:date"}),
             (DOCTOR, "name", "محمدسعید قزلباش"),
             (DOCTOR, "name", {"@value": named[DOCTOR]["name"], "@language": "ar"}),
             (url + "#article", "author", {"@id": office}),
