@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import unittest
 
+from tests.article_metadata import ARTICLE_NS, article_dates, check_article_meta
 from tools import claim_edges, microdata, pages, relationships
 from tools.relationships import DOCTOR, HOME, refs
 
@@ -18,6 +19,7 @@ class Articles(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         _, cls.graph = pages.collect_nodes([json.loads((DIST / "graph.jsonld").read_bytes())], HOME)
+        cls.dates = article_dates(cls.graph)
         cls.files = {pages.ORIGIN + pages.route(f.relative_to(DIST)): f for f in DIST.rglob("*.html")}
 
     def check_byline(self, doc, url, named):
@@ -93,19 +95,13 @@ class Articles(unittest.TestCase):
 
     def check_social(self, doc, url):
         article = projection(doc, url).get(url + "#article")
-        actual = [(m.get("property"), m.get("content")) for m in
-                  doc.xpath('//head/meta[starts-with(@property,"article:")]')]
-        if not article:
-            self.assertEqual(actual, [])
-            return
-        self.assertEqual(refs(article, "author"), {DOCTOR})
-        self.assertEqual(doc.xpath('//head/meta[@property="og:type"]/@content'), ["article"])
-        prefix = doc.get("prefix", "").split()
-        self.assertEqual([prefix[i + 1] for i, key in enumerate(prefix[:-1]) if key == "article:"],
-                         ["https://ogp.me/ns/article#"])
-        modified = article["dateModified"]
-        self.assertEqual(doc.xpath('//body//time[@itemprop="dateModified"]/@datetime'), [modified])
-        self.assertEqual(actual, [("article:author", HOME), ("article:modified_time", modified)])
+        check_article_meta(doc, url, self.dates)
+        self.assertEqual(article is not None, url in self.dates, url)
+        if article:
+            self.assertEqual(refs(article, "author"), {DOCTOR})
+            self.assertEqual(article["dateModified"], self.dates[url])
+            self.assertEqual(doc.xpath('//body//time[@itemprop="dateModified"]/@datetime'),
+                             [self.dates[url]])
 
     def test_social_by_subject_and_visible_date(self):
         profile = pages.load_page(self.files[HOME])
@@ -114,6 +110,28 @@ class Articles(unittest.TestCase):
         for url, file in self.files.items():
             with self.subTest(url=url):
                 self.check_social(pages.load_page(file), url)
+
+    def test_scoped_article_properties(self):
+        url = HOME + "botox"
+        doc = pages.load_page(self.files[url])
+        head = doc.find("head")
+        author, = head.xpath('./meta[@property="article:author"]')
+        modified, = head.xpath('./meta[@property="article:modified_time"]')
+        modified.addnext(author)
+        self.check_social(doc, url)
+        for node in (head, author, modified):
+            with self.subTest(scope=node.tag, prop=node.get("property")):
+                node.set("prefix", "article: " + ARTICLE_NS)
+                self.check_social(doc, url)
+                node.set("prefix", "article: https://ogp.me/ns/profile#")
+                with self.assertRaisesRegex(ValueError, "wrong effective namespace"):
+                    self.check_social(doc, url)
+                del node.attrib["prefix"]
+        home = pages.load_page(self.files[HOME])
+        author.set("prefix", "article: " + ARTICLE_NS)
+        home.find("head").append(author)
+        with self.assertRaisesRegex(ValueError, "differs from edition"):
+            self.check_social(home, HOME)
 
     def test_social_rejects_stale_missing_duplicate_and_wrong_namespace(self):
         url = HOME + "botox"
@@ -133,5 +151,5 @@ class Articles(unittest.TestCase):
                 bad.set("prefix", bad.get("prefix").replace("/article#", "/profile#"))
             else:
                 author.set("content", DOCTOR)
-            with self.subTest(fault=fault), self.assertRaises(AssertionError):
+            with self.subTest(fault=fault), self.assertRaisesRegex(ValueError, "namespace|differs from edition"):
                 self.check_social(bad, url)
