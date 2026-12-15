@@ -38,9 +38,9 @@
       "sha256": "8a6393e72a8cebbe609376a660e651999764c51facf3b71917f2ae07b8201305"
     },
     "/acne-pigmentation-and-scars.html": {
-      "bytes": 122082,
+      "bytes": 122949,
       "mediaType": "text/html",
-      "sha256": "21ffa845f4f653305f1e82612288509765668ec833669c92a741efdeb4ff4e2f"
+      "sha256": "59f9eb876215a7a6d4820bbceab964b2ad23512f7d8796daec9c231baaf37475"
     },
     "/acne-scar-resurfacing-microneedling-fractional-laser-and-peeling.html": {
       "bytes": 67765,
@@ -73,9 +73,9 @@
       "sha256": "f3d6f07e127c295d24237aac901171903aabe29f2dc5b2ad03f8dfb7c07d5356"
     },
     "/aesthetic-guide-en.html": {
-      "bytes": 116199,
+      "bytes": 117862,
       "mediaType": "text/html",
-      "sha256": "892cc27679c3d6dcf41ced8720ccfc9295836265f9ab471de0e3bc64a10552db"
+      "sha256": "8f2a04e11b14f2b517ac04612ec158a435fa5bb9bd207e106ca53ff34a754ff8"
     },
     "/aesthetic-terminology-and-treatment-errors.html": {
       "bytes": 78576,
@@ -98,9 +98,9 @@
       "sha256": "4e726606e06ce8946a71ed8c0f191e22254ccccacc2ce9f7034d71a9643b8c61"
     },
     "/aesthetic-treatment-selection.html": {
-      "bytes": 181239,
+      "bytes": 181346,
       "mediaType": "text/html",
-      "sha256": "de7c3fd6dcbe01028d33bb846f32de057ec9747537377088b5e4876510ee7cc7"
+      "sha256": "424ecac456babdb4d367402924d5fe1ae4e4191e9dbdb8917600f82563fbe107"
     },
     "/answers.txt": {
       "bytes": 519744,
@@ -278,14 +278,14 @@
       "sha256": "cfe15c782a66100a1cdaaba9eadfe39901fab91c5cfa14a59b4c9ae63b13747c"
     },
     "/botox.html": {
-      "bytes": 144040,
+      "bytes": 146443,
       "mediaType": "text/html",
-      "sha256": "14a0305fd6def97927060268a50eaf01ede699ffce65e3a0009fba7787b859ab"
+      "sha256": "abe96d1153960d627759f0bb31e0c417be4c4c2390e410c11687228155933ae4"
     },
     "/buccal-fat-removal-facial-fullness-assessment.html": {
-      "bytes": 65768,
+      "bytes": 65951,
       "mediaType": "text/html",
-      "sha256": "ca08caa99e2db732d75f57e26ce833159f78ead03a0867f449b35a2d3a93d98a"
+      "sha256": "329f845d04c9cb551988b3a036f1a6f149105d6c4b3108e742d56fdef2e782a4"
     },
     "/central-lip-lift-for-long-upper-lip.html": {
       "bytes": 65932,
@@ -383,9 +383,9 @@
       "sha256": "65cabb36e1f095d3f4244a00d7128654a666381c67ca537f4349478f5279f3da"
     },
     "/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah.html": {
-      "bytes": 83626,
+      "bytes": 84022,
       "mediaType": "text/html",
-      "sha256": "e62352aba87212eb0b39d0cf74f7e272b5267597404531fcec0998e2d4941692"
+      "sha256": "b1bc61131e6948cd5ea31db34d5de5d3fa5dc0f01dad82f5282c5c6d9f65a91a"
     },
     "/editorial-answer-map.json": {
       "mediaType": "application/json",
@@ -468,9 +468,9 @@
       "sha256": "2d17a7e7a533380cc0ef697cd921b9a2dc576b8478ed579cb4c1ac411cdeb6fa"
     },
     "/filler.html": {
-      "bytes": 191659,
+      "bytes": 193254,
       "mediaType": "text/html",
-      "sha256": "bd13d795586b618c98f1e4a496e693b697ee25cf580670155b8e13536cb77ff3"
+      "sha256": "b4721ff9d12749e1d705155753854affcce013ff2cdcb824c9557ffd66d1ab2b"
     },
     "/fonts/vazirmatn-nl-wght.woff2": {
       "bytes": 47972,
@@ -958,9 +958,9 @@
       "sha256": "70543b8d9f7cf4555a28d039f4017c75a19ead662f2b8b9348c5397e5098a77b"
     },
     "/saeed-ghezelbash-research-education-and-clinical-decisions.html": {
-      "bytes": 93731,
+      "bytes": 94494,
       "mediaType": "text/html",
-      "sha256": "50a52435adc2ebdb3e2356acd2941dbc41227defc7daca0bee6af1a57246fe0b"
+      "sha256": "215de8cfde5e54c05630ceee21e736a89f3c4b8821fd42ae98ae723696557c1a"
     },
     "/sbom.cdx.json": {
       "bytes": 287674,
@@ -988,9 +988,9 @@
       "sha256": "b2a10890623588d083afe6e6270902f6ac8e027375fd657be394859d09a503ea"
     },
     "/skin-rejuvenation.html": {
-      "bytes": 95288,
+      "bytes": 95721,
       "mediaType": "text/html",
-      "sha256": "a05be37fd508532297117c836b3f3bc8a6649bac650751594b437de37935fbf1"
+      "sha256": "4606360a1af8858829a1433f9837b10c211858f89f669a8af3c52f304f05e0d1"
     },
     "/skin-treatment-and-fat-grafting-aftercare.html": {
       "bytes": 88297,
@@ -1048,9 +1048,9 @@
       "sha256": "9787ed052a466a1824899c3c1fed3e0ca3b8813748d1fd929927e3d0440dee5b"
     },
     "/thread-types-and-selection.html": {
-      "bytes": 146205,
+      "bytes": 146789,
       "mediaType": "text/html",
-      "sha256": "4020e8e8e47d07d8d29d7616438dc93f87aaf5f28d24fa584ef1dac485975b51"
+      "sha256": "9a207c1743a749557ad2da16ab7c422b7a6a453d94c505999d7b9af4a9ba1293"
     },
     "/upper-face-botox.html": {
       "bytes": 130910,
@@ -1068,9 +1068,9 @@
       "sha256": "401029d61f856501409f88a0019252b71edc75c0ccfde19e4d6a8a8e575e1bf2"
     },
     "/video-saeed-ghezelbash-subcision-technique.html": {
-      "bytes": 69503,
+      "bytes": 70241,
       "mediaType": "text/html",
-      "sha256": "c24c39e42ebae595637eaa49db3bfffb00c9a46668191e3e0f16fef80d9039f4"
+      "sha256": "c97da1bdf263388ff7cd1556313ed02274bc644a1a964041445663ee1f3c5806"
     },
     "/video-saeed-ghezelbash-thread-lift-workshop.html": {
       "bytes": 68730,
