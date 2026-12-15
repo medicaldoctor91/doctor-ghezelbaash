@@ -1,10 +1,11 @@
-"""Cross-check only videos that are the watch page's own main subject."""
+"""Check all embedded players and the extra metadata of primary watch pages."""
 from copy import deepcopy
 import json
 from pathlib import Path
 import unittest
 from urllib.parse import urljoin, urlsplit
 
+from tests.video_checks import check_poster, edition_video
 from tools import claim_edges, pages
 from tools.relationships import HOME, refs
 
@@ -16,18 +17,36 @@ class WatchPages(unittest.TestCase):
     def setUpClass(cls):
         _, cls.graph = pages.collect_nodes([json.loads((DIST / 'graph.jsonld').read_bytes())], HOME)
         cls.watch = {}
+        cls.players = []
         for file in DIST.rglob('*.html'):
             url = pages.ORIGIN + pages.route(file.relative_to(DIST))
             doc = pages.load_page(file)
             if not doc.xpath('//video'):
                 continue
             _, nodes = pages.collect_nodes(pages.active_documents(doc), url)
+            for player in doc.xpath('//video'):
+                cls.players.append((url, doc, nodes, player))
             for page_id, page in nodes.items():
                 if url not in refs(page, 'url') or not any(t.endswith('Page') for t in pages.types(page)):
                     continue
                 for video in refs(cls.graph.get(page_id, {}), 'mainEntity') | refs(page, 'mainEntity'):
                     if 'VideoObject' in pages.types(cls.graph.get(video, {})):
                         cls.watch[video] = (url, doc, nodes, page_id)
+
+    def test_all_player_posters(self):
+        for url, _, nodes, player in self.players:
+            with self.subTest(page=url, player=player.get('id')):
+                video = edition_video(player, url, self.graph)
+                check_poster(player, url, nodes, video)
+                for attr in ('poster', 'data-poster'):
+                    wrong = deepcopy(player)
+                    wrong.set(attr, '/unrelated.webp')
+                    with self.assertRaisesRegex(ValueError, attr + ' does not match'):
+                        check_poster(wrong, url, nodes, video)
+                if video['@id'] in nodes:
+                    wrong = {**nodes, video['@id']: {**nodes[video['@id']], 'thumbnailUrl': HOME}}
+                    with self.assertRaisesRegex(ValueError, 'thumbnailUrl differs'):
+                        check_poster(player, url, wrong, video)
 
     def check_player(self, video, url, doc, nodes, page_id):
         original, watch = self.graph[video], nodes[video]
@@ -36,6 +55,8 @@ class WatchPages(unittest.TestCase):
         self.assertEqual(refs(watch, 'mainEntityOfPage'), {page_id})
         self.assertEqual(watch['inLanguage'], original['inLanguage'])
         player, = doc.xpath('//video')
+        self.assertEqual(edition_video(player, url, self.graph)['@id'], video)
+        self.assertEqual(refs(watch, 'thumbnailUrl'), refs(original, 'thumbnailUrl'))
         sources = {urljoin(url, e.get('src')): e.get('type').split(';')[0]
                    for e in player.xpath('.//source')}
         self.assertEqual(refs(watch, 'thumbnailUrl'), {urljoin(url, player.get('poster'))})
@@ -77,7 +98,10 @@ class WatchPages(unittest.TestCase):
         self.assertTrue(player.xpath('.//track[@kind="chapters"]'))
 
     def test_primary_videos(self):
-        self.assertTrue(self.watch)
+        expected = {key for key, item in self.graph.items()
+                    if 'VideoObject' in pages.types(item) and refs(item, 'mainEntityOfPage')}
+        self.assertTrue(expected)
+        self.assertEqual(set(self.watch), expected)
         for video, (url, doc, nodes, page_id) in self.watch.items():
             with self.subTest(video=video):
                 self.check_player(video, url, doc, nodes, page_id)
