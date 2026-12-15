@@ -1,10 +1,12 @@
 """Check all embedded players and the extra metadata of primary watch pages."""
 from copy import deepcopy
+from fractions import Fraction
 import json
 from pathlib import Path
 import unittest
 from urllib.parse import urljoin, urlsplit
 
+from tests.video_chapters import chapters, check_chapters, check_clips, check_end
 from tests.video_checks import check_poster, edition_video
 from tools import claim_edges, pages
 from tools.relationships import HOME, refs
@@ -47,6 +49,46 @@ class WatchPages(unittest.TestCase):
                     wrong = {**nodes, video['@id']: {**nodes[video['@id']], 'thumbnailUrl': HOME}}
                     with self.assertRaisesRegex(ValueError, 'thumbnailUrl differs'):
                         check_poster(player, url, wrong, video)
+
+    def test_chapter_tracks_lists_and_clips(self):
+        for url, doc, nodes, player in self.players:
+            with self.subTest(page=url, player=player.get('id')):
+                video = edition_video(player, url, self.graph)
+                cues, duration = check_chapters(DIST, doc, player, url, video, self.graph, nodes)
+                start, end, title = cues[-1]
+                with self.assertRaisesRegex(ValueError, 'millisecond precision'):
+                    check_end(cues[:-1] + [(start, end - Fraction(1, 500), title)], duration)
+                for other, (_, watch, _, _) in self.watch.items():
+                    if other == video['@id']:
+                        continue
+                    swapped = deepcopy(player)
+                    track, = swapped.xpath('.//track[@kind="chapters"]')
+                    src, = watch.xpath('//video//track[@kind="chapters"]/@src')
+                    track.set('src', src)
+                    with self.subTest(other=other), self.assertRaisesRegex(ValueError, 'chapter track'):
+                        check_chapters(DIST, doc, swapped, url, video, self.graph, nodes)
+                for fault in ('title', 'link', 'time'):
+                    changed = deepcopy(doc)
+                    link = changed.get_element_by_id(player.get('id') + '-chapters').find('ol/li/a')
+                    if fault == 'title':
+                        link.find('span').text = 'Unrelated'
+                    elif fault == 'link':
+                        link.set('href', '/other?t=0')
+                    else:
+                        link.find('time').set('datetime', 'PT1S')
+                    with self.subTest(fault=fault), self.assertRaisesRegex(ValueError, 'chapter'):
+                        check_chapters(DIST, changed, player, url, video, self.graph, nodes)
+                if refs(video, 'hasPart') and video['@id'] in nodes:
+                    last = max(refs(video, 'hasPart'), key=lambda k: nodes[k]['startOffset'])
+                    bad = {**nodes, last: {**nodes[last], 'endOffset': nodes[last]['endOffset'] + 1}}
+                    with self.assertRaisesRegex(ValueError, 'Clip ends'):
+                        check_clips(bad, video, cues, duration)
+
+    def test_reject_chapter_gaps_overlaps_and_empty_ranges(self):
+        for start, end in (('00:00.999', '00:02.000'), ('00:01.001', '00:02.000'),
+                           ('00:01.000', '00:01.000')):
+            with self.subTest(start=start), self.assertRaisesRegex(ValueError, 'Chapter ranges'):
+                chapters(f'WEBVTT\n\n00:00.000 --> 00:01.000\nA\n\n{start} --> {end}\nB')
 
     def check_player(self, video, url, doc, nodes, page_id):
         original, watch = self.graph[video], nodes[video]
