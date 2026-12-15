@@ -3,13 +3,14 @@ from copy import deepcopy
 import json
 from pathlib import Path
 import re
+import unicodedata
 import unittest
 from urllib.parse import unquote, urljoin
 
 from lxml import html
 
 from tools import claim_edges, microdata, pages
-from tools.relationships import HOME, refs
+from tools.relationships import HOME, check_names, refs
 
 
 ROOT = Path(__file__).resolve().parents[1] / "dist"
@@ -22,7 +23,13 @@ def projection(slug):
     return url, doc, nodes
 
 
-def check_gastric_boundary(doc, url):
+def gastric_label(value):
+    text = unicodedata.normalize("NFKD", unquote(str(value)))
+    text = "".join(c for c in text if not unicodedata.combining(c) and c not in "ـ\u200c\u200d")
+    return re.search(r"gastric|stomach|معده", text, re.I)
+
+
+def check_gastric_boundary(doc, url, edition):
     """A question about gastric Botox must not turn into a service or offer."""
     edges = [(s, "type" if p == claim_edges.RDF_TYPE else claim_edges.schema_key(p),
               value if kind == "blank node" else lexical)
@@ -42,8 +49,14 @@ def check_gastric_boundary(doc, url):
     commercial.update(o for s, p, o in edges if p in linked)
     labels = [o for s, p, o in edges if s in commercial and p in described]
     for term in [*commercial, *labels]:
-        if re.search(r"gastric|stomach|معده", unquote(str(term)), re.I):
+        if gastric_label(term):
             raise ValueError("Gastric Botox misrepresented as a service")
+    # A description can also state an exclusion. Check the actual source
+    # instead of treating a keyword anywhere in the copy as an offer.
+    for subject, prop, text in edges:
+        if subject in commercial and prop == "description" and gastric_label(text):
+            if text not in refs(edition.get(subject, {}), "description"):
+                raise ValueError("Gastric Botox in an unverified commercial description")
 
 
 class EditorialProjection(unittest.TestCase):
@@ -124,21 +137,34 @@ class EditorialProjection(unittest.TestCase):
                 self.assertLessEqual({HOME + topic for topic in topics}, mentioned)
                 self.assertLessEqual(mentioned, refs(self.edition[subject], "mentions"))
                 for target in mentioned:
-                    self.assertTrue(refs(nodes[target], "name") & refs(self.edition[target], "name"))
-                    self.assertLessEqual(pages.types(nodes[target]), pages.types(self.edition[target]))
+                    node, source = nodes[target], self.edition[target]
+                    check_names(node, source, doc.get("lang"))
+                    kinds = pages.types(node)
+                    self.assertTrue(kinds - {"Service"}, target)
+                    self.assertLessEqual(kinds, pages.types(source))
+                    for prop in ("provider", "offers"):
+                        values = refs(node, prop)
+                        self.assertLessEqual(values, refs(source, prop))
+                        if "Service" not in kinds:
+                            self.assertFalse(values, target)
                 if slug in {"acne-pigmentation-and-scars", "skin-rejuvenation"}:
                     links = {urljoin(url, href) for href in doc.xpath("//body//a/@href")}
-                    self.assertTrue(refs(nodes[url], "citation") & links & refs(self.edition[url], "citation"))
+                    citations = refs(nodes[url], "citation")
+                    self.assertTrue(citations)
+                    self.assertLessEqual(citations, links & refs(self.edition[url], "citation"))
 
     def test_gastric_reference_stays_educational(self):
         url, doc, nodes = projection("botox")
-        check_gastric_boundary(doc, url)
+        check_gastric_boundary(doc, url, self.edition)
         for topic in ("topic-botox-migraine-context", "topic-botox-neurology-context"):
             node = nodes[HOME + topic]
             self.assertIn("DefinedTerm", pages.types(node))
             self.assertFalse({"provider", "offers"} & node.keys())
         for markup in (
             '<div itemscope itemtype="https://schema.org/Service"><span itemprop="name">بوتاکس معده</span></div>',
+            '<div itemscope itemtype="https://schema.org/Service"><span itemprop="name">بوتاکس مِعده</span></div>',
+            '<script type="application/ld+json">{"@context":"https://schema.org",'
+            '"@type":"Service","description":"We offer gastric Botox."}</script>',
             '<div itemscope itemtype="https://schema.org/ServiceChannel">'
             '<link itemprop="providesService" href="/procedure-gastric-botox"></div>',
             '<script type="application/ld+json">{"@context":"https://schema.org",'
@@ -150,7 +176,7 @@ class EditorialProjection(unittest.TestCase):
                 bad = deepcopy(doc)
                 bad.xpath("//body")[0].append(html.fragment_fromstring(markup))
                 with self.assertRaisesRegex(ValueError, "Gastric Botox"):
-                    check_gastric_boundary(bad, url)
+                    check_gastric_boundary(bad, url, self.edition)
 
     def test_watch_encodings_and_tracks_match_player(self):
         url, doc, nodes = projection("video-saeed-ghezelbash-subcision-technique")
