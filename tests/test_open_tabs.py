@@ -1,8 +1,11 @@
 """Keep the preceding production release usable across a change of deployment."""
 from fnmatch import fnmatchcase
 from hashlib import sha256
+from http.client import HTTPConnection
 import json
 from pathlib import Path
+import re
+import subprocess
 import unittest
 
 from tools.check_dist_dependencies import parse_headers
@@ -19,40 +22,112 @@ PREVIOUS = {
     'site.001144c7994b.css': '001144c7994b22e51a3478e9eb26d5b2d310c02493d0ec519c44daba93717fff',
 }
 
+# Public /assets/ paths and SHA-256 from the original Git blobs in
+# 710ce463ca51e3e167349f8ccf9ef571503c296d, independent of surviving copies.
+RELEASE_710CE463 = {
+    'guide-meta.d3111903b822.json': 'd3111903b822b4334ac98690304be66e5bd7141ef11cfed1f702c0a6e9895037',
+    'guide.fcc904c0e619.json': 'fcc904c0e619427c5cd8b8e3f5936373a95b7313ceaef56f995817fb433fec62',
+    'reader.66d2568817b8.js': '66d2568817b85db9d8af8047688c1aaeb1196d21366006a2c7a8e6fd3121eae7',
+}
+PINNED = PREVIOUS | RELEASE_710CE463
+
 
 class OpenTabs(unittest.TestCase):
+    def check_rewrite(self, filename, digest, rows, read):
+        original = '/assets/' + filename
+        matches = [row for row in rows if row[0] == original]
+        self.assertEqual(len(matches), 1, f'{original}: missing or duplicate rewrite')
+        _, target, status = matches[0]
+        self.assertEqual(status, '200', f'{original}: expected an internal rewrite')
+        self.assertTrue(target.startswith('/compat/') and Path(target).name == filename
+                        and '..' not in Path(target).parts, f'{original}: wrong target {target}')
+        self.assertNotIn(target, {row[0] for row in rows}, f'{original}: chained rewrite')
+        payload = read(target)
+        self.assertIsNotNone(payload, f'{original}: missing retained bytes at {target}')
+        self.assertEqual(sha256(payload).hexdigest(), digest, f'{original}: wrong retained bytes')
+        return target
+
     def test_pinned_urls_serve_original_bytes_without_a_client_redirect(self):
         routes = json.loads((DIST / '_routes.json').read_bytes())
         rows = [line.split() for line in (DIST / '_redirects').read_text().splitlines()
                 if line.strip() and not line.lstrip().startswith('#')]
-        aliases = {source: (target, status) for source, target, status in rows}
         headers, _ = parse_headers((DIST / '_headers').read_text())
+
+        def read(path):
+            file = DIST / path[1:]
+            return file.read_bytes() if file.is_file() else None
 
         def worker_handles(path):
             return (any(fnmatchcase(path, rule) for rule in routes['include'])
                     and not any(fnmatchcase(path, rule) for rule in routes['exclude']))
 
-        for filename, expected in PREVIOUS.items():
+        for filename, expected in PINNED.items():
             with self.subTest(filename=filename):
                 original = '/assets/' + filename
-                target, status = aliases[original]
-                self.assertEqual(status, '200')
-                self.assertNotIn(target, aliases)
+                target = self.check_rewrite(filename, expected, rows, read)
                 self.assertFalse(worker_handles(original))
                 self.assertFalse(worker_handles(target))
-                self.assertTrue(target.startswith('/compat/'))
-                self.assertEqual(Path(target).name, filename)
                 self.assertFalse((DIST / original[1:]).exists())
-                self.assertEqual(sha256((DIST / target[1:]).read_bytes()).hexdigest(), expected)
         for rule in ('/assets/*', '/compat/*'):
             self.assertIn('immutable', headers[rule]['cache-control'])
         self.assertIn('noindex', headers['/compat/*']['x-robots-tag'])
 
+    def test_reject_retired_asset_loss_redirects_and_substitution(self):
+        for name, digest in RELEASE_710CE463.items():
+            path, target = '/assets/' + name, '/compat/710ce463/' + name
+            row = [path, target, '200']
+            for rules, files, reason in (
+                ([], {}, 'missing or duplicate rewrite'),
+                ([row, row], {}, 'missing or duplicate rewrite'),
+                ([row], {}, 'missing retained bytes'),
+                ([row], {target: b'wrong'}, 'wrong retained bytes'),
+                ([[path, target, '301']], {}, 'expected an internal rewrite'),
+                ([[path, '/assets/other.js', '200']], {}, 'wrong target'),
+                ([row, [target, path, '200']], {}, 'chained rewrite'),
+            ):
+                with self.subTest(path=path, fault=reason), self.assertRaisesRegex(AssertionError, reason):
+                    self.check_rewrite(name, digest, rules, files.get)
+
+    def test_public_urls_on_local_preview(self):
+        # Exercise the shipped rules over loopback. HTTPConnection never follows a redirect.
+        with subprocess.Popen(['node', 'tools/preview.mjs', '0'], cwd=DIST.parent,
+                              stdout=subprocess.PIPE, text=True) as server:
+            try:
+                address = re.search(r'http://127\.0\.0\.1:(\d+)/', server.stdout.readline())
+                self.assertIsNotNone(address, 'Local preview did not start')
+                for name, digest in PINNED.items():
+                    with self.subTest(name=name):
+                        client = HTTPConnection('127.0.0.1', int(address[1]), timeout=10)
+                        try:
+                            client.request('GET', '/assets/' + name)
+                            response = client.getresponse()
+                            self.assertEqual(response.status, 200)
+                            self.assertIsNone(response.getheader('Location'))
+                            self.assertEqual(sha256(response.read()).hexdigest(), digest)
+                        finally:
+                            client.close()
+            finally:
+                server.terminate()
+
     def test_current_html_and_runtime_do_not_select_retained_copies(self):
         # A stale Reader can render stale clinical metadata even with a valid SRI.
-        stale = [b'/compat/'] + [b'/assets/' + name.encode() for name in PREVIOUS]
-        for path in [*DIST.glob('*.html'), *(DIST / 'assets').glob('*.*')]:
+        stale = [b'/compat/'] + [b'/assets/' + name.encode() for name in PINNED]
+        for path in [*DIST.rglob('*.html'), *(DIST / 'assets').rglob('*.*')]:
             if path.is_file():
                 payload = path.read_bytes()
                 for url in stale:
                     self.assertFalse(url in payload, f'Current {path.name} refers to {url!r}')
+
+    def test_retained_assets_keep_their_immutable_route(self):
+        rules = [line.split() for line in (DIST / '_redirects').read_text().splitlines()]
+        for script in (DIST / 'compat').rglob('*.*'):
+            if not script.is_file():
+                continue
+            original = '/assets/' + script.name
+            with self.subTest(script=script):
+                self.assertEqual(script.stem.rsplit('.', 1)[-1], sha256(script.read_bytes()).hexdigest()[:12])
+                self.assertEqual([r for r in rules if r and r[0] == original],
+                                 [[original, '/' + script.relative_to(DIST).as_posix(), '200']])
+                self.assertFalse((DIST / original[1:]).exists())
+                for page in DIST.rglob('*.html'):
+                    self.assertFalse(original in page.read_text(), page)
