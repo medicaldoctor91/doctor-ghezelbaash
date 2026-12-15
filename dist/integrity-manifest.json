@@ -38,9 +38,9 @@
       "sha256": "8a6393e72a8cebbe609376a660e651999764c51facf3b71917f2ae07b8201305"
     },
     "/acne-pigmentation-and-scars.html": {
-      "bytes": 123098,
+      "bytes": 125655,
       "mediaType": "text/html",
-      "sha256": "ff2c399ec90d630825a312c1ead03c6d86faf7e6bf4c73bb38042222db0e7b68"
+      "sha256": "a1f50c0da7523f13b9522551cd36b94af2f490d0c585f22571fdba340aaf12cc"
     },
     "/acne-scar-resurfacing-microneedling-fractional-laser-and-peeling.html": {
       "bytes": 67914,
@@ -63,19 +63,19 @@
       "sha256": "954adcf7814bd0f8736f1de17550d0176b0426f3d11a0f34f1ec33f52013cba3"
     },
     "/aesthetic-guide-ar-iq.html": {
-      "bytes": 129005,
+      "bytes": 133258,
       "mediaType": "text/html",
-      "sha256": "b9be57b492c239d202ae00173bec9ba7925699cd6bd7a8a8cb4f47858a96964d"
+      "sha256": "9d0a8e33b13731b2c95f4278a40d973c98cbec686c03892ce1f176f0f771d79c"
     },
     "/aesthetic-guide-ckb-iq.html": {
-      "bytes": 139233,
+      "bytes": 143516,
       "mediaType": "text/html",
-      "sha256": "3404f13d98586ef0c2a0aa516bd9d08f872eca1a2b1f7c531639a2983ef5d030"
+      "sha256": "0ec816c5d3f89d1e8a0bbe9943931c67bb1a014a06acdba86f2030b2e27f3669"
     },
     "/aesthetic-guide-en.html": {
-      "bytes": 118038,
+      "bytes": 122257,
       "mediaType": "text/html",
-      "sha256": "0dd220fa97b45e86465786a26a5e87c1046b921914ae83a7cdc244bc52816f90"
+      "sha256": "ad233e48b894cf637bad176073ebb32139762e210e01e54376026c12b3273833"
     },
     "/aesthetic-terminology-and-treatment-errors.html": {
       "bytes": 78715,
@@ -98,9 +98,9 @@
       "sha256": "30b80d16f114abc82469b865125a3e7791b501132554967773a35f7b5302df2e"
     },
     "/aesthetic-treatment-selection.html": {
-      "bytes": 181495,
+      "bytes": 185166,
       "mediaType": "text/html",
-      "sha256": "433ad8c929f00cc2d60ba1d1ac2cf4e3a5741f8976c5e3684bd8b03048bd9644"
+      "sha256": "751cb6b780c72a93c3f2f3801657a6b70c605ce7a5104bfe3089cc9806633056"
     },
     "/answers.txt": {
       "bytes": 519744,
@@ -278,9 +278,9 @@
       "sha256": "73a1ff94fb5db7a00f6ad9c54408976e8aab71913f896a79ad7f9cc3e80b9897"
     },
     "/botox.html": {
-      "bytes": 146583,
+      "bytes": 150230,
       "mediaType": "text/html",
-      "sha256": "26bdd834e210228cecce21205d7bc5af449e14288632c7192ed946ce14ab516c"
+      "sha256": "67ab680a114e804a2f1a6aae02abd72c1df780d7a17805a84b64c1cb85050389"
     },
     "/buccal-fat-removal-facial-fullness-assessment.html": {
       "bytes": 66091,
@@ -473,9 +473,9 @@
       "sha256": "ff66407568653068928eb5acbc517c06b1a10be05cc1f4b679424357c5e7028b"
     },
     "/filler.html": {
-      "bytes": 193394,
+      "bytes": 206240,
       "mediaType": "text/html",
-      "sha256": "42317d1e3e684d82427e7b686ab5d2f866e95b784bed864e10285f0f40b0fe37"
+      "sha256": "90d0d8bc8e949ec0d72b2086d939f44d74be4698dfdbe96a7a3c73cbf493fe4e"
     },
     "/fonts/vazirmatn-nl-wght.woff2": {
       "bytes": 47972,
@@ -508,14 +508,14 @@
       "sha256": "45cc506636f801d47465a5aef69e93b49055c4354aace1fa195d6e09ba1c26c9"
     },
     "/hair-loss-diagnostic-assessment-before-prp-and-mesotherapy.html": {
-      "bytes": 96090,
+      "bytes": 97471,
       "mediaType": "text/html",
-      "sha256": "c44b4af9daa95c3f6b03d5c2e00325c484938588aa31c5a213080bcc71d209ca"
+      "sha256": "fa3d6f0aabba283b081a2c5a4ee6a46868b097c872c267f87a16e4301ade24dc"
     },
     "/hair-loss.html": {
-      "bytes": 103653,
+      "bytes": 106066,
       "mediaType": "text/html",
-      "sha256": "ff85c2238e6f85278e4c86f695e36d69246bb5c2603e35d765ff33da5d267b4f"
+      "sha256": "2ea5e7479e2bb75347fa624f27d2f5f6b1aadb8b48220fcb87041dd068a3e18e"
     },
     "/hand-rejuvenation.html": {
       "bytes": 63296,
