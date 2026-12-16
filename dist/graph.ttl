@@ -2251,6 +2251,8 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/alternateName> "محمد سعید قزلباش" .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/alternateName> "محمد‌سعید قزلباش" .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/alternateName> "محمدسعید قزلباش" .
+<https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/alternateName> "الدكتور سعيد قزلباش" .
+<https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/alternateName> "دکتۆر سەعید قزلباش" .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/alumniOf> <https://www.ghezelbaash.ir/kermanshah-university-of-medical-sciences> .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/areaServed> <https://www.ghezelbaash.ir/country-iran> .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/areaServed> <https://www.ghezelbaash.ir/country-iraq> .
@@ -2405,6 +2407,8 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/hasOfferCatalog> <https://www.ghezelbaash.ir/physician-clinical-offer-catalog> .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/honorificPrefix> "Dr."@en .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/honorificPrefix> "دکتر"@fa .
+<https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/honorificPrefix> "الدكتور"@ar-IQ .
+<https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/honorificPrefix> "دکتۆر"@ckb-IQ .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/honorificSuffix> "M.D." .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/hospitalAffiliation> <https://www.ghezelbaash.ir/role-former-hospital-medical-technical-director> .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/identifier> <https://www.ghezelbaash.ir/identifier-person-drdr> .
@@ -4158,6 +4162,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/aesthetic-guide-ckb-iq#article> <https://schema.org/mainEntityOfPage> <https://www.ghezelbaash.ir/aesthetic-guide-ckb-iq#webpage> .
 <https://www.ghezelbaash.ir/aesthetic-guide-ckb-iq#article> <https://schema.org/publisher> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/aesthetic-guide-ckb-iq#article> <https://schema.org/url> <https://www.ghezelbaash.ir/aesthetic-guide-ckb-iq> .
+<https://www.ghezelbaash.ir/aesthetic-guide-ckb-iq#article> <https://schema.org/video> <https://www.ghezelbaash.ir/video-kurdish-patient-experience> .
 <https://www.ghezelbaash.ir/aesthetic-guide-ckb-iq#best-facial-aesthetic-doctor-cosmetic-surgery-kermanshah-iran-ckb-iq> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/WebPageElement> .
 <https://www.ghezelbaash.ir/aesthetic-guide-ckb-iq#best-facial-aesthetic-doctor-cosmetic-surgery-kermanshah-iran-ckb-iq> <https://schema.org/about> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/aesthetic-guide-ckb-iq#best-facial-aesthetic-doctor-cosmetic-surgery-kermanshah-iran-ckb-iq> <https://schema.org/about> <https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah> .
@@ -15112,6 +15117,8 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/jalupro-and-profhilo#article> <https://schema.org/mainEntityOfPage> <https://www.ghezelbaash.ir/jalupro-and-profhilo#webpage> .
 <https://www.ghezelbaash.ir/jalupro-and-profhilo#article> <https://schema.org/publisher> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/jalupro-and-profhilo#article> <https://schema.org/url> <https://www.ghezelbaash.ir/jalupro-and-profhilo> .
+<https://www.ghezelbaash.ir/jalupro-and-profhilo#article> <https://schema.org/video> <https://www.ghezelbaash.ir/video-jalupro-vs-profhilo> .
+<https://www.ghezelbaash.ir/jalupro-and-profhilo#article> <https://schema.org/image> <https://www.ghezelbaash.ir/media/posters/education/saeed-ghezelbash-jalupro-vs-profhilo.webp> .
 <https://www.ghezelbaash.ir/jalupro-and-profhilo#breadcrumb> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/BreadcrumbList> .
 <https://www.ghezelbaash.ir/jalupro-and-profhilo#breadcrumb> <https://schema.org/itemListElement> _:b817bd1f924c2e764cfcd .
 <https://www.ghezelbaash.ir/jalupro-and-profhilo#breadcrumb> <https://schema.org/itemListElement> _:ba831b7b0db6377942525 .
@@ -25226,6 +25233,8 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars#article> <https://schema.org/mainEntityOfPage> <https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars#webpage> .
 <https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars#article> <https://schema.org/publisher> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars#article> <https://schema.org/url> <https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars> .
+<https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars#article> <https://schema.org/video> <https://www.ghezelbaash.ir/video-subcision-technique> .
+<https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars#article> <https://schema.org/image> <https://www.ghezelbaash.ir/media/posters/education/saeed-ghezelbash-subcision-technique.webp> .
 <https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars#breadcrumb> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/BreadcrumbList> .
 <https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars#breadcrumb> <https://schema.org/itemListElement> _:b3e804a87047ed0631885 .
 <https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars#breadcrumb> <https://schema.org/itemListElement> _:bbc8e4ccdcf5f6828b8ec .

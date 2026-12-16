@@ -78,6 +78,8 @@ class ArticleImages(unittest.TestCase):
                             and 'MedicalProcedure' in pages.types(self.graph[t]) for t in topics))
         self.assertEqual([(k, v) for s, p, k, v, _ in claim_edges.statements(doc, url)
                           if s == key and claim_edges.schema_key(p) == 'image'], [('IRI', image)])
+        self.assertEqual(refs(self.graph[key], 'video'), {movie['@id']})
+        self.assertEqual(refs(self.graph[key], 'image'), {image})
         self.check_rights(xmp((DIST / urlsplit(image).path.lstrip('/')).read_bytes()), movie)
 
     def test_matched_procedures_and_credit(self):
@@ -117,3 +119,8 @@ class ArticleImages(unittest.TestCase):
         article = named[url + '#article']
         poster, = doc.xpath('//video/@poster')
         self.assertNotIn(urljoin(url, poster), refs(article, 'image'))
+        movie = edition_video(doc.xpath('//video')[0], url, self.graph)
+        self.assertEqual(refs(article, 'video'), {movie['@id']})
+        edition = self.graph[article['@id']]
+        self.assertEqual(refs(edition, 'video'), {movie['@id']})
+        self.assertNotIn(urljoin(url, poster), refs(edition, 'image'))
