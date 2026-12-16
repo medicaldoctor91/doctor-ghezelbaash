@@ -23,9 +23,9 @@
       "sha256": "1a82116217dcc732a9e579b299f15baf8f16313586e781baea4b67b9c965fecd"
     },
     "/_redirects": {
-      "bytes": 135228,
+      "bytes": 153632,
       "mediaType": "application/octet-stream",
-      "sha256": "816cef81ca99502e8add812daf4ec7250a71d13ecacd5678d4ed462cb5134cf3"
+      "sha256": "08d361dd8aba1be94cb5d52c3b6237919bd2a3886c8fae66bc395439b253f4d7"
     },
     "/_routes.json": {
       "bytes": 3019,
@@ -33,9 +33,9 @@
       "sha256": "fd88012e6579dba60b8881691e5ebd80e5ab3f4aed3e51e2cfa2f30e686a9bf0"
     },
     "/_worker.js": {
-      "bytes": 110868,
+      "bytes": 117714,
       "mediaType": "text/javascript",
-      "sha256": "93fdcc59c4634ca4348830f1f7e584e092df6edaead7b0534c047273c65227ad"
+      "sha256": "c17e3d23a2b95be397a911ac820a4c4daa4aba9f68e262587acad51b3a463ec6"
     },
     "/acne-pigmentation-and-scars.html": {
       "bytes": 126906,

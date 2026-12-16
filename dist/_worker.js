@@ -119,6 +119,89 @@ function provenanceSubject(path){
  return provenanceSubjects.has(path.slice('/provenance.jsonld/'.length));
 }
 
+// Former standalone pages inside existing Worker routes. The original slug
+// is also the verified fragment on the destination. Never infer other aliases.
+const formerSections = {
+  "/acne-scar-doctor-selection-criteria-kermanshah": "/acne-pigmentation-and-scars",
+  "/acne-scar-examination-lighting-palpation-and-stretching": "/acne-scars",
+  "/acne-scar-procedures-after-isotretinoin": "/acne-pigmentation-and-scars",
+  "/acne-scar-skin-texture-treatment-ckb-iq": "/aesthetic-guide-ckb-iq",
+  "/facial-contouring-beyond-jawline-filler": "/lower-face-proportion-and-contouring",
+  "/facial-contouring-doctor-selection-criteria": "/chin-jawline-and-facial-contouring",
+  "/facial-contouring-tool-selection-by-cause": "/chin-jawline-and-facial-contouring",
+  "/facial-contouring-tools-and-indications": "/chin-jawline-and-facial-contouring",
+  "/filler-aftercare-actions-and-avoidances": "/general-follow-up-and-aftercare",
+  "/filler-asymmetry-assessment-and-correction": "/filler",
+  "/filler-botox-aesthetic-procedure-revision-en": "/aesthetic-guide-en",
+  "/filler-doctor-selection-criteria-kermanshah": "/filler",
+  "/filler-follow-up-plan": "/filler-complications-correction-and-aftercare",
+  "/filler-for-atrophic-acne-scars": "/filler",
+  "/filler-nodules-lumps-and-differential": "/filler-complications-correction-and-aftercare",
+  "/filler-pre-treatment-questions-beyond-price": "/filler",
+  "/filler-reinjection-deferral": "/filler-complications-correction-and-aftercare",
+  "/filler-timing-dental-work-herpes-vaccination-infection": "/filler-complications-correction-and-aftercare",
+  "/filler-touch-up-indications": "/filler-complications-correction-and-aftercare",
+  "/filler-volume-shadow-proportion-correction": "/filler-volume-shadow-and-proportion-assessment",
+  "/filler-vs-aesthetic-surgery": "/aesthetic-treatment-comparison",
+  "/filler-vs-hifu-and-radiofrequency": "/aesthetic-treatment-comparison",
+  "/filler-vs-thread-contouring": "/filler",
+  "/filler-vs-thread-lift-for-volume-loss-and-laxity": "/aesthetic-treatment-comparison",
+  "/saeed-ghezelbash-diagnostic-philosophy-heading": "/saeed-ghezelbash-diagnostic-philosophy",
+  "/saeed-ghezelbash-layered-facial-analysis": "/saeed-ghezelbash-diagnostic-philosophy",
+  "/saeed-ghezelbash-natural-result-principle": "/saeed-ghezelbash-diagnostic-philosophy",
+  "/skin-biostimulator-risks-and-limitations": "/general-aesthetic-treatment-risks-and-setting-boundaries",
+  "/skin-quality-loss-vs-volume-restoration": "/facial-aging-differential-diagnosis",
+  "/skin-quality-vs-volume-restoration": "/skin-rejuvenation",
+  "/submental-contouring-injectables-and-lipolysis": "/submental-fat-and-neck-contour",
+  "/submental-fat-dominant-pattern": "/submental-liposuction-for-fat-dominant-fullness",
+  "/submental-fat-vs-skin-laxity-vs-retruded-chin": "/submental-fat-and-neck-contour",
+  "/submental-fullness-cause-assessment-before-thread-lift": "/thread-lift-pre-treatment-assessment",
+  "/submental-liposuction-aftercare-and-result-timing": "/general-follow-up-and-aftercare",
+  "/submental-liposuction-candidacy": "/submental-liposuction-for-fat-dominant-fullness",
+  "/submental-liposuction-contraindications": "/submental-liposuction-for-fat-dominant-fullness",
+  "/submental-liposuction-risks-and-selection": "/general-aesthetic-treatment-risks-and-setting-boundaries",
+  "/submental-liposuction-vs-injectable-lipolysis": "/submental-liposuction-for-fat-dominant-fullness",
+  "/submental-liposuction-vs-thread-lift-detailed-boundary": "/submental-liposuction-for-fat-dominant-fullness",
+  "/submental-skin-laxity-pattern": "/submental-liposuction-for-fat-dominant-fullness",
+  "/thread-barb-and-cone-direction-design": "/thread-types-and-selection",
+  "/thread-count-question-is-premature": "/thread-lift-contraindications",
+  "/thread-delivery-anchor-direction-design": "/thread-types-and-selection",
+  "/thread-filler-and-volumizing-design": "/thread-types-and-selection",
+  "/thread-lift-after-hifu-or-radiofrequency": "/thread-lift-contraindications",
+  "/thread-lift-age-candidacy": "/thread-lift-contraindications",
+  "/thread-lift-assessment-of-laxity-tissue-and-risk": "/thread-lift-pre-treatment-assessment",
+  "/thread-lift-candidacy-beyond-surgery-avoidance": "/thread-lift-vs-surgery-hifu-and-radiofrequency",
+  "/thread-lift-candidacy-examination-requirement": "/thread-lift-contraindications",
+  "/thread-lift-candidacy-faq": "/thread-lift-contraindications",
+  "/thread-lift-candidacy-triage": "/thread-lift-contraindications",
+  "/thread-lift-cost-drivers": "/thread-lift-pre-treatment-assessment",
+  "/thread-lift-faq": "/thread-lift",
+  "/thread-lift-fat-burning-claim": "/thread-lift-pre-treatment-assessment",
+  "/thread-lift-for-facial-asymmetry-limitations": "/thread-lift-contraindications",
+  "/thread-lift-for-severe-laxity-limitations": "/thread-lift",
+  "/thread-lift-graspable-tissue-assessment": "/thread-types-and-selection",
+  "/thread-lift-heavy-face-limitations": "/thread-lift-contraindications",
+  "/thread-lift-heavy-face-limitations-detailed": "/thread-lift-contraindications",
+  "/thread-lift-history-medications-and-deferral": "/thread-lift-pre-treatment-assessment",
+  "/thread-lift-in-nonmedical-settings-risk": "/thread-lift",
+  "/thread-lift-laxity-pattern-candidacy": "/aesthetic-treatment-selection",
+  "/thread-lift-nerve-symptoms-and-motion-limitation": "/thread-lift-complications-preparation-and-aftercare",
+  "/thread-lift-target-tissue-layer": "/thread-types-and-selection",
+  "/thread-lift-thick-skin-candidacy": "/thread-lift-contraindications",
+  "/thread-lift-thin-face-candidacy": "/thread-lift",
+  "/thread-lift-thin-face-risk-assessment": "/thread-lift-contraindications",
+  "/thread-lift-thin-skin-candidacy": "/thread-lift-contraindications",
+  "/thread-lift-tissue-response-and-candidacy": "/thread-lift-pre-treatment-assessment",
+  "/thread-lift-vs-facelift-outcomes-durability-and-risks": "/thread-lift-vs-surgery-hifu-and-radiofrequency",
+  "/thread-lift-vs-lower-facelift": "/thread-lift-vs-surgery-hifu-and-radiofrequency",
+  "/thread-lift-vs-macs-lift": "/thread-lift-vs-surgery-hifu-and-radiofrequency",
+  "/thread-lift-vs-smas-facelift": "/thread-lift-vs-surgery-hifu-and-radiofrequency",
+  "/thread-lift-vs-surgery-for-excess-skin": "/thread-lift-vs-surgery-hifu-and-radiofrequency",
+  "/thread-pcl-clinical-properties": "/thread-types-and-selection",
+  "/thread-treatment-goals-lift-biostimulation-volume-or-shape": "/thread-types-and-selection",
+  "/thread-type-selection-questions": "/thread-types-and-selection"
+};
+
 export function createMediaRangeWorker(media,policy={}){
  const htmlPaths=new Set(policy.htmlPaths??[]);
  const corsRequestHeaders=new Set(['if-match','if-none-match','if-modified-since','if-unmodified-since','if-range','range']);
@@ -177,6 +260,11 @@ export function createMediaRangeWorker(media,policy={}){
    }
   }
   if(!meta||!isRead){
+   if(isRead&&!htmlPaths.has(url.pathname)&&Object.hasOwn(formerSections,url.pathname)){
+    const headers=policyHeaders(url);
+    headers.set('Location',formerSections[url.pathname]+url.search+'#'+url.pathname.slice(1));
+    return new Response(null,{status:301,headers});
+   }
    const response=await env.ASSETS.fetch(request);
    if(isRead&&htmlPaths.has(url.pathname)&&
       (request.headers.has('If-None-Match')||request.headers.has('If-Modified-Since'))){

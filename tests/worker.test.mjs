@@ -910,6 +910,42 @@ test('cached video is keyed by its digest and cannot bypass preview or range pol
   await checkBody(res, full.subarray(0, 2), 206);
 });
 
+test('only documented former sections move, with a same-origin query before the fragment', async () => {
+  const map = JSON.parse(read('/_worker.js').toString().match(/const formerSections\s*=\s*(\{[\s\S]*?\});/)[1]);
+  const noFetch = () => assert.fail('former section should not depend on ASSETS redirect handling');
+  const fallback = () => new Response(null, {status: 404});
+  const preview = 'https://review.doctor-ghezelbaash.pages.dev';
+  const query = '?from=legacy&x=%23%2F%2Fexample.org&x=&v=a%20b';
+  assert.ok(Object.keys(map).length);
+  for (const [path, target] of Object.entries(map)) {
+    const fragment = '#' + path.slice(1);
+    for (const host of [origin, preview]) {
+      for (const method of ['GET', 'HEAD']) {
+        for (const search of ['', query]) {
+          const res = await get(host + path + search, {}, noFetch, method);
+          assert.equal(res.status, 301, path);
+          assert.equal(res.headers.get('Location'), target + search + fragment);
+          assert.equal(new URL(res.headers.get('Location'), host).origin, host);
+          assert.equal(res.headers.get('X-Robots-Tag'), host === preview ? 'noindex' : null);
+          assert.equal(res.headers.get('Content-Digest'), null);
+          assert.equal(res.body, null);
+        }
+      }
+    }
+    for (const method of ['OPTIONS', 'POST']) {
+      assert.equal((await get(path, {}, fallback, method)).status, 404);
+    }
+    for (const other of [path + '/', path + '-typo']) {
+      assert.equal((await get(other, {}, fallback)).status, 404);
+    }
+  }
+  for (const key of ['/saeed-ghezelbash', '/submental-unknown', '/constructor', '/toString']) {
+    const res = await get(key, {}, fallback);
+    assert.equal(res.status, 404);
+    assert.equal(res.headers.get('Location'), null);
+  }
+});
+
 // Declarative check only. Native Pages rewrites run outside the Worker.
 test('local VideoObject IRIs resolve to graph aliases, with separate playable pages', () => {
   const rules = read('/_redirects').toString().split(/\r?\n/)
