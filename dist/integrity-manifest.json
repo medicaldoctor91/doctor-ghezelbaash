@@ -35,7 +35,7 @@
     "/_worker.js": {
       "bytes": 110868,
       "mediaType": "text/javascript",
-      "sha256": "8a6393e72a8cebbe609376a660e651999764c51facf3b71917f2ae07b8201305"
+      "sha256": "b2cfa902e78a21fd1899f5952f0d08bc8dbdf64f2a2fec050941197df398ec57"
     },
     "/acne-pigmentation-and-scars.html": {
       "bytes": 125975,
@@ -365,7 +365,7 @@
     "/content-digest-eligibility.json": {
       "bytes": 16520,
       "mediaType": "application/json",
-      "sha256": "2e97da64f3ecce0e10aabfb234d8bffd1bd4ed718bd8edee2dbba085a796033a"
+      "sha256": "63dbad2f0e67ae5672b7836f42afc8c24cbde5404fc328399e9d08091c7eca5f"
     },
     "/croissant.json": {
       "bytes": 14818,
@@ -488,9 +488,9 @@
       "sha256": "a06b84932fff6fc87757df5d67c8bf1efb896d982864b4620aeff8b636a947ae"
     },
     "/fonts/vazirmatn-nl-wght.woff2": {
-      "bytes": 47972,
+      "bytes": 48184,
       "mediaType": "font/woff2",
-      "sha256": "cdef5578ea583313cbea060a14aa107955a99717a861971b860cb564dfe1bbf5"
+      "sha256": "3415f64493d1d1c0d60f3483d32a324345b95bfc076996b3851c7a0d7a1d4742"
     },
     "/general-aesthetic-treatment-risks-and-setting-boundaries.html": {
       "bytes": 71087,
