@@ -67,6 +67,85 @@ test('Physician aliases, Persian digits and the public ORCID resolve to the loca
   }
 });
 
+test('Research and registration searches require the right person and the complete locator', () => {
+  // Exercise selection and lexical fallback, not just the identity shortcut.
+  const script = home.match(/<script [^>]*id="(?:canonical-entity-graph|schema-core-mainentity)"[^>]*>(.+?)<\/script>/s)[1];
+  let graph = script, reads = 0;
+  const document = { querySelector() { reads++; return graph == null ? null : { textContent: graph }; } };
+  const src = read(JSON.parse(deferred[1]).src);
+  const search = vm.runInNewContext(src + '\nglobalThis.guideSearchEngine', { URL, document });
+  const cfg = search.configureGuideSearch({dataset:{
+    entityAliases: attr(widget, 'data-entity-aliases'), intentTargets: attr(widget, 'data-intent-targets'),
+    intentHeadings: attr(widget, 'data-intent-headings'),
+  }}, copy);
+  const rows = cfg.engine.build(records.map(row => ({...row, answer: cfg.intentAnswers[row.id] || row.id})));
+  function lookup(text, language = 'fa-IR') {
+    const q = cfg.engine.queryInfo(text);
+    return Array.from(search.selectGuideSearchResults(cfg.engine, rows, q, identity, language,
+      cfg.intentTargets[q.intent] || q.intent), hit => hit.id);
+  }
+  for (const [text, first] of [
+    ['دکتر تاری دید بعد فیلر A5146521397', 'filler-vision-loss-clinical-risk'],
+    ['پزشک بوتاکس A5146521397', 'botox-doctor-selection-criteria-kermanshah'],
+    ['دکتر درد شدید بعد از فیلر A5146521397', 'post-filler-pain-assessment'],
+    ['دکتر کبودی بعد از فیلر A123456', 'bruising-vs-vascular-warning-signs-after-filler'],
+    ['Who is Dr. S. G. 167430', identity.profiles.en],
+    ['Who is Dr. S. G. MD 167430', identity.profiles.en],
+    ['Who is Dr. M. S. G. Q140287622', identity.profiles.en],
+    ['Who is Dr. Ghezel A5146521397', identity.profiles.en],
+    ['Who is Dr. Saied Gazelbash A5146521397', identity.profiles.en],
+    ['Who is Dr. S. Ghezelbash A5146521397', identity.profiles.en],
+    ['Who is Dr. Ghezelbaash A5146521397', identity.profiles.en],
+    ['Who is Dr. Saeed Ghezelbash A5146521397', identity.profiles.en],
+  ]) assert.equal(lookup(text)[0], first, text);
+  assert.equal(reads, 0, 'ordinary searches need no JSON-LD parse');
+
+  const registry = 'https://membersearch.irimc.org/member/profile?id=9efaaf28-52ff-49ad-8d45-be6e48c4fa3e';
+  const exact = ['A5146521397', 'OpenAlex A5146521397', 'https://openalex.org/A5146521397',
+    'Google Scholar BcWBirUAAAAJ', 'https://scholar.google.com/citations?user=BcWBirUAAAAJ', registry];
+  const unrelated = [
+    'A5064828898', 'A51465213970', 'OpenAlex A5146521398', 'https://openalex-org/A5146521397',
+    'https://openalex.org/A5146521397?x=1', 'Google Scholar bcwbiruaaaaj',
+    'https://scholar-google.com/citations?user=BcWBirUAAAAJ', registry.replace('irimc.org', 'irimc-org'),
+    'https://orcid-org/0009-0001-9346-8475', 'https://orcid/org/0009-0001-9346-8475',
+    'https://www-wikidata.org/entity/Q140287622', 'https://www.wikidata-org/entity/Q140287622',
+    'https://wikidata-org/wiki/Q140287622', 'https://www.wikidata/org/entity/Q140287622',
+    'Who is Dr. J. Smith 167430', 'Who is Dr. Other Doctor 167430',
+    '«https://orcid-org/0009-0001-9346-8475»', 'https://orcid@org/0009-0001-9346-8475؛',
+    'https://orcid.org/0009/0001/9346/8475', 'https://www.wikidata-org/wiki/Q140287622؛',
+    'ORCID 0009000193468476', 'Who is Dr. Other A5146521397', 'Who is Dr. Smith 167430',
+  ];
+  for (const [language, id] of Object.entries(identity.profiles)) {
+    for (const text of [...exact, 'ORCID 0009000193468475', 'ORCID: ۰۰۰۹۰۰۰۱۹۳۴۶۸۴۷۵',
+      'https://orcid.org/۰۰۰۹-۰۰۰۱-۹۳۴۶-۸۴۷۵', 'https://ORCID.ORG/0009-0001-9346-8475.',
+      '[https://orcid.org/0009-0001-9346-8475]', '\u200ehttps://orcid.org/0009-0001-9346-8475\u200e',
+      'https://orcid.org/0009-0001-9346-8475؛', 'https://orcid.org/0009-0001-9346-8475\u200b',
+      '«https://orcid.org/0009‑0001‑9346‑8475»', 'https://www.wikidata.org/wiki/Q140287622;',
+      '\x60https://orcid.org/0009-0001-9346-8475\x60', 'https://orcid.org/0009 - 0001 - 9346 - 8475',
+      'https://orcid.org/０００９-０００１-９３４６-８４７５', 'https://www.wikidata.org/wiki/Q１４０２８７６２２',
+      'https://www.wikidata.org/wiki/Q140287622#']) assert.deepEqual(lookup(text, language), [id], text);
+    for (const text of unrelated)
+      assert.ok(lookup(text, language).every(hit => !Object.values(identity.profiles).includes(hit)), text);
+  }
+
+  const data = JSON.parse(script);
+  const person = data['@graph'].flatMap(n => [n, n.mainEntity])
+    .find(n => n?.['@id'] === 'https://www.ghezelbaash.ir/#saeed-ghezelbash' && n.sameAs);
+  const without = term => person.sameAs.filter(link => !JSON.stringify(link).includes(term));
+  for (const malformed of [null, '{', { '@graph': [] }, { '@graph': [person, person] },
+    { '@graph': [{...person, '@id': 'https://example.org/other'}] },
+    { '@graph': [{...person, '@type': ['PhysiciansOffice']}] },
+    { '@graph': [{...person, sameAs: without('orcid.org')}] },
+    { '@graph': [{...person, sameAs: [...person.sameAs, 'https://orcid.org/0000-0000-0000-0000']}] },
+    { '@graph': [{...person, sameAs: without('orcid.org').concat('https://orcid.org/167430')}] },
+    { '@graph': [{...person, sameAs: []}, {...person, '@id': 'https://example.org/office'}] },
+  ]) {
+    graph = typeof malformed === 'object' && malformed ? JSON.stringify(malformed) : malformed;
+    for (const text of exact) assert.deepEqual(lookup(text), [], text);
+    assert.deepEqual(lookup('167430'), [identity.profiles.fa]);
+  }
+});
+
 test('Persian and Arabic variants of a clinical query give the same relevant results', () => {
   const rank = query => {
     const q = engine.queryInfo(query);

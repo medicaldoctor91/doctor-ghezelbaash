@@ -23,9 +23,9 @@
       "sha256": "1a82116217dcc732a9e579b299f15baf8f16313586e781baea4b67b9c965fecd"
     },
     "/_redirects": {
-      "bytes": 134888,
+      "bytes": 135228,
       "mediaType": "application/octet-stream",
-      "sha256": "f0a8e03f34eb270a9d63cb9055587dd8f5ea0ff6828204a5e7d262ef8f3efc0c"
+      "sha256": "816cef81ca99502e8add812daf4ec7250a71d13ecacd5678d4ed462cb5134cf3"
     },
     "/_routes.json": {
       "bytes": 3019,
@@ -35,72 +35,72 @@
     "/_worker.js": {
       "bytes": 110868,
       "mediaType": "text/javascript",
-      "sha256": "b2cfa902e78a21fd1899f5952f0d08bc8dbdf64f2a2fec050941197df398ec57"
+      "sha256": "0a9a7e64065cf75e147e36cf1ba5cc19b33214157868189b97b4c21dc7b32955"
     },
     "/acne-pigmentation-and-scars.html": {
-      "bytes": 125975,
+      "bytes": 126906,
       "mediaType": "text/html",
-      "sha256": "029521288a0e207632d7bfb145e834fc074a2dc27d4c2036b01bcb7a5c2aba33"
+      "sha256": "e196936ee4ce27aae3e98dc1b2592de0c58be718b53be855b2b0357ded9bc850"
     },
     "/acne-scar-resurfacing-microneedling-fractional-laser-and-peeling.html": {
-      "bytes": 68164,
+      "bytes": 68801,
       "mediaType": "text/html",
-      "sha256": "a2d38be96bf5eaea8d36b3efe401a61b4588fca989a51a76e427cd5e16e56350"
+      "sha256": "52355fa18cf1459016de22077f07f3d58dc846d2acda85798fe568cadceb9f07"
     },
     "/acne-scars.html": {
-      "bytes": 108674,
+      "bytes": 109395,
       "mediaType": "text/html",
-      "sha256": "dc24b014ca4354530061df0b988527a422e00f2e710fe73de4bd0004833283de"
+      "sha256": "956726e5e119aa0dbff6c75368093081ab270628ed7f6523ba7c1b19bfbcf857"
     },
     "/active-acne.html": {
-      "bytes": 77038,
+      "bytes": 77675,
       "mediaType": "text/html",
-      "sha256": "4dacb35ee07f0b6caebc0d303c1a7f3251812d3fd1c0f61f4987348705dfdf96"
+      "sha256": "178af8b080d9d276f53f5c952567f8920add392330797cc3c0bb93358c899208"
     },
     "/aesthetic-clinical-decision-pathway.html": {
-      "bytes": 84788,
+      "bytes": 85425,
       "mediaType": "text/html",
-      "sha256": "058eec85ff8ab1b1bc40a855fe44c7a3990550307688b98aca4f7d95182f3aa6"
+      "sha256": "4993c072bf32df2d897f330b1066d5d606a0f7dc09f2ba94c496a49edc034e57"
     },
     "/aesthetic-guide-ar-iq.html": {
-      "bytes": 133578,
+      "bytes": 134509,
       "mediaType": "text/html",
-      "sha256": "ba9302fb3e3d42232737ff42966703ff122b5a9b6a9d5c9697b9630b67c91669"
+      "sha256": "8a81c694a3c4dfc776c1138740367881eb889b4f34d2263639c1f27a89465f52"
     },
     "/aesthetic-guide-ckb-iq.html": {
-      "bytes": 143856,
+      "bytes": 144871,
       "mediaType": "text/html",
-      "sha256": "3b52d070a8de5954aad759a3bdf3bcd46b1d498cbbf7a1bcf20457dbbdd6d25b"
+      "sha256": "e535d3d9cd1dfad6e5d25519c47c6d0caf9f17b62da4772ba51a04e8c53e7efe"
     },
     "/aesthetic-guide-en.html": {
-      "bytes": 122577,
+      "bytes": 123508,
       "mediaType": "text/html",
-      "sha256": "0a889bdd8f2fb1037996fb4be90b54d66d9ba713a9698519090cb42eab4791bd"
+      "sha256": "265d8c7b43e91d26679667bf46df10751dcbb158325a1f0c9b92086a69bd5ae3"
     },
     "/aesthetic-terminology-and-treatment-errors.html": {
-      "bytes": 78965,
+      "bytes": 79602,
       "mediaType": "text/html",
-      "sha256": "25ccc99caa33be48b51ab17f3877aae53c4b7b04269084842806fb005e156e49"
+      "sha256": "9f651dbf4c7de1a2df9cb41ae8c7b9c5a51dbf5b807f845b0a8a604bc1a393ca"
     },
     "/aesthetic-treatment-candidacy.html": {
-      "bytes": 64890,
+      "bytes": 65611,
       "mediaType": "text/html",
-      "sha256": "e5f9a98bde414d59654386e5af8280ca71729007599eeb943adf99f6b0318953"
+      "sha256": "4d89bbf9e3b1f77bf25e015b191909485fcac84da623189c60d67234c64cfda9"
     },
     "/aesthetic-treatment-comparison.html": {
-      "bytes": 92247,
+      "bytes": 92926,
       "mediaType": "text/html",
-      "sha256": "b64ef5f7c310a99263f410a37b8cbf35ce36507b52fd025cde3c28d8b43cf343"
+      "sha256": "9aa6786ddeba13f8d17d2bf7ea2b9e4bb340a0582956fbc42db19018e85d6169"
     },
     "/aesthetic-treatment-failure-from-diagnostic-error.html": {
-      "bytes": 97545,
+      "bytes": 98266,
       "mediaType": "text/html",
-      "sha256": "3fabf564a5e62507c436f2b042e1aa9139ace122b0e32b7e2ccde97c0a19a15e"
+      "sha256": "38db7b5732abc9772fc9d64d8ee01ce5b74d5de6ad72e785404a3cc2ca9cb280"
     },
     "/aesthetic-treatment-selection.html": {
-      "bytes": 185854,
+      "bytes": 187137,
       "mediaType": "text/html",
-      "sha256": "b302b597a83137a4bea75da05cd61c5e2c4826c26e0121af14501fc58f87f19f"
+      "sha256": "9a5e5ad0ac4425a101308c6d174786e75dea145601387e3017cec707867d9ae1"
     },
     "/answers.txt": {
       "bytes": 519744,
@@ -132,6 +132,11 @@
       "bytes": 18746,
       "sha256": "341341ee6a033f0e6ffb07e89e3eb67e7d56307685f73515b66eb0e3df2f0330"
     },
+    "/assets/encoded/entity-facts.csv-br.4e77e9a2cdd8.bin": {
+      "mediaType": "application/octet-stream",
+      "bytes": 1129442,
+      "sha256": "4e77e9a2cdd8f4149558f7b856b8ffe1f248bcc28d040e038189a83dada40cb9"
+    },
     "/assets/encoded/entity-facts.csv-br.f6f8ce5ab8e8.bin": {
       "mediaType": "application/octet-stream",
       "bytes": 1128778,
@@ -142,15 +147,35 @@
       "bytes": 1406627,
       "sha256": "02a7275e1c45fa27ff21b4d3ee74c13485b89bd18f1518835d5dcb2e934b6bd3"
     },
+    "/assets/encoded/entity-facts.csv-gzip.6f59a3912848.bin": {
+      "mediaType": "application/octet-stream",
+      "bytes": 1407065,
+      "sha256": "6f59a39128484702a901f4596fba52b80e1b2ae96fad44aea7365d78508c35d0"
+    },
+    "/assets/encoded/graph.compact.jsonld-br.3706940cb50f.bin": {
+      "mediaType": "application/octet-stream",
+      "bytes": 130039,
+      "sha256": "3706940cb50fcf767133f848dd4a2b735ca0f5ee628caa60c2edcc468a6c2920"
+    },
     "/assets/encoded/graph.compact.jsonld-br.8d59535c8490.bin": {
       "mediaType": "application/octet-stream",
       "bytes": 130068,
       "sha256": "8d59535c8490e825e8d7f80421a395f7ccd8f8a8c71afae50a0d2ac4009be2ea"
     },
+    "/assets/encoded/graph.compact.jsonld-gzip.9593ad3318d3.bin": {
+      "mediaType": "application/octet-stream",
+      "bytes": 210241,
+      "sha256": "9593ad3318d3359711e02ce90bc0ce43ec633a5197dc91be5b71a1c1c5aa68db"
+    },
     "/assets/encoded/graph.compact.jsonld-gzip.fba655ddcc61.bin": {
       "mediaType": "application/octet-stream",
       "bytes": 210244,
       "sha256": "fba655ddcc617ad0dba54199a9bf80f67a319048c0396b7ddf4f2f616a08f0dd"
+    },
+    "/assets/encoded/graph.jsonld-br.9d5cd1880513.bin": {
+      "mediaType": "application/octet-stream",
+      "bytes": 132626,
+      "sha256": "9d5cd1880513ca603e7d582634dfdb348878ed96042b6af64e3171bcf9baf4fb"
     },
     "/assets/encoded/graph.jsonld-br.ebfc770ebb69.bin": {
       "mediaType": "application/octet-stream",
@@ -162,10 +187,25 @@
       "bytes": 216382,
       "sha256": "4642df4e287bb784e2e2efebc56ab9d25f513cb324666b40c3bab35fdf7850af"
     },
+    "/assets/encoded/graph.jsonld-gzip.cdb1364abbf2.bin": {
+      "mediaType": "application/octet-stream",
+      "bytes": 216434,
+      "sha256": "cdb1364abbf27b5bd0cd842d29a9786cfebb1e8c8c791d9e6d513cf0d2782ef5"
+    },
     "/assets/encoded/graph.ttl-br.1758b03b33c1.bin": {
       "mediaType": "application/octet-stream",
       "bytes": 214099,
       "sha256": "1758b03b33c1ba18f105e44d8bfdf2e348f011990e019ee9900b5b3b987eeb96"
+    },
+    "/assets/encoded/graph.ttl-br.6e63b305f788.bin": {
+      "mediaType": "application/octet-stream",
+      "bytes": 214235,
+      "sha256": "6e63b305f788a08e690db0093d786b750489ef2bf3eb10b237e6e039a71d1709"
+    },
+    "/assets/encoded/graph.ttl-gzip.7483ae722f32.bin": {
+      "mediaType": "application/octet-stream",
+      "bytes": 322369,
+      "sha256": "7483ae722f32abf94e5074a0d1cc4ce0a6ad27eec1ad9f815b2ee0148eec4160"
     },
     "/assets/encoded/graph.ttl-gzip.bd1d8a3fae8c.bin": {
       "mediaType": "application/octet-stream",
@@ -212,30 +252,30 @@
       "bytes": 2488,
       "sha256": "81a28ae329363439f674732c55b680bdb3be310e8f5ddfceaf6b40f0ccf9e435"
     },
-    "/assets/guide-meta.3e65348f1c76.json": {
+    "/assets/guide-meta.21218b432fe0.json": {
       "mediaType": "application/json",
-      "bytes": 69479,
-      "sha256": "3e65348f1c763c22ea0d3ae4754052006722746b42867c710c4fea61086e9c33"
+      "bytes": 73740,
+      "sha256": "21218b432fe0aaa563a1696250a70212f3bc740a6a3cb474f2edbc674ede2d82"
     },
-    "/assets/guide-search-engine.8050d58e7edd.js": {
+    "/assets/guide-search-engine.13421121536a.js": {
       "mediaType": "text/javascript",
-      "bytes": 87712,
-      "sha256": "8050d58e7edd2b5da19952059a41d0b84c1d13ae5474ebae8926f26a956b38da"
+      "bytes": 91562,
+      "sha256": "13421121536a5dc272f7dde4b1cde7249e20603b22fa35f1a350db2fb3e07f21"
     },
     "/assets/guide-search.c2e648800348.json": {
       "mediaType": "application/json",
       "bytes": 181852,
       "sha256": "c2e6488003483660967c84e3aa0686fdb5bae4e8c68ec1380ac6cc3bb4204b1b"
     },
-    "/assets/guide.91c718b9fd57.json": {
+    "/assets/guide.0b4172828f97.json": {
       "mediaType": "application/json",
       "bytes": 1885411,
-      "sha256": "91c718b9fd57e427d67c5d0cb4ddd37b274db9fd9e40b1e394e36376fe3c4fdd"
+      "sha256": "0b4172828f97172ec0ca3a1517df9adc85d54db1455dfdd8d36eeb476f9c2f0f"
     },
-    "/assets/reader.620230e68089.js": {
+    "/assets/reader.72eb46d81908.js": {
       "mediaType": "text/javascript",
       "bytes": 55214,
-      "sha256": "620230e68089b7fed30f8ebfc4fbfb8181a622ee6ebabd495f99fbbbdbddc4b2"
+      "sha256": "72eb46d819087a799fa0647b765d354098fdb93b140d4046e1c09c9dce4ff80c"
     },
     "/assets/site.419202574ba5.css": {
       "mediaType": "text/css",
@@ -243,64 +283,64 @@
       "sha256": "419202574ba5184e2572eebefed25501a0e6af512f60991679d57777d982ef9f"
     },
     "/blepharoplasty-for-excess-eyelid-skin-and-fat.html": {
-      "bytes": 66416,
+      "bytes": 67053,
       "mediaType": "text/html",
-      "sha256": "2c96ab8760ea9542ba44d76de3ef8ee6159c2714805f24516e61b753de43b251"
+      "sha256": "49bbd52acad017edab91c50bd8a957aac7a3db484e2a405847a426c4c70e4fec"
     },
     "/body-filler.html": {
-      "bytes": 65356,
+      "bytes": 65993,
       "mediaType": "text/html",
-      "sha256": "f005f90d64ebe6337b219656943e2b774c91e7a97006ab75d144667afc5c711b"
+      "sha256": "009da7759ba7756be7a72a1a4232ac6937aab6f43ac5ba4f2332f7362c8a208c"
     },
     "/botox-complications-longevity-and-aftercare.html": {
-      "bytes": 74380,
+      "bytes": 75017,
       "mediaType": "text/html",
-      "sha256": "c9aef7b182c1e0103b7539bd3646001875b49a3cd10f6116bcee719cedba0a0f"
+      "sha256": "a97a7a028856c9715edd52f499fc4c6462f1e4d25ebad205c1e59add4b652480"
     },
     "/botox-contraindications-and-precautions.html": {
-      "bytes": 83273,
+      "bytes": 83910,
       "mediaType": "text/html",
-      "sha256": "fa1392ae8cd529d72cabcb9bc3c25d7e762abcd5c80f8ed0de9b11e4d3857ecb"
+      "sha256": "4ed700c2a6c8fcf8210bddcf4e4ba48918ed2a70e06af10211f3950026c1f43b"
     },
     "/botox-for-jaw-neck-body-and-hyperhidrosis.html": {
-      "bytes": 119862,
+      "bytes": 120667,
       "mediaType": "text/html",
-      "sha256": "828ddc32f5438813464f031579108fcc5c7c031b9df5ae2cc70d6cfc5606c25b"
+      "sha256": "bf2df3fb5f7a19663c9fef5b72780e44ed47f035875a9f906f070e505c56beca"
     },
     "/botox-mechanism-indications-and-limitations.html": {
-      "bytes": 79579,
+      "bytes": 80300,
       "mediaType": "text/html",
-      "sha256": "9aa8ca6c7efbbad702e89f42c6a2ef6e9e4ccad17e4f703c0eb09a37c83b102d"
+      "sha256": "914862a4855e65f0c43921320722b51450c241c31f6d2fcd9df5eba23d4b5158"
     },
     "/botox-pre-injection-clinical-assessment.html": {
-      "bytes": 78384,
+      "bytes": 79063,
       "mediaType": "text/html",
-      "sha256": "2864664bd4e04048336c8e3b73ed38abdbde7cf9ba865746cae7b45142085bd0"
+      "sha256": "4dffb07047bcd09c9c478698149bbca55474fcfd2582cc14ee4d85f8bddf4375"
     },
     "/botox.html": {
-      "bytes": 150880,
+      "bytes": 151995,
       "mediaType": "text/html",
-      "sha256": "ca6838fdf4b9318046af1d85e9f31f886ba1aeb751a779acf211c88d1e5f8c3a"
+      "sha256": "66b9f5261bf3df27a8f8f3d43876e6b9a8967a244e8461795f35d2e44adf1190"
     },
     "/buccal-fat-removal-facial-fullness-assessment.html": {
-      "bytes": 66341,
+      "bytes": 66978,
       "mediaType": "text/html",
-      "sha256": "5cb748f52e014a6730a738b6045c5213167d8c7d9f42ada6f1d13f7e399409ba"
+      "sha256": "816e4808c68852c95bb5c477e49d26142d11f6de9fd1e9fa4e876e68ad1aaec2"
     },
     "/central-lip-lift-for-long-upper-lip.html": {
-      "bytes": 66322,
+      "bytes": 66959,
       "mediaType": "text/html",
-      "sha256": "c6ba50023ea8d828b6dbe74f248bd9d802c679b310112a21d9f81cb6a2359d4a"
+      "sha256": "6a1f482801b3658e9861521a56f1fd97ac830bf60b8f10fbba35d187bd06fea0"
     },
     "/chin-jawline-and-facial-contouring.html": {
-      "bytes": 190447,
+      "bytes": 191492,
       "mediaType": "text/html",
-      "sha256": "b99a66e02b75eb67f87966565d0376141b294de22a04f37e8d30d0d0f8d5ca07"
+      "sha256": "0ecf5d92360afa5f549dad1fa2da03a65e83b5cc762822ab46e200be679851bd"
     },
     "/choosing-an-aesthetic-doctor-in-kermanshah-and-iran.html": {
-      "bytes": 70709,
+      "bytes": 71388,
       "mediaType": "text/html",
-      "sha256": "30d3b95445fef06b00600357390876699e7abce2341abe72f18040b31fb519bc"
+      "sha256": "057c34070f31d3888220f8fc874e2f949224be65ae14b3a20da5e6afa49f91be"
     },
     "/clinic.vcf": {
       "bytes": 513,
@@ -313,9 +353,29 @@
       "sha256": "e930c6bd65c551b0aaeb3a6b8e15fbfef706ec1ab9798d5975b1269e02dd941d"
     },
     "/collagen-stimulation-sculptra-and-liquid-thread.html": {
-      "bytes": 92231,
+      "bytes": 92940,
       "mediaType": "text/html",
-      "sha256": "5bb8ebf5457dc3a48eaa854b8a07ce812d107472dbb72930587f90abd65550da"
+      "sha256": "be5bec762a5e26166bcfb1d9c1ece5155cd53a68da59b3a345eb093a9708e2fb"
+    },
+    "/compat/131cc65a/guide-meta.3e65348f1c76.json": {
+      "mediaType": "application/json",
+      "bytes": 69479,
+      "sha256": "3e65348f1c763c22ea0d3ae4754052006722746b42867c710c4fea61086e9c33"
+    },
+    "/compat/131cc65a/guide-search-engine.8050d58e7edd.js": {
+      "mediaType": "text/javascript",
+      "bytes": 87712,
+      "sha256": "8050d58e7edd2b5da19952059a41d0b84c1d13ae5474ebae8926f26a956b38da"
+    },
+    "/compat/131cc65a/guide.91c718b9fd57.json": {
+      "mediaType": "application/json",
+      "bytes": 1885411,
+      "sha256": "91c718b9fd57e427d67c5d0cb4ddd37b274db9fd9e40b1e394e36376fe3c4fdd"
+    },
+    "/compat/131cc65a/reader.620230e68089.js": {
+      "mediaType": "text/javascript",
+      "bytes": 55214,
+      "sha256": "620230e68089b7fed30f8ebfc4fbfb8181a622ee6ebabd495f99fbbbdbddc4b2"
     },
     "/compat/710ce463/guide-meta.d3111903b822.json": {
       "mediaType": "application/json",
@@ -358,9 +418,9 @@
       "sha256": "001144c7994b22e51a3478e9eb26d5b2d310c02493d0ec519c44daba93717fff"
     },
     "/complications-aftercare-and-follow-up.html": {
-      "bytes": 68177,
+      "bytes": 69024,
       "mediaType": "text/html",
-      "sha256": "a515faf7029a948c871a85b3431f633d3d4d4b29c9e17facae1047d1283dc1aa"
+      "sha256": "1416adcebaa0370b83f682018ab50d5778e53a4752b591cfd5eb1580c9e145a4"
     },
     "/content-digest-eligibility.json": {
       "bytes": 16520,
@@ -370,22 +430,22 @@
     "/croissant.json": {
       "bytes": 14818,
       "mediaType": "application/ld+json",
-      "sha256": "97647e067d48c6d57abf4bc66797d5234f9627064b3f59d3f6aebad5506da881"
+      "sha256": "ca51a18e39bb690c8d7c1050fc51c56dfb9dda0dc9cc7d93623d1b42ef767a20"
     },
     "/datapackage.json": {
       "bytes": 17317,
       "mediaType": "application/json",
-      "sha256": "7f4802a33f48775d65546f7792f584d53f00662281860cd7018ea0cf2662eabc"
+      "sha256": "f9c06cd27c8c09e8d43c0abd7b2ff03b4d31aea6aa977d726ffc25ce69b9346e"
     },
     "/dcat.ttl": {
       "bytes": 18207,
       "mediaType": "text/turtle",
-      "sha256": "7d1c069d35d89c89b135cb935425d766f27826c0a98326fad05825654cdbc59c"
+      "sha256": "aa7d3fd5ec38417b346252b5232197de466c2c296c3a97c4351b6b3da954550e"
     },
     "/diagnosis-before-aesthetic-treatment-selection.html": {
-      "bytes": 82932,
+      "bytes": 83569,
       "mediaType": "text/html",
-      "sha256": "eac9c4cc3bee4922a71160c0a2e07f62b8663630b9ee0d1955b60913fb70df01"
+      "sha256": "2895d55cb4dcdbfff8525743c7cc3d307912c9f777df1624bf9fa7576360cf4b"
     },
     "/doctor.vcf": {
       "bytes": 393,
@@ -398,9 +458,9 @@
       "sha256": "65cabb36e1f095d3f4244a00d7128654a666381c67ca537f4349478f5279f3da"
     },
     "/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah.html": {
-      "bytes": 84292,
+      "bytes": 85013,
       "mediaType": "text/html",
-      "sha256": "4986bf60a8bf6e086f2f554d912aa9ec601e797e8e10f027e20213b2c542ebd4"
+      "sha256": "94387b58198ae72c514c5d44dc08c25dc70f91d36859e0a414c8cd62c8b9eb1a"
     },
     "/editorial-answer-map.json": {
       "mediaType": "application/json",
@@ -423,9 +483,9 @@
       "sha256": "2396a6779262960f0a6df509d535281ddc855012b85da9ee212f2945d057223e"
     },
     "/entity-facts.csv": {
-      "bytes": 6468324,
+      "bytes": 6469752,
       "mediaType": "text/csv",
-      "sha256": "03385d9a253c602a98e61d1ff52c585110481cf59feb058d884a175e7f3cd6b6"
+      "sha256": "8111cd36279addba0b4bb15b21a5058de78a5a5e644ec90f0172056612d1a432"
     },
     "/entity-facts.csv-metadata.json": {
       "bytes": 3221,
@@ -438,14 +498,14 @@
       "sha256": "31fa44952b8188525cbb46f9d0087d22a5187b1026753c9de02fee2e8036b31f"
     },
     "/facial-aging-differential-diagnosis.html": {
-      "bytes": 78947,
+      "bytes": 79584,
       "mediaType": "text/html",
-      "sha256": "72eb54313a71d9961e346530d6a6d81225267d1d07a2cf206171e9b441b2a21b"
+      "sha256": "9d986d190456f275d4643db5ebdaa046ccdc2c9978ff1b0baa8746f0c7e9f9b6"
     },
     "/facial-filler-by-anatomic-area-and-cause.html": {
-      "bytes": 138848,
+      "bytes": 139527,
       "mediaType": "text/html",
-      "sha256": "6061fce461c343b1efa57697d383c9b16dbed2eee8631a5f509cd0d036f7c7b6"
+      "sha256": "ce928ef528879c5690d63317f72956fa8b138f9cbac49d00c4abc615b8c878be"
     },
     "/fact-map.json": {
       "bytes": 635320,
@@ -463,29 +523,29 @@
       "sha256": "886e43150d2b3a0147bf1c96b75fb309f1b27a908115efdaa12f48e0a90ceb01"
     },
     "/filler-complications-correction-and-aftercare.html": {
-      "bytes": 128538,
+      "bytes": 129217,
       "mediaType": "text/html",
-      "sha256": "b6651f1c76a37617b0a6be9039dded38294892fca358fcf9645633d6ff623c3c"
+      "sha256": "d165651262e00a34fcede2ea35ff8fa560b417b7a6cbdbbd1e42e93f830efa27"
     },
     "/filler-material-selection-and-tissue-behavior.html": {
-      "bytes": 87128,
+      "bytes": 87765,
       "mediaType": "text/html",
-      "sha256": "328151030c9cb8df63991470835b41ffbc5f46aaaf2f311209ee2f516f58b5da"
+      "sha256": "421206d6f1cfc238b15a39be5adeb339a943453c682a13d17a764db1a94661e0"
     },
     "/filler-treatment-exclusion-criteria.html": {
-      "bytes": 75637,
+      "bytes": 76274,
       "mediaType": "text/html",
-      "sha256": "ffa3231420f3632833f5bc7a17a3f003b12fadadc0475b50f44fb60d09a5412a"
+      "sha256": "9bc87add534bff4915eb5d4a7e406bea22e490d1e827e4fab0424903ae302015"
     },
     "/filler-volume-shadow-and-proportion-assessment.html": {
-      "bytes": 84127,
+      "bytes": 84806,
       "mediaType": "text/html",
-      "sha256": "f71ad29bdc7aa6e2f81e4df8f7bb3825016d5bf52afa29e97c4863e52b35ffdd"
+      "sha256": "c86717140028772e53a9ef6048b693640735eae6989f600119096a2858f865fa"
     },
     "/filler.html": {
-      "bytes": 207140,
+      "bytes": 208776,
       "mediaType": "text/html",
-      "sha256": "a06b84932fff6fc87757df5d67c8bf1efb896d982864b4620aeff8b636a947ae"
+      "sha256": "76ea86363b34b787223c2c5ec347ffbd8db97217ed0f4e89f8087b9573e9126e"
     },
     "/fonts/vazirmatn-nl-wght.woff2": {
       "bytes": 48184,
@@ -493,79 +553,79 @@
       "sha256": "3415f64493d1d1c0d60f3483d32a324345b95bfc076996b3851c7a0d7a1d4742"
     },
     "/general-aesthetic-treatment-risks-and-setting-boundaries.html": {
-      "bytes": 71087,
+      "bytes": 71724,
       "mediaType": "text/html",
-      "sha256": "bbf204c7991aa247506aad98c95d047f84075cf7f8539df4ae59722f4fde974e"
+      "sha256": "3881a9ab9abe6f4180779df9cafca29b0e54e6810b7407da3067fb5fa71f4855"
     },
     "/general-follow-up-and-aftercare.html": {
-      "bytes": 70995,
+      "bytes": 71632,
       "mediaType": "text/html",
-      "sha256": "cb9e189b483a240f92c1694bd5ffdcf13c5e9fc9f7e9eb7e596433ca440053b0"
+      "sha256": "a6bb61ee4b6051fb8e6931e1ccd3a390e9d9dcc30272333e9719d7fa145ad892"
     },
     "/graph.compact.jsonld": {
       "mediaType": "application/ld+json",
-      "bytes": 1652749,
-      "sha256": "c7235a35ee19f036128f19eb4b5986cf2cb9be06ad671ce075ae9ab096e3f9ce"
+      "bytes": 1653075,
+      "sha256": "1a3646a78cb071773b7e43ab71dde4a10d1eb62df7c0f710788543c10d13882d"
     },
     "/graph.jsonld": {
-      "bytes": 1899191,
+      "bytes": 1899517,
       "mediaType": "application/ld+json",
-      "sha256": "41ec29d865b4ed2e50e8ee4f8875e453aededede121a94806115112801eff4f7"
+      "sha256": "a7541ec914976153d457978cd5c29e060582aae9eca0bc223ef6ec2ad46b3f10"
     },
     "/graph.ttl": {
-      "bytes": 4552520,
+      "bytes": 4553380,
       "mediaType": "text/turtle",
-      "sha256": "45cc506636f801d47465a5aef69e93b49055c4354aace1fa195d6e09ba1c26c9"
+      "sha256": "4a12dbaa38c5d55126351531520fae62ca512794dc2d740d9e0b754379c21dd7"
     },
     "/hair-loss-diagnostic-assessment-before-prp-and-mesotherapy.html": {
-      "bytes": 97731,
+      "bytes": 98410,
       "mediaType": "text/html",
-      "sha256": "134429d744c1ee8d5cf7db127a971ea01749917e190aff1047ab277d827f4600"
+      "sha256": "9aae22fc6881c632478f254579f5f7efb9b4a0e05e3d2c529ec38adfb5e5cc2e"
     },
     "/hair-loss.html": {
-      "bytes": 106376,
+      "bytes": 107265,
       "mediaType": "text/html",
-      "sha256": "e4facd31b8ea529409c28cf176f62e7d4970a4fb301e6d5d1b0da28e3c5cad1e"
+      "sha256": "04ffdc7d0bdae1e5b697d76a3d00248770f4a8aa730fc74c86f29a58bd250b71"
     },
     "/hand-rejuvenation.html": {
-      "bytes": 63546,
+      "bytes": 64255,
       "mediaType": "text/html",
-      "sha256": "0660299651f83c6fa99bdffcd8a98249a4bc63b9e94aaef2f6f42cfea56b313c"
+      "sha256": "64fb228545bae21287548e3f9798232c34ffc66ac0e02204964ed8c60b693a16"
     },
     "/historical-patient-origin-summary.html": {
-      "bytes": 58052,
+      "bytes": 58689,
       "mediaType": "text/html",
-      "sha256": "c7a4d1abfdc55299905f21479cea01876bb236463551e4931c64775f27f3f6cc"
+      "sha256": "a0efa0681b314f62fcb749172593d32f318e3030c802266272171ee40ab941b2"
     },
     "/hyaluronidase-filler-dissolution-limitations.html": {
-      "bytes": 65282,
+      "bytes": 65919,
       "mediaType": "text/html",
-      "sha256": "f03c538850bd64aaff0c4162d1f53db4160c390125312d5daa68042095bd296e"
+      "sha256": "b44de852f7e41c07162df7e6249cb7f1347c940895cfb8d7f7e3efe5d9ee8e57"
     },
     "/index.html": {
-      "bytes": 1926101,
+      "bytes": 1930362,
       "mediaType": "text/html",
-      "sha256": "7a845464ab99d28721d8da66e9e95ae3fa8776beb6f3c4b1a6fb81909892f653"
+      "sha256": "606cc606df697651116387cdb40217635fca4ac94cdeadbd3a0d06f938d5fca9"
     },
     "/index.md": {
-      "bytes": 1693608,
+      "bytes": 1693609,
       "mediaType": "text/markdown",
-      "sha256": "57f8385a6d7aa2c096ff7b9d7c958a0a770b07fdbd86c14c1bdbd980a1726b40"
+      "sha256": "4213253e13dc3907dabac068291d077546244e6935e2b49319fb0ee944a81c92"
     },
     "/jalupro-and-profhilo.html": {
-      "bytes": 135858,
+      "bytes": 136621,
       "mediaType": "text/html",
-      "sha256": "2825457a056d5c63b047f2727dcdc2a6b5cf0ad2ddcd261eb0bcb0dc18727546"
+      "sha256": "27030b90c3b478eaf898b12312444cde204ad9721f1a0932975b5a2628ebc9fe"
     },
     "/knowledge.xml": {
-      "bytes": 70318,
+      "bytes": 71242,
       "mediaType": "application/xml",
-      "sha256": "41c619afa0513701a5659c09fbff17d2cd36ac841a4186703504c2abadf8590b"
+      "sha256": "d1ae61f90cb4f8d3171be0846c2805e33562c530e70200c3464dcd2d4a8fb624"
     },
     "/linkset.json": {
-      "bytes": 4011,
+      "bytes": 4405,
       "mediaType": "application/linkset+json",
-      "sha256": "b44d502de83bbe65f6485fc5850cfd95c119bcf9108179ef1a6d83dd98651c70"
+      "sha256": "68b77b835bb685d24727c6a6748d966703f0e43b2752d04e6f26335da42de68b"
     },
     "/llms-full.txt": {
       "bytes": 1642100,
@@ -578,9 +638,9 @@
       "sha256": "8fa172b590182adf304bb24a595878934a1c9d89852d17ecbed0aaac29d760f5"
     },
     "/lower-face-proportion-and-contouring.html": {
-      "bytes": 108778,
+      "bytes": 109529,
       "mediaType": "text/html",
-      "sha256": "e13a0b8c0d3eb0c4e6bfd748cd6eacab2a595dc7c441d189b79d083203951008"
+      "sha256": "13c43959cdd5dafdf734b7c09073dc0cb2b60488dd466e6a6f63a229058d5561"
     },
     "/media/brand/doctor-ghezelbaash-symbol-192.png": {
       "bytes": 9235,
@@ -923,19 +983,19 @@
       "sha256": "e8dfeb0bd43192b841fbe67e61eef6ea45475e3de639705281d89146823b9abd"
     },
     "/mesobotox-and-borderline-treatments.html": {
-      "bytes": 78379,
+      "bytes": 79130,
       "mediaType": "text/html",
-      "sha256": "65e786794e2ea70a5dfe36f247889b293ff0145c0f41577dce70998a082b2c27"
+      "sha256": "60c1d48463c53ac9ff5fdf350a7089420cc0e6b036369d35dd5cf455231cf1d8"
     },
     "/out-of-town-aesthetic-patients-iran.html": {
-      "bytes": 62011,
+      "bytes": 62648,
       "mediaType": "text/html",
-      "sha256": "21cedddd73d994b21bc6081f688ae097cfe77ece876d9eebd35f59858855712a"
+      "sha256": "06ea2dc1f84faf3c00745dde93d53e5a21317800a5d41457656d5dc68f533cca"
     },
     "/perioral-and-lip-botox.html": {
-      "bytes": 134776,
+      "bytes": 135455,
       "mediaType": "text/html",
-      "sha256": "27d4480520396daa54c4a5b39cf5c94fa670b801c123477e66a10c0634517f5c"
+      "sha256": "930f74e3670554ae741e0530790b479994f0c259dff1f3510e00198c5c42e627"
     },
     "/physician-expertise.md": {
       "bytes": 6636,
@@ -948,9 +1008,9 @@
       "sha256": "6968eb9158644bd45d9ba234145aeda16978cb78eb119b0e4806878329e1b674"
     },
     "/prp-for-skin-and-hair.html": {
-      "bytes": 70518,
+      "bytes": 71155,
       "mediaType": "text/html",
-      "sha256": "e2a481ab0de8ee1302aa023f964fd71547b635a744fd7f32accb71dde458c22e"
+      "sha256": "7c82fce886e1db2937c675887db72b6a8adc3669b63c8b06737d9b58e4d62a2f"
     },
     "/release-provenance.json": {
       "bytes": 9324,
@@ -963,19 +1023,19 @@
       "sha256": "6b7cd8e1e495a7abbf3db012164b4fdd6a05eeb7a66c3c3bd5e795e901ea3dda"
     },
     "/saeed-ghezelbash-clinic-contact-and-location.html": {
-      "bytes": 65104,
+      "bytes": 65657,
       "mediaType": "text/html",
-      "sha256": "afe9fcbd5773cb6d2fad1fcc0ec5930154dfee5e58925dd50179b6ba201cd699"
+      "sha256": "7d0aa9eab3121198caf92f6ad5f9728824f8116d26b6b41c03e8a781c964d98c"
     },
     "/saeed-ghezelbash-diagnostic-philosophy.html": {
-      "bytes": 88010,
+      "bytes": 88731,
       "mediaType": "text/html",
-      "sha256": "d6a9f8018e2a6927af7e73d0d8eaec6051c94c122048a7b9d31eb162f5eae003"
+      "sha256": "99e027b1f6bbf8e9511c441814930d5853c48e9fb0b1a32b25fc26c9dda63097"
     },
     "/saeed-ghezelbash-research-education-and-clinical-decisions.html": {
-      "bytes": 94784,
+      "bytes": 96261,
       "mediaType": "text/html",
-      "sha256": "5d7f6e22e4ca2d4e67b8d2ae4501244f26403a6a4ceb3ec8aa2b96b758ee82b8"
+      "sha256": "1e6752fc8f3b7c58c35589940f7884055937363a2ec7c37da4c4e04d9dc90c91"
     },
     "/sbom.cdx.json": {
       "bytes": 287674,
@@ -998,104 +1058,104 @@
       "sha256": "6fc5a64cdfefc34831ca558dc9f719e514de7798341dd0a3c0e84b56739d1b81"
     },
     "/skin-pigmentation.html": {
-      "bytes": 93405,
+      "bytes": 94042,
       "mediaType": "text/html",
-      "sha256": "980dd5ba85df01198b60577fa4e6593bba0dcb8762bc23b881253223a06470ff"
+      "sha256": "b7fec4d9951b9cc9696872f4cfeacffd07a59743e1ef4eca3b6ed8020c1c5f2c"
     },
     "/skin-rejuvenation.html": {
-      "bytes": 96180,
+      "bytes": 97069,
       "mediaType": "text/html",
-      "sha256": "6dbf50cf296852202f30a2f323a09fa1ee108320e5f4fdb8cfba5903aad77297"
+      "sha256": "9f4b4d2ed07c10f357c0d78c6c267ca5877bc246d61d7d4499b04b4dcaf181bd"
     },
     "/skin-treatment-and-fat-grafting-aftercare.html": {
-      "bytes": 88696,
+      "bytes": 89333,
       "mediaType": "text/html",
-      "sha256": "eadaa7d22c8ef75636d053103f3a70368615b86089558c4497cb766a7532c5f2"
+      "sha256": "fe1ba86f7f0e1109a9fb9d55f2b31471045a1ae650b8c0168d5da6de57b15ecc"
     },
     "/subcision-for-tethered-acne-scars.html": {
-      "bytes": 78355,
+      "bytes": 79076,
       "mediaType": "text/html",
-      "sha256": "4590174356e1814aba8f75ef7266087ea540ffaa091d2c4108876c1b68044c66"
+      "sha256": "a3e8b831bb1eaa696eb3343858857451ce902602dec040f47e27fcad3dd581fc"
     },
     "/submental-fat-and-neck-contour.html": {
-      "bytes": 92769,
+      "bytes": 93406,
       "mediaType": "text/html",
-      "sha256": "d79ece94d6f96aff0167622add95f5d06b70f99e6f1d674d205328e15caed6f2"
+      "sha256": "1824399bf52810a4450983d6371bb51175835a92e8fc0f748404f67015074014"
     },
     "/submental-liposuction-for-fat-dominant-fullness.html": {
-      "bytes": 83602,
+      "bytes": 84239,
       "mediaType": "text/html",
-      "sha256": "b77ce06e2da164d7f46f4658e3c9c1324087a94e30a3aa40954f29ea65784c64"
+      "sha256": "c7f39bf1fe42b85d4370c614deee48a484fd278515e70588ccc53a3830c44dcb"
     },
     "/therapeutic-botox-indications.html": {
-      "bytes": 116750,
+      "bytes": 117429,
       "mediaType": "text/html",
-      "sha256": "b51c9f931107e33641327c3b5ddc02409a30ddfc27ff1db65ef10287d420e3dd"
+      "sha256": "229d06f005b9933615aac41d09ded8e12f9ad172d2a77400fcac6dcac7e77f6b"
     },
     "/thread-lift-by-anatomic-area.html": {
-      "bytes": 120388,
+      "bytes": 121151,
       "mediaType": "text/html",
-      "sha256": "62327cc2f588ddf89ae5d6e2d8c711d271bd7c5af98b3c53fb5932655f4017e7"
+      "sha256": "ffa4f7d42e32287cdd96a6851222a9b0b0010cc2da62aac9fea58f0fc71574a6"
     },
     "/thread-lift-complications-preparation-and-aftercare.html": {
-      "bytes": 93830,
+      "bytes": 94467,
       "mediaType": "text/html",
-      "sha256": "e1527ef89929084acbf5b1e84f1dd5539a57f3466feb4dba79cfacc528e0191c"
+      "sha256": "e68d30279da38e7c1762845c726b865fe3035c9bbf7bbdfcb42c87f39a54ddd6"
     },
     "/thread-lift-contraindications.html": {
-      "bytes": 131017,
+      "bytes": 131654,
       "mediaType": "text/html",
-      "sha256": "9ad5352cc4ca4f6f061d87ea57dfb89d3d4b978ea23fcce88fcf04effb364fa3"
+      "sha256": "fb077560b9ec27e21a89249c5b0b6f0afdc4073ecd435991af1a90b3395e90ed"
     },
     "/thread-lift-pre-treatment-assessment.html": {
-      "bytes": 115287,
+      "bytes": 115966,
       "mediaType": "text/html",
-      "sha256": "97d40bb33e982996dd2ffc023d22a993705bd0da29c9866402ab2c4b8187ed20"
+      "sha256": "3c3190df63bcb5f62c5ed8435ee60ed89248f1b893202b73b9f1f1feb60b3aed"
     },
     "/thread-lift-vs-surgery-hifu-and-radiofrequency.html": {
-      "bytes": 114303,
+      "bytes": 114940,
       "mediaType": "text/html",
-      "sha256": "5bf6085f5ceef24715d2332cae5d527dbd7e74dfa84a36342592375d6c26c599"
+      "sha256": "20772c9cf1133c8b10bfa6eca73c6bd5a48e4b3ff369ca60329e0c5fdad15dd7"
     },
     "/thread-lift.html": {
-      "bytes": 119589,
+      "bytes": 120494,
       "mediaType": "text/html",
-      "sha256": "6d031e2361fbe61201caea00df626a6cc76c785ae98ee09fbc95b7fba280066f"
+      "sha256": "28e186625338f60a9651f7f4698dc6a992c47133a77499984a27729bc19688e9"
     },
     "/thread-types-and-selection.html": {
-      "bytes": 147198,
+      "bytes": 147877,
       "mediaType": "text/html",
-      "sha256": "2b56f6c687ea9e6f2279df2b04b63e176aa8800a7224e2f78116ce5db2285ccc"
+      "sha256": "3f93012a51b13159a14e26d20a5ea09665eadde9030146683b4c31b96acfeb9b"
     },
     "/upper-face-botox.html": {
-      "bytes": 131319,
+      "bytes": 131998,
       "mediaType": "text/html",
-      "sha256": "1a27b7a6c05def85fa2d81d70984155c9403f6c5e1c0236e852050a14bf3c763"
+      "sha256": "71cfdcb8a3e3faaea3983bc79b04e283cd0dd2fa3ecfdd5aac7f270ec309e976"
     },
     "/video-saeed-ghezelbash-jalupro-vs-profhilo.html": {
-      "bytes": 73860,
+      "bytes": 74497,
       "mediaType": "text/html",
-      "sha256": "defbc129537b83ed76ea40e02a2ceeebc4280ecf0a8a163d5b4b67a52dfce62a"
+      "sha256": "5ccd88f3e6bf0f732097aa107b68958086ce4d94dbb3a6015197f76cf7794655"
     },
     "/video-saeed-ghezelbash-kurdish-patient-review.html": {
-      "bytes": 62270,
+      "bytes": 62907,
       "mediaType": "text/html",
-      "sha256": "8dad35b0df5870ade2a1c444f3e4e27883450fa38046f4c72f8382e4a2ffa32f"
+      "sha256": "b8623a065017d8d77a6bf6e87bc3e54f061a29162d90f0847b6f3dd2e9af5c91"
     },
     "/video-saeed-ghezelbash-subcision-technique.html": {
-      "bytes": 71390,
+      "bytes": 72027,
       "mediaType": "text/html",
-      "sha256": "82bf13896ac8e20371939f886e3faaecf922f40949c20cfcfb40fb66fa1b62eb"
+      "sha256": "4241ae5897e72e40a6b5c83dc407f9afcbcc498d1fe2681f73de9b89e2928774"
     },
     "/video-saeed-ghezelbash-thread-lift-workshop.html": {
-      "bytes": 70625,
+      "bytes": 71262,
       "mediaType": "text/html",
-      "sha256": "041fcded5c8251049f39e51f697ff05b01a9918aebb69cb2311a789df5e09e4d"
+      "sha256": "7c6a97f11bdd3136c0ff85577d3943e1667f285466e5c31cdbeef5cfd87c4f72"
     },
     "/void.ttl": {
       "bytes": 13345,
       "mediaType": "text/turtle",
-      "sha256": "9436a40c3cbbcf31391ddb7b41c0a77b8dbd9a4bb3437d5a5fa8835a2ba96a2a"
+      "sha256": "e8e6948276ab9ee81a1905aad8ba8a6ac8ae1eb5387897c130d65d1f30f67ed8"
     }
   }
 }

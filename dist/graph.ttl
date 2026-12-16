@@ -1381,16 +1381,22 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://maps.app.goo.gl/cknJK2yufL2e9idHA> <https://schema.org/name> "بیمارستان آریا" .
 <https://orcid.org/0000-0001-6848-3027> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Person> .
 <https://orcid.org/0000-0001-6848-3027> <https://schema.org/name> "Mostafa Alikhani" .
+<https://orcid.org/0000-0001-6848-3027> <https://schema.org/url> <https://orcid.org/0000-0001-6848-3027> .
 <https://orcid.org/0000-0002-1301-5522> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Person> .
 <https://orcid.org/0000-0002-1301-5522> <https://schema.org/name> "Dena Sadeghi-Bahmani" .
+<https://orcid.org/0000-0002-1301-5522> <https://schema.org/url> <https://orcid.org/0000-0002-1301-5522> .
 <https://orcid.org/0000-0002-8334-6642> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Person> .
 <https://orcid.org/0000-0002-8334-6642> <https://schema.org/name> "Seyed Sepehr Hashemian" .
+<https://orcid.org/0000-0002-8334-6642> <https://schema.org/url> <https://orcid.org/0000-0002-8334-6642> .
 <https://orcid.org/0000-0003-1552-5822> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Person> .
 <https://orcid.org/0000-0003-1552-5822> <https://schema.org/name> "Kenneth M. Dürsteler" .
+<https://orcid.org/0000-0003-1552-5822> <https://schema.org/url> <https://orcid.org/0000-0003-1552-5822> .
 <https://orcid.org/0000-0003-2175-2765> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Person> .
 <https://orcid.org/0000-0003-2175-2765> <https://schema.org/name> "Serge Brand" .
+<https://orcid.org/0000-0003-2175-2765> <https://schema.org/url> <https://orcid.org/0000-0003-2175-2765> .
 <https://orcid.org/0000-0003-4704-4986> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Person> .
 <https://orcid.org/0000-0003-4704-4986> <https://schema.org/name> "Annette Beatrix Brühl" .
+<https://orcid.org/0000-0003-4704-4986> <https://schema.org/url> <https://orcid.org/0000-0003-4704-4986> .
 <https://pmc.ncbi.nlm.nih.gov/articles/PMC11702150/> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/WebPage> .
 <https://pmc.ncbi.nlm.nih.gov/articles/PMC11702150/> <https://schema.org/name> "عوارض لیفت نخ صورت" .
 <https://pmc.ncbi.nlm.nih.gov/articles/PMC11702150/> <https://schema.org/url> <https://pmc.ncbi.nlm.nih.gov/articles/PMC11702150/> .
@@ -2225,6 +2231,8 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/affiliation> <https://www.ghezelbaash.ir/organization-international-association-for-physicians-in-aesthetic-medicine> .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/affiliation> <https://www.ghezelbaash.ir/organization-iran-medical-council> .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/alternateName> "Doctor Ghezelbaash" .
+<https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/alternateName> "سعيد قزلباش" .
+<https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/alternateName> "سەعید قزلباش" .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/alternateName> "Dr Saeed Ghezelbash" .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/alternateName> "Dr. Mohammad Saeed Ghezelbash" .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/alternateName> "Dr. Saeed Ghezelbaash" .

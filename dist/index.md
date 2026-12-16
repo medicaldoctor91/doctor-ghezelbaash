@@ -1,4 +1,4 @@
-[پرش به محتوای اصلی](#main-content)
+[پرش به محتوای اصلی](/#main-content)
 
 # [دکتر سعید قزلباش](https://profile.google.com/@doctor.ghezelbaash) ؛ پزشک زیبایی در کرمانشاه
 
