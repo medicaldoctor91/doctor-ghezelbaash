@@ -1,0 +1,190 @@
+{
+  "https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments": {
+    "before_sha256": "65e786794e2ea70a5dfe36f247889b293ff0145c0f41577dce70998a082b2c27",
+    "after_sha256": "8f8151bd4a3295a278e5028d99b7f9cee44411647108399a731fc4db4f5688d5",
+    "decisions": [
+      {
+        "add": [],
+        "remove": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox",
+            "about",
+            "https://www.ghezelbaash.ir/procedure-injectable-skin-booster"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox",
+            "about",
+            "https://www.ghezelbaash.ir/procedure-injectable-skin-booster"
+          ]
+        ],
+        "reviewer": "Codex (technical mapping review)",
+        "reason": "The answer compares two botulinum toxin techniques. The separate discussion of skin boosters remains in the article.",
+        "source": "https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#mesobotox-vs-classic-botox"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox",
+            "about",
+            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox",
+            "about",
+            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical mapping review)",
+        "reason": "The question and the physician’s answer explicitly compare classic aesthetic botulinum toxin treatment with the other technique. Use the existing procedure ID in both encodings.",
+        "source": "https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#mesobotox-vs-classic-botox",
+        "quote": "مزوبوتاکس با بوتاکس کلاسیک چه فرقی دارد؟"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox",
+            "about",
+            "https://www.ghezelbaash.ir/procedure-mesobotox"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox",
+            "about",
+            "https://www.ghezelbaash.ir/procedure-mesobotox"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical mapping review)",
+        "reason": "The question and the physician’s answer explicitly compare mesobotox with the other technique. Use the existing procedure ID in both encodings.",
+        "source": "https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#mesobotox-vs-classic-botox",
+        "quote": "مزوبوتاکس با بوتاکس کلاسیک چه فرقی دارد؟"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical mapping review)",
+        "reason": "The full edition and the dedicated Botox page identify the physician as the provider of the existing comparison service. Reuse this same provider here. The office remains the location.",
+        "source": "https://www.ghezelbaash.ir/botox",
+        "quote": "مزوبوتاکس با بوتاکس کلاسیک چه فرقی دارد؟"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "availableService",
+            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical mapping review)",
+        "reason": "The dedicated service and the full physician profile already contain this relationship. Include the existing inverse of provider for the local comparison. This introduces no new service or offer.",
+        "source": "https://www.ghezelbaash.ir/graph.jsonld#saeed-ghezelbash",
+        "quote": "مزوبوتاکس با بوتاکس کلاسیک چه فرقی دارد؟"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "makesOffer",
+            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment-offer"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical mapping review)",
+        "reason": "Retain the existing physician as the offer maker for aesthetic botulinum toxin treatment. The comparison names this treatment. The complete edition already carries this exact offer and relationship.",
+        "source": "https://www.ghezelbaash.ir/graph.jsonld",
+        "quote": "مزوبوتاکس با بوتاکس کلاسیک چه فرقی دارد؟"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment-offer",
+            "offeredBy",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical mapping review)",
+        "reason": "Identify the existing offer’s provider for aesthetic botulinum toxin treatment. The comparison names this treatment. The complete edition already carries this exact offer and relationship.",
+        "source": "https://www.ghezelbaash.ir/graph.jsonld",
+        "quote": "مزوبوتاکس با بوتاکس کلاسیک چه فرقی دارد؟"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment-offer",
+            "itemOffered",
+            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical mapping review)",
+        "reason": "Point the offer back to the existing service for aesthetic botulinum toxin treatment. The comparison names this treatment. The complete edition already carries this exact offer and relationship.",
+        "source": "https://www.ghezelbaash.ir/graph.jsonld",
+        "quote": "مزوبوتاکس با بوتاکس کلاسیک چه فرقی دارد؟"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "makesOffer",
+            "https://www.ghezelbaash.ir/procedure-mesobotox-offer"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical mapping review)",
+        "reason": "Retain the existing physician as the offer maker for mesobotox. The comparison names this treatment. The complete edition already carries this exact offer and relationship.",
+        "source": "https://www.ghezelbaash.ir/graph.jsonld",
+        "quote": "مزوبوتاکس با بوتاکس کلاسیک چه فرقی دارد؟"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-mesobotox-offer",
+            "offeredBy",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical mapping review)",
+        "reason": "Identify the existing offer’s provider for mesobotox. The comparison names this treatment. The complete edition already carries this exact offer and relationship.",
+        "source": "https://www.ghezelbaash.ir/graph.jsonld",
+        "quote": "مزوبوتاکس با بوتاکس کلاسیک چه فرقی دارد؟"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-mesobotox-offer",
+            "itemOffered",
+            "https://www.ghezelbaash.ir/procedure-mesobotox"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical mapping review)",
+        "reason": "Point the offer back to the existing service for mesobotox. The comparison names this treatment. The complete edition already carries this exact offer and relationship.",
+        "source": "https://www.ghezelbaash.ir/graph.jsonld",
+        "quote": "مزوبوتاکس با بوتاکس کلاسیک چه فرقی دارد؟"
+      }
+    ]
+  }
+}

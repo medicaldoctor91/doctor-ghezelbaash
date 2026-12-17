@@ -15458,12 +15458,13 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments> <https://schema.org/url> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Answer> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox> <http://www.w3.org/ns/prov#wasAttributedTo> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
-<https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox> <https://schema.org/about> <https://www.ghezelbaash.ir/procedure-injectable-skin-booster> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox> <https://schema.org/author> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox> <https://schema.org/inLanguage> "fa-IR" .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox> <https://schema.org/isPartOf> <https://www.ghezelbaash.ir/webpage> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox> <https://schema.org/text> "فرق اصلی در هدف، رقت و لایه تزریق است. بوتاکس کلاسیک بیشتر عضله‌ای را هدف می‌گیرد که چین دینامیک می‌سازد؛ مزوبوتاکس یا میکروبوتاکس معمولاً با الگوی سطحی‌تر و رقیق‌تر برای مسائل پوست‌محور مثل سبوم، ظاهر منافذ، خطوط ریز یا بافت پوست مطرح می‌شود. ماده ممکن است مشترک باشد، اما منطق درمان یکی نیست. اگر بیمار خط اخم فعال دارد، مزوبوتاکس نباید جای بوتاکس عضلانی را بگیرد. اگر افتادگی ابرو یا پلک وجود دارد، هر دستکاری نزدیک این تعادل باید محافظه‌کارانه‌تر شود. اگر خطوط ثابت عمیق یا کاهش حجم مسئله اصلی‌اند، مزوبوتاکس قرار نیست نقش فیلر، بازسازی پوست یا جراحی را بازی کند. همین مرز مهم است: بوتاکس کلاسیک حرکت را هدف می‌گیرد؛ مزوبوتاکس بیشتر در مرز پوست و عضله حرکت می‌کند. اسم آشناست، اما تصمیم باید از نو ساخته شود."@fa-IR .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox> <https://schema.org/url> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#mesobotox-vs-classic-botox> .
+<https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox> <https://schema.org/about> <https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> .
+<https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox> <https://schema.org/about> <https://www.ghezelbaash.ir/procedure-mesobotox> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#article> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Article> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#article> <http://www.w3.org/ns/prov#wasAttributedTo> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#article> <https://schema.org/about> <https://www.ghezelbaash.ir/biomedical-concept-botulinum-toxin-a> .
@@ -15478,18 +15479,20 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#article> <https://schema.org/mainEntityOfPage> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#webpage> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#article> <https://schema.org/publisher> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#article> <https://schema.org/url> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments> .
+<https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#article> <https://schema.org/mentions> <https://www.ghezelbaash.ir/procedure-injectable-skin-booster> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#breadcrumb> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/BreadcrumbList> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#breadcrumb> <https://schema.org/itemListElement> _:bb97d8c0d9c186a134956 .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#breadcrumb> <https://schema.org/itemListElement> _:be11396d27deca43dd1aa .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#breadcrumb> <https://schema.org/itemListElement> _:bfae4ea69b4ccd315e269 .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#question-mesobotox-vs-classic-botox> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Question> .
-<https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#question-mesobotox-vs-classic-botox> <https://schema.org/about> <https://www.ghezelbaash.ir/procedure-injectable-skin-booster> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#question-mesobotox-vs-classic-botox> <https://schema.org/acceptedAnswer> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#question-mesobotox-vs-classic-botox> <https://schema.org/answerCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#question-mesobotox-vs-classic-botox> <https://schema.org/inLanguage> "fa-IR" .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#question-mesobotox-vs-classic-botox> <https://schema.org/isPartOf> <https://www.ghezelbaash.ir/webpage> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#question-mesobotox-vs-classic-botox> <https://schema.org/name> "مزوبوتاکس با بوتاکس کلاسیک چه فرقی دارد؟"@fa-IR .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#question-mesobotox-vs-classic-botox> <https://schema.org/url> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#mesobotox-vs-classic-botox> .
+<https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#question-mesobotox-vs-classic-botox> <https://schema.org/about> <https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> .
+<https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#question-mesobotox-vs-classic-botox> <https://schema.org/about> <https://www.ghezelbaash.ir/procedure-mesobotox> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#questions> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/WebPageElement> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#questions> <https://schema.org/hasPart> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#question-mesobotox-vs-classic-botox> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#questions> <https://schema.org/inLanguage> "fa-IR" .
@@ -17846,6 +17849,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> <http://purl.org/dc/terms/hasPart> <https://www.ghezelbaash.ir/procedure-botulinum-toxin-perioral-lines> .
 <https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> <http://purl.org/dc/terms/hasPart> <https://www.ghezelbaash.ir/procedure-botulinum-toxin-plantar-hyperhidrosis> .
 <https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> <http://purl.org/dc/terms/hasPart> <https://www.ghezelbaash.ir/procedure-botulinum-toxin-trapezius> .
+<https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> <http://purl.org/dc/terms/hasPart> <https://www.ghezelbaash.ir/procedure-mesobotox> .
 <https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> <http://purl.org/dc/terms/relation> <https://www.ghezelbaash.ir/skill-botulinum-toxin-injection> .
 <https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> <http://purl.org/dc/terms/relation> <https://www.ghezelbaash.ir/skill-botulinum-toxin-treatment-planning> .
 <https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> <http://purl.org/dc/terms/subject> <https://www.ghezelbaash.ir/biomedical-concept-botulinum-toxin-a> .
@@ -17917,6 +17921,8 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/therapeutic-botox-indications#answer-therapeutic-botox-specialty-boundaries> .
 <https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/therapeutic-botox-indications#question-therapeutic-botox-specialty-boundaries> .
 <https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/upper-face-botox#article> .
+<https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#question-mesobotox-vs-classic-botox> .
+<https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox> .
 <https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> <https://schema.org/url> <https://www.ghezelbaash.ir/botox> .
 <https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment-offer> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Offer> .
 <https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment-offer> <https://schema.org/businessFunction> <http://purl.org/goodrelations/v1#ProvideService> .
@@ -19136,7 +19142,6 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-injectable-hydrogel-offer> <https://schema.org/businessFunction> <http://purl.org/goodrelations/v1#ProvideService> .
 <https://www.ghezelbaash.ir/procedure-injectable-hydrogel-offer> <https://schema.org/itemOffered> <https://www.ghezelbaash.ir/procedure-injectable-hydrogel> .
 <https://www.ghezelbaash.ir/procedure-injectable-hydrogel-offer> <https://schema.org/offeredBy> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
-<https://www.ghezelbaash.ir/procedure-injectable-skin-booster> <http://purl.org/dc/terms/hasPart> <https://www.ghezelbaash.ir/procedure-mesobotox> .
 <https://www.ghezelbaash.ir/procedure-injectable-skin-booster> <http://purl.org/dc/terms/hasPart> <https://www.ghezelbaash.ir/procedure-mesogel> .
 <https://www.ghezelbaash.ir/procedure-injectable-skin-booster> <http://purl.org/dc/terms/hasPart> <https://www.ghezelbaash.ir/procedure-sunekos-injectable-treatment> .
 <https://www.ghezelbaash.ir/procedure-injectable-skin-booster> <http://purl.org/dc/terms/subject> <https://www.ghezelbaash.ir/biomedical-concept-cosmetic-techniques> .
@@ -19161,8 +19166,6 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-injectable-skin-booster> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/jalupro-and-profhilo#question-jalupro-vs-profhilo-selection> .
 <https://www.ghezelbaash.ir/procedure-injectable-skin-booster> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/jalupro-and-profhilo#question-skin-booster-treatment-category> .
 <https://www.ghezelbaash.ir/procedure-injectable-skin-booster> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/jalupro-and-profhilo#skin-booster-treatment-category> .
-<https://www.ghezelbaash.ir/procedure-injectable-skin-booster> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox> .
-<https://www.ghezelbaash.ir/procedure-injectable-skin-booster> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#question-mesobotox-vs-classic-botox> .
 <https://www.ghezelbaash.ir/procedure-injectable-skin-booster> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/skin-booster-treatment-category> .
 <https://www.ghezelbaash.ir/procedure-injectable-skin-booster> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/skin-rejuvenation#answer-jalupro-profhilo-and-skin-booster-candidacy> .
 <https://www.ghezelbaash.ir/procedure-injectable-skin-booster> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/skin-rejuvenation#answer-skin-rejuvenation-doctor-selection-criteria> .
@@ -19352,7 +19355,6 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-melasma-treatment-offer> <https://schema.org/businessFunction> <http://purl.org/goodrelations/v1#ProvideService> .
 <https://www.ghezelbaash.ir/procedure-melasma-treatment-offer> <https://schema.org/itemOffered> <https://www.ghezelbaash.ir/procedure-melasma-treatment> .
 <https://www.ghezelbaash.ir/procedure-melasma-treatment-offer> <https://schema.org/offeredBy> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
-<https://www.ghezelbaash.ir/procedure-mesobotox> <http://purl.org/dc/terms/isPartOf> <https://www.ghezelbaash.ir/procedure-injectable-skin-booster> .
 <https://www.ghezelbaash.ir/procedure-mesobotox> <http://purl.org/dc/terms/subject> <https://www.ghezelbaash.ir/biomedical-concept-botulinum-toxin-a> .
 <https://www.ghezelbaash.ir/procedure-mesobotox> <http://purl.org/dc/terms/subject> <https://www.ghezelbaash.ir/biomedical-concept-cosmetic-techniques> .
 <https://www.ghezelbaash.ir/procedure-mesobotox> <http://purl.org/dc/terms/subject> <https://www.ghezelbaash.ir/biomedical-concept-intradermal-injection> .
@@ -19374,7 +19376,10 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-mesobotox> <https://schema.org/serviceType> "Medical procedure — Botulinum toxin clinical service" .
 <https://www.ghezelbaash.ir/procedure-mesobotox> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#article> .
 <https://www.ghezelbaash.ir/procedure-mesobotox> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/skin-rejuvenation> .
+<https://www.ghezelbaash.ir/procedure-mesobotox> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#question-mesobotox-vs-classic-botox> .
+<https://www.ghezelbaash.ir/procedure-mesobotox> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox> .
 <https://www.ghezelbaash.ir/procedure-mesobotox> <https://schema.org/url> <https://www.ghezelbaash.ir/skin-rejuvenation> .
+<https://www.ghezelbaash.ir/procedure-mesobotox> <http://purl.org/dc/terms/isPartOf> <https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> .
 <https://www.ghezelbaash.ir/procedure-mesobotox-offer> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Offer> .
 <https://www.ghezelbaash.ir/procedure-mesobotox-offer> <https://schema.org/businessFunction> <http://purl.org/goodrelations/v1#ProvideService> .
 <https://www.ghezelbaash.ir/procedure-mesobotox-offer> <https://schema.org/itemOffered> <https://www.ghezelbaash.ir/procedure-mesobotox> .

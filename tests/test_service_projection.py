@@ -1,5 +1,6 @@
 """Check each published answer against the physician's service catalogue."""
 import json
+from copy import deepcopy
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -27,7 +28,7 @@ REVIEWED = {
         "autologous-fat-grafting", "body-thread-lift", "submental-injectable-lipolysis",
         "submental-liposuction", "thread-submental",
     ),
-    "mesobotox-and-borderline-treatments": ("injectable-skin-booster",),
+    "mesobotox-and-borderline-treatments": ("mesobotox", "botulinum-toxin-aesthetic-treatment"),
     "perioral-and-lip-botox": ("botox-lip-flip", "filler-lips"),
     "therapeutic-botox-indications": ("botulinum-toxin-aesthetic-treatment",),
     "thread-lift": ("thread-pcl", "thread-pdo", "thread-plla"),
@@ -162,18 +163,58 @@ class ServiceProjection(unittest.TestCase):
                     subjects = refs(graph[key], "subjectOf")
                     self.assertLessEqual(answers, subjects)
                     self.assertLessEqual(subjects, refs(self.full[key], "subjectOf"))
-                    offers = refs(self.full[key], "offers")
-                    self.assertTrue(offers)
-                    self.assertEqual(refs(graph[key], "offers"), offers)
-                    for offer in offers:
-                        for projection in (graph, self.full):
-                            self.assertIn(offer, refs(projection[DOCTOR], "makesOffer"))
-                            node = projection[offer]
-                            self.assertIn("Offer", pages.types(node))
-                            self.assertEqual(refs(node, "offeredBy"), {DOCTOR})
-                            self.assertEqual(refs(node, "itemOffered"), {key})
-                        self.assertEqual(refs(graph[offer], "businessFunction"),
-                                         refs(self.full[offer], "businessFunction"))
+                    self.assert_offers(graph, key)
+
+    def assert_offers(self, graph, key):
+        offers = refs(self.full[key], "offers")
+        self.assertTrue(offers)
+        self.assertEqual(refs(graph[key], "offers"), offers)
+        for offer in offers:
+            for projection in (graph, self.full):
+                self.assertIn(offer, refs(projection[DOCTOR], "makesOffer"))
+                node = projection[offer]
+                self.assertIn("Offer", pages.types(node))
+                self.assertEqual(refs(node, "offeredBy"), {DOCTOR})
+                self.assertEqual(refs(node, "itemOffered"), {key})
+            self.assertEqual(refs(graph[offer], "businessFunction"),
+                             refs(self.full[offer], "businessFunction"))
+
+    def assert_comparison(self, graph):
+        url = HOME + "mesobotox-and-borderline-treatments"
+        pair = {url + "#" + role + "-mesobotox-vs-classic-botox" for role in ("question", "answer")}
+        toxin = HOME + "procedure-botulinum-toxin-aesthetic-treatment"
+        meso = HOME + "procedure-mesobotox"
+        booster = HOME + "procedure-injectable-skin-booster"
+        # The separate skin-booster discussion still needs its real offer.
+        # Its presence does not make the comparison answer about that service.
+        self.assert_offers(graph, booster)
+        for projection in (graph, self.full):
+            self.assertIn(booster, refs(projection[url + "#article"], "mentions"))
+            self.assertFalse(pair & refs(projection[booster], "subjectOf"))
+            for target in pair:
+                self.assertEqual(refs(projection[target], "about"), {toxin, meso})
+            for key in (toxin, meso):
+                self.assertLessEqual(pair, refs(projection[key], "subjectOf"))
+        self.assertEqual(refs(self.full[meso], "dcterms:isPartOf"), {toxin})
+        self.assertIn(meso, refs(self.full[toxin], "dcterms:hasPart"))
+        self.assertNotIn(meso, refs(self.full[booster], "dcterms:hasPart"))
+
+    def test_mesobotox_comparison_and_distinct_skin_booster_mention(self):
+        url = HOME + "mesobotox-and-borderline-treatments"
+        graph = self.graphs[url]
+        self.assert_comparison(graph)
+        booster = HOME + "procedure-injectable-skin-booster"
+        answer = url + "#answer-mesobotox-vs-classic-botox"
+        for key, prop, bad_value in (
+                (answer, "about", {"@id": booster}),
+                (booster, "subjectOf", {"@id": answer}),
+                (booster, "offers", []),
+                (url + "#article", "mentions", [])):
+            with self.subTest(node=key, field=prop):
+                broken = deepcopy(graph)
+                broken[key][prop] = bad_value
+                with self.assertRaises(AssertionError):
+                    self.assert_comparison(broken)
 
     def test_clinical_topics_do_not_inherit_service_claims(self):
         topic = HOME + "procedure-botulinum-toxin-chronic-migraine"

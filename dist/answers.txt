@@ -4513,8 +4513,8 @@ Source: "https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments"
 HTML ID: "mesobotox-vs-classic-botox"
 HTML URL: "https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#mesobotox-vs-classic-botox"
 Passage ID: "https://www.ghezelbaash.ir/provenance.jsonld/passage-ae690c53eab304e5a63c0a9f4f47766ccfdfc0f2c2dcc25011baabd15f3ac213"
-About IDs: ["https://www.ghezelbaash.ir/procedure-injectable-skin-booster"]
-Graph Node IDs: ["https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox","https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#question-mesobotox-vs-classic-botox","https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#webpage","https://www.ghezelbaash.ir/procedure-injectable-skin-booster"]
+About IDs: ["https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment","https://www.ghezelbaash.ir/procedure-mesobotox"]
+Graph Node IDs: ["https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox","https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#question-mesobotox-vs-classic-botox","https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#webpage","https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment","https://www.ghezelbaash.ir/procedure-mesobotox"]
 Evidence IDs: []
 Claim Evidence IDs: []
 Entity Evidence IDs: []
@@ -4522,15 +4522,15 @@ Provenance Class: "first-party-canonical"
 Reviewed By: ["https://www.ghezelbaash.ir/#saeed-ghezelbash"]
 Reviewed At: "2026-10-04"
 Release: {"version":"1.3.6","edition":"2026-11-19"}
-Source Hash SHA-256: "67059210e782cdb29947e18e58e90f152843493d64413bdcc5212b5ea0bd73b8"
+Source Hash SHA-256: "9ca6a833e92236e6dbe5277261d0219362cfb9e553e437b1ea3435b5fdd22224"
 Answer Hash SHA-256: "153d6b5062e011e877a77c29d4935f5f769c85b2c4c3efcf366509166fdedabf"
 Passage Hash SHA-256: "a8a799e8ffc17ae1d8cba26b32fee661b63c8b755ce837e4bd0b23c1a329ed67"
 Canonical physician author: "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-Authority attribution: {"authorIds":["https://www.ghezelbaash.ir/#saeed-ghezelbash"],"physicianIsAuthor":true,"physicianIsSubject":false,"canonicalClinicalProviderId":null,"explicitServiceIds":["https://www.ghezelbaash.ir/procedure-injectable-skin-booster"],"identityEvidenceIds":[],"basis":"canonical-author-about-provider-and-scoped-evidence"}
-Canonical subject IDs: ["https://www.ghezelbaash.ir/procedure-injectable-skin-booster"]
-Clinical concept IDs: ["https://www.ghezelbaash.ir/procedure-injectable-skin-booster"]
-Service IDs: ["https://www.ghezelbaash.ir/procedure-injectable-skin-booster"]
-Service relationships: [{"conceptId":"https://www.ghezelbaash.ir/procedure-injectable-skin-booster","relationship":"offered-service-topic","providerId":"https://www.ghezelbaash.ir/#saeed-ghezelbash"}]
+Authority attribution: {"authorIds":["https://www.ghezelbaash.ir/#saeed-ghezelbash"],"physicianIsAuthor":true,"physicianIsSubject":false,"canonicalClinicalProviderId":null,"explicitServiceIds":["https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment","https://www.ghezelbaash.ir/procedure-mesobotox"],"identityEvidenceIds":[],"basis":"canonical-author-about-provider-and-scoped-evidence"}
+Canonical subject IDs: ["https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment","https://www.ghezelbaash.ir/procedure-mesobotox"]
+Clinical concept IDs: ["https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment","https://www.ghezelbaash.ir/procedure-mesobotox"]
+Service IDs: ["https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment","https://www.ghezelbaash.ir/procedure-mesobotox"]
+Service relationships: [{"conceptId":"https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment","relationship":"offered-service-topic","providerId":"https://www.ghezelbaash.ir/#saeed-ghezelbash"},{"conceptId":"https://www.ghezelbaash.ir/procedure-mesobotox","relationship":"offered-service-topic","providerId":"https://www.ghezelbaash.ir/#saeed-ghezelbash"}]
 Intent dimensions: ["alternatives","comparison"]
 Safety classes: ["decision-support"]
 Related passage IDs: ["https://www.ghezelbaash.ir/clinical-passages.jsonl#passage-77a5ac12438d33da437bfcbd46d63c3d3cb83a88c1b3a62d08da28540438cf27","https://www.ghezelbaash.ir/clinical-passages.jsonl#passage-7b086139ee31509e4965d394d15e5f046f4ea3d5a9ba2456f9f867da14b32ffc","https://www.ghezelbaash.ir/clinical-passages.jsonl#passage-ecccb182ce930ca5ffd35b056e86b74228ef915748e1a49ce7adcfcbbe50b0e2","https://www.ghezelbaash.ir/clinical-passages.jsonl#passage-f11abb0bdf487d4020e744e5b54135b079c76c2bb18c7b8b12ce7fe02937fb53"]
