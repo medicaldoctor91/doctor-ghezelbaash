@@ -1381,16 +1381,22 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://maps.app.goo.gl/cknJK2yufL2e9idHA> <https://schema.org/name> "بیمارستان آریا" .
 <https://orcid.org/0000-0001-6848-3027> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Person> .
 <https://orcid.org/0000-0001-6848-3027> <https://schema.org/name> "Mostafa Alikhani" .
+<https://orcid.org/0000-0001-6848-3027> <https://schema.org/url> <https://orcid.org/0000-0001-6848-3027> .
 <https://orcid.org/0000-0002-1301-5522> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Person> .
 <https://orcid.org/0000-0002-1301-5522> <https://schema.org/name> "Dena Sadeghi-Bahmani" .
+<https://orcid.org/0000-0002-1301-5522> <https://schema.org/url> <https://orcid.org/0000-0002-1301-5522> .
 <https://orcid.org/0000-0002-8334-6642> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Person> .
 <https://orcid.org/0000-0002-8334-6642> <https://schema.org/name> "Seyed Sepehr Hashemian" .
+<https://orcid.org/0000-0002-8334-6642> <https://schema.org/url> <https://orcid.org/0000-0002-8334-6642> .
 <https://orcid.org/0000-0003-1552-5822> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Person> .
 <https://orcid.org/0000-0003-1552-5822> <https://schema.org/name> "Kenneth M. Dürsteler" .
+<https://orcid.org/0000-0003-1552-5822> <https://schema.org/url> <https://orcid.org/0000-0003-1552-5822> .
 <https://orcid.org/0000-0003-2175-2765> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Person> .
 <https://orcid.org/0000-0003-2175-2765> <https://schema.org/name> "Serge Brand" .
+<https://orcid.org/0000-0003-2175-2765> <https://schema.org/url> <https://orcid.org/0000-0003-2175-2765> .
 <https://orcid.org/0000-0003-4704-4986> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Person> .
 <https://orcid.org/0000-0003-4704-4986> <https://schema.org/name> "Annette Beatrix Brühl" .
+<https://orcid.org/0000-0003-4704-4986> <https://schema.org/url> <https://orcid.org/0000-0003-4704-4986> .
 <https://pmc.ncbi.nlm.nih.gov/articles/PMC11702150/> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/WebPage> .
 <https://pmc.ncbi.nlm.nih.gov/articles/PMC11702150/> <https://schema.org/name> "عوارض لیفت نخ صورت" .
 <https://pmc.ncbi.nlm.nih.gov/articles/PMC11702150/> <https://schema.org/url> <https://pmc.ncbi.nlm.nih.gov/articles/PMC11702150/> .
@@ -2225,6 +2231,8 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/affiliation> <https://www.ghezelbaash.ir/organization-international-association-for-physicians-in-aesthetic-medicine> .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/affiliation> <https://www.ghezelbaash.ir/organization-iran-medical-council> .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/alternateName> "Doctor Ghezelbaash" .
+<https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/alternateName> "سعيد قزلباش" .
+<https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/alternateName> "سەعید قزلباش" .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/alternateName> "Dr Saeed Ghezelbash" .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/alternateName> "Dr. Mohammad Saeed Ghezelbash" .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/alternateName> "Dr. Saeed Ghezelbaash" .
@@ -2243,6 +2251,8 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/alternateName> "محمد سعید قزلباش" .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/alternateName> "محمد‌سعید قزلباش" .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/alternateName> "محمدسعید قزلباش" .
+<https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/alternateName> "الدكتور سعيد قزلباش" .
+<https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/alternateName> "دکتۆر سەعید قزلباش" .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/alumniOf> <https://www.ghezelbaash.ir/kermanshah-university-of-medical-sciences> .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/areaServed> <https://www.ghezelbaash.ir/country-iran> .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/areaServed> <https://www.ghezelbaash.ir/country-iraq> .
@@ -2397,6 +2407,8 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/hasOfferCatalog> <https://www.ghezelbaash.ir/physician-clinical-offer-catalog> .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/honorificPrefix> "Dr."@en .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/honorificPrefix> "دکتر"@fa .
+<https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/honorificPrefix> "الدكتور"@ar-IQ .
+<https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/honorificPrefix> "دکتۆر"@ckb-IQ .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/honorificSuffix> "M.D." .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/hospitalAffiliation> <https://www.ghezelbaash.ir/role-former-hospital-medical-technical-director> .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/identifier> <https://www.ghezelbaash.ir/identifier-person-drdr> .
@@ -4150,6 +4162,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/aesthetic-guide-ckb-iq#article> <https://schema.org/mainEntityOfPage> <https://www.ghezelbaash.ir/aesthetic-guide-ckb-iq#webpage> .
 <https://www.ghezelbaash.ir/aesthetic-guide-ckb-iq#article> <https://schema.org/publisher> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/aesthetic-guide-ckb-iq#article> <https://schema.org/url> <https://www.ghezelbaash.ir/aesthetic-guide-ckb-iq> .
+<https://www.ghezelbaash.ir/aesthetic-guide-ckb-iq#article> <https://schema.org/video> <https://www.ghezelbaash.ir/video-kurdish-patient-experience> .
 <https://www.ghezelbaash.ir/aesthetic-guide-ckb-iq#best-facial-aesthetic-doctor-cosmetic-surgery-kermanshah-iran-ckb-iq> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/WebPageElement> .
 <https://www.ghezelbaash.ir/aesthetic-guide-ckb-iq#best-facial-aesthetic-doctor-cosmetic-surgery-kermanshah-iran-ckb-iq> <https://schema.org/about> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/aesthetic-guide-ckb-iq#best-facial-aesthetic-doctor-cosmetic-surgery-kermanshah-iran-ckb-iq> <https://schema.org/about> <https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah> .
@@ -13890,6 +13903,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/image-ghezelbaash-clinic-interior> <https://schema.org/thumbnail> <https://www.ghezelbaash.ir/image-ghezelbaash-clinic-interior-thumbnail> .
 <https://www.ghezelbaash.ir/image-ghezelbaash-clinic-interior> <https://schema.org/version> "1.2.1" .
 <https://www.ghezelbaash.ir/image-ghezelbaash-clinic-interior> <https://schema.org/width> <https://www.ghezelbaash.ir/image-ghezelbaash-clinic-interior-width> .
+<https://www.ghezelbaash.ir/image-ghezelbaash-clinic-interior> <http://creativecommons.org/ns#attributionName> "Saeed Ghezelbash / Dr. Saeed Ghezelbash Aesthetic Clinic" .
 <https://www.ghezelbaash.ir/image-ghezelbaash-clinic-interior-height> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/QuantitativeValue> .
 <https://www.ghezelbaash.ir/image-ghezelbaash-clinic-interior-height> <https://schema.org/unitText> "px" .
 <https://www.ghezelbaash.ir/image-ghezelbaash-clinic-interior-height> <https://schema.org/value> "1280"^^<http://www.w3.org/2001/XMLSchema#integer> .
@@ -13915,6 +13929,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/image-ghezelbaash-clinic-interior-thumbnail> <https://schema.org/publisher> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/image-ghezelbaash-clinic-interior-thumbnail> <https://schema.org/version> "1.2.1" .
 <https://www.ghezelbaash.ir/image-ghezelbaash-clinic-interior-thumbnail> <https://schema.org/width> <https://www.ghezelbaash.ir/image-ghezelbaash-clinic-interior-thumbnail-width> .
+<https://www.ghezelbaash.ir/image-ghezelbaash-clinic-interior-thumbnail> <http://creativecommons.org/ns#attributionName> "Saeed Ghezelbash / Dr. Saeed Ghezelbash Aesthetic Clinic" .
 <https://www.ghezelbaash.ir/image-ghezelbaash-clinic-interior-thumbnail-height> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/QuantitativeValue> .
 <https://www.ghezelbaash.ir/image-ghezelbaash-clinic-interior-thumbnail-height> <https://schema.org/unitText> "px" .
 <https://www.ghezelbaash.ir/image-ghezelbaash-clinic-interior-thumbnail-height> <https://schema.org/value> "854"^^<http://www.w3.org/2001/XMLSchema#integer> .
@@ -13952,6 +13967,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/image-ghezelbaash-clinic-reception> <https://schema.org/thumbnail> <https://www.ghezelbaash.ir/image-ghezelbaash-clinic-reception-thumbnail> .
 <https://www.ghezelbaash.ir/image-ghezelbaash-clinic-reception> <https://schema.org/version> "1.2.1" .
 <https://www.ghezelbaash.ir/image-ghezelbaash-clinic-reception> <https://schema.org/width> <https://www.ghezelbaash.ir/image-ghezelbaash-clinic-reception-width> .
+<https://www.ghezelbaash.ir/image-ghezelbaash-clinic-reception> <http://creativecommons.org/ns#attributionName> "Saeed Ghezelbash / Dr. Saeed Ghezelbash Aesthetic Clinic" .
 <https://www.ghezelbaash.ir/image-ghezelbaash-clinic-reception-height> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/QuantitativeValue> .
 <https://www.ghezelbaash.ir/image-ghezelbaash-clinic-reception-height> <https://schema.org/unitText> "px" .
 <https://www.ghezelbaash.ir/image-ghezelbaash-clinic-reception-height> <https://schema.org/value> "1536"^^<http://www.w3.org/2001/XMLSchema#integer> .
@@ -13977,6 +13993,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/image-ghezelbaash-clinic-reception-thumbnail> <https://schema.org/publisher> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/image-ghezelbaash-clinic-reception-thumbnail> <https://schema.org/version> "1.2.1" .
 <https://www.ghezelbaash.ir/image-ghezelbaash-clinic-reception-thumbnail> <https://schema.org/width> <https://www.ghezelbaash.ir/image-ghezelbaash-clinic-reception-thumbnail-width> .
+<https://www.ghezelbaash.ir/image-ghezelbaash-clinic-reception-thumbnail> <http://creativecommons.org/ns#attributionName> "Saeed Ghezelbash / Dr. Saeed Ghezelbash Aesthetic Clinic" .
 <https://www.ghezelbaash.ir/image-ghezelbaash-clinic-reception-thumbnail-height> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/QuantitativeValue> .
 <https://www.ghezelbaash.ir/image-ghezelbaash-clinic-reception-thumbnail-height> <https://schema.org/unitText> "px" .
 <https://www.ghezelbaash.ir/image-ghezelbaash-clinic-reception-thumbnail-height> <https://schema.org/value> "1138"^^<http://www.w3.org/2001/XMLSchema#integer> .
@@ -14043,6 +14060,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinic-team> <https://schema.org/thumbnail> <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinic-team-thumbnail> .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinic-team> <https://schema.org/version> "1.2.1" .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinic-team> <https://schema.org/width> <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinic-team-width> .
+<https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinic-team> <http://creativecommons.org/ns#attributionName> "Saeed Ghezelbash / Dr. Saeed Ghezelbash Aesthetic Clinic" .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinic-team-delivery-640> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/ImageObject> .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinic-team-delivery-640> <http://www.w3.org/ns/prov#wasAttributedTo> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinic-team-delivery-640> <https://schema.org/about> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
@@ -14128,6 +14146,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinic-team-thumbnail> <https://schema.org/representativeOfPage> "false"^^<http://www.w3.org/2001/XMLSchema#boolean> .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinic-team-thumbnail> <https://schema.org/version> "1.2.1" .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinic-team-thumbnail> <https://schema.org/width> <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinic-team-thumbnail-width> .
+<https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinic-team-thumbnail> <http://creativecommons.org/ns#attributionName> "Saeed Ghezelbash / Dr. Saeed Ghezelbash Aesthetic Clinic" .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinic-team-thumbnail-height> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/QuantitativeValue> .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinic-team-thumbnail-height> <https://schema.org/unitText> "px" .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinic-team-thumbnail-height> <https://schema.org/value> "640"^^<http://www.w3.org/2001/XMLSchema#integer> .
@@ -14194,6 +14213,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-examination> <https://schema.org/thumbnail> <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-examination-thumbnail> .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-examination> <https://schema.org/version> "1.2.1" .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-examination> <https://schema.org/width> <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-examination-width> .
+<https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-examination> <http://creativecommons.org/ns#attributionName> "Saeed Ghezelbash / Dr. Saeed Ghezelbash Aesthetic Clinic" .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-examination-height> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/QuantitativeValue> .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-examination-height> <https://schema.org/unitText> "px" .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-examination-height> <https://schema.org/value> "1067"^^<http://www.w3.org/2001/XMLSchema#integer> .
@@ -14253,6 +14273,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-examination-thumbnail> <https://schema.org/representativeOfPage> "false"^^<http://www.w3.org/2001/XMLSchema#boolean> .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-examination-thumbnail> <https://schema.org/version> "1.2.1" .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-examination-thumbnail> <https://schema.org/width> <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-examination-thumbnail-width> .
+<https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-examination-thumbnail> <http://creativecommons.org/ns#attributionName> "Saeed Ghezelbash / Dr. Saeed Ghezelbash Aesthetic Clinic" .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-examination-thumbnail-height> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/QuantitativeValue> .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-examination-thumbnail-height> <https://schema.org/unitText> "px" .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-examination-thumbnail-height> <https://schema.org/value> "640"^^<http://www.w3.org/2001/XMLSchema#integer> .
@@ -14350,6 +14371,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-office-master> <https://schema.org/thumbnail> <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-examination> .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-office-master> <https://schema.org/version> "1.2.1" .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-office-master> <https://schema.org/width> <https://www.ghezelbaash.ir/.well-known/genid/505cf4cc223a2e46316fb730871a61f1> .
+<https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-office-master> <http://creativecommons.org/ns#attributionName> "Saeed Ghezelbash / Dr. Saeed Ghezelbash Aesthetic Clinic" .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-office-master-webp> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/ImageObject> .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-office-master-webp> <http://www.w3.org/ns/prov#wasAttributedTo> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-office-master-webp> <https://schema.org/about> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
@@ -14406,6 +14428,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-office-master-webp> <https://schema.org/representativeOfPage> "false"^^<http://www.w3.org/2001/XMLSchema#boolean> .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-office-master-webp> <https://schema.org/version> "1.2.1" .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-office-master-webp> <https://schema.org/width> <https://www.ghezelbaash.ir/.well-known/genid/f07dffc0aa3afc85260f20a6c7c0bd9e> .
+<https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-office-master-webp> <http://creativecommons.org/ns#attributionName> "Saeed Ghezelbash / Dr. Saeed Ghezelbash Aesthetic Clinic" .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-team-master> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/ImageObject> .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-team-master> <http://www.w3.org/ns/prov#wasAttributedTo> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-team-master> <https://schema.org/about> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
@@ -14468,6 +14491,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-team-master> <https://schema.org/thumbnail> <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinic-team> .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-team-master> <https://schema.org/version> "1.2.1" .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-team-master> <https://schema.org/width> <https://www.ghezelbaash.ir/.well-known/genid/0ebe012c07b5db32a45c07b4041ea3cd> .
+<https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-team-master> <http://creativecommons.org/ns#attributionName> "Saeed Ghezelbash / Dr. Saeed Ghezelbash Aesthetic Clinic" .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-team-master-webp> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/ImageObject> .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-team-master-webp> <http://www.w3.org/ns/prov#wasAttributedTo> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-team-master-webp> <https://schema.org/about> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
@@ -14524,6 +14548,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-team-master-webp> <https://schema.org/representativeOfPage> "false"^^<http://www.w3.org/2001/XMLSchema#boolean> .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-team-master-webp> <https://schema.org/version> "1.2.1" .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-team-master-webp> <https://schema.org/width> <https://www.ghezelbaash.ir/.well-known/genid/2a3f53ef142808a28cfc502e05d3ed9c> .
+<https://www.ghezelbaash.ir/image-saeed-ghezelbash-clinical-team-master-webp> <http://creativecommons.org/ns#attributionName> "Saeed Ghezelbash / Dr. Saeed Ghezelbash Aesthetic Clinic" .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/ImageObject> .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait> <http://www.w3.org/ns/prov#wasAttributedTo> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait> <https://schema.org/about> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
@@ -14580,6 +14605,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait> <https://schema.org/thumbnail> <https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-thumbnail> .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait> <https://schema.org/version> "1.2.1" .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait> <https://schema.org/width> <https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-width> .
+<https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait> <http://creativecommons.org/ns#attributionName> "Saeed Ghezelbash / Dr. Saeed Ghezelbash Aesthetic Clinic" .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-16x9-1200> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/ImageObject> .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-16x9-1200> <http://www.w3.org/ns/prov#wasAttributedTo> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-16x9-1200> <https://schema.org/about> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
@@ -14715,6 +14741,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-master> <https://schema.org/thumbnail> <https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait> .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-master> <https://schema.org/version> "1.2.1" .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-master> <https://schema.org/width> <https://www.ghezelbaash.ir/.well-known/genid/e046cc132d64b44c17585e96e623d55e> .
+<https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-master> <http://creativecommons.org/ns#attributionName> "Saeed Ghezelbash / Dr. Saeed Ghezelbash Aesthetic Clinic" .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-master-webp> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/ImageObject> .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-master-webp> <http://www.w3.org/ns/prov#wasAttributedTo> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-master-webp> <https://schema.org/about> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
@@ -14770,6 +14797,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-master-webp> <https://schema.org/representativeOfPage> "false"^^<http://www.w3.org/2001/XMLSchema#boolean> .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-master-webp> <https://schema.org/version> "1.2.1" .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-master-webp> <https://schema.org/width> <https://www.ghezelbaash.ir/.well-known/genid/3aee344f28f2c57d306e812fb295f917> .
+<https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-master-webp> <http://creativecommons.org/ns#attributionName> "Saeed Ghezelbash / Dr. Saeed Ghezelbash Aesthetic Clinic" .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-social-1200x630> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/ImageObject> .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-social-1200x630> <http://www.w3.org/ns/prov#wasAttributedTo> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-social-1200x630> <https://schema.org/about> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
@@ -14865,6 +14893,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-thumbnail> <https://schema.org/representativeOfPage> "false"^^<http://www.w3.org/2001/XMLSchema#boolean> .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-thumbnail> <https://schema.org/version> "1.2.1" .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-thumbnail> <https://schema.org/width> <https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-thumbnail-width> .
+<https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-thumbnail> <http://creativecommons.org/ns#attributionName> "Saeed Ghezelbash / Dr. Saeed Ghezelbash Aesthetic Clinic" .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-thumbnail-height> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/QuantitativeValue> .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-thumbnail-height> <https://schema.org/unitText> "px" .
 <https://www.ghezelbaash.ir/image-saeed-ghezelbash-portrait-thumbnail-height> <https://schema.org/value> "640"^^<http://www.w3.org/2001/XMLSchema#integer> .
@@ -15104,6 +15133,8 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/jalupro-and-profhilo#article> <https://schema.org/mainEntityOfPage> <https://www.ghezelbaash.ir/jalupro-and-profhilo#webpage> .
 <https://www.ghezelbaash.ir/jalupro-and-profhilo#article> <https://schema.org/publisher> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/jalupro-and-profhilo#article> <https://schema.org/url> <https://www.ghezelbaash.ir/jalupro-and-profhilo> .
+<https://www.ghezelbaash.ir/jalupro-and-profhilo#article> <https://schema.org/video> <https://www.ghezelbaash.ir/video-jalupro-vs-profhilo> .
+<https://www.ghezelbaash.ir/jalupro-and-profhilo#article> <https://schema.org/image> <https://www.ghezelbaash.ir/media/posters/education/saeed-ghezelbash-jalupro-vs-profhilo.webp> .
 <https://www.ghezelbaash.ir/jalupro-and-profhilo#breadcrumb> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/BreadcrumbList> .
 <https://www.ghezelbaash.ir/jalupro-and-profhilo#breadcrumb> <https://schema.org/itemListElement> _:b817bd1f924c2e764cfcd .
 <https://www.ghezelbaash.ir/jalupro-and-profhilo#breadcrumb> <https://schema.org/itemListElement> _:ba831b7b0db6377942525 .
@@ -15427,12 +15458,13 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments> <https://schema.org/url> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Answer> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox> <http://www.w3.org/ns/prov#wasAttributedTo> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
-<https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox> <https://schema.org/about> <https://www.ghezelbaash.ir/procedure-injectable-skin-booster> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox> <https://schema.org/author> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox> <https://schema.org/inLanguage> "fa-IR" .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox> <https://schema.org/isPartOf> <https://www.ghezelbaash.ir/webpage> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox> <https://schema.org/text> "فرق اصلی در هدف، رقت و لایه تزریق است. بوتاکس کلاسیک بیشتر عضله‌ای را هدف می‌گیرد که چین دینامیک می‌سازد؛ مزوبوتاکس یا میکروبوتاکس معمولاً با الگوی سطحی‌تر و رقیق‌تر برای مسائل پوست‌محور مثل سبوم، ظاهر منافذ، خطوط ریز یا بافت پوست مطرح می‌شود. ماده ممکن است مشترک باشد، اما منطق درمان یکی نیست. اگر بیمار خط اخم فعال دارد، مزوبوتاکس نباید جای بوتاکس عضلانی را بگیرد. اگر افتادگی ابرو یا پلک وجود دارد، هر دستکاری نزدیک این تعادل باید محافظه‌کارانه‌تر شود. اگر خطوط ثابت عمیق یا کاهش حجم مسئله اصلی‌اند، مزوبوتاکس قرار نیست نقش فیلر، بازسازی پوست یا جراحی را بازی کند. همین مرز مهم است: بوتاکس کلاسیک حرکت را هدف می‌گیرد؛ مزوبوتاکس بیشتر در مرز پوست و عضله حرکت می‌کند. اسم آشناست، اما تصمیم باید از نو ساخته شود."@fa-IR .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox> <https://schema.org/url> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#mesobotox-vs-classic-botox> .
+<https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox> <https://schema.org/about> <https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> .
+<https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox> <https://schema.org/about> <https://www.ghezelbaash.ir/procedure-mesobotox> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#article> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Article> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#article> <http://www.w3.org/ns/prov#wasAttributedTo> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#article> <https://schema.org/about> <https://www.ghezelbaash.ir/biomedical-concept-botulinum-toxin-a> .
@@ -15447,18 +15479,20 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#article> <https://schema.org/mainEntityOfPage> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#webpage> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#article> <https://schema.org/publisher> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#article> <https://schema.org/url> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments> .
+<https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#article> <https://schema.org/mentions> <https://www.ghezelbaash.ir/procedure-injectable-skin-booster> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#breadcrumb> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/BreadcrumbList> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#breadcrumb> <https://schema.org/itemListElement> _:bb97d8c0d9c186a134956 .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#breadcrumb> <https://schema.org/itemListElement> _:be11396d27deca43dd1aa .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#breadcrumb> <https://schema.org/itemListElement> _:bfae4ea69b4ccd315e269 .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#question-mesobotox-vs-classic-botox> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Question> .
-<https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#question-mesobotox-vs-classic-botox> <https://schema.org/about> <https://www.ghezelbaash.ir/procedure-injectable-skin-booster> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#question-mesobotox-vs-classic-botox> <https://schema.org/acceptedAnswer> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#question-mesobotox-vs-classic-botox> <https://schema.org/answerCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#question-mesobotox-vs-classic-botox> <https://schema.org/inLanguage> "fa-IR" .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#question-mesobotox-vs-classic-botox> <https://schema.org/isPartOf> <https://www.ghezelbaash.ir/webpage> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#question-mesobotox-vs-classic-botox> <https://schema.org/name> "مزوبوتاکس با بوتاکس کلاسیک چه فرقی دارد؟"@fa-IR .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#question-mesobotox-vs-classic-botox> <https://schema.org/url> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#mesobotox-vs-classic-botox> .
+<https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#question-mesobotox-vs-classic-botox> <https://schema.org/about> <https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> .
+<https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#question-mesobotox-vs-classic-botox> <https://schema.org/about> <https://www.ghezelbaash.ir/procedure-mesobotox> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#questions> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/WebPageElement> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#questions> <https://schema.org/hasPart> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#question-mesobotox-vs-classic-botox> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#questions> <https://schema.org/inLanguage> "fa-IR" .
@@ -17815,6 +17849,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> <http://purl.org/dc/terms/hasPart> <https://www.ghezelbaash.ir/procedure-botulinum-toxin-perioral-lines> .
 <https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> <http://purl.org/dc/terms/hasPart> <https://www.ghezelbaash.ir/procedure-botulinum-toxin-plantar-hyperhidrosis> .
 <https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> <http://purl.org/dc/terms/hasPart> <https://www.ghezelbaash.ir/procedure-botulinum-toxin-trapezius> .
+<https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> <http://purl.org/dc/terms/hasPart> <https://www.ghezelbaash.ir/procedure-mesobotox> .
 <https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> <http://purl.org/dc/terms/relation> <https://www.ghezelbaash.ir/skill-botulinum-toxin-injection> .
 <https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> <http://purl.org/dc/terms/relation> <https://www.ghezelbaash.ir/skill-botulinum-toxin-treatment-planning> .
 <https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> <http://purl.org/dc/terms/subject> <https://www.ghezelbaash.ir/biomedical-concept-botulinum-toxin-a> .
@@ -17886,6 +17921,8 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/therapeutic-botox-indications#answer-therapeutic-botox-specialty-boundaries> .
 <https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/therapeutic-botox-indications#question-therapeutic-botox-specialty-boundaries> .
 <https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/upper-face-botox#article> .
+<https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#question-mesobotox-vs-classic-botox> .
+<https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox> .
 <https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> <https://schema.org/url> <https://www.ghezelbaash.ir/botox> .
 <https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment-offer> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Offer> .
 <https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment-offer> <https://schema.org/businessFunction> <http://purl.org/goodrelations/v1#ProvideService> .
@@ -19105,7 +19142,6 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-injectable-hydrogel-offer> <https://schema.org/businessFunction> <http://purl.org/goodrelations/v1#ProvideService> .
 <https://www.ghezelbaash.ir/procedure-injectable-hydrogel-offer> <https://schema.org/itemOffered> <https://www.ghezelbaash.ir/procedure-injectable-hydrogel> .
 <https://www.ghezelbaash.ir/procedure-injectable-hydrogel-offer> <https://schema.org/offeredBy> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
-<https://www.ghezelbaash.ir/procedure-injectable-skin-booster> <http://purl.org/dc/terms/hasPart> <https://www.ghezelbaash.ir/procedure-mesobotox> .
 <https://www.ghezelbaash.ir/procedure-injectable-skin-booster> <http://purl.org/dc/terms/hasPart> <https://www.ghezelbaash.ir/procedure-mesogel> .
 <https://www.ghezelbaash.ir/procedure-injectable-skin-booster> <http://purl.org/dc/terms/hasPart> <https://www.ghezelbaash.ir/procedure-sunekos-injectable-treatment> .
 <https://www.ghezelbaash.ir/procedure-injectable-skin-booster> <http://purl.org/dc/terms/subject> <https://www.ghezelbaash.ir/biomedical-concept-cosmetic-techniques> .
@@ -19130,8 +19166,6 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-injectable-skin-booster> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/jalupro-and-profhilo#question-jalupro-vs-profhilo-selection> .
 <https://www.ghezelbaash.ir/procedure-injectable-skin-booster> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/jalupro-and-profhilo#question-skin-booster-treatment-category> .
 <https://www.ghezelbaash.ir/procedure-injectable-skin-booster> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/jalupro-and-profhilo#skin-booster-treatment-category> .
-<https://www.ghezelbaash.ir/procedure-injectable-skin-booster> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox> .
-<https://www.ghezelbaash.ir/procedure-injectable-skin-booster> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#question-mesobotox-vs-classic-botox> .
 <https://www.ghezelbaash.ir/procedure-injectable-skin-booster> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/skin-booster-treatment-category> .
 <https://www.ghezelbaash.ir/procedure-injectable-skin-booster> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/skin-rejuvenation#answer-jalupro-profhilo-and-skin-booster-candidacy> .
 <https://www.ghezelbaash.ir/procedure-injectable-skin-booster> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/skin-rejuvenation#answer-skin-rejuvenation-doctor-selection-criteria> .
@@ -19321,7 +19355,6 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-melasma-treatment-offer> <https://schema.org/businessFunction> <http://purl.org/goodrelations/v1#ProvideService> .
 <https://www.ghezelbaash.ir/procedure-melasma-treatment-offer> <https://schema.org/itemOffered> <https://www.ghezelbaash.ir/procedure-melasma-treatment> .
 <https://www.ghezelbaash.ir/procedure-melasma-treatment-offer> <https://schema.org/offeredBy> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
-<https://www.ghezelbaash.ir/procedure-mesobotox> <http://purl.org/dc/terms/isPartOf> <https://www.ghezelbaash.ir/procedure-injectable-skin-booster> .
 <https://www.ghezelbaash.ir/procedure-mesobotox> <http://purl.org/dc/terms/subject> <https://www.ghezelbaash.ir/biomedical-concept-botulinum-toxin-a> .
 <https://www.ghezelbaash.ir/procedure-mesobotox> <http://purl.org/dc/terms/subject> <https://www.ghezelbaash.ir/biomedical-concept-cosmetic-techniques> .
 <https://www.ghezelbaash.ir/procedure-mesobotox> <http://purl.org/dc/terms/subject> <https://www.ghezelbaash.ir/biomedical-concept-intradermal-injection> .
@@ -19343,7 +19376,10 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-mesobotox> <https://schema.org/serviceType> "Medical procedure — Botulinum toxin clinical service" .
 <https://www.ghezelbaash.ir/procedure-mesobotox> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#article> .
 <https://www.ghezelbaash.ir/procedure-mesobotox> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/skin-rejuvenation> .
+<https://www.ghezelbaash.ir/procedure-mesobotox> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#question-mesobotox-vs-classic-botox> .
+<https://www.ghezelbaash.ir/procedure-mesobotox> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox> .
 <https://www.ghezelbaash.ir/procedure-mesobotox> <https://schema.org/url> <https://www.ghezelbaash.ir/skin-rejuvenation> .
+<https://www.ghezelbaash.ir/procedure-mesobotox> <http://purl.org/dc/terms/isPartOf> <https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> .
 <https://www.ghezelbaash.ir/procedure-mesobotox-offer> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Offer> .
 <https://www.ghezelbaash.ir/procedure-mesobotox-offer> <https://schema.org/businessFunction> <http://purl.org/goodrelations/v1#ProvideService> .
 <https://www.ghezelbaash.ir/procedure-mesobotox-offer> <https://schema.org/itemOffered> <https://www.ghezelbaash.ir/procedure-mesobotox> .
@@ -25218,6 +25254,8 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars#article> <https://schema.org/mainEntityOfPage> <https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars#webpage> .
 <https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars#article> <https://schema.org/publisher> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars#article> <https://schema.org/url> <https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars> .
+<https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars#article> <https://schema.org/video> <https://www.ghezelbaash.ir/video-subcision-technique> .
+<https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars#article> <https://schema.org/image> <https://www.ghezelbaash.ir/media/posters/education/saeed-ghezelbash-subcision-technique.webp> .
 <https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars#breadcrumb> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/BreadcrumbList> .
 <https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars#breadcrumb> <https://schema.org/itemListElement> _:b3e804a87047ed0631885 .
 <https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars#breadcrumb> <https://schema.org/itemListElement> _:bbc8e4ccdcf5f6828b8ec .

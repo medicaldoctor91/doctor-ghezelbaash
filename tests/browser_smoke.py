@@ -511,6 +511,42 @@ def check_narrow_phone_links(browser, root):
         context.close()
 
 
+def check_reduced_motion_fragment(browser, root):
+    """Reading a deep link must not animate late style changes above the heading."""
+    def serve(route):
+        file = local_file(root, route.request.url)
+        if file:
+            route.fulfill(path=file, content_type=MIME.get(file.suffix) or mimetypes.guess_type(str(file))[0])
+        else:
+            route.abort()
+
+    context = browser.new_context(viewport={"width": 1366, "height": 900},
+                                  java_script_enabled=False, reduced_motion="reduce",
+                                  service_workers="block")
+    try:
+        context.route("**/*", serve)
+        page = context.new_page()
+        target = "pigmentation-doctor-selection-criteria-kermanshah"
+        page.goto(ORIGIN + "/acne-pigmentation-and-scars#" + target, wait_until="load")
+        assert page.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches")
+        # A tiny non-zero duration on * also starts transitions for layout
+        # properties. Test the computed policy, independent of network timing.
+        active = page.evaluate("""() => Array.from(document.querySelectorAll(
+            'body,main,article,article :is(h1,h2,h3,h4,p)'
+        )).filter(el => {
+            const s = getComputedStyle(el);
+            return s.transitionProperty !== 'none' &&
+                s.transitionDuration.split(',').some(v => parseFloat(v) !== 0);
+        }).map(el => el.id || el.tagName)""")
+        assert not active, f"Unexpected motion on article content: {active[:5]}"
+        heading = page.locator('#' + target)
+        assert heading.is_visible()
+        pos = heading.bounding_box()
+        assert pos and 0 <= pos['y'] < 900 - pos['height'], pos
+    finally:
+        context.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dist", type=Path, nargs="?", default=Path("dist"))
@@ -534,6 +570,7 @@ def main():
             check_entity_navigation(browser, args.dist.resolve())
             check_narrow_phone_links(browser, args.dist.resolve())
             check_clinic_clock(browser, args.dist.resolve())
+            check_reduced_motion_fragment(browser, args.dist.resolve())
             if args.compare:
                 compare_published_text(browser, args.dist.resolve(), args.compare.resolve(), additions)
         finally:
