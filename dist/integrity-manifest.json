@@ -33,9 +33,9 @@
       "sha256": "fd88012e6579dba60b8881691e5ebd80e5ab3f4aed3e51e2cfa2f30e686a9bf0"
     },
     "/_worker.js": {
-      "bytes": 117714,
+      "bytes": 117715,
       "mediaType": "text/javascript",
-      "sha256": "bd978c6808cf138aae5021798b7890e014080ecbca6de3db367e54e49e6f431b"
+      "sha256": "b0c827e491bc2c8e39aab6097e8bb2bd3eb14c3e659b9bafa7ed778443f0d91f"
     },
     "/acne-pigmentation-and-scars.html": {
       "bytes": 126906,
@@ -232,25 +232,25 @@
       "bytes": 6736,
       "sha256": "4975dd01a1e372dcc91460c5e915a85f50a9e553f55513f31203c5fb97ebfb42"
     },
-    "/assets/encoded/provenance.jsonld-br.3dca034ed9d6.bin": {
+    "/assets/encoded/provenance.jsonld-br.4930e9af37e8.bin": {
       "mediaType": "application/octet-stream",
-      "bytes": 69910,
-      "sha256": "3dca034ed9d6fd7f6e6842e3bedc631bd80d82e1e576dde2c6c3c2dc9158b115"
+      "bytes": 70429,
+      "sha256": "4930e9af37e80be59a386bb784edb4050c7d7f6f02989f29e3c8fecca037959c"
     },
     "/assets/encoded/provenance.jsonld-br.bd20441f211f.bin": {
       "mediaType": "application/octet-stream",
       "bytes": 69908,
       "sha256": "bd20441f211f70abd56613555b4981a5ece52d0d3f3b69fa6a3d63f1879e711e"
     },
+    "/assets/encoded/provenance.jsonld-gzip.42b6bc9524b9.bin": {
+      "mediaType": "application/octet-stream",
+      "bytes": 101158,
+      "sha256": "42b6bc9524b915ed904da5313db55651c2b30fc9020356f7813f622ac531b525"
+    },
     "/assets/encoded/provenance.jsonld-gzip.6d18c2e2251d.bin": {
       "mediaType": "application/octet-stream",
       "bytes": 99988,
       "sha256": "6d18c2e2251d45631a7173022438db7ecbbc22e7159e7ccc6eba1c7ccae3cd6b"
-    },
-    "/assets/encoded/provenance.jsonld-gzip.b75fcff5e88a.bin": {
-      "mediaType": "application/octet-stream",
-      "bytes": 99984,
-      "sha256": "b75fcff5e88a600b9099cbc693e441ea1ef5924a52cd58265066c6440ed2dea2"
     },
     "/assets/encoded/sbom.cdx.json-br.655dc628d947.bin": {
       "mediaType": "application/octet-stream",
@@ -455,17 +455,17 @@
     "/croissant.json": {
       "bytes": 14818,
       "mediaType": "application/ld+json",
-      "sha256": "e8081b962d0aa69f0a79fc9d7b5585a5a26a9c97f4219c7bcb2781b7186b1824"
+      "sha256": "a55bafa5da1c53e22638c89aa61a682ef1898ca19fbeb15ed2e0c70070afb1bd"
     },
     "/datapackage.json": {
       "bytes": 17317,
       "mediaType": "application/json",
-      "sha256": "3e752e98a74988ec9be75aaa9d41dd17a51b61d2d2e716d20bbe08c86ef1e9a3"
+      "sha256": "5be44e4420ed3d50d698edbd96d7a9f35dc3d426c57acc838f957f007c44d07e"
     },
     "/dcat.ttl": {
       "bytes": 18207,
       "mediaType": "text/turtle",
-      "sha256": "2ddbb686421e56d5c3ce2759ddb973305f23be7e15978b5d0de781afc4396d02"
+      "sha256": "c477ec61f860c4c5ea1178997533dd070c07ae42b1b8f3c78cc5a7238ff0a05d"
     },
     "/diagnosis-before-aesthetic-treatment-selection.html": {
       "bytes": 83569,
@@ -1028,9 +1028,9 @@
       "sha256": "5d36555cea20c4a972355a0ad49895cab06795e5a70c95a9a38e490d6f556730"
     },
     "/provenance.jsonld": {
-      "bytes": 1540233,
+      "bytes": 1546046,
       "mediaType": "application/ld+json",
-      "sha256": "7628d4ef2c5c21636561b8a3355b17acdaba1ec7ed888f7b88ee25d035247a9a"
+      "sha256": "e2b87881ec565535a1f05a5666dfdfc8167048edce8be3735f9542a345b0f7de"
     },
     "/prp-for-skin-and-hair.html": {
       "bytes": 71155,
