@@ -35,7 +35,7 @@
     "/_worker.js": {
       "bytes": 117715,
       "mediaType": "text/javascript",
-      "sha256": "d2602c3b184e8ac77ae2fff0c507d5b4d7bae122771d05ec545ddad788e76c32"
+      "sha256": "27b43172fdcf5a73b1f2c092a15f85394811d03de8b85b6510950bd697685391"
     },
     "/acne-pigmentation-and-scars.html": {
       "bytes": 126906,
@@ -142,10 +142,10 @@
       "bytes": 18746,
       "sha256": "341341ee6a033f0e6ffb07e89e3eb67e7d56307685f73515b66eb0e3df2f0330"
     },
-    "/assets/encoded/entity-facts.csv-br.7d22984f9f80.bin": {
+    "/assets/encoded/entity-facts.csv-br.a6392cbb206d.bin": {
       "mediaType": "application/octet-stream",
-      "bytes": 1130517,
-      "sha256": "7d22984f9f80929cfce1fba74ade1674d6227b4c8d2fe24848b4c1e147b6213d"
+      "bytes": 1130533,
+      "sha256": "a6392cbb206df90bf09fa1199a8941abca035e9fd2b17b0924ea7d3f89395274"
     },
     "/assets/encoded/entity-facts.csv-br.f6f8ce5ab8e8.bin": {
       "mediaType": "application/octet-stream",
@@ -157,70 +157,70 @@
       "bytes": 1406627,
       "sha256": "02a7275e1c45fa27ff21b4d3ee74c13485b89bd18f1518835d5dcb2e934b6bd3"
     },
-    "/assets/encoded/entity-facts.csv-gzip.38151793afc0.bin": {
+    "/assets/encoded/entity-facts.csv-gzip.a76d8b3c09c4.bin": {
       "mediaType": "application/octet-stream",
-      "bytes": 1408457,
-      "sha256": "38151793afc0ed8bc94648d6c2b60a490f189f890cb509e160cf6cec2261e707"
+      "bytes": 1408517,
+      "sha256": "a76d8b3c09c46e9d0a905fc464619340c9c0d33dd15a694e2d68cf5b5c84a251"
     },
-    "/assets/encoded/graph.compact.jsonld-br.30588ae5f7e2.bin": {
+    "/assets/encoded/graph.compact.jsonld-br.80b34c230262.bin": {
       "mediaType": "application/octet-stream",
-      "bytes": 130148,
-      "sha256": "30588ae5f7e27eb310dca58489e54945bef07147439793531f2e5428900bb00e"
+      "bytes": 130213,
+      "sha256": "80b34c2302624f4ac983267d3e90eabd3d2dd3a645bc2c51c761278ae7e67e12"
     },
     "/assets/encoded/graph.compact.jsonld-br.8d59535c8490.bin": {
       "mediaType": "application/octet-stream",
       "bytes": 130068,
       "sha256": "8d59535c8490e825e8d7f80421a395f7ccd8f8a8c71afae50a0d2ac4009be2ea"
     },
-    "/assets/encoded/graph.compact.jsonld-gzip.370880cdd5f6.bin": {
+    "/assets/encoded/graph.compact.jsonld-gzip.a3e8755bca42.bin": {
       "mediaType": "application/octet-stream",
-      "bytes": 210329,
-      "sha256": "370880cdd5f63bcd5049931811709c08806b773ad6e26edf6f45de0dc7529116"
+      "bytes": 210340,
+      "sha256": "a3e8755bca42cabe76e99737bd592ecc91fe22b85d692ae9269baf7db4557eaf"
     },
     "/assets/encoded/graph.compact.jsonld-gzip.fba655ddcc61.bin": {
       "mediaType": "application/octet-stream",
       "bytes": 210244,
       "sha256": "fba655ddcc617ad0dba54199a9bf80f67a319048c0396b7ddf4f2f616a08f0dd"
     },
-    "/assets/encoded/graph.jsonld-br.0ae484b7907f.bin": {
+    "/assets/encoded/graph.jsonld-br.cf6e8299ecc2.bin": {
       "mediaType": "application/octet-stream",
-      "bytes": 132769,
-      "sha256": "0ae484b7907fe40ed0ffee5e391a9d3979d2eb78d71cf197b4e414c4591fd344"
+      "bytes": 132683,
+      "sha256": "cf6e8299ecc2b4c436604773b2d260ce49f4fe9dbece27c95de1e6af1fbae56a"
     },
     "/assets/encoded/graph.jsonld-br.ebfc770ebb69.bin": {
       "mediaType": "application/octet-stream",
       "bytes": 132670,
       "sha256": "ebfc770ebb69627e2266297c834d8fc8e5d34c770407e48c69cc49b7d721b4f9"
     },
-    "/assets/encoded/graph.jsonld-gzip.08a3b52775a8.bin": {
-      "mediaType": "application/octet-stream",
-      "bytes": 216813,
-      "sha256": "08a3b52775a88f0f10bf15bf0b2b4f8c43a190b5cba8be662fe5271c0bfeb90b"
-    },
     "/assets/encoded/graph.jsonld-gzip.4642df4e287b.bin": {
       "mediaType": "application/octet-stream",
       "bytes": 216382,
       "sha256": "4642df4e287bb784e2e2efebc56ab9d25f513cb324666b40c3bab35fdf7850af"
+    },
+    "/assets/encoded/graph.jsonld-gzip.c94af0e74fd1.bin": {
+      "mediaType": "application/octet-stream",
+      "bytes": 216843,
+      "sha256": "c94af0e74fd1e9660d21efd4528b1cf1f0e06532d887fb0d831c1565c323af05"
     },
     "/assets/encoded/graph.ttl-br.1758b03b33c1.bin": {
       "mediaType": "application/octet-stream",
       "bytes": 214099,
       "sha256": "1758b03b33c1ba18f105e44d8bfdf2e348f011990e019ee9900b5b3b987eeb96"
     },
-    "/assets/encoded/graph.ttl-br.89436dc48b51.bin": {
+    "/assets/encoded/graph.ttl-br.ed41f1d5e88c.bin": {
       "mediaType": "application/octet-stream",
-      "bytes": 214190,
-      "sha256": "89436dc48b515b1f83d268dbbc1c59c402ac02062725296a16de2f3d3ccecf48"
+      "bytes": 214509,
+      "sha256": "ed41f1d5e88cd7012b0fba104dac2ae4e0c1134d06bc22ca5f6d2e2ad639ce35"
+    },
+    "/assets/encoded/graph.ttl-gzip.06f99ad2cf48.bin": {
+      "mediaType": "application/octet-stream",
+      "bytes": 322822,
+      "sha256": "06f99ad2cf4854b35be151d469044c2f762b227c2944c27e001c92f7bf1516e6"
     },
     "/assets/encoded/graph.ttl-gzip.bd1d8a3fae8c.bin": {
       "mediaType": "application/octet-stream",
       "bytes": 322448,
       "sha256": "bd1d8a3fae8c006686d459b34852e5a57932c2f6b09c5db872718e26170cf203"
-    },
-    "/assets/encoded/graph.ttl-gzip.d0957e3dd2e5.bin": {
-      "mediaType": "application/octet-stream",
-      "bytes": 322866,
-      "sha256": "d0957e3dd2e5f587ee0428d3fe42c7efe54755c1df8b7608015c03317a909f51"
     },
     "/assets/encoded/llms.txt-br.f507d37c1038.bin": {
       "mediaType": "application/octet-stream",
@@ -455,17 +455,17 @@
     "/croissant.json": {
       "bytes": 14818,
       "mediaType": "application/ld+json",
-      "sha256": "00bd09c8b721ed92b20e1befd9b4d381f30485515128531290954c3d9919b956"
+      "sha256": "410414762103445f660da41f5388a39e5c6d5f5e6ec85a2a9d454b9cb8ae30c9"
     },
     "/datapackage.json": {
       "bytes": 17317,
       "mediaType": "application/json",
-      "sha256": "ff6e2c00dc5622d8fb358b3303d22a82f3246aef13d2a7173240476443cfcfa0"
+      "sha256": "1dc8933f89204beaca654f9108686f70bc1093bd0b0314224921359aa095d7da"
     },
     "/dcat.ttl": {
       "bytes": 18207,
       "mediaType": "text/turtle",
-      "sha256": "3dd969bf3482c6e79ee474f31ce007f169ea52d6750b7be32d60da368dc86a23"
+      "sha256": "302e8ca9176724e7ce344b1ce74f1775f0373ae5be62d785dbb0f266ebb1a96c"
     },
     "/diagnosis-before-aesthetic-treatment-selection.html": {
       "bytes": 83569,
@@ -508,9 +508,9 @@
       "sha256": "2396a6779262960f0a6df509d535281ddc855012b85da9ee212f2945d057223e"
     },
     "/entity-facts.csv": {
-      "bytes": 6477065,
+      "bytes": 6477286,
       "mediaType": "text/csv",
-      "sha256": "abcd2c7646210287c184ab3aad98b653348f7817c6f99c31ef2a07bdfa80d0bd"
+      "sha256": "0cb80ff5ad8396c569d57a53e0ea454a4adcf46f221064fb02b13879280ac4c0"
     },
     "/entity-facts.csv-metadata.json": {
       "bytes": 3221,
@@ -589,18 +589,18 @@
     },
     "/graph.compact.jsonld": {
       "mediaType": "application/ld+json",
-      "bytes": 1655196,
-      "sha256": "08a5b18cdb8dd16d35e396e50417a87f838e182a12f7cb3669fe029c9ddec08f"
+      "bytes": 1655244,
+      "sha256": "59cfb7b37e9c86df0001b292b54bf993f18352777fde66cfe6c560d5da086096"
     },
     "/graph.jsonld": {
-      "bytes": 1901768,
+      "bytes": 1901816,
       "mediaType": "application/ld+json",
-      "sha256": "9c2479051d6e7e0b7a51560b6ff96d974a5b2f214f52eb2760011bb2e77aedaa"
+      "sha256": "723ba22b65304a155f3f16111dcfc88037354eaa55bca8df0ab8a96178d4b257"
     },
     "/graph.ttl": {
-      "bytes": 4558515,
+      "bytes": 4558666,
       "mediaType": "text/turtle",
-      "sha256": "a5d1b6d2da3b9cef81d1cf394c2e017a1e546c8096a04d8f127c6b69a1e38f22"
+      "sha256": "fdc2a282c8f0218bfedfca506a532e29086b69ff53792d494934beaa53bc8848"
     },
     "/hair-loss-diagnostic-assessment-before-prp-and-mesotherapy.html": {
       "bytes": 98410,
@@ -1058,9 +1058,9 @@
       "sha256": "c7fe8bceb0a2f7c6c426caafa00544d5d10c5c91bfb28990c117c8ebf8a55686"
     },
     "/saeed-ghezelbash-research-education-and-clinical-decisions.html": {
-      "bytes": 96261,
+      "bytes": 97725,
       "mediaType": "text/html",
-      "sha256": "9015f69b6bb83a2404afc96490536dc556f3baaad41c535b973db2d2e685c1e6"
+      "sha256": "0fca3896ef9608d73d1cf6c03c21823ec4a7230f2c2ca6dd8f901375f65374a4"
     },
     "/sbom.cdx.json": {
       "bytes": 287674,
@@ -1173,14 +1173,14 @@
       "sha256": "6561c0e3ba4d2c4eeba652ccc1f6ca0bc6455b2af4f50a34a0265a26734a7b2c"
     },
     "/video-saeed-ghezelbash-thread-lift-workshop.html": {
-      "bytes": 71262,
+      "bytes": 72389,
       "mediaType": "text/html",
-      "sha256": "7506a8c41808f28a67945c49763d3397d1d0c542bb47df25440fc6f7c318fdaa"
+      "sha256": "92475dc6eb1d7cde3da73594473ad3e4a4338dbd4eedae0e3a1e9fbd7fb56eec"
     },
     "/void.ttl": {
       "bytes": 13379,
       "mediaType": "text/turtle",
-      "sha256": "2a1a53cfd8feb842c0985c3059c8f9ebc9bb69c3bb0267f4bd3152738235167b"
+      "sha256": "0588400a4634a78b9697be688236b535a3708a50e093b7b4a417bcf5b32bb8ae"
     }
   }
 }

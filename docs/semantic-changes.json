@@ -186,5 +186,47 @@
         "quote": "مزوبوتاکس با بوتاکس کلاسیک چه فرقی دارد؟"
       }
     ]
+  },
+  "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop": {
+    "before_sha256": "041fcded5c8251049f39e51f697ff05b01a9918aebb69cb2311a789df5e09e4d",
+    "after_sha256": "92475dc6eb1d7cde3da73594473ad3e4a4338dbd4eedae0e3a1e9fbd7fb56eec",
+    "decisions": [
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/advanced-thread-lift-workshop-course",
+            "provider",
+            "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical mapping review)",
+        "reason": "Project the existing course and its established provider from the full edition. The visible caption identifies the subject. The existing course record identifies the practice as course provider and the physician as instructor of its Tehran session. The video retains the physician as creator. The course already points to this video via subjectOf.",
+        "source": "https://www.ghezelbaash.ir/graph.jsonld",
+        "quote": "بخشی از ورکشاپ لیفت نخ دکتر سعید قزلباش در تهران برای متخصصان زیبایی از سراسر ایران."
+      }
+    ]
+  },
+  "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions": {
+    "before_sha256": "5d7f6e22e4ca2d4e67b8d2ae4501244f26403a6a4ceb3ec8aa2b96b758ee82b8",
+    "after_sha256": "0fca3896ef9608d73d1cf6c03c21823ec4a7230f2c2ca6dd8f901375f65374a4",
+    "decisions": [
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/advanced-thread-lift-workshop-course",
+            "provider",
+            "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical mapping review)",
+        "reason": "Project the existing course and its established provider from the full edition. The visible biography identifies the subject. The existing course record identifies the practice as course provider and the physician as instructor of its Tehran session. The video retains the physician as creator. The course already points to this video via subjectOf.",
+        "source": "https://www.ghezelbaash.ir/graph.jsonld",
+        "quote": "ورکشاپ پیشرفته لیفت نخ در ۱۶ بهمن ۱۴۰۳ در تهران و برای متخصصان زیبایی از سراسر ایران برگزار شد."
+      }
+    ]
   }
 }

@@ -26464,6 +26464,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/video-thread-lift-workshop> <http://www.w3.org/ns/prov#wasAttributedTo> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/video-thread-lift-workshop> <https://schema.org/about> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/video-thread-lift-workshop> <https://schema.org/about> <https://www.ghezelbaash.ir/procedure-thread-lift> .
+<https://www.ghezelbaash.ir/video-thread-lift-workshop> <https://schema.org/about> <https://www.ghezelbaash.ir/advanced-thread-lift-workshop-course> .
 <https://www.ghezelbaash.ir/video-thread-lift-workshop> <https://schema.org/caption> <https://www.ghezelbaash.ir/media/video-tracks/education/saeed-ghezelbash-thread-lift-workshop.captions.fa.vtt> .
 <https://www.ghezelbaash.ir/video-thread-lift-workshop> <https://schema.org/contentUrl> <https://www.ghezelbaash.ir/media/videos/education/saeed-ghezelbash-thread-lift-workshop.mp4> .
 <https://www.ghezelbaash.ir/video-thread-lift-workshop> <https://schema.org/copyrightHolder> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
