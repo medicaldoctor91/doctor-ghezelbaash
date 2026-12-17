@@ -53,6 +53,36 @@ def check_metadata(page, expected, path, dates):
             raise ValueError(f'{path} {key} differs from direct HTML: {actual[key]} vs {value}')
 
 
+def check_answer_positions(page):
+    """A compound answer must remain a reading position in the complete guide."""
+    results = page.evaluate("""async () => {
+        await document.fonts.ready;
+        const answers = [...document.querySelectorAll('article.medical-guide .answer-projection[id]')];
+        if (!answers.length) throw Error('Missing answers in the complete guide');
+        const sample = answers.filter((el, index) => index === 0 || el.querySelector('p'));
+        const y = Math.min(240, window.innerHeight * .25);
+        const painted = () => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+        const results = [];
+        for (const answer of sample) {
+            // Let the browser lay out offscreen chunks before probing the text.
+            answer.scrollIntoView({block: 'start', behavior: 'instant'});
+            const rect = answer.getBoundingClientRect();
+            window.scrollBy({top: rect.top + Math.min(150, rect.height / 2) - y, behavior: 'instant'});
+            await painted();
+            if (!answer.contains(document.elementFromPoint(window.innerWidth * .5, y)))
+                throw Error('Reading point outside ' + answer.id);
+            window.saveGuideScrollState();
+            const saved = window.readGuideScrollState();
+            results.push([answer.id, saved?.anchor?.id, saved?.anchor?.top, answer.getBoundingClientRect().top]);
+        }
+        return results;
+    }""")
+    for key, anchor, top, expected_top in results:
+        if anchor != key or top != expected_top:
+            raise ValueError(f'{key} at {expected_top} saved as {anchor} at {top}')
+    return len(results)
+
+
 def transitions(page, expected, dates):
     # Exercise cached state as well as a fresh article with deferred home metadata.
     page.goto(ORIGIN + '/botox')
@@ -133,8 +163,9 @@ def run(root, executable):
                 except Exception as exc:
                     failures.append([width, path, str(exc)[:320]])
                     page.goto(ORIGIN + '/', wait_until='load')
+            positions = check_answer_positions(page)
             transitions(page, direct, dates)
-            results[width] = dict(round_trips=len(paths), passed=passed)
+            results[width] = dict(round_trips=len(paths), passed=passed, reading_positions=positions)
             context.close()
         print(json.dumps(dict(chromium=browser.version, selections=selections, results=results, failures=failures)))
         browser.close()

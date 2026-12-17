@@ -85,6 +85,8 @@ For the reviewed answer consolidation, the raw text diff still shows the affecte
 
 The Reader path test recomputes the article signature from both DOMs. For each focused page it checks native range boundaries and compares the selected IDs to the intersection of that page’s article and the complete guide in guide order. This catches selecting part of a neighbouring topic even when all expected search destinations remain present. Each search destination must still be in its own selection.
 
+The Reader saves the answer ID and its offset when the reading point is in a multi-paragraph answer. On history restoration Firefox can leave a whole chunk unpainted even with the correct scroll offset. If the target still has zero width and height after layout, the Reader forces a fresh layout of its chunk within one task, preserving the nodes. It skips this step for hidden chunks, focus, fullscreen content or playing media. The delivery test checks both a restored answer and a link to the practice after Back. It verifies dimensions, position and the actual hit target in the original document.
+
 ### Physician URL and breadcrumb checks
 
 Run `python tools/page_identity.py dist` to inspect the current sitemap. The same checks run in normal validation, the PR comparison and the focused Reader. An unrelated page does not have to introduce a physician. Where the site defines the physician, the expanded JSON-LD must give that exact subject the homepage URL from the edition. The current plain string is accepted alongside a real link in that physician’s active Microdata scope. An IRI in JSON-LD can carry the link on its own. Parallel text and IRI values, another subject’s link and URL-shaped text in Microdata cannot substitute for this binding.

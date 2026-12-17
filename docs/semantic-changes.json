@@ -1,7 +1,7 @@
 {
   "https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments": {
     "before_sha256": "65e786794e2ea70a5dfe36f247889b293ff0145c0f41577dce70998a082b2c27",
-    "after_sha256": "d4fc60c7befa5fd65f1c1d08c23a4af4b3908eb45babb14a21b0037957040b41",
+    "after_sha256": "97645fb60835245b621f2a68774412c20b9a6904d8fc58f8d77fbd71347e1b52",
     "decisions": [
       {
         "add": [],
@@ -189,7 +189,7 @@
   },
   "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop": {
     "before_sha256": "041fcded5c8251049f39e51f697ff05b01a9918aebb69cb2311a789df5e09e4d",
-    "after_sha256": "79623209bf79369d4f02e5d058e9e1e46d41a84c3f199a93775862376be50586",
+    "after_sha256": "2a284401c770bdc2cca4d321efa0bec16178e2c7c4fa23f6aadf90e8083b022f",
     "decisions": [
       {
         "add": [
@@ -210,7 +210,7 @@
   },
   "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions": {
     "before_sha256": "5d7f6e22e4ca2d4e67b8d2ae4501244f26403a6a4ceb3ec8aa2b96b758ee82b8",
-    "after_sha256": "ced16947987cddc982665abd2b9872e5f2024fa33baa747f51989e7f10f35ab4",
+    "after_sha256": "192426415167b367b42b13658353a594bb30bce6b1be1e50c0c812e096391e73",
     "decisions": [
       {
         "add": [
