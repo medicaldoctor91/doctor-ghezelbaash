@@ -13,6 +13,7 @@ from browser_smoke import ORIGIN, MIME, home_metadata, local_file
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tests.article_metadata import article_dates, check_article_meta
+from tests.reader_ranges import check_reader_ranges
 from tools import page_identity, pages
 
 
@@ -106,6 +107,7 @@ def run(root, executable):
     failures, results = [], {}
     with sync_playwright() as pw:
         browser = pw.chromium.launch(headless=True, executable_path=executable)
+        selections = check_reader_ranges(browser, root, paths)
         for width in (390, 1366):
             context = browser.new_context(viewport=dict(width=width, height=900),
                                           service_workers='block', reduced_motion='reduce')
@@ -134,7 +136,7 @@ def run(root, executable):
             transitions(page, direct, dates)
             results[width] = dict(round_trips=len(paths), passed=passed)
             context.close()
-        print(json.dumps(dict(chromium=browser.version, results=results, failures=failures)))
+        print(json.dumps(dict(chromium=browser.version, selections=selections, results=results, failures=failures)))
         browser.close()
     return int(bool(failures))
 

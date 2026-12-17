@@ -12,9 +12,13 @@ import re
 from datetime import datetime, timezone
 import mimetypes
 from pathlib import Path
+import sys
 from urllib.parse import unquote, urljoin, urlsplit
 
 from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tools import answer_layout
 
 ORIGIN = "https://www.ghezelbaash.ir"
 MIME = {".js": "text/javascript", ".html": "text/html; charset=utf-8",
@@ -320,6 +324,7 @@ def exercise(browser, root, mobile, comparison_time=None, additions=None):
 
 def compare_published_text(browser, root, previous, additions=None):
     """Read both CSS-rendered DOMs with scripts disabled, including disclosure text."""
+    repairs = answer_layout.comparisons(previous, root)
     files = sorted(p.relative_to(root) for p in root.rglob('*.html')
                    if (previous / p.relative_to(root)).is_file())
     def capture(folder, delta=None):
@@ -348,7 +353,27 @@ def compare_published_text(browser, root, previous, additions=None):
                     }""")
                     path = "/" if file.name == "index.html" else "/" + file.with_suffix("").as_posix()
                     text = rendered_text(page, path, delta)
+                    groups = repairs.get(file.as_posix(), ())
+                    if groups and folder == previous:
+                        text = answer_layout.expected_text(text, groups, rendered=True, offscreen=True)
                     results[(str(file), width)] = hashlib.sha256(text.encode()).hexdigest()
+                    if groups:
+                        # Also compare content outside the viewport. A skipped auto
+                        # chunk may otherwise hide a whole answer from innerText.
+                        complete = page.evaluate("""() => {
+                            const chunks = [...document.querySelectorAll('.render-chunk')];
+                            const styles = chunks.map(el => el.getAttribute('style'));
+                            try {
+                                for (const el of chunks) el.style.contentVisibility = 'visible';
+                                return document.body.innerText;
+                            } finally {
+                                chunks.forEach((el, i) => styles[i] === null ?
+                                    el.removeAttribute('style') : el.setAttribute('style', styles[i]));
+                            }
+                        }""")
+                        if folder == previous:
+                            complete = answer_layout.expected_text(complete, groups, rendered=True)
+                        results[(str(file), width, 'complete')] = hashlib.sha256(complete.encode()).hexdigest()
         finally:
             context.close()
         return results
@@ -358,6 +383,8 @@ def compare_published_text(browser, root, previous, additions=None):
     if changed:
         raise AssertionError(f'CSS-rendered text differs with disclosures open: {changed}')
     print('PASS static rendered text with disclosures open', len(files), 'pages at two widths')
+    if repairs:
+        print('PASS complete text including offscreen answer paragraphs', len(repairs), 'pages at two widths')
 
 
 def check_entity_navigation(browser, root):
