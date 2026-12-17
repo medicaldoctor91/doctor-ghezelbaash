@@ -87,9 +87,19 @@ class FormerSections(unittest.TestCase):
             with self.subTest(path=row[0]):
                 self.check(*row)
         routes = {source: dest for source, dest, _, _ in entries}
-        for path, page in (('/submental-liposuction-vs-injectable-lipolysis',
-                            '/submental-liposuction-for-fat-dominant-fullness'),
-                           ('/mesobotox-vs-classic-botox', '/mesobotox-and-borderline-treatments')):
+        # These sections still answer the original request after editorial
+        # updates. Never substitute an old provider ID or contact channel.
+        destinations = {
+            '/submental-liposuction-vs-injectable-lipolysis':
+                '/submental-liposuction-for-fat-dominant-fullness',
+            '/mesobotox-vs-classic-botox': '/mesobotox-and-borderline-treatments',
+            '/dr-saeed-ghezelbash-aesthetic-clinic-information-ckb-iq': '/aesthetic-guide-ckb-iq',
+            '/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah-heading':
+                '/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah',
+            '/physician-researcher-academic-identity-en': '/aesthetic-guide-en',
+            '/which-non-surgical-aesthetic-treatments-are-available-en': '/aesthetic-guide-en',
+        }
+        for path, page in destinations.items():
             self.assertEqual(routes[path], page + '#' + path[1:])
 
     def test_wrong_fragment_host_collision_or_route_owner(self):
