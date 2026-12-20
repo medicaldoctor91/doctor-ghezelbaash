@@ -74,6 +74,23 @@ class PublishedAnswers(unittest.TestCase):
 
 
 class ReviewedTransition(unittest.TestCase):
+    def test_workshop_exception_only_replaces_the_visible_time(self):
+        body = (ROOT / answer_layout.BIOGRAPHY).read_text(encoding="utf-8")
+        answer_layout.check_workshop(body, answer_layout.BIOGRAPHY, "2023-02-05", "۱۶ بهمن ۱۴۰۱")
+        for source in (body.replace('datetime="2023-02-05"', 'datetime="2025-02-04"'),
+                       body.replace("۱۶ بهمن ۱۴۰۱", "۱۷ بهمن ۱۴۰۱"),
+                       body.replace("<article", "<article hidden", 1), body + body):
+            self.assertNotEqual(source, body)
+            with self.assertRaises(ValueError):
+                answer_layout.check_workshop(source, answer_layout.BIOGRAPHY, "2023-02-05", "۱۶ بهمن ۱۴۰۱")
+        before = answer_layout.WORKSHOP.format(answer_layout.PREVIOUS_DATE)
+        after = answer_layout.WORKSHOP.format(answer_layout.CORRECTED_DATE)
+        group = [answer_layout.DATE_EDIT]
+        self.assertEqual(answer_layout.expected_text("A" + before + "B", group), "A" + after + "B")
+        for ambiguous in ("", before * 2, before.replace("تهران", "کرمانشاه")):
+            with self.assertRaises(ValueError):
+                answer_layout.expected_text(ambiguous, group)
+
     def setUp(self):
         self.value = "A link B link"
         self.parts = ["A link", "B link"]

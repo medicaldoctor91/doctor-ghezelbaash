@@ -1,8 +1,9 @@
-"""Account for the reviewed change from two renderings to one on the old side only.
+"""Compare the two reviewed transitions on the old side only.
 
 A repair needs an existing complete answer, immediately followed by its exact
 constituent paragraphs. Unrelated edits, including link changes, stay visible
 to the comparators. The historical inputs are never requirements on a later base.
+The date correction is bound to the exact previous paragraph and its time element.
 """
 from hashlib import sha256
 from pathlib import Path
@@ -16,6 +17,11 @@ else:
 
 
 REVIEW = Path(__file__).resolve().parents[1] / "tests/fixtures/answer-consolidations.json"
+BIOGRAPHY = "saeed-ghezelbash-research-education-and-clinical-decisions.html"
+WORKSHOP = "ورکشاپ پیشرفته لیفت نخ در {} در تهران و برای متخصصان زیبایی از سراسر ایران برگزار شد."
+PREVIOUS_DATE = "۱۶ بهمن ۱۴۰۳"
+CORRECTED_DATE = "۱۶ بهمن ۱۴۰۱"
+DATE_EDIT = object()
 
 
 def require(condition, message):
@@ -77,6 +83,21 @@ def pair(old, new, record, home):
     return parts
 
 
+def check_workshop(source, file, day, label):
+    """Keep the original passage anchor, wording and visible time element together."""
+    if file == "index.html":
+        # The guide uses unquoted ISO dates and optional paragraph end tags.
+        sentence = WORKSHOP.format(f'<time datetime={day}>{label}</time>')
+        fragment = f"<p>{sentence}<p>"
+    else:
+        sentence = WORKSHOP.format(f'<time datetime="{day}">{label}</time>')
+        fragment = f'<p id="passage-7439fbb6013dc2894c7243a5">{sentence}</p>'
+    require(source.count(fragment) == 1, "Unexpected workshop paragraph")
+    node, = html.document_fromstring(source).xpath('//article//time[@datetime=$day]', day=day)
+    require(not node.xpath('ancestor-or-self::*[@hidden or @inert or @aria-hidden="true"'
+                           ' or self::template or self::noscript]'), "Hidden workshop date")
+
+
 def comparisons(previous, current):
     """Return proven source paragraphs for this transition only."""
     if not previous or not (previous / "index.html").is_file():
@@ -98,12 +119,33 @@ def comparisons(previous, current):
             require(old.xpath(selector) == new.xpath(selector), f"Changed anchors or links in {file}")
         result[file] = [pair(old, new, row, file == "index.html") for row in records]
     require(not result or result.keys() == groups.keys(), "Incomplete answer consolidation")
+    # This is the only approved text substitution, and only from the reviewed inputs.
+    for file in ("index.html", BIOGRAPHY):
+        old = (previous / file).read_text(encoding="utf-8")
+        new = (current / file).read_text(encoding="utf-8")
+        if CORRECTED_DATE in new:
+            if file == BIOGRAPHY:
+                require(sha256(old.encode("utf-8")).hexdigest() in review["previousBiographies"],
+                        "Unreviewed source biography")
+            check_workshop(old, file, "2025-02-04", PREVIOUS_DATE)
+            check_workshop(new, file, "2023-02-05", CORRECTED_DATE)
+            result.setdefault(file, []).append(DATE_EDIT)
+    require(sum(DATE_EDIT in group for group in result.values()) in (0, 2),
+            "Incomplete workshop date correction")
     return result
 
 
 def expected_text(before, groups, *, rendered=False, offscreen=False):
     """Retain every character outside the verified adjacent pairs, including whitespace."""
     for parts in groups:
+        if parts is DATE_EDIT:
+            old = WORKSHOP.format(PREVIOUS_DATE)
+            if rendered and offscreen and old not in before:
+                # The mandatory full-page pass will check offscreen content.
+                continue
+            require(before.count(old) == 1, "Missing or ambiguous workshop date")
+            before = before.replace(old, WORKSHOP.format(CORRECTED_DATE), 1)
+            continue
         complete = " ".join(parts)
         paragraphs = ("\n\n" if rendered else "").join(parts)
         if rendered and offscreen and complete not in before and paragraphs not in before:

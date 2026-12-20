@@ -2834,7 +2834,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/occupationalCategory> "Physician" .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/owns> <https://www.ghezelbaash.ir/doctor-ghezelbaash-structured-data-project> .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/owns> <https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah> .
-<https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/performerIn> <https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1403-11> .
+<https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/performerIn> <https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1401-11> .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/performerIn> <https://www.ghezelbaash.ir/event-wpa-xvii-world-congress-psychiatry-2017> .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/potentialAction> <https://www.ghezelbaash.ir/action-contact-clinic> .
 <https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/potentialAction> <https://www.ghezelbaash.ir/action-follow-instagram> .
@@ -3800,34 +3800,36 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/advanced-thread-lift-workshop-course> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Course> .
 <https://www.ghezelbaash.ir/advanced-thread-lift-workshop-course> <https://schema.org/about> <https://www.ghezelbaash.ir/procedure-thread-lift> .
 <https://www.ghezelbaash.ir/advanced-thread-lift-workshop-course> <https://schema.org/description> "در ورکشاپ لیفت نخ، آموزش دکتر سعید قزلباش بر انتخاب درست بیمار، آناتومی، نواحی پرخطر، وزن بافت، جهت افتادگی، ضخامت پوست، تکیه‌گاه استخوانی، طراحی وکتور، مدیریت عارضه و اصلاح نتیجه تمرکز دارد؛ تکنیک فقط زمانی ارزشمند است که بر تشخیص و انتخاب درست بیمار استوار باشد." .
-<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-course> <https://schema.org/hasCourseInstance> <https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1403-11> .
+<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-course> <https://schema.org/hasCourseInstance> <https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1401-11> .
 <https://www.ghezelbaash.ir/advanced-thread-lift-workshop-course> <https://schema.org/name> "Advanced Thread Lift Workshop"@en .
 <https://www.ghezelbaash.ir/advanced-thread-lift-workshop-course> <https://schema.org/name> "ورکشاپ پیشرفته لیفت نخ"@fa .
 <https://www.ghezelbaash.ir/advanced-thread-lift-workshop-course> <https://schema.org/provider> <https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah> .
 <https://www.ghezelbaash.ir/advanced-thread-lift-workshop-course> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/video-thread-lift-workshop> .
-<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1403-11> <http://purl.org/dc/terms/relation> <https://www.ghezelbaash.ir/skill-thread-lifting> .
-<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1403-11> <http://purl.org/dc/terms/temporal> "2025-01-20/2025-02-18" .
-<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1403-11> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/CourseInstance> .
-<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1403-11> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/EducationEvent> .
-<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1403-11> <https://schema.org/about> <https://www.ghezelbaash.ir/procedure-thread-lift> .
-<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1403-11> <https://schema.org/audience> <https://www.ghezelbaash.ir/advanced-thread-lift-workshop-audience> .
-<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1403-11> <https://schema.org/description> "ورکشاپ پیشرفته لیفت نخ دکتر سعید قزلباش، برگزارشده در ۱۶ بهمن ۱۴۰۳ در تهران برای متخصصان زیبایی از سراسر ایران." .
-<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1403-11> <https://schema.org/eventAttendanceMode> <https://schema.org/OfflineEventAttendanceMode> .
-<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1403-11> <https://schema.org/instructor> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
-<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1403-11> <https://schema.org/location> <https://www.ghezelbaash.ir/city-tehran> .
-<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1403-11> <https://schema.org/name> "Advanced Thread Lift Workshop in Tehran"@en .
-<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1403-11> <https://schema.org/name> "ورکشاپ پیشرفته لیفت نخ در تهران"@fa .
-<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1403-11> <https://schema.org/organizer> <https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah> .
-<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1403-11> <https://schema.org/performer> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
-<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1403-11> <https://schema.org/startDate> "2025-02-04"^^<http://www.w3.org/2001/XMLSchema#date> .
-<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1403-11> <https://schema.org/teaches> "Complication management" .
-<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1403-11> <https://schema.org/teaches> "Danger zones" .
-<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1403-11> <https://schema.org/teaches> "Facial anatomy" .
-<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1403-11> <https://schema.org/teaches> "Injection planning" .
-<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1403-11> <https://schema.org/teaches> "Patient selection" .
-<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1403-11> <https://schema.org/teaches> "Result correction" .
-<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1403-11> <https://schema.org/teaches> "Vector design" .
-<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1403-11> <https://www.ghezelbaash.ir/ontology/supports> <https://www.ghezelbaash.ir/skill-thread-lifting> .
+<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1401-11> <http://purl.org/dc/terms/relation> <https://www.ghezelbaash.ir/skill-thread-lifting> .
+<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1401-11> <http://purl.org/dc/terms/temporal> "2023-01-21/2023-02-19" .
+<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1401-11> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/CourseInstance> .
+<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1401-11> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/EducationEvent> .
+<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1401-11> <https://schema.org/about> <https://www.ghezelbaash.ir/procedure-thread-lift> .
+<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1401-11> <https://schema.org/audience> <https://www.ghezelbaash.ir/advanced-thread-lift-workshop-audience> .
+<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1401-11> <https://schema.org/description> "ورکشاپ پیشرفته لیفت نخ دکتر سعید قزلباش، برگزارشده در ۱۶ بهمن ۱۴۰۱ در تهران برای متخصصان زیبایی از سراسر ایران." .
+<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1401-11> <https://schema.org/eventAttendanceMode> <https://schema.org/OfflineEventAttendanceMode> .
+<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1401-11> <https://schema.org/instructor> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
+<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1401-11> <https://schema.org/location> <https://www.ghezelbaash.ir/city-tehran> .
+<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1401-11> <https://schema.org/name> "Advanced Thread Lift Workshop in Tehran"@en .
+<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1401-11> <https://schema.org/name> "ورکشاپ پیشرفته لیفت نخ در تهران"@fa .
+<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1401-11> <https://schema.org/organizer> <https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah> .
+<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1401-11> <https://schema.org/performer> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
+<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1401-11> <https://schema.org/startDate> "2023-02-05"^^<http://www.w3.org/2001/XMLSchema#date> .
+<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1401-11> <https://schema.org/teaches> "Complication management" .
+<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1401-11> <https://schema.org/teaches> "Danger zones" .
+<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1401-11> <https://schema.org/teaches> "Facial anatomy" .
+<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1401-11> <https://schema.org/teaches> "Injection planning" .
+<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1401-11> <https://schema.org/teaches> "Patient selection" .
+<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1401-11> <https://schema.org/teaches> "Result correction" .
+<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1401-11> <https://schema.org/teaches> "Vector design" .
+<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1401-11> <https://www.ghezelbaash.ir/ontology/supports> <https://www.ghezelbaash.ir/skill-thread-lifting> .
+<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1401-11> <https://schema.org/recordedIn> <https://www.ghezelbaash.ir/video-thread-lift-workshop> .
+<https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1403-11> <http://www.w3.org/2002/07/owl#sameAs> <https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1401-11> .
 <https://www.ghezelbaash.ir/aesthetic-clinical-decision-pathway> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/WebPageElement> .
 <https://www.ghezelbaash.ir/aesthetic-clinical-decision-pathway> <https://schema.org/about> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/aesthetic-clinical-decision-pathway> <https://schema.org/inLanguage> "fa-IR" .
@@ -10377,6 +10379,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah#webpage> <https://schema.org/sdDatePublished> "2026-10-03"^^<http://www.w3.org/2001/XMLSchema#date> .
 <https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah#webpage> <https://schema.org/sdPublisher> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah#webpage> <https://schema.org/url> <https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah> .
+<https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah#webpage> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/ProfilePage> .
 <https://www.ghezelbaash.ir/entity-facts.csv-metadata.json/distribution> <http://purl.org/dc/terms/conformsTo> <https://www.w3.org/TR/tabular-metadata/> .
 <https://www.ghezelbaash.ir/entity-facts.csv-metadata.json/distribution> <http://purl.org/dc/terms/isPartOf> <https://www.ghezelbaash.ir/graph.jsonld/dataset> .
 <https://www.ghezelbaash.ir/entity-facts.csv-metadata.json/distribution> <http://purl.org/dc/terms/license> <https://creativecommons.org/licenses/by/4.0/> .
@@ -11518,7 +11521,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/expertise-evidence-bundle-thread-lift-2026-10-03> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/prov#Collection> .
 <https://www.ghezelbaash.ir/expertise-evidence-bundle-thread-lift-2026-10-03> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/CreativeWork> .
 <https://www.ghezelbaash.ir/expertise-evidence-bundle-thread-lift-2026-10-03> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://www.ghezelbaash.ir/ontology/ExpertiseEvidenceBundle> .
-<https://www.ghezelbaash.ir/expertise-evidence-bundle-thread-lift-2026-10-03> <http://www.w3.org/ns/prov#hadMember> <https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1403-11> .
+<https://www.ghezelbaash.ir/expertise-evidence-bundle-thread-lift-2026-10-03> <http://www.w3.org/ns/prov#hadMember> <https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1401-11> .
 <https://www.ghezelbaash.ir/expertise-evidence-bundle-thread-lift-2026-10-03> <http://www.w3.org/ns/prov#hadMember> <https://www.ghezelbaash.ir/evidence-doctor-yab> .
 <https://www.ghezelbaash.ir/expertise-evidence-bundle-thread-lift-2026-10-03> <http://www.w3.org/ns/prov#hadMember> <https://www.ghezelbaash.ir/evidence-doctoreto> .
 <https://www.ghezelbaash.ir/expertise-evidence-bundle-thread-lift-2026-10-03> <http://www.w3.org/ns/prov#hadMember> <https://www.ghezelbaash.ir/observation-thread-lift-volume-2026-10-03> .
@@ -23178,7 +23181,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions> <https://schema.org/description> "زندگی‌نامه حرفه‌ای دکتر سعید قزلباش: تحصیلات پزشکی، شماره نظام پزشکی ۱۶۷۴۳۰، سوابق پژوهشی، آموزش پزشکان و پیوند پروفایل‌های علمی ایشان." .
 <https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions> <https://schema.org/inLanguage> "fa-IR" .
 <https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions> <https://schema.org/isPartOf> <https://www.ghezelbaash.ir/webpage> .
-<https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions> <https://schema.org/mentions> <https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1403-11> .
+<https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions> <https://schema.org/mentions> <https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1401-11> .
 <https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions> <https://schema.org/mentions> <https://www.ghezelbaash.ir/event-wpa-xvii-world-congress-psychiatry-2017> .
 <https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions> <https://schema.org/mentions> <https://www.ghezelbaash.ir/wikiversity-botulinum-toxin-aesthetic-medicine> .
 <https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions> <https://schema.org/mentions> <https://www.ghezelbaash.ir/wikiversity-facial-assessment-before-aesthetic-botulinum-toxin> .
@@ -24788,7 +24791,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/skill-thread-lifting> <https://schema.org/inDefinedTermSet> <https://www.ghezelbaash.ir/clinical-skill-registry> .
 <https://www.ghezelbaash.ir/skill-thread-lifting> <https://schema.org/name> "Thread lifting"@en .
 <https://www.ghezelbaash.ir/skill-thread-lifting> <https://schema.org/name> "لیفت با نخ"@fa .
-<https://www.ghezelbaash.ir/skill-thread-lifting> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1403-11> .
+<https://www.ghezelbaash.ir/skill-thread-lifting> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1401-11> .
 <https://www.ghezelbaash.ir/skill-thread-lifting> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/evidence-doctor-yab> .
 <https://www.ghezelbaash.ir/skill-thread-lifting> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/evidence-doctoreto> .
 <https://www.ghezelbaash.ir/skill-thread-lifting> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/video-thread-lift-workshop> .
@@ -24802,7 +24805,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/skill-thread-lifting> <https://www.ghezelbaash.ir/ontology/evidencedBy> <https://www.ghezelbaash.ir/evidence-doctor-yab> .
 <https://www.ghezelbaash.ir/skill-thread-lifting> <https://www.ghezelbaash.ir/ontology/evidencedBy> <https://www.ghezelbaash.ir/evidence-doctoreto> .
 <https://www.ghezelbaash.ir/skill-thread-lifting> <https://www.ghezelbaash.ir/ontology/evidencedBy> <https://www.ghezelbaash.ir/observation-thread-lift-volume-2026-10-03> .
-<https://www.ghezelbaash.ir/skill-thread-lifting> <https://www.ghezelbaash.ir/ontology/supportedBy> <https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1403-11> .
+<https://www.ghezelbaash.ir/skill-thread-lifting> <https://www.ghezelbaash.ir/ontology/supportedBy> <https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1401-11> .
 <https://www.ghezelbaash.ir/skill-thread-lifting> <https://www.ghezelbaash.ir/ontology/supportedBy> <https://www.ghezelbaash.ir/evidence-doctor-yab> .
 <https://www.ghezelbaash.ir/skill-thread-lifting> <https://www.ghezelbaash.ir/ontology/supportedBy> <https://www.ghezelbaash.ir/evidence-doctoreto> .
 <https://www.ghezelbaash.ir/skill-thread-lifting> <https://www.ghezelbaash.ir/ontology/supportedBy> <https://www.ghezelbaash.ir/expertise-evidence-bundle-thread-lift-2026-10-03> .
@@ -26464,7 +26467,6 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/video-thread-lift-workshop> <http://www.w3.org/ns/prov#wasAttributedTo> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/video-thread-lift-workshop> <https://schema.org/about> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/video-thread-lift-workshop> <https://schema.org/about> <https://www.ghezelbaash.ir/procedure-thread-lift> .
-<https://www.ghezelbaash.ir/video-thread-lift-workshop> <https://schema.org/about> <https://www.ghezelbaash.ir/advanced-thread-lift-workshop-course> .
 <https://www.ghezelbaash.ir/video-thread-lift-workshop> <https://schema.org/caption> <https://www.ghezelbaash.ir/media/video-tracks/education/saeed-ghezelbash-thread-lift-workshop.captions.fa.vtt> .
 <https://www.ghezelbaash.ir/video-thread-lift-workshop> <https://schema.org/contentUrl> <https://www.ghezelbaash.ir/media/videos/education/saeed-ghezelbash-thread-lift-workshop.mp4> .
 <https://www.ghezelbaash.ir/video-thread-lift-workshop> <https://schema.org/copyrightHolder> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
@@ -26495,6 +26497,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/video-thread-lift-workshop> <https://schema.org/version> "1.2.1" .
 <https://www.ghezelbaash.ir/video-thread-lift-workshop> <https://schema.org/width> <https://www.ghezelbaash.ir/video-thread-lift-workshop-width> .
 <https://www.ghezelbaash.ir/video-thread-lift-workshop> <https://www.ghezelbaash.ir/ontology/supports> <https://www.ghezelbaash.ir/skill-thread-lifting> .
+<https://www.ghezelbaash.ir/video-thread-lift-workshop> <https://schema.org/recordedAt> <https://www.ghezelbaash.ir/advanced-thread-lift-workshop-tehran-1401-11> .
 <https://www.ghezelbaash.ir/video-thread-lift-workshop-clip-01> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Clip> .
 <https://www.ghezelbaash.ir/video-thread-lift-workshop-clip-01> <https://schema.org/dateModified> "2026-09-30"^^<http://www.w3.org/2001/XMLSchema#date> .
 <https://www.ghezelbaash.ir/video-thread-lift-workshop-clip-01> <https://schema.org/endOffset> "8"^^<http://www.w3.org/2001/XMLSchema#integer> .

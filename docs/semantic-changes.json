@@ -1,7 +1,7 @@
 {
   "https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments": {
     "before_sha256": "65e786794e2ea70a5dfe36f247889b293ff0145c0f41577dce70998a082b2c27",
-    "after_sha256": "97645fb60835245b621f2a68774412c20b9a6904d8fc58f8d77fbd71347e1b52",
+    "after_sha256": "2d5cc9f0e4a251903c37cbb70124474d7d19f8b846ab975977e5288c481e73cd",
     "decisions": [
       {
         "add": [],
@@ -184,12 +184,33 @@
         "reason": "Point the offer back to the existing service for mesobotox. The comparison names this treatment. The complete edition already carries this exact offer and relationship.",
         "source": "https://www.ghezelbaash.ir/graph.jsonld",
         "quote": "مزوبوتاکس با بوتاکس کلاسیک چه فرقی دارد؟"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/procedure-mesobotox"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/procedure-mesobotox"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical mapping review)",
+        "reason": "Link the named physician to this article's principal topic, which already appears under the same physician ID in the full edition. Reuse the page's own procedure ID.",
+        "source": "https://www.ghezelbaash.ir/graph.jsonld",
+        "quote": "مزوبوتاکس و درمان‌های مرزی"
       }
     ]
   },
   "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop": {
     "before_sha256": "041fcded5c8251049f39e51f697ff05b01a9918aebb69cb2311a789df5e09e4d",
-    "after_sha256": "2a284401c770bdc2cca4d321efa0bec16178e2c7c4fa23f6aadf90e8083b022f",
+    "after_sha256": "97c9296b23ea2224e75edd47e5de7694a8943e2050620f9d0a1e29291421616d",
     "decisions": [
       {
         "add": [
@@ -202,31 +223,226 @@
         ],
         "remove": [],
         "reviewer": "Codex (technical mapping review)",
-        "reason": "Project the existing course and its established provider from the full edition. The visible caption identifies the subject. The existing course record identifies the practice as course provider and the physician as instructor of its Tehran session. The video retains the physician as creator. The course already points to this video via subjectOf.",
+        "reason": "Project the existing course and its established provider from the full edition. The visible caption identifies the subject. The existing course record identifies the practice as course provider and the physician as instructor of its Tehran session. The video retains the physician as creator. The course already points to this video via subjectOf. The site owner confirmed the workshop year as 2023. The displayed Persian day and month remain the same. The session, recording and 2025 upload keep separate identifiers or dates.",
         "source": "https://www.ghezelbaash.ir/graph.jsonld",
         "quote": "بخشی از ورکشاپ لیفت نخ دکتر سعید قزلباش در تهران برای متخصصان زیبایی از سراسر ایران."
       }
     ]
   },
-  "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions": {
-    "before_sha256": "5d7f6e22e4ca2d4e67b8d2ae4501244f26403a6a4ceb3ec8aa2b96b758ee82b8",
-    "after_sha256": "192426415167b367b42b13658353a594bb30bce6b1be1e50c0c812e096391e73",
+  "https://www.ghezelbaash.ir/": {
     "decisions": [
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/advanced-thread-lift-workshop-course",
-            "provider",
-            "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah"
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/skill-botulinum-toxin-injection"
           ]
         ],
         "remove": [],
         "reviewer": "Codex (technical mapping review)",
-        "reason": "Project the existing course and its established provider from the full edition. The visible biography identifies the subject. The existing course record identifies the practice as course provider and the physician as instructor of its Tehran session. The video retains the physician as creator. The course already points to this video via subjectOf.",
+        "reason": "Use the existing skill from the full physician graph. Its Persian name is already part of the biography and the guide covers this subject.",
         "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "ورکشاپ پیشرفته لیفت نخ در ۱۶ بهمن ۱۴۰۳ در تهران و برای متخصصان زیبایی از سراسر ایران برگزار شد."
+        "quote": "بوتاکس: کاربردها، انتخاب ناحیه، عوارض و اصلاح نتیجه"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/skill-dermal-filler-injection"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical mapping review)",
+        "reason": "Use the existing skill from the full physician graph. Its Persian name is already part of the biography and the guide covers this subject.",
+        "source": "https://www.ghezelbaash.ir/graph.jsonld",
+        "quote": "فیلر: طراحی صورت، نواحی تزریق، عوارض و هیالاز"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/skill-subcision"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical mapping review)",
+        "reason": "Use the existing skill from the full physician graph. Its Persian name is already part of the biography and the guide covers this subject.",
+        "source": "https://www.ghezelbaash.ir/graph.jsonld",
+        "quote": "آموزش بالینی سابسیژن برای اسکارهای چسبیده"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/skill-thread-lifting"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical mapping review)",
+        "reason": "Use the existing skill from the full physician graph. Its Persian name is already part of the biography and the guide covers this subject.",
+        "source": "https://www.ghezelbaash.ir/graph.jsonld",
+        "quote": "کارگاه آموزش لیفت نخ برای پزشکان"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/skill-hyaluronidase-filler-revision-complication-management"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical mapping review)",
+        "reason": "Use the existing skill from the full physician graph. Its Persian name is already part of the biography and the guide covers this subject.",
+        "source": "https://www.ghezelbaash.ir/graph.jsonld",
+        "quote": "هیالورونیداز برای تجزیه فیلر هیالورونیک‌اسید است"
       }
-    ]
+    ],
+    "before_sha256": "7a845464ab99d28721d8da66e9e95ae3fa8776beb6f3c4b1a6fb81909892f653",
+    "after_sha256": "df092ec67c4504b2cada0ab48f327bab2e6e8de27fcfd93a480e54fcccc2115c"
+  },
+  "https://www.ghezelbaash.ir/botox": {
+    "decisions": [
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical mapping review)",
+        "reason": "Link the named physician to this article's principal topic, which already appears under the same physician ID in the full edition. Reuse the page's own procedure ID.",
+        "source": "https://www.ghezelbaash.ir/graph.jsonld",
+        "quote": "بوتاکس؛ عضله، دوز و نقطه تزریق؛ نه نسخه ثابت برای هر صورت"
+      }
+    ],
+    "before_sha256": "ca6838fdf4b9318046af1d85e9f31f886ba1aeb751a779acf211c88d1e5f8c3a",
+    "after_sha256": "9d6ad4f02b383f8c80185fee9487aa6c6bc95e2a6a29222462ef29cdc51592b2"
+  },
+  "https://www.ghezelbaash.ir/filler": {
+    "decisions": [
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/procedure-facial-and-lip-dermal-filler"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/procedure-facial-and-lip-dermal-filler"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical mapping review)",
+        "reason": "Link the named physician to this article's principal topic, which already appears under the same physician ID in the full edition. Reuse the page's own procedure ID.",
+        "source": "https://www.ghezelbaash.ir/graph.jsonld",
+        "quote": "فیلر؛ طراحی صورت و اصلاح نتیجه، نه تزریق کور بر اساس سی‌سی"
+      }
+    ],
+    "before_sha256": "a06b84932fff6fc87757df5d67c8bf1efb896d982864b4620aeff8b636a947ae",
+    "after_sha256": "a3d700c39dc738f6c86cae5026f3c6549ffd40f7b26380bd8a3f452f306c23ef"
+  },
+  "https://www.ghezelbaash.ir/thread-lift": {
+    "decisions": [
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/procedure-thread-lift"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/procedure-thread-lift"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical mapping review)",
+        "reason": "Link the named physician to this article's principal topic, which already appears under the same physician ID in the full edition. Reuse the page's own procedure ID.",
+        "source": "https://www.ghezelbaash.ir/graph.jsonld",
+        "quote": "لیفت نخ؛ کاندید، وکتور و محدودیت؛ هر افتادگی نخ نمی‌خواهد"
+      }
+    ],
+    "before_sha256": "6d031e2361fbe61201caea00df626a6cc76c785ae98ee09fbc95b7fba280066f",
+    "after_sha256": "0772481d40f8079ef741d7ece0d770aacd0eded8e4d38db6b6a891b8a3b17113"
+  },
+  "https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars": {
+    "decisions": [
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/procedure-subcision"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/procedure-subcision"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical mapping review)",
+        "reason": "Link the named physician to this article's principal topic, which already appears under the same physician ID in the full edition. Reuse the page's own procedure ID.",
+        "source": "https://www.ghezelbaash.ir/graph.jsonld",
+        "quote": "سابسیژن جای جوش؛ گیر زیر پوست آزاد می‌شود، نه اینکه همه چاله‌ها پر شوند"
+      }
+    ],
+    "before_sha256": "4590174356e1814aba8f75ef7266087ea540ffaa091d2c4108876c1b68044c66",
+    "after_sha256": "48a07036fa9afc87f5f3434d27132750a923844f045f9025a6b5d15d7b66891a"
+  },
+  "https://www.ghezelbaash.ir/hyaluronidase-filler-dissolution-limitations": {
+    "decisions": [
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/procedure-hyaluronidase-and-filler-revision"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/procedure-hyaluronidase-and-filler-revision"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical mapping review)",
+        "reason": "Link the named physician to this article's principal topic, which already appears under the same physician ID in the full edition. Reuse the page's own procedure ID.",
+        "source": "https://www.ghezelbaash.ir/graph.jsonld",
+        "quote": "هیالورونیداز یا هیالاز، پاک‌کن جادویی فیلر نیست"
+      }
+    ],
+    "before_sha256": "f03c538850bd64aaff0c4162d1f53db4160c390125312d5daa68042095bd296e",
+    "after_sha256": "b19163d6bf22a9589c68c3d62f170915842e7808012a74f38dd9273d974515e1"
   }
 }
