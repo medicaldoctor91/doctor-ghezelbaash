@@ -74,6 +74,35 @@ class PublishedAnswers(unittest.TestCase):
 
 
 class ReviewedTransition(unittest.TestCase):
+    def test_only_the_physician_review_link_can_move(self):
+        home, physician = answer_layout.HOME, pages.DOCTOR
+        path = "/saeed-ghezelbash-research-education-and-clinical-decisions"
+        file = "article.html"
+        markup = (f'<main id="first"><p data-medical-trust="{home}article#webpage">'
+                  f'<a rel="author" href="{home}">دکتر سعید قزلباش</a>'
+                  f'<span data-trust-property="reviewedBy" data-entity-id="{physician}" '
+                  f'itemprop="reviewedBy" itemscope itemid="{physician}">'
+                  f'بازبین پزشکی: <a href="{path}">دکتر سعید قزلباش</a>'
+                  '<meta itemprop="name" content="سعید قزلباش"></span></p>'
+                  '<p id="last"><a href="/visit">visit</a></p></main>')
+        old = html.fromstring(markup.replace(path, home))
+        check = answer_layout.check_navigation
+        check(old, old, file)
+        check(old, html.fromstring(markup), file)
+        with self.assertRaises(ValueError):
+            check(old, html.fromstring(markup), "index.html")
+        for token, replacement in (
+                (path, "/unrelated"), (path, path + "#fragment"),
+                ("#saeed-ghezelbash", "#other"), ("article#webpage", "other#webpage"),
+                ('rel="author" href="' + home, 'rel="author" href="' + path),
+                ('href="/visit"', 'href="/other"'), ('id="last"', 'id="moved"'),
+                ('<span ', '<span hidden '), ('<span ', '<span style="display:none" '),
+                ('<a href=', '<a itemprop="url" href='), ('<a href=', '<a rel="author" href='),
+                ('</span>', '<a>extra</a></span>'), ("بازبین پزشکی", "بازبین"),
+                ('content="سعید قزلباش"', 'content="other"')):
+            with self.subTest(token=token, replacement=replacement), self.assertRaises(ValueError):
+                check(old, html.fromstring(markup.replace(token, replacement)), file)
+
     def test_workshop_exception_only_replaces_the_visible_time(self):
         body = (ROOT / answer_layout.BIOGRAPHY).read_text(encoding="utf-8")
         answer_layout.check_workshop(body, answer_layout.BIOGRAPHY, "2023-02-05", "۱۶ بهمن ۱۴۰۱")

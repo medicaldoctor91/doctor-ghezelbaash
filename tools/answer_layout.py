@@ -1,10 +1,12 @@
-"""Compare the two reviewed transitions on the old side only.
+"""Compare reviewed transitions on the old side only.
 
 A repair needs an existing complete answer, immediately followed by its exact
-constituent paragraphs. Unrelated edits, including link changes, stay visible
-to the comparators. The historical inputs are never requirements on a later base.
+constituent paragraphs. The only separate navigation edit is a direct link
+from the physician's review credit to his biography. The historical inputs
+are never requirements on a later base.
 The date correction is bound to the exact previous paragraph and its time element.
 """
+from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path
 
@@ -22,6 +24,9 @@ WORKSHOP = "ورکشاپ پیشرفته لیفت نخ در {} در تهران و
 PREVIOUS_DATE = "۱۶ بهمن ۱۴۰۳"
 CORRECTED_DATE = "۱۶ بهمن ۱۴۰۱"
 DATE_EDIT = object()
+HOME = "https://www.ghezelbaash.ir/"
+PHYSICIAN = HOME + "#saeed-ghezelbash"
+BIO_PATH = "/" + BIOGRAPHY.removesuffix(".html")
 
 
 def require(condition, message):
@@ -98,6 +103,41 @@ def check_workshop(source, file, day, label):
                            ' or self::template or self::noscript]'), "Hidden workshop date")
 
 
+def check_navigation(old, new, file):
+    """Keep ordered IDs and every href, except the reviewed byline transition."""
+    message = f"Changed anchors or links in {file}"
+    require(old.xpath("//@id") == new.xpath("//@id"), message)
+    expected, actual = old.xpath("//a/@href"), new.xpath("//a/@href")
+    if expected == actual:
+        return
+    require(file != "index.html", message)
+    credit = ('//*[@data-medical-trust=$page]/span[@data-trust-property="reviewedBy" '
+              'and @itemprop="reviewedBy" and @itemscope and @itemid=$doctor '
+              'and @data-entity-id=$doctor]')
+    indices, credits = [], []
+    for doc, href in ((old, HOME), (new, BIO_PATH)):
+        scopes = doc.xpath(credit, page=HOME + file.removesuffix(".html") + "#webpage",
+                           doctor=PHYSICIAN)
+        require(len(scopes) == 1, message)
+        links = scopes[0].xpath(".//a")
+        require(len(links) == 1 and links[0].getparent() is scopes[0], message)
+        link = links[0]
+        require(link.attrib == {"href": href} and len(link) == 0 and
+                link.text == "دکتر سعید قزلباش" and not link.xpath(
+                    "ancestor-or-self::*[@hidden or @inert or @aria-hidden or @style "
+                    "or self::template or self::noscript]"), message)
+        indices.append(doc.xpath("//a[@href]").index(link))
+        credits.append(scopes[0])
+    require(indices[0] == indices[1], message)
+    expected[indices[0]] = BIO_PATH
+    require(expected == actual, message)
+    # Compare the complete credit, including metadata and the review label.
+    original = deepcopy(credits[0])
+    original.find("a").set("href", BIO_PATH)
+    require(html.tostring(original, with_tail=False) == html.tostring(credits[1], with_tail=False),
+            message)
+
+
 def comparisons(previous, current):
     """Return proven source paragraphs for this transition only."""
     if not previous or not (previous / "index.html").is_file():
@@ -115,8 +155,7 @@ def comparisons(previous, current):
                     for root in (previous, current))
         if not any(new.xpath('//div[@id=$id]', id=row["id"]) for row in records):
             continue
-        for selector in ("//@id", "//a/@href"):
-            require(old.xpath(selector) == new.xpath(selector), f"Changed anchors or links in {file}")
+        check_navigation(old, new, file)
         result[file] = [pair(old, new, row, file == "index.html") for row in records]
     require(not result or result.keys() == groups.keys(), "Incomplete answer consolidation")
     # This is the only approved text substitution, and only from the reviewed inputs.

@@ -41,9 +41,14 @@ def metadata(doc, url, dates):
              if e.get('rel') in ('canonical', 'about', 'me', 'license', 'author') or e.get('hreflang')]
     fingerprints = [hashlib.sha256(json.dumps(obj, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
                     for obj in pages.active_documents(doc)]
+    # The footer is outside the article. Its name link (including the no-link
+    # variant) and phone must still match a direct load after every transition.
+    address, = doc.xpath('//footer[contains(concat(" ", normalize-space(@class), " "), '
+                         '" site-footer ")]/address')
     return dict(lang=doc.get('lang'), direction=doc.get('dir'), prefix=doc.get('prefix'),
                 head_prefix=doc.find('head').get('prefix'), title=doc.findtext('head/title'),
-                rows=rows, article=sorted(article), links=sorted(links), scripts=sorted(fingerprints))
+                rows=rows, article=sorted(article), links=sorted(links), scripts=sorted(fingerprints),
+                address=html.tostring(address, encoding="unicode", with_tail=False))
 
 
 def check_metadata(page, expected, path, dates):
