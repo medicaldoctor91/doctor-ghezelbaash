@@ -170,6 +170,21 @@ def parse_headers(text):
     return blocks, removals
 
 
+def graph_alias_headers(path, origin, entity_ids, blocks, removals):
+    """Subject IRIs describe themselves. Former document URLs serve the canonical graph."""
+    canonical = '/graph.jsonld'
+    headers = blocks.get(path, {})
+    link = headers.get('link', '')
+    if (headers.get('content-type', '').split(';')[0] != 'application/ld+json'
+            or headers.get('access-control-allow-origin') != '*'
+            or f'<{origin}{canonical}>; rel=canonical' not in link):
+        return False
+    if origin + path in entity_ids:
+        return f'<{origin}{path}>; rel=about' in link
+    return (headers == blocks.get(canonical) and removals.get(path) == removals.get(canonical)
+            and f'<{origin}{path}>; rel=about' not in link)
+
+
 def run(root, origin):
     root = root.resolve()
     origin = origin.rstrip('/')
@@ -428,11 +443,11 @@ def run(root, origin):
     routes = strict_json.loads(content('_routes.json'))
     html_paths = policy.get('htmlPaths', [])
     route_errors = []
-    for path, block in blocks.items():
-        if path in redirect_rules and redirect_rules[path]['target'] == '/graph.jsonld':
-            if 'application/ld+json' not in block.get('content-type', '') or (
-                    '<' + origin + path + '>; rel=about') not in block.get('link', ''):
-                errors.append({'check': 'graph-alias', 'path': path, 'error': 'wrong graph headers'})
+    for path, rule in redirect_rules.items():
+        if rule['target'] != '/graph.jsonld':
+            continue
+        if rule['status'] != '200' or not graph_alias_headers(path, origin, entity_ids, blocks, removals):
+            errors.append({'check': 'graph-alias', 'path': path, 'error': 'wrong graph headers or status'})
     for path in sorted(set(worker) | set(html_paths)):
         if not any(fnmatch.fnmatchcase(path, pattern) for pattern in routes['include']) or any(
                 fnmatch.fnmatchcase(path, pattern) for pattern in routes.get('exclude', [])):

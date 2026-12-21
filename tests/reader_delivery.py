@@ -15,6 +15,59 @@ from playwright.sync_api import sync_playwright
 from browser_smoke import ORIGIN, MIME, local_file, home_metadata
 
 
+def check_reading_position(page, selector, path, *, follow_link):
+    """A correct URL and scroll offset can coexist with an unpainted chunk."""
+    page.goto(ORIGIN + '/', wait_until='load')
+    page.evaluate("""async ({selector, follow}) => {
+        await document.fonts.ready;
+        window.__readerReturnDocument = true;
+        const el = document.querySelector(selector);
+        el.scrollIntoView({block: follow ? 'center' : 'start', behavior: 'instant'});
+        if (!follow) window.scrollBy(0, el.getBoundingClientRect().top - 30);
+    }""", dict(selector=selector, follow=follow_link))
+
+    def visible_top(top):
+        # Test the actual painted element on consecutive frames under the site's CSP.
+        return page.evaluate("""async ({selector, top}) => {
+            let stable = 0;
+            for (let i = 0; i < 240; i++) {
+                await new Promise(done => requestAnimationFrame(done));
+                const element = document.querySelector(selector);
+                const rect = element?.getClientRects()[0];
+                if (!rect?.width || !rect.height || document.fonts.status !== 'loaded') {
+                    stable = 0;
+                    continue;
+                }
+                const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+                const inPlace = top === null || Math.abs(rect.top - top) <= 2;
+                stable = location.pathname === '/' && element.contains(hit) && inPlace ? stable + 1 : 0;
+                if (stable >= 4) return rect.top;
+            }
+            throw Error(selector + ' not visible at expected position ' + top);
+        }""", dict(selector=selector, top=top))
+
+    top = visible_top(None)
+    if follow_link:
+        page.locator(selector).click()
+    else:
+        # A pointer click on an offscreen link would scroll away from this answer.
+        page.evaluate("""path => {
+            window.saveGuideScrollState();
+            document.querySelector('a[href="' + path + '"]').click();
+        }""", path)
+    page.wait_for_url(ORIGIN + path)
+    page.locator(f'link[rel=canonical][href="{ORIGIN + path}"]').wait_for(state='attached')
+    if not page.evaluate('path => window.guideReaderState().committedPath === path', path):
+        raise ValueError(f'{path} not committed')
+    page.go_back()
+    page.wait_for_url(ORIGIN + '/')
+    page.locator(f'link[rel=canonical][href="{ORIGIN}/"]').wait_for(state='attached')
+    after = visible_top(top)
+    if not page.evaluate("window.__readerReturnDocument && window.guideReaderState().committedPath === '/'"):
+        raise ValueError(f'{selector} not restored in the original document')
+    return dict(before=top, after=after)
+
+
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument('dist',type=Path)
@@ -102,6 +155,13 @@ def main():
                         page.go_back();page.wait_for_function("() => location.pathname==='/' && document.querySelector('link[rel=canonical]')?.href===location.origin+'/'")
                         assert home_metadata(page)==before,'home metadata not restored'
                         row['spa_and_back_metadata']=True
+                        if mode == 'normal':
+                            practice = '/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah'
+                            row['practice_link_return'] = check_reading_position(
+                                page, f'#answer-body-filler-hip-dip-buttock-doctor-selection a[href="{practice}"]',
+                                practice, follow_link=True)
+                            row['answer_return'] = check_reading_position(
+                                page, '#answer-filler-vs-surgery-detailed-boundary', '/botox', follow_link=False)
                         assert not errors and not missing,(errors,missing)
                         row['pass']=True
                     except Exception as exc:row.update({'pass':False,'failure':type(exc).__name__+': '+str(exc)})

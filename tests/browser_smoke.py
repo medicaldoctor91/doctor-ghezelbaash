@@ -12,9 +12,13 @@ import re
 from datetime import datetime, timezone
 import mimetypes
 from pathlib import Path
+import sys
 from urllib.parse import unquote, urljoin, urlsplit
 
 from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tools import answer_layout, page_revisions
 
 ORIGIN = "https://www.ghezelbaash.ir"
 MIME = {".js": "text/javascript", ".html": "text/html; charset=utf-8",
@@ -199,7 +203,7 @@ def rendered_text(page, path, additions):
     }""", [expected, legacy is not None])
 
 
-def exercise(browser, root, mobile, comparison_time=None, additions=None):
+def exercise(browser, root, mobile, comparison_time=None, additions=None, revisions=None):
     viewport = dict(width=390, height=844) if mobile else dict(width=1366, height=900)
     failures = []
 
@@ -242,7 +246,12 @@ def exercise(browser, root, mobile, comparison_time=None, additions=None):
             expected = "قزلباش" if path == "/" else "بوتاکس"
             if expected not in heading.inner_text():
                 raise AssertionError(f"Wrong article shown for {path}")
-            return hashlib.sha256(rendered_text(page, path, additions).encode()).hexdigest()
+            text = rendered_text(page, path, additions)
+            # Transform the reviewed input only. Hash the entire live Reader state.
+            file = (path.lstrip("/") or "index") + ".html"
+            for edit in (revisions or {}).get(file, ()):
+                text = edit.apply(text, rendered=True, offscreen=False)
+            return hashlib.sha256(text.encode()).hexdigest()
 
         def activate(link):
             if mobile:
@@ -320,6 +329,7 @@ def exercise(browser, root, mobile, comparison_time=None, additions=None):
 
 def compare_published_text(browser, root, previous, additions=None):
     """Read both CSS-rendered DOMs with scripts disabled, including disclosure text."""
+    repairs = answer_layout.comparisons(previous, root)
     files = sorted(p.relative_to(root) for p in root.rglob('*.html')
                    if (previous / p.relative_to(root)).is_file())
     def capture(folder, delta=None):
@@ -348,7 +358,27 @@ def compare_published_text(browser, root, previous, additions=None):
                     }""")
                     path = "/" if file.name == "index.html" else "/" + file.with_suffix("").as_posix()
                     text = rendered_text(page, path, delta)
+                    groups = repairs.get(file.as_posix(), ())
+                    if groups and folder == previous:
+                        text = answer_layout.expected_text(text, groups, rendered=True, offscreen=True)
                     results[(str(file), width)] = hashlib.sha256(text.encode()).hexdigest()
+                    if groups:
+                        # Also compare content outside the viewport. A skipped auto
+                        # chunk may otherwise hide a whole answer from innerText.
+                        complete = page.evaluate("""() => {
+                            const chunks = [...document.querySelectorAll('.render-chunk')];
+                            const styles = chunks.map(el => el.getAttribute('style'));
+                            try {
+                                for (const el of chunks) el.style.contentVisibility = 'visible';
+                                return document.body.innerText;
+                            } finally {
+                                chunks.forEach((el, i) => styles[i] === null ?
+                                    el.removeAttribute('style') : el.setAttribute('style', styles[i]));
+                            }
+                        }""")
+                        if folder == previous:
+                            complete = answer_layout.expected_text(complete, groups, rendered=True)
+                        results[(str(file), width, 'complete')] = hashlib.sha256(complete.encode()).hexdigest()
         finally:
             context.close()
         return results
@@ -358,6 +388,8 @@ def compare_published_text(browser, root, previous, additions=None):
     if changed:
         raise AssertionError(f'CSS-rendered text differs with disclosures open: {changed}')
     print('PASS static rendered text with disclosures open', len(files), 'pages at two widths')
+    if repairs:
+        print('PASS complete text including offscreen answer paragraphs', len(repairs), 'pages at two widths')
 
 
 def check_entity_navigation(browser, root):
@@ -368,10 +400,25 @@ def check_entity_navigation(browser, root):
 
     def serve(route):
         file = local_file(root, route.request.url)
-        if file:
-            route.fulfill(path=file, content_type=MIME.get(file.suffix) or mimetypes.guess_type(str(file))[0])
+        if not file:
+            return route.abort()
+        mime = MIME.get(file.suffix) or mimetypes.guess_type(str(file))[0]
+        # The deployed Worker handles single byte ranges for media. Chromium
+        # cannot reliably seek a local WebM if its range request gets a full 200.
+        request = route.request.headers.get("range")
+        if request and file.suffix in {".mp4", ".webm"}:
+            span = re.fullmatch(r"bytes=(\d+)-(\d*)", request)
+            assert span, request
+            size = file.stat().st_size
+            start = int(span[1])
+            end = min(int(span[2]), size - 1) if span[2] else size - 1
+            assert start <= end, request
+            with file.open("rb") as stream:
+                stream.seek(start)
+                route.fulfill(status=206, content_type=mime, body=stream.read(end - start + 1),
+                              headers={"Accept-Ranges": "bytes", "Content-Range": f"bytes {start}-{end}/{size}"})
         else:
-            route.abort()
+            route.fulfill(path=file, content_type=mime)
 
     context = browser.new_context(service_workers='block', reduced_motion='reduce')
     try:
@@ -435,8 +482,36 @@ def check_entity_navigation(browser, root):
             search.press("Escape")
             first.wait_for(state="hidden")
         print("PASS search intent, video, clinical sections and history")
+        check_caption_seeks(page)
     finally:
         context.close()
+
+
+def check_caption_seeks(page):
+    """A rounded-down seek can leave the intended cue and transcript row inactive."""
+    player = "video-saeed-ghezelbash-kurdish-patient-review"
+    page.goto(ORIGIN + "/" + player)
+    panel = page.locator(f'details[data-video-transcript="{player}"]')
+    panel.locator("summary").click()
+    video = page.locator("video#" + player)
+    video.evaluate("""v => {
+        const track = v.querySelector('track[kind=captions][srclang="ckb-IQ"]');
+        track.track.mode = 'showing';
+    }""")
+    links = panel.locator("a[data-transcript-end]")
+    assert links.count() > 0
+    for link in links.all():
+        href = link.get_attribute("href")
+        link.click()
+        page.wait_for_function("""([id, href]) => {
+            const v = document.getElementById(id);
+            const row = document.querySelector('a[data-transcript-end][aria-current]');
+            const track = v.querySelector('track[kind=captions][srclang="ckb-IQ"]').track;
+            return !v.seeking && location.pathname + location.search === href &&
+                row?.getAttribute('href') === href && track.activeCues?.length === 1 &&
+                track.activeCues[0].text === row.querySelector('span').textContent;
+        }""", arg=[player, href], timeout=8000)
+    print("PASS seek, selected Kurdish cue and transcript row", links.count())
 
 
 def check_clinic_clock(browser, root):
@@ -511,6 +586,42 @@ def check_narrow_phone_links(browser, root):
         context.close()
 
 
+def check_reduced_motion_fragment(browser, root):
+    """Reading a deep link must not animate late style changes above the heading."""
+    def serve(route):
+        file = local_file(root, route.request.url)
+        if file:
+            route.fulfill(path=file, content_type=MIME.get(file.suffix) or mimetypes.guess_type(str(file))[0])
+        else:
+            route.abort()
+
+    context = browser.new_context(viewport={"width": 1366, "height": 900},
+                                  java_script_enabled=False, reduced_motion="reduce",
+                                  service_workers="block")
+    try:
+        context.route("**/*", serve)
+        page = context.new_page()
+        target = "pigmentation-doctor-selection-criteria-kermanshah"
+        page.goto(ORIGIN + "/acne-pigmentation-and-scars#" + target, wait_until="load")
+        assert page.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches")
+        # A tiny non-zero duration on * also starts transitions for layout
+        # properties. Test the computed policy, independent of network timing.
+        active = page.evaluate("""() => Array.from(document.querySelectorAll(
+            'body,main,article,article :is(h1,h2,h3,h4,p)'
+        )).filter(el => {
+            const s = getComputedStyle(el);
+            return s.transitionProperty !== 'none' &&
+                s.transitionDuration.split(',').some(v => parseFloat(v) !== 0);
+        }).map(el => el.id || el.tagName)""")
+        assert not active, f"Unexpected motion on article content: {active[:5]}"
+        heading = page.locator('#' + target)
+        assert heading.is_visible()
+        pos = heading.bounding_box()
+        assert pos and 0 <= pos['y'] < 900 - pos['height'], pos
+    finally:
+        context.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dist", type=Path, nargs="?", default=Path("dist"))
@@ -521,12 +632,13 @@ def main():
         browser = playwright.chromium.launch(executable_path=args.chromium, headless=True)
         try:
             additions = migration_additions(args.compare)
+            revisions = page_revisions.changes(args.compare, args.dist)
             for mobile in (False, True):
                 mode = "mobile" if mobile else "desktop"
                 now = datetime.now(timezone.utc) if args.compare else None
                 actual = exercise(browser, args.dist.resolve(), mobile, now, additions)
                 if args.compare:
-                    previous = exercise(browser, args.compare.resolve(), mobile, now)
+                    previous = exercise(browser, args.compare.resolve(), mobile, now, revisions=revisions)
                     if actual != previous:
                         changed = [k for k in actual if actual[k] != previous[k]]
                         raise AssertionError(f"{mode} rendered text changed at {changed}")
@@ -534,6 +646,7 @@ def main():
             check_entity_navigation(browser, args.dist.resolve())
             check_narrow_phone_links(browser, args.dist.resolve())
             check_clinic_clock(browser, args.dist.resolve())
+            check_reduced_motion_fragment(browser, args.dist.resolve())
             if args.compare:
                 compare_published_text(browser, args.dist.resolve(), args.compare.resolve(), additions)
         finally:

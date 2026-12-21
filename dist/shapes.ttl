@@ -59,6 +59,30 @@ ex:WebPageDominanceShape a sh:NodeShape ;
   sh:property [ sh:path schema:author ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ; sh:minCount 1 ] ;
   sh:property [ sh:path schema:publisher ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ; sh:minCount 1 ] .
 
+ex:OfficeProfilePageShape a sh:NodeShape ;
+  sh:targetNode <https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah#webpage> ;
+  sh:in ( <https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah#webpage> ) ;
+  sh:property [ sh:path rdf:type ; sh:hasValue schema:ProfilePage ] ;
+  sh:property [ sh:path rdf:type ; sh:hasValue schema:MedicalWebPage ] ;
+  sh:property [ sh:path schema:url ; sh:hasValue ex:dr-saeed-ghezelbash-aesthetic-clinic-kermanshah ; sh:maxCount 1 ] ;
+  sh:property [ sh:path schema:mainEntity ; sh:hasValue ex:dr-saeed-ghezelbash-aesthetic-clinic-kermanshah ;
+    sh:maxCount 1 ; sh:class schema:PhysiciansOffice ] ;
+  sh:property [ sh:path [ sh:inversePath schema:mainEntityOfPage ] ;
+    sh:hasValue ex:dr-saeed-ghezelbash-aesthetic-clinic-kermanshah ; sh:maxCount 1 ] ;
+  sh:property [ sh:path schema:about ; sh:hasValue ex:dr-saeed-ghezelbash-aesthetic-clinic-kermanshah ] ;
+  sh:property [ sh:path schema:about ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ] ;
+  sh:property [ sh:path schema:author ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ; sh:maxCount 1 ] ;
+  sh:property [ sh:path schema:publisher ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ; sh:maxCount 1 ] ;
+  sh:property [ sh:path schema:reviewedBy ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ; sh:maxCount 1 ] ;
+  sh:property [ sh:path ( schema:mainEntity schema:owner ) ;
+    sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ; sh:maxCount 1 ] ;
+  sh:property [ sh:path ( schema:mainEntity schema:founder ) ;
+    sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ; sh:maxCount 1 ] ;
+  sh:property [ sh:path ( schema:mainEntity [ sh:inversePath schema:owns ] ) ;
+    sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ] ;
+  sh:property [ sh:path ( schema:mainEntity [ sh:inversePath schema:practicesAt ] ) ;
+    sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ] .
+
 ex:PhysicianProfilePageShape a sh:NodeShape ;
   sh:targetClass schema:ProfilePage ;
   # An independent source may describe a different profile. Scope the
@@ -69,6 +93,9 @@ ex:PhysicianProfilePageShape a sh:NodeShape ;
       sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ] ] ]
     [ sh:property [ sh:path schema:mainEntity ;
       sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ; sh:maxCount 1 ] ]
+    # One named office profile can discuss its physician. Both directions
+    # of the ownership and page links must still resolve independently.
+    [ sh:node ex:OfficeProfilePageShape ]
   ) .
 
 ex:CanonicalDatasetRoleShape a sh:NodeShape ;

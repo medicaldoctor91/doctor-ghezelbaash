@@ -15,10 +15,10 @@ from urllib.parse import quote, unquote, urljoin, urlsplit
 from lxml import etree, html
 
 if __package__:
-    from . import strict_json
+    from . import answer_layout, strict_json
     from .search_projection import decode_search
 else:
-    import strict_json
+    import answer_layout, strict_json
     from search_projection import decode_search
 
 ORIGIN = "https://www.ghezelbaash.ir"
@@ -438,6 +438,17 @@ def article_content(doc):
     return result
 
 
+def check_reader_signatures(home, guide, reader, metadata, search):
+    # During a cold start the runtime also checks the meta inside guide.html.
+    signature = guide.get("sourceSignature")
+    require(isinstance(signature, str) and re.fullmatch(r"[0-9a-f]{64}", signature)
+            and signature == metadata.get("sourceSignature") == search.get("sourceSignature"),
+            "Inconsistent Reader resource signatures")
+    for doc in (home, reader):
+        require(doc.xpath('//head/meta[@name="guide-source-signature"]/@content') == [signature],
+                "Stale or missing Reader document signature")
+
+
 def check_reader(root, home, ids):
     def resource(name):
         urls = home.xpath(f'//meta[@name="{name}"]/@content')
@@ -447,8 +458,11 @@ def check_reader(root, home, ids):
     guide = resource("guide-reader-resource")
     reader = html.document_fromstring(guide["html"])
     require(article_content(reader) == article_content(home), "Reader article or anchors differ from homepage")
-    check_reader_metadata(home, local_json(root, guide["metadataPath"]))
-    return check_search(resource("guide-search-resource"), ids)
+    metadata = local_json(root, guide["metadataPath"])
+    search = resource("guide-search-resource")
+    check_reader_signatures(home, guide, reader, metadata, search)
+    check_reader_metadata(home, metadata)
+    return check_search(search, ids)
 
 
 def sitemap(root):
@@ -529,6 +543,7 @@ def validate(root, compare_visible=None):
     if compare_visible:
         require(files == {p.relative_to(compare_visible) for p in compare_visible.rglob("*.html")},
                 "HTML inventory changed vs comparison directory")
+        repairs = answer_layout.comparisons(compare_visible, root)
     ids, indexed, links = {}, set(), []
     titles, descriptions = Counter(), Counter()
     metrics = Counter()
@@ -551,7 +566,9 @@ def validate(root, compare_visible=None):
                 require(url in public, "Reader page missing from sitemap")
             questions += check_schema(doc, url, public, metrics)
             if compare_visible:
-                require(text_view(doc) == text_view(load_page(compare_visible / path)), "static UI text changed")
+                before, labels = text_view(load_page(compare_visible / path))
+                expected = answer_layout.expected_text(before, repairs.get(path.as_posix(), ()))
+                require(text_view(doc) == (expected, labels), "static UI text changed")
         except (ValueError, KeyError, TypeError, AttributeError, IndexError, etree.Error) as exc:
             raise ValueError(f"{path}: {exc}") from exc
     require(public <= indexed, f"missing or non-indexable sitemap pages: {public - indexed}")

@@ -40,19 +40,55 @@ class Articles(unittest.TestCase):
         self.assertEqual([(a.text_content(), pages.address(a.get("href"), url)) for a in links],
                          [(full, HOME)])
         expected = full
-        if lang.split("-")[0] == "fa":
+        language = lang.split("-")[0]
+        if language in {"fa", "ar", "ckb"}:
             title, expected = full.split(" ", 1)
+            self.assertEqual(title, {"fa": "دکتر", "ar": "الدكتور", "ckb": "دکتۆر"}[language])
             self.assertIn(person["honorificPrefix"], (title, {"@value": title}))
             self.assertIn(expected, refs(source, "alternateName"))
             self.assertIn(full, refs(person, "alternateName"))
+        elif language == "en":
+            self.assertEqual(person["honorificPrefix"], "Dr.")
         self.assertEqual(person["name"], expected)
         roles = set()
         for scope, key, props in claim_edges.microdata_scopes(doc, url):
             if key == DOCTOR:
+                props = list(props)
                 roles.update(scope.get("itemprop", "").split())
                 self.assertEqual([microdata.value(el, url) for prop, el in props if prop == "name"],
                                  [expected])
+                if language in {"ar", "ckb"}:
+                    self.assertEqual([microdata.value(el, url) for prop, el in props
+                                      if prop == "honorificPrefix"], [title])
         self.assertTrue({"author", "publisher", "reviewedBy"} <= roles)
+
+    def test_iraqi_guide_names_stay_bound_to_their_own_language(self):
+        for code, prefix, name in (("ar-IQ", "الدكتور", "سعيد قزلباش"),
+                                   ("ckb-IQ", "دکتۆر", "سەعید قزلباش")):
+            url = HOME + "aesthetic-guide-" + code.lower()
+            doc = pages.load_page(self.files[url])
+            named = projection(doc, url)
+            self.check_byline(doc, url, named)
+            person = named[DOCTOR]
+            self.assertEqual(person["name"], name)
+            self.assertIn(prefix + " " + name, refs(self.graph[DOCTOR], "alternateName"))
+            for key, bad in (("name", prefix + " " + name), ("name", "سعید قزلباش"),
+                             ("honorificPrefix", "Dr."), ("alternateName", [])):
+                with self.subTest(lang=code, key=key, bad=bad):
+                    changed = deepcopy(named)
+                    changed[DOCTOR][key] = bad
+                    with self.assertRaises((ValueError, AssertionError)):
+                        self.check_byline(doc, url, changed)
+            for field, value in (("honorificPrefix", prefix), ("alternateName", name)):
+                source = deepcopy(self.graph[DOCTOR])
+                source[field] = [item for item in source[field]
+                                 if (item.get("@value") if isinstance(item, dict) else item) != value]
+                with self.assertRaises(ValueError):
+                    relationships.check_names(person, source, code)
+            reviewer, = doc.xpath('//*[@itemprop="reviewedBy"]//meta[@itemprop="honorificPrefix"]')
+            reviewer.set("content", "Dr.")
+            with self.assertRaises(AssertionError):
+                self.check_byline(doc, url, named)
 
     def test_local_bylines_including_language_controls(self):
         for url, file in self.files.items():

@@ -1,0 +1,88 @@
+{
+  "previousHomes": [
+    "7a845464ab99d28721d8da66e9e95ae3fa8776beb6f3c4b1a6fb81909892f653",
+    "6522467a24ff4ec9b5b20999a85fb9f9f3dbf3322b0c7f2f02103c8fa99b3fa1"
+  ],
+  "previousBiographies": [
+    "5d7f6e22e4ca2d4e67b8d2ae4501244f26403a6a4ceb3ec8aa2b96b758ee82b8",
+    "9015f69b6bb83a2404afc96490536dc556f3baaad41c535b973db2d2e685c1e6"
+  ],
+  "repairs": [
+    {
+      "page": "aesthetic-treatment-comparison.html",
+      "id": "answer-filler-vs-surgery-detailed-boundary",
+      "textSha256": "d1e10578ffce797141bdb07f460006a742e1a9fb0688f46415150a3153a979c8",
+      "passages": [
+        "passage-857b42f75dfa7ad8b1407534",
+        "passage-5180d86ebeab92a8364c01dd"
+      ]
+    },
+    {
+      "page": "botox-for-jaw-neck-body-and-hyperhidrosis.html",
+      "id": "answer-nefertiti-lift-candidacy",
+      "textSha256": "fe1853060dcf84f600bf83b0b5ab12be7b8efbb52f0473e07ced13b3961b9eed",
+      "passages": [
+        "passage-e916baba75eb372820280e04",
+        "passage-dfaafd7a2b3bc40084767f0b",
+        "passage-6212586da73e00fe749695a5"
+      ]
+    },
+    {
+      "page": "botox-mechanism-indications-and-limitations.html",
+      "id": "answer-botox-nonresponse-nonmuscular-causes",
+      "textSha256": "dbabca26ff0d3f5767671e5e704da65e019fb881eb99c2f32208e9dc7f0dae19",
+      "passages": [
+        "passage-0a8c5a066c1b0ffe1d9ffddf",
+        "passage-66828ae96b6f4f265b17212f",
+        "passage-2cb0cf5eb67e461ea66861b5"
+      ]
+    },
+    {
+      "page": "chin-jawline-and-facial-contouring.html",
+      "id": "answer-submental-thread-lift-vs-liposuction-vs-injectable-lipolysis",
+      "textSha256": "3da5caa32fa14b5d7f76dbc28b2901a25ffada19e8d3b22dc7ebd2400e80229f",
+      "passages": [
+        "passage-06f6e5e3bdf1d3aac5a73a7c",
+        "passage-7bd44659f0baf87b228f0b3f",
+        "passage-6dbbc7a0d987e89202f7b5bd"
+      ]
+    },
+    {
+      "page": "chin-jawline-and-facial-contouring.html",
+      "id": "answer-facial-contouring-doctor-selection-criteria",
+      "textSha256": "634aefdf5803a64871e5580167b64ab52d24328ee3ef8e68b94bc6249b57bbd4",
+      "passages": [
+        "passage-1097d7197d38492410679d61",
+        "passage-13f8bb86a0cc35d7f9be6706"
+      ]
+    },
+    {
+      "page": "chin-jawline-and-facial-contouring.html",
+      "id": "answer-jawline-and-submental-doctor-selection-criteria-kermanshah",
+      "textSha256": "00320291dc2b64ca8ef773a6d48726ea3f4d919885ab88e0702b3d6485c434fd",
+      "passages": [
+        "passage-6e6020a309bc84901fa826f6",
+        "passage-b9fc94c6d68cb6ee773e1610"
+      ]
+    },
+    {
+      "page": "chin-jawline-and-facial-contouring.html",
+      "id": "answer-body-filler-hip-dip-buttock-doctor-selection",
+      "textSha256": "0d0e1ab1107b8850d65c1fc7499083d2c16359660c6ed37e0f0ea091053ed8c5",
+      "passages": [
+        "passage-f61481f0c436f6ba500071b7",
+        "passage-c58cc87076f33539e38019d4"
+      ]
+    },
+    {
+      "page": "mesobotox-and-borderline-treatments.html",
+      "id": "answer-mesobotox-vs-classic-botox",
+      "textSha256": "153d6b5062e011e877a77c29d4935f5f769c85b2c4c3efcf366509166fdedabf",
+      "passages": [
+        "passage-6961bb4940a2df5ff6e4ebfa",
+        "passage-c18eb854dd9a3c792375e006",
+        "passage-62f78c129681cd687b2c3859"
+      ]
+    }
+  ]
+}

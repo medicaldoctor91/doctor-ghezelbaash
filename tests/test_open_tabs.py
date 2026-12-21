@@ -29,7 +29,17 @@ RELEASE_710CE463 = {
     'guide.fcc904c0e619.json': 'fcc904c0e619427c5cd8b8e3f5936373a95b7313ceaef56f995817fb433fec62',
     'reader.66d2568817b8.js': '66d2568817b85db9d8af8047688c1aaeb1196d21366006a2c7a8e6fd3121eae7',
 }
-PINNED = PREVIOUS | RELEASE_710CE463
+
+# Tabs opened on the 131cc65a deployment can request these files after a release.
+RELEASE_131CC65A = {
+    'site.419202574ba5.css': '419202574ba5184e2572eebefed25501a0e6af512f60991679d57777d982ef9f',
+    'guide-meta.3e65348f1c76.json': '3e65348f1c763c22ea0d3ae4754052006722746b42867c710c4fea61086e9c33',
+    'guide.91c718b9fd57.json': '91c718b9fd57e427d67c5d0cb4ddd37b274db9fd9e40b1e394e36376fe3c4fdd',
+    'guide-search.c2e648800348.json': 'c2e6488003483660967c84e3aa0686fdb5bae4e8c68ec1380ac6cc3bb4204b1b',
+    'guide-search-engine.8050d58e7edd.js': '8050d58e7edd2b5da19952059a41d0b84c1d13ae5474ebae8926f26a956b38da',
+    'reader.620230e68089.js': '620230e68089b7fed30f8ebfc4fbfb8181a622ee6ebabd495f99fbbbdbddc4b2',
+}
+PINNED = PREVIOUS | RELEASE_710CE463 | RELEASE_131CC65A
 
 
 class OpenTabs(unittest.TestCase):

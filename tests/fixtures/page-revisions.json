@@ -1,0 +1,114 @@
+{
+  "previousHomes": [
+    "7a845464ab99d28721d8da66e9e95ae3fa8776beb6f3c4b1a6fb81909892f653",
+    "3db262070d9ba603adc67666d86c5a3c076a81e070dd572d0cb8b5fc1a0c60ae"
+  ],
+  "transcriptSHA256": "657a7ae1e0c0c2ea5cafde9fd85121038692fc53abd2d1311828a1ddecf5ae11",
+  "dates": [
+    {
+      "before": "2026-10-10",
+      "after": "2026-12-21T00:34:11Z",
+      "pages": [
+        "active-acne.html",
+        "aesthetic-terminology-and-treatment-errors.html",
+        "collagen-stimulation-sculptra-and-liquid-thread.html",
+        "general-aesthetic-treatment-risks-and-setting-boundaries.html",
+        "general-follow-up-and-aftercare.html",
+        "saeed-ghezelbash-diagnostic-philosophy.html",
+        "skin-pigmentation.html"
+      ]
+    },
+    {
+      "before": "2026-10-10",
+      "after": "2026-12-21T14:57:32Z",
+      "pages": [
+        "acne-scars.html",
+        "aesthetic-clinical-decision-pathway.html",
+        "diagnosis-before-aesthetic-treatment-selection.html",
+        "facial-aging-differential-diagnosis.html"
+      ]
+    },
+    {
+      "before": "2026-11-03T21:36:49Z",
+      "after": "2026-12-21T00:34:11Z",
+      "pages": [
+        "aesthetic-treatment-candidacy.html",
+        "complications-aftercare-and-follow-up.html"
+      ]
+    },
+    {
+      "before": "2026-11-04T21:33:43Z",
+      "after": "2026-12-21T16:26:45Z",
+      "pages": [
+        "dr-saeed-ghezelbash-aesthetic-clinic-kermanshah.html"
+      ]
+    },
+    {
+      "before": "2026-12-05T19:34:04Z",
+      "after": "2026-12-21T00:34:11Z",
+      "pages": [
+        "acne-scar-resurfacing-microneedling-fractional-laser-and-peeling.html",
+        "aesthetic-treatment-comparison.html",
+        "aesthetic-treatment-selection.html",
+        "blepharoplasty-for-excess-eyelid-skin-and-fat.html",
+        "body-filler.html",
+        "botox-complications-longevity-and-aftercare.html",
+        "botox-contraindications-and-precautions.html",
+        "botox-for-jaw-neck-body-and-hyperhidrosis.html",
+        "botox-mechanism-indications-and-limitations.html",
+        "buccal-fat-removal-facial-fullness-assessment.html",
+        "central-lip-lift-for-long-upper-lip.html",
+        "chin-jawline-and-facial-contouring.html",
+        "facial-filler-by-anatomic-area-and-cause.html",
+        "filler-complications-correction-and-aftercare.html",
+        "filler-material-selection-and-tissue-behavior.html",
+        "filler-treatment-exclusion-criteria.html",
+        "filler-volume-shadow-and-proportion-assessment.html",
+        "filler.html",
+        "hair-loss-diagnostic-assessment-before-prp-and-mesotherapy.html",
+        "hand-rejuvenation.html",
+        "hyaluronidase-filler-dissolution-limitations.html",
+        "jalupro-and-profhilo.html",
+        "lower-face-proportion-and-contouring.html",
+        "mesobotox-and-borderline-treatments.html",
+        "perioral-and-lip-botox.html",
+        "prp-for-skin-and-hair.html",
+        "skin-rejuvenation.html",
+        "skin-treatment-and-fat-grafting-aftercare.html",
+        "subcision-for-tethered-acne-scars.html",
+        "submental-fat-and-neck-contour.html",
+        "submental-liposuction-for-fat-dominant-fullness.html",
+        "therapeutic-botox-indications.html",
+        "thread-lift-complications-preparation-and-aftercare.html",
+        "thread-lift-contraindications.html",
+        "thread-lift-pre-treatment-assessment.html",
+        "thread-lift-vs-surgery-hifu-and-radiofrequency.html",
+        "thread-types-and-selection.html"
+      ]
+    },
+    {
+      "before": "2026-12-05T19:34:04Z",
+      "after": "2026-12-21T14:57:32Z",
+      "pages": [
+        "acne-pigmentation-and-scars.html",
+        "aesthetic-guide-ar-iq.html",
+        "aesthetic-guide-en.html",
+        "aesthetic-treatment-failure-from-diagnostic-error.html",
+        "botox-pre-injection-clinical-assessment.html",
+        "botox.html",
+        "choosing-an-aesthetic-doctor-in-kermanshah-and-iran.html",
+        "hair-loss.html",
+        "thread-lift-by-anatomic-area.html",
+        "thread-lift.html",
+        "upper-face-botox.html"
+      ]
+    },
+    {
+      "before": "2026-12-05T19:34:04Z",
+      "after": "2026-12-21T16:39:07Z",
+      "pages": [
+        "aesthetic-guide-ckb-iq.html"
+      ]
+    }
+  ]
+}
