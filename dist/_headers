@@ -30,6 +30,222 @@
   Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
   Cross-Origin-Resource-Policy: cross-origin
 
+/kg/
+  ! Cache-Control
+  ! Link
+  Cache-Control: public, max-age=0, must-revalidate
+  Cloudflare-CDN-Cache-Control: no-store
+  Content-Type: application/ld+json; profile="https://www.w3.org/TR/json-ld11/"
+  Link: <https://www.ghezelbaash.ir/graph.jsonld>; rel=canonical, </graph.jsonld>; rel=describedby; type="application/ld+json", <https://www.ghezelbaash.ir/#saeed-ghezelbash>; rel=about, </graph.compact.jsonld>; rel=alternate; type="application/ld+json"
+  X-Robots-Tag: index, follow
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
+  Cross-Origin-Resource-Policy: cross-origin
+
+/kg/graph.jsonld
+  ! Cache-Control
+  ! Link
+  Cache-Control: public, max-age=0, must-revalidate
+  Cloudflare-CDN-Cache-Control: no-store
+  Content-Type: application/ld+json; profile="https://www.w3.org/TR/json-ld11/"
+  Link: <https://www.ghezelbaash.ir/graph.jsonld>; rel=canonical, </graph.jsonld>; rel=describedby; type="application/ld+json", <https://www.ghezelbaash.ir/#saeed-ghezelbash>; rel=about, </graph.compact.jsonld>; rel=alternate; type="application/ld+json"
+  X-Robots-Tag: index, follow
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
+  Cross-Origin-Resource-Policy: cross-origin
+
+/kg/entity.jsonld
+  ! Cache-Control
+  ! Link
+  Cache-Control: public, max-age=0, must-revalidate
+  Cloudflare-CDN-Cache-Control: no-store
+  Content-Type: application/ld+json; profile="https://www.w3.org/TR/json-ld11/"
+  Link: <https://www.ghezelbaash.ir/graph.jsonld>; rel=canonical, </graph.jsonld>; rel=describedby; type="application/ld+json", <https://www.ghezelbaash.ir/#saeed-ghezelbash>; rel=about, </graph.compact.jsonld>; rel=alternate; type="application/ld+json"
+  X-Robots-Tag: index, follow
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
+  Cross-Origin-Resource-Policy: cross-origin
+
+/routes.json
+  ! Cache-Control
+  ! Link
+  Cache-Control: public, max-age=0, must-revalidate
+  Cloudflare-CDN-Cache-Control: no-store
+  Content-Type: application/ld+json; profile="https://www.w3.org/TR/json-ld11/"
+  Link: <https://www.ghezelbaash.ir/graph.jsonld>; rel=canonical, </graph.jsonld>; rel=describedby; type="application/ld+json", <https://www.ghezelbaash.ir/#saeed-ghezelbash>; rel=about, </graph.compact.jsonld>; rel=alternate; type="application/ld+json"
+  X-Robots-Tag: index, follow
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
+  Cross-Origin-Resource-Policy: cross-origin
+
+/dataset.json
+  ! Cache-Control
+  ! Link
+  Cache-Control: public, max-age=0, must-revalidate
+  Cloudflare-CDN-Cache-Control: no-store
+  Content-Type: application/ld+json; profile="https://www.w3.org/TR/json-ld11/"
+  Link: <https://www.ghezelbaash.ir/graph.jsonld>; rel=canonical, </graph.jsonld>; rel=describedby; type="application/ld+json", <https://www.ghezelbaash.ir/#saeed-ghezelbash>; rel=about, </graph.compact.jsonld>; rel=alternate; type="application/ld+json"
+  X-Robots-Tag: index, follow
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
+  Cross-Origin-Resource-Policy: cross-origin
+
+/seo-aeo-index.json
+  ! Cache-Control
+  ! Link
+  Cache-Control: public, max-age=0, must-revalidate
+  Cloudflare-CDN-Cache-Control: no-store
+  Content-Type: application/ld+json; profile="https://www.w3.org/TR/json-ld11/"
+  Link: <https://www.ghezelbaash.ir/graph.jsonld>; rel=canonical, </graph.jsonld>; rel=describedby; type="application/ld+json", <https://www.ghezelbaash.ir/#saeed-ghezelbash>; rel=about, </graph.compact.jsonld>; rel=alternate; type="application/ld+json"
+  X-Robots-Tag: index, follow
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
+  Cross-Origin-Resource-Policy: cross-origin
+
+/service-taxonomy.json
+  ! Cache-Control
+  ! Link
+  Cache-Control: public, max-age=0, must-revalidate
+  Cloudflare-CDN-Cache-Control: no-store
+  Content-Type: application/ld+json; profile="https://www.w3.org/TR/json-ld11/"
+  Link: <https://www.ghezelbaash.ir/graph.jsonld>; rel=canonical, </graph.jsonld>; rel=describedby; type="application/ld+json", <https://www.ghezelbaash.ir/#saeed-ghezelbash>; rel=about, </graph.compact.jsonld>; rel=alternate; type="application/ld+json"
+  X-Robots-Tag: index, follow
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
+  Cross-Origin-Resource-Policy: cross-origin
+
+/page-context.json
+  ! Cache-Control
+  ! Link
+  Cache-Control: public, max-age=0, must-revalidate
+  Cloudflare-CDN-Cache-Control: no-store
+  Content-Type: application/ld+json; profile="https://www.w3.org/TR/json-ld11/"
+  Link: <https://www.ghezelbaash.ir/graph.jsonld>; rel=canonical, </graph.jsonld>; rel=describedby; type="application/ld+json", <https://www.ghezelbaash.ir/#saeed-ghezelbash>; rel=about, </graph.compact.jsonld>; rel=alternate; type="application/ld+json"
+  X-Robots-Tag: index, follow
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
+  Cross-Origin-Resource-Policy: cross-origin
+
+/regulatory.json
+  ! Cache-Control
+  ! Link
+  Cache-Control: public, max-age=0, must-revalidate
+  Cloudflare-CDN-Cache-Control: no-store
+  Content-Type: application/ld+json; profile="https://www.w3.org/TR/json-ld11/"
+  Link: <https://www.ghezelbaash.ir/graph.jsonld>; rel=canonical, </graph.jsonld>; rel=describedby; type="application/ld+json", <https://www.ghezelbaash.ir/#saeed-ghezelbash>; rel=about, </graph.compact.jsonld>; rel=alternate; type="application/ld+json"
+  X-Robots-Tag: index, follow
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
+  Cross-Origin-Resource-Policy: cross-origin
+
+/entity-hardening-index.json
+  ! Cache-Control
+  ! Link
+  Cache-Control: public, max-age=0, must-revalidate
+  Cloudflare-CDN-Cache-Control: no-store
+  Content-Type: application/ld+json; profile="https://www.w3.org/TR/json-ld11/"
+  Link: <https://www.ghezelbaash.ir/graph.jsonld>; rel=canonical, </graph.jsonld>; rel=describedby; type="application/ld+json", <https://www.ghezelbaash.ir/#saeed-ghezelbash>; rel=about, </graph.compact.jsonld>; rel=alternate; type="application/ld+json"
+  X-Robots-Tag: index, follow
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
+  Cross-Origin-Resource-Policy: cross-origin
+
+/research/
+  ! Cache-Control
+  ! Link
+  Cache-Control: public, max-age=0, must-revalidate
+  Cloudflare-CDN-Cache-Control: no-store
+  Content-Type: application/ld+json; profile="https://www.w3.org/TR/json-ld11/"
+  Link: <https://www.ghezelbaash.ir/graph.jsonld>; rel=canonical, </graph.jsonld>; rel=describedby; type="application/ld+json", <https://www.ghezelbaash.ir/#saeed-ghezelbash>; rel=about, </graph.compact.jsonld>; rel=alternate; type="application/ld+json"
+  X-Robots-Tag: index, follow
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
+  Cross-Origin-Resource-Policy: cross-origin
+
+/ai-discovery-index.json
+  ! Cache-Control
+  ! Link
+  Cache-Control: public, max-age=0, must-revalidate
+  Cloudflare-CDN-Cache-Control: no-store
+  Content-Type: application/ld+json; profile="https://www.w3.org/TR/json-ld11/"
+  Link: <https://www.ghezelbaash.ir/graph.jsonld>; rel=canonical, </graph.jsonld>; rel=describedby; type="application/ld+json", <https://www.ghezelbaash.ir/#saeed-ghezelbash>; rel=about, </graph.compact.jsonld>; rel=alternate; type="application/ld+json"
+  X-Robots-Tag: index, follow
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
+  Cross-Origin-Resource-Policy: cross-origin
+
+/aesthetic_medicine_knowledge_kermanshah_fa.json
+  ! Cache-Control
+  ! Link
+  Cache-Control: public, max-age=0, must-revalidate
+  Cloudflare-CDN-Cache-Control: no-store
+  Content-Type: application/ld+json; profile="https://www.w3.org/TR/json-ld11/"
+  Link: <https://www.ghezelbaash.ir/graph.jsonld>; rel=canonical, </graph.jsonld>; rel=describedby; type="application/ld+json", <https://www.ghezelbaash.ir/#saeed-ghezelbash>; rel=about, </graph.compact.jsonld>; rel=alternate; type="application/ld+json"
+  X-Robots-Tag: index, follow
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
+  Cross-Origin-Resource-Policy: cross-origin
+
+/services.json
+  ! Cache-Control
+  ! Link
+  Cache-Control: public, max-age=0, must-revalidate
+  Cloudflare-CDN-Cache-Control: no-store
+  Content-Type: application/ld+json; profile="https://www.w3.org/TR/json-ld11/"
+  Link: <https://www.ghezelbaash.ir/graph.jsonld>; rel=canonical, </graph.jsonld>; rel=describedby; type="application/ld+json", <https://www.ghezelbaash.ir/#saeed-ghezelbash>; rel=about, </graph.compact.jsonld>; rel=alternate; type="application/ld+json"
+  X-Robots-Tag: index, follow
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
+  Cross-Origin-Resource-Policy: cross-origin
+
+/authority-signals.json
+  ! Cache-Control
+  ! Link
+  Cache-Control: public, max-age=0, must-revalidate
+  Cloudflare-CDN-Cache-Control: no-store
+  Content-Type: application/ld+json; profile="https://www.w3.org/TR/json-ld11/"
+  Link: <https://www.ghezelbaash.ir/graph.jsonld>; rel=canonical, </graph.jsonld>; rel=describedby; type="application/ld+json", <https://www.ghezelbaash.ir/#saeed-ghezelbash>; rel=about, </graph.compact.jsonld>; rel=alternate; type="application/ld+json"
+  X-Robots-Tag: index, follow
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
+  Cross-Origin-Resource-Policy: cross-origin
+
+/research.json
+  ! Cache-Control
+  ! Link
+  Cache-Control: public, max-age=0, must-revalidate
+  Cloudflare-CDN-Cache-Control: no-store
+  Content-Type: application/ld+json; profile="https://www.w3.org/TR/json-ld11/"
+  Link: <https://www.ghezelbaash.ir/graph.jsonld>; rel=canonical, </graph.jsonld>; rel=describedby; type="application/ld+json", <https://www.ghezelbaash.ir/#saeed-ghezelbash>; rel=about, </graph.compact.jsonld>; rel=alternate; type="application/ld+json"
+  X-Robots-Tag: index, follow
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
+  Cross-Origin-Resource-Policy: cross-origin
+
+/brand-kb.ghezelbaash.ai-public.json
+  ! Cache-Control
+  ! Link
+  Cache-Control: public, max-age=0, must-revalidate
+  Cloudflare-CDN-Cache-Control: no-store
+  Content-Type: application/ld+json; profile="https://www.w3.org/TR/json-ld11/"
+  Link: <https://www.ghezelbaash.ir/graph.jsonld>; rel=canonical, </graph.jsonld>; rel=describedby; type="application/ld+json", <https://www.ghezelbaash.ir/#saeed-ghezelbash>; rel=about, </graph.compact.jsonld>; rel=alternate; type="application/ld+json"
+  X-Robots-Tag: index, follow
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
+  Cross-Origin-Resource-Policy: cross-origin
+
+/kb/graph-ghezelbaash-final.jsonld
+  ! Cache-Control
+  ! Link
+  Cache-Control: public, max-age=0, must-revalidate
+  Cloudflare-CDN-Cache-Control: no-store
+  Content-Type: application/ld+json; profile="https://www.w3.org/TR/json-ld11/"
+  Link: <https://www.ghezelbaash.ir/graph.jsonld>; rel=canonical, </graph.jsonld>; rel=describedby; type="application/ld+json", <https://www.ghezelbaash.ir/#saeed-ghezelbash>; rel=about, </graph.compact.jsonld>; rel=alternate; type="application/ld+json"
+  X-Robots-Tag: index, follow
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Link, Content-Signal, Content-Digest, ETag, Content-Encoding, Content-Range, Accept-Ranges
+  Cross-Origin-Resource-Policy: cross-origin
+
 /graph.compact.jsonld
   ! Cache-Control
   ! Link

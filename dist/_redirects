@@ -1932,3 +1932,23 @@
 /which-non-surgical-aesthetic-treatments-are-available-en /aesthetic-guide-en#which-non-surgical-aesthetic-treatments-are-available-en 301
 # End former standalone pages
 /assets/site.419202574ba5.css /compat/131cc65a/site.419202574ba5.css 200
+
+# Previously published names for the full physician graph
+/kg/ /graph.jsonld 200
+/kg/graph.jsonld /graph.jsonld 200
+/kg/entity.jsonld /graph.jsonld 200
+/routes.json /graph.jsonld 200
+/dataset.json /graph.jsonld 200
+/seo-aeo-index.json /graph.jsonld 200
+/service-taxonomy.json /graph.jsonld 200
+/page-context.json /graph.jsonld 200
+/regulatory.json /graph.jsonld 200
+/entity-hardening-index.json /graph.jsonld 200
+/research/ /graph.jsonld 200
+/ai-discovery-index.json /graph.jsonld 200
+/aesthetic_medicine_knowledge_kermanshah_fa.json /graph.jsonld 200
+/services.json /graph.jsonld 200
+/authority-signals.json /graph.jsonld 200
+/research.json /graph.jsonld 200
+/brand-kb.ghezelbaash.ai-public.json /graph.jsonld 200
+/kb/graph-ghezelbaash-final.jsonld /graph.jsonld 200

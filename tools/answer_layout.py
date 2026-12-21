@@ -13,9 +13,9 @@ from pathlib import Path
 from lxml import html
 
 if __package__:
-    from . import strict_json
+    from . import page_revisions, strict_json
 else:
-    import strict_json
+    import page_revisions, strict_json
 
 
 REVIEW = Path(__file__).resolve().parents[1] / "tests/fixtures/answer-consolidations.json"
@@ -203,8 +203,10 @@ def comparisons(previous, current):
     if not previous or not (previous / "index.html").is_file():
         return {}
     review = strict_json.loads(REVIEW.read_bytes())
-    if sha256((previous / "index.html").read_bytes()).hexdigest() not in review["previousHomes"]:
-        return {}
+    digest = sha256((previous / "index.html").read_bytes()).hexdigest()
+    revisions = page_revisions.changes(previous, current)
+    if digest not in review["previousHomes"]:
+        return revisions
     groups = {}
     for record in review["repairs"]:
         for file in (record["page"], "index.html"):
@@ -218,7 +220,7 @@ def comparisons(previous, current):
         check_navigation(old, new, file)
         result[file] = [pair(old, new, row, file == "index.html") for row in records]
     require(not result or result.keys() == groups.keys(), "Incomplete answer consolidation")
-    # This is the only approved text substitution, and only from the reviewed inputs.
+    # Check the workshop correction independently of the page revision times.
     for file in ("index.html", BIOGRAPHY):
         old = (previous / file).read_text(encoding="utf-8")
         new = (current / file).read_text(encoding="utf-8")
@@ -231,12 +233,17 @@ def comparisons(previous, current):
             result.setdefault(file, []).append(DATE_EDIT)
     require(sum(DATE_EDIT in group for group in result.values()) in (0, 2),
             "Incomplete workshop date correction")
+    for file, edits in revisions.items():
+        result.setdefault(file, []).extend(edits)
     return result
 
 
 def expected_text(before, groups, *, rendered=False, offscreen=False):
     """Retain every character outside the verified adjacent pairs, including whitespace."""
     for parts in groups:
+        if isinstance(parts, page_revisions.Edit):
+            before = parts.apply(before, rendered, offscreen)
+            continue
         if parts is DATE_EDIT:
             old = WORKSHOP.format(PREVIOUS_DATE)
             if rendered and offscreen and old not in before:

@@ -438,6 +438,17 @@ def article_content(doc):
     return result
 
 
+def check_reader_signatures(home, guide, reader, metadata, search):
+    # During a cold start the runtime also checks the meta inside guide.html.
+    signature = guide.get("sourceSignature")
+    require(isinstance(signature, str) and re.fullmatch(r"[0-9a-f]{64}", signature)
+            and signature == metadata.get("sourceSignature") == search.get("sourceSignature"),
+            "Inconsistent Reader resource signatures")
+    for doc in (home, reader):
+        require(doc.xpath('//head/meta[@name="guide-source-signature"]/@content') == [signature],
+                "Stale or missing Reader document signature")
+
+
 def check_reader(root, home, ids):
     def resource(name):
         urls = home.xpath(f'//meta[@name="{name}"]/@content')
@@ -447,8 +458,11 @@ def check_reader(root, home, ids):
     guide = resource("guide-reader-resource")
     reader = html.document_fromstring(guide["html"])
     require(article_content(reader) == article_content(home), "Reader article or anchors differ from homepage")
-    check_reader_metadata(home, local_json(root, guide["metadataPath"]))
-    return check_search(resource("guide-search-resource"), ids)
+    metadata = local_json(root, guide["metadataPath"])
+    search = resource("guide-search-resource")
+    check_reader_signatures(home, guide, reader, metadata, search)
+    check_reader_metadata(home, metadata)
+    return check_search(search, ids)
 
 
 def sitemap(root):

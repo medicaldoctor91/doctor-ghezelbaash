@@ -5,9 +5,35 @@ from pathlib import Path
 import unittest
 from urllib.parse import unquote, urljoin, urlsplit
 
+from tools.check_dist_dependencies import graph_alias_headers, parse_headers
+
 ROOT = Path(__file__).resolve().parents[1] / 'dist'
 BASE = 'https://www.ghezelbaash.ir/'
 DESCRIPTION = '/graph.compact.jsonld'
+# The canonicalHostAliases rules at 592c5947419b0a450e648560f015bd8c7e605826
+# served the full graph at these former document URLs. They were never
+# alternate IRIs for any one physician, procedure or other graph subject.
+GRAPH_DOCUMENTS = {
+    '/aesthetic_medicine_knowledge_kermanshah_fa.json',
+    '/ai-discovery-index.json',
+    '/authority-signals.json',
+    '/brand-kb.ghezelbaash.ai-public.json',
+    '/dataset.json',
+    '/entity-hardening-index.json',
+    '/kb/graph-ghezelbaash-final.jsonld',
+    '/kg/',
+    '/kg/entity.jsonld',
+    '/kg/graph.jsonld',
+    '/page-context.json',
+    '/regulatory.json',
+    '/research.json',
+    '/research/',
+    '/routes.json',
+    '/seo-aeo-index.json',
+    '/service-taxonomy.json',
+    '/services.json',
+}
+
 
 
 def named_paths(graph):
@@ -45,6 +71,59 @@ class EntityRedirects(unittest.TestCase):
             with self.subTest(status=status), self.assertRaises(AssertionError):
                 self.check_subject_alias(path, ('/filler', status), set())
 
+    def check_documents(self, mapping, names, files, headers, removals):
+        target = '/graph.jsonld'
+        self.assertFalse(GRAPH_DOCUMENTS & (names | files))
+        self.assertIn('<' + BASE + 'graph.jsonld>; rel=canonical', headers[target]['link'])
+        self.assertEqual(headers[target]['access-control-allow-origin'], '*')
+        self.assertEqual(headers[target]['content-type'].split(';')[0], 'application/ld+json')
+        # Check the complete set in both directions, including missing aliases.
+        self.assertEqual({p for p, (dest, _) in mapping.items()
+                          if dest == target and p not in names}, GRAPH_DOCUMENTS)
+        for path in GRAPH_DOCUMENTS:
+            self.assertEqual(mapping[path], (target, '200'), path)
+            self.assertEqual(headers.get(path), headers[target], path)
+            self.assertEqual(removals.get(path), removals[target], path)
+
+    def test_document_alias_cannot_replace_a_subject_or_lose_its_headers(self):
+        routes = {p: ('/graph.jsonld', '200') for p in GRAPH_DOCUMENTS}
+        headers, removals = parse_headers((ROOT / '_headers').read_text())
+
+        def check(mapping=routes, subjects=frozenset(), files=frozenset(), blocks=headers):
+            self.check_documents(mapping, subjects, files, blocks, removals)
+
+        check()
+        path = '/services.json'
+        for dest in (('/filler', '200'), (DESCRIPTION, '303'), ('/graph.jsonld', '301')):
+            with self.subTest(dest=dest), self.assertRaises(AssertionError):
+                check({**routes, path: dest})
+        with self.assertRaises(AssertionError):
+            check({p: dest for p, dest in routes.items() if p != path})
+        with self.assertRaises(AssertionError):
+            check({**routes, '/new.json': routes[path]})
+        with self.assertRaises(AssertionError):
+            check(subjects={path})
+        with self.assertRaises(AssertionError):
+            check(files={path})
+        for key in ('link', 'access-control-allow-origin', 'content-type'):
+            with self.subTest(key=key), self.assertRaises(AssertionError):
+                check(blocks={**headers, path: {k: v for k, v in headers[path].items() if k != key}})
+
+    def test_subject_and_document_headers_cannot_be_swapped(self):
+        subject, document = '/video-kurdish-patient-experience', '/services.json'
+        headers, removals = parse_headers((ROOT / '_headers').read_text())
+
+        def valid(path, block):
+            return graph_alias_headers(path, BASE.rstrip('/'), {BASE + subject[1:]},
+                                       {**headers, path: block}, removals)
+
+        for path, other in ((subject, document), (document, subject)):
+            with self.subTest(path=path):
+                self.assertTrue(valid(path, headers[path]))
+                self.assertFalse(valid(path, headers[other]))
+                self.assertFalse(valid(path, {}))
+                self.assertFalse(valid(path, {**headers[path], 'link': ''}))
+
     def test_graph_subject_routes(self):
         full = json.loads((ROOT / 'graph.jsonld').read_bytes())
         names = set(named_paths(full))
@@ -72,12 +151,15 @@ class EntityRedirects(unittest.TestCase):
         routes = json.loads((ROOT / '_routes.json').read_bytes())
         self.assertLessEqual(len(routes['include']) + len(routes['exclude']), 100)
         self.assertNotIn(DESCRIPTION, mapping)
+        headers, removals = parse_headers((ROOT / '_headers').read_text())
+        self.check_documents(mapping, names, files | pages, headers, removals)
         for path, (target, status) in mapping.items():
             if path not in names and target not in {DESCRIPTION, '/graph.jsonld'}:
                 continue
             with self.subTest(path=path):
-                self.check_subject_alias(path, (target, status), videos)
-                self.assertIn(path, names)
+                if path not in GRAPH_DOCUMENTS:
+                    self.check_subject_alias(path, (target, status), videos)
+                    self.assertIn(path, names)
                 self.assertNotIn(path, files | pages)
                 routed = (any(fnmatchcase(path, rule) for rule in routes['include'])
                           and not any(fnmatchcase(path, rule) for rule in routes['exclude']))
