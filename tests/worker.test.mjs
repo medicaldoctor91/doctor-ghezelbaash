@@ -925,6 +925,9 @@ test('only documented former sections move, with a same-origin query before the 
           const res = await get(host + path + search, {}, noFetch, method);
           assert.equal(res.status, 301, path);
           assert.equal(res.headers.get('Location'), target + search + fragment);
+          assert.equal(res.headers.get('Access-Control-Allow-Origin'), '*', path);
+          assert.equal(res.headers.get('Access-Control-Allow-Credentials'), null, path);
+          assert.equal(res.headers.get('Access-Control-Allow-Methods'), null, path);
           assert.equal(new URL(res.headers.get('Location'), host).origin, host);
           assert.equal(res.headers.get('X-Robots-Tag'), host === preview ? 'noindex' : null);
           assert.equal(res.headers.get('Content-Digest'), null);
@@ -933,7 +936,12 @@ test('only documented former sections move, with a same-origin query before the 
       }
     }
     for (const method of ['OPTIONS', 'POST']) {
-      assert.equal((await get(path, {}, fallback, method)).status, 404);
+      for (const headers of [{}, {Origin: 'https://reader.example'}]) {
+        const response = await get(path, headers, fallback, method);
+        assert.equal(response.status, 404);
+        assert.equal(response.headers.get('Location'), null);
+        assert.equal(response.headers.get('Access-Control-Allow-Origin'), null);
+      }
     }
     for (const other of [path + '/', path + '-typo']) {
       assert.equal((await get(other, {}, fallback)).status, 404);

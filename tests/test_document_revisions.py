@@ -1,4 +1,4 @@
-"""Publication dates, navigable directions, and the Kurdish speaker's own captions."""
+"""Publication dates, navigable directions, and synchronized speech tracks."""
 from copy import deepcopy
 from datetime import datetime
 from fractions import Fraction
@@ -51,6 +51,21 @@ class DocumentRevisions(unittest.TestCase):
         for item in evidence:
             if item["id"] in modifications:
                 self.assertEqual(item["dateModified"], modifications[item["id"]])
+
+    def test_origin_byline_remains_accessible_outside_the_disclosure(self):
+        name = "historical-patient-origin-summary"
+        doc = pages.load_page(ROOT / (name + ".html"))
+        article, = doc.xpath("//main/article")
+        toggle, = article.xpath("./details/summary")
+        heading, = article.xpath(".//h1")
+        author, = article.xpath('.//a[@rel="author"]')
+        self.assertEqual(author.get("href"), HOME)
+        self.assertFalse(author.xpath("ancestor::details"))
+        self.assertFalse(toggle.xpath(".//a | .//button"))
+        self.assertTrue(heading.get("id") and heading.text_content().strip())
+        self.assertEqual(toggle.get("aria-labelledby"), heading.get("id"))
+        self.assertIn("open", toggle.getparent().attrib)
+        self.assertEqual(article.xpath('.//*[@itemprop="mainEntity"]/@itemid'), [HOME + name])
 
     def test_clinic_routes_and_license_scope(self):
         doc = pages.load_page(ROOT / revisions.OFFICE)
@@ -170,3 +185,73 @@ class KurdishCaptions(unittest.TestCase):
                 first.find("span").text = "Unsupported quote"
             with self.subTest(bad=bad), self.assertRaises(AssertionError):
                 self.check_cues(text, other, duration)
+
+
+class TimedSpeech(unittest.TestCase):
+    """Closed speech cues at an exact seek must never display the preceding line."""
+
+    def check_track(self, data, links, player, duration, *, translated=False):
+        header, *blocks = data.rstrip().split("\n\n")
+        self.assertEqual(header, "WEBVTT")
+        self.assertTrue(links)
+        self.assertEqual(len(blocks), len(links))
+        for i, (block, row) in enumerate(zip(blocks, links)):
+            lines = block.splitlines()
+            if "-->" not in lines[0]:
+                lines.pop(0)
+            start, end = map(timestamp, lines[0].split(" --> "))
+            clock, = row.xpath("./time/@datetime")
+            self.assertEqual(start, seconds(clock))
+            path, instant = row.get("href").split("?t=")
+            self.assertEqual(path, "/" + player)
+            self.assertEqual(start, Fraction(instant))
+            stop = Fraction(row.get("data-transcript-end"))
+            self.assertTrue(0 <= start < end <= stop <= duration)
+            if i + 1 < len(links):
+                following = seconds(links[i + 1].find("time").get("datetime"))
+                self.assertLessEqual(stop, following)
+                # Reader uses [start, stop). Chromium also activates a VTT cue
+                # at its end. Use the preceding VTT tick only for a shared edge.
+                if stop == following:
+                    stop -= Fraction(1, 1000)
+            self.assertEqual(end, stop)
+            speech = " ".join(lines[1:])
+            self.assertTrue(speech.strip())
+            if not translated:
+                self.assertEqual(speech, row.find("span").text_content())
+
+    def test_speech_tracks_and_reader_windows(self):
+        home = pages.load_page(ROOT / "index.html")
+        resource, = home.xpath('//meta[@name="guide-reader-resource"]/@content')
+        reader = html.document_fromstring(pages.local_json(ROOT, resource)["html"])
+        transcripts = reader.xpath('//*[@data-video-transcript]')
+        self.assertTrue(transcripts)
+        for section in transcripts:
+            player = section.get("data-video-transcript")
+            watch = pages.load_page(ROOT / (player + ".html"))
+            video, = watch.xpath('//video[@id=$key]', key=player)
+            movie, = video.xpath('.//source[contains(@type,"video/mp4")]/@src')
+            duration = movie_duration(ROOT / movie.lstrip("/"))
+            transcript, = watch.xpath('//*[@data-video-transcript=$key]', key=player)
+            captions, = video.xpath('.//track[@kind="captions"]')
+            for track in [captions, *video.xpath('.//track[@kind="subtitles"]')]:
+                src = track.get("src")
+                text = (ROOT / src.lstrip("/")).read_text(encoding="utf-8")
+                for label, where in (("watch", transcript), ("reader", section)):
+                    rows = where.xpath('./ol/li/a[@data-transcript-end]')
+                    with self.subTest(track=src, page=label):
+                        self.check_track(text, rows, player, duration, translated=track is not captions)
+
+    def test_rejects_collision_drift_and_early_cutoff(self):
+        links = html.fromstring("""
+            <ol><li><a data-transcript-end="1" href="/test?t=0">
+            <time datetime="PT0S"></time><span>A</span></a></li>
+            <li><a data-transcript-end="2" href="/test?t=1">
+            <time datetime="PT1S"></time><span>B</span></a></li></ol>""").xpath("//a")
+        sample = "WEBVTT\n\n00:00.000 --> 00:00.999\nA\n\n00:01.000 --> 00:02.000\nB"
+        self.check_track(sample, links, "test", 2)
+        for old, new in [("00.999", "01.000"), ("00.999", "01.001"),
+                         ("00.999", "00.998"), ("01.000", "01.001"),
+                         ("02.000", "01.999"), ("A", "B")]:
+            with self.subTest(replacement=new), self.assertRaises(AssertionError):
+                self.check_track(sample.replace(old, new), links, "test", 2)

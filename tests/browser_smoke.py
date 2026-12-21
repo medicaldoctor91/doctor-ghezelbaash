@@ -482,36 +482,43 @@ def check_entity_navigation(browser, root):
             search.press("Escape")
             first.wait_for(state="hidden")
         print("PASS search intent, video, clinical sections and history")
-        check_caption_seeks(page)
+        for clip, language in (("kurdish-patient-review", "ckb-IQ"),
+                               ("jalupro-vs-profhilo", "fa"),
+                               ("subcision-technique", "fa"),
+                               ("thread-lift-workshop", "fa")):
+            check_caption_seeks(page, "video-saeed-ghezelbash-" + clip, language)
     finally:
         context.close()
 
 
-def check_caption_seeks(page):
-    """A rounded-down seek can leave the intended cue and transcript row inactive."""
-    player = "video-saeed-ghezelbash-kurdish-patient-review"
+def check_caption_seeks(page, player="video-saeed-ghezelbash-kurdish-patient-review", language="ckb-IQ"):
+    """A seek must activate the intended line alone, even at a shared boundary."""
     page.goto(ORIGIN + "/" + player)
     panel = page.locator(f'details[data-video-transcript="{player}"]')
     panel.locator("summary").click()
     video = page.locator("video#" + player)
-    video.evaluate("""v => {
-        const track = v.querySelector('track[kind=captions][srclang="ckb-IQ"]');
+    video.evaluate("""(v, language) => {
+        const track = v.querySelector(`track[kind=captions][srclang="${language}"]`);
         track.track.mode = 'showing';
-    }""")
+    }""", language)
     links = panel.locator("a[data-transcript-end]")
     assert links.count() > 0
     for link in links.all():
         href = link.get_attribute("href")
         link.click()
-        page.wait_for_function("""([id, href]) => {
+        page.wait_for_function(r"""([id, href, language]) => {
             const v = document.getElementById(id);
             const row = document.querySelector('a[data-transcript-end][aria-current]');
-            const track = v.querySelector('track[kind=captions][srclang="ckb-IQ"]').track;
-            return !v.seeking && location.pathname + location.search === href &&
-                row?.getAttribute('href') === href && track.activeCues?.length === 1 &&
-                track.activeCues[0].text === row.querySelector('span').textContent;
-        }""", arg=[player, href], timeout=8000)
-    print("PASS seek, selected Kurdish cue and transcript row", links.count())
+            const track = v.querySelector(`track[kind=captions][srclang="${language}"]`).track;
+            if (v.seeking || location.pathname + location.search !== href ||
+                row?.getAttribute('href') !== href || track.activeCues?.length !== 1) return false;
+            const cue = track.activeCues[0];
+            // The Persian workshop wraps long VTT lines inside one transcript row.
+            const speech = language === "fa" ? cue.text.replaceAll("\n", " ") : cue.text;
+            return cue.startTime === Number(new URL(row.href).searchParams.get("t")) &&
+                speech === row.querySelector('span').textContent;
+        }""", arg=[player, href, language], timeout=8000)
+    print("PASS seek, single caption and transcript row", player, links.count())
 
 
 def check_clinic_clock(browser, root):
