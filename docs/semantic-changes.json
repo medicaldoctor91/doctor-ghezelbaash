@@ -246,7 +246,7 @@
   },
   "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop": {
     "before_sha256": "041fcded5c8251049f39e51f697ff05b01a9918aebb69cb2311a789df5e09e4d",
-    "after_sha256": "d29dc4d201e7936891bd5f9b91c5ff9d0bf4b996c2fb137ba7f39b18b3343374",
+    "after_sha256": "942303d6f82322f54ffbe8a53297692a37d833414eb79f9439be24044cae4b96",
     "decisions": [
       {
         "add": [
@@ -506,7 +506,7 @@
       }
     ],
     "before_sha256": "ca6838fdf4b9318046af1d85e9f31f886ba1aeb751a779acf211c88d1e5f8c3a",
-    "after_sha256": "bf926fac037a62187eeba3fb161b8fdc762beb2b28c285c3f5898d9b6ce71193"
+    "after_sha256": "3af2dd0a3c8c6ae2b64d5a7519261ccfeee3c9038cbaba18e8317932fae63515"
   },
   "https://www.ghezelbaash.ir/filler": {
     "decisions": [
@@ -983,7 +983,7 @@
       }
     ],
     "before_sha256": "6d031e2361fbe61201caea00df626a6cc76c785ae98ee09fbc95b7fba280066f",
-    "after_sha256": "2c835ff16ee7fc163e96969ec4c472d35fc178dbe879c0c2144529529b9adcb0"
+    "after_sha256": "a5737f3a86fbb4de63fe978b067f1ca5f793b2414bac218dfc4cbd4d339bd896"
   },
   "https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars": {
     "decisions": [
@@ -1260,7 +1260,7 @@
   },
   "https://www.ghezelbaash.ir/acne-pigmentation-and-scars": {
     "before_sha256": "029521288a0e207632d7bfb145e834fc074a2dc27d4c2036b01bcb7a5c2aba33",
-    "after_sha256": "b6c1007452c9b12c43963a1a3e1d7eb372945be092c1ba426d3408e189d72699",
+    "after_sha256": "3fd21773b2b3e6969035cf9fa9929d3bc26dfe65b1d52c0f1b65c81ff7237e80",
     "decisions": [
       {
         "add": [
@@ -1638,7 +1638,7 @@
   },
   "https://www.ghezelbaash.ir/acne-scars": {
     "before_sha256": "dc24b014ca4354530061df0b988527a422e00f2e710fe73de4bd0004833283de",
-    "after_sha256": "d447f8ce8706a636a665530ec43f4a264ca511116e826bb4fa22a44271c1109b",
+    "after_sha256": "85d14b20170e7143b903db4a8ea439429bcd8c03dbf4211aabccf86d7c131bc0",
     "decisions": [
       {
         "add": [
@@ -1764,7 +1764,7 @@
   },
   "https://www.ghezelbaash.ir/aesthetic-clinical-decision-pathway": {
     "before_sha256": "058eec85ff8ab1b1bc40a855fe44c7a3990550307688b98aca4f7d95182f3aa6",
-    "after_sha256": "7468fa8a0ddb7828f9dc6892048f45dbe33fb187d14dd945bfbe7fc19e5ead01",
+    "after_sha256": "4feea19a7f41a8eee3945eafb4b9f31385591f8d162bc7236f79bd029ca1aef7",
     "decisions": [
       {
         "add": [
@@ -1848,7 +1848,7 @@
   },
   "https://www.ghezelbaash.ir/aesthetic-guide-ar-iq": {
     "before_sha256": "ba9302fb3e3d42232737ff42966703ff122b5a9b6a9d5c9697b9630b67c91669",
-    "after_sha256": "e74e8b3ff7bc797bf8c3c6ed679f88d88a97270b44868115df39a6425289c26b",
+    "after_sha256": "8ce1d09f51081d27d6eb5ef933874cec4c32c2886f2bfc1d3e4e7213fbacc765",
     "decisions": [
       {
         "add": [
@@ -1932,7 +1932,7 @@
   },
   "https://www.ghezelbaash.ir/aesthetic-guide-ckb-iq": {
     "before_sha256": "3b52d070a8de5954aad759a3bdf3bcd46b1d498cbbf7a1bcf20457dbbdd6d25b",
-    "after_sha256": "a163ddfeb3bc64f68b81ccc111d3c42fb91963bd62000ee07054d9c5a195dd69",
+    "after_sha256": "1da102bfbff6a8399f915ccc32fbc8a6b5e604e1231175efbe2c351f48620b3a",
     "decisions": [
       {
         "add": [
@@ -2016,7 +2016,7 @@
   },
   "https://www.ghezelbaash.ir/aesthetic-guide-en": {
     "before_sha256": "0a889bdd8f2fb1037996fb4be90b54d66d9ba713a9698519090cb42eab4791bd",
-    "after_sha256": "f2955a05d7cae67743d233e52987d381ced5226416be42cebcc77b225456e76a",
+    "after_sha256": "dbac99e66888b8f9b4450d1cc61c94425de32fffbc77fbeb10e295b899e1d77e",
     "decisions": [
       {
         "add": [
@@ -2310,7 +2310,7 @@
   },
   "https://www.ghezelbaash.ir/aesthetic-treatment-failure-from-diagnostic-error": {
     "before_sha256": "3fabf564a5e62507c436f2b042e1aa9139ace122b0e32b7e2ccde97c0a19a15e",
-    "after_sha256": "ab0680e1631efeae74ba257edb10e1b28af5bed8cad0e023d20cdb46b7012a61",
+    "after_sha256": "58a1be5cac5800570c7258187f557f3b4ba8e0a599311c9aecb67fc732a147b0",
     "decisions": [
       {
         "add": [
@@ -3354,7 +3354,7 @@
   },
   "https://www.ghezelbaash.ir/botox-pre-injection-clinical-assessment": {
     "before_sha256": "2864664bd4e04048336c8e3b73ed38abdbde7cf9ba865746cae7b45142085bd0",
-    "after_sha256": "150c3c2ca118b21146d39c92f2f3c21b43dc82111f99c4c5359e0a54153f0e53",
+    "after_sha256": "43faf81843867d0e4ba4604799fb48a844d10fcc414252ac20944c18c2cb6e96",
     "decisions": [
       {
         "add": [
@@ -3915,7 +3915,7 @@
   },
   "https://www.ghezelbaash.ir/choosing-an-aesthetic-doctor-in-kermanshah-and-iran": {
     "before_sha256": "30d3b95445fef06b00600357390876699e7abce2341abe72f18040b31fb519bc",
-    "after_sha256": "908f44011851291c8e1b70c0f46631fbca7eea76f148dbeaa535b5995d831e22",
+    "after_sha256": "27d7da33051d657c9d6204c2adc06a8540a20cb08b3f80f8fc8bae99b51a3427",
     "decisions": [
       {
         "add": [
@@ -4167,7 +4167,7 @@
   },
   "https://www.ghezelbaash.ir/diagnosis-before-aesthetic-treatment-selection": {
     "before_sha256": "eac9c4cc3bee4922a71160c0a2e07f62b8663630b9ee0d1955b60913fb70df01",
-    "after_sha256": "39e6bc4292fffc8e85b686340254018bbf4cbc8f4359268355ce1462ef6b8ea5",
+    "after_sha256": "fd9b9f7e479d5f2d8dadcf8c85553805c6f21efc705daf9532abd2a557bbf210",
     "decisions": [
       {
         "add": [
@@ -4251,7 +4251,7 @@
   },
   "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah": {
     "before_sha256": "4986bf60a8bf6e086f2f554d912aa9ec601e797e8e10f027e20213b2c542ebd4",
-    "after_sha256": "ec1c265657aa4ea791cf7982995b5b45f3506a3c155e1ec43285b178d275ffae",
+    "after_sha256": "11c6bf74186d18915d965656d10fa1f9eb3441ce0ed8f197b81c4b2d23690dca",
     "decisions": [
       {
         "add": [
@@ -4377,7 +4377,7 @@
   },
   "https://www.ghezelbaash.ir/facial-aging-differential-diagnosis": {
     "before_sha256": "72eb54313a71d9961e346530d6a6d81225267d1d07a2cf206171e9b441b2a21b",
-    "after_sha256": "a367cfc31a2ec393f97eac7f54720ce2a23d6bfec6b5a8abb9fc7579a6e390a1",
+    "after_sha256": "43bf32db39adeaff7860a3ebe0d4049aaac513c7be4d8ab29460ba4593d00044",
     "decisions": [
       {
         "add": [
@@ -5427,7 +5427,7 @@
   },
   "https://www.ghezelbaash.ir/general-follow-up-and-aftercare": {
     "before_sha256": "cb9e189b483a240f92c1694bd5ffdcf13c5e9fc9f7e9eb7e596433ca440053b0",
-    "after_sha256": "20edef767d26928ed0264f83f3abedf8ffd228fcd2fc9efa30d36d7a214ebae3",
+    "after_sha256": "81c696347fcdf02554e65e6bd0e374405182aac9ec2994aa85158d9f8e823c6e",
     "decisions": [
       {
         "add": [
@@ -5490,7 +5490,7 @@
   },
   "https://www.ghezelbaash.ir/hair-loss": {
     "before_sha256": "e4facd31b8ea529409c28cf176f62e7d4970a4fb301e6d5d1b0da28e3c5cad1e",
-    "after_sha256": "6357f65002b3e7b99507bc189986d4213284c1cc4f61c2ea18ea26f07ddcda2e",
+    "after_sha256": "4d09f77b6ab148f5d651a9aece6fdc1ffcc9451b5cf1f8a9a86c3b95c279c581",
     "decisions": [
       {
         "add": [
@@ -6666,7 +6666,7 @@
   },
   "https://www.ghezelbaash.ir/saeed-ghezelbash-clinic-contact-and-location": {
     "before_sha256": "afe9fcbd5773cb6d2fad1fcc0ec5930154dfee5e58925dd50179b6ba201cd699",
-    "after_sha256": "6750ea428de1f86b3d23ed14d34a0f367292782bb0116fb2eacd4d3a8fd9ab8b",
+    "after_sha256": "d1560a0866de053b01f36625f29f587c5593e92bc8e144ae9e9f77c883d93cfb",
     "decisions": [
       {
         "add": [
@@ -7344,7 +7344,7 @@
   },
   "https://www.ghezelbaash.ir/thread-lift-by-anatomic-area": {
     "before_sha256": "62327cc2f588ddf89ae5d6e2d8c711d271bd7c5af98b3c53fb5932655f4017e7",
-    "after_sha256": "719599b57b7e0f4f1c6da5f1cc7e922f82100bcecb26108f6d35067b1557ca16",
+    "after_sha256": "b969f39270b1fcc5d3247cb0c374c51d7e746bd1b626640a8a3f6ad6d0d7143a",
     "decisions": [
       {
         "add": [
@@ -8442,7 +8442,7 @@
   },
   "https://www.ghezelbaash.ir/upper-face-botox": {
     "before_sha256": "1a27b7a6c05def85fa2d81d70984155c9403f6c5e1c0236e852050a14bf3c763",
-    "after_sha256": "78874d25cc823039c372080412356172469785fff131cf05d463c20c449e3b73",
+    "after_sha256": "89f671bbac9dee1b7ac875b71452ff6a8e135e1d051f9c2949b78b94f7505b21",
     "decisions": [
       {
         "add": [
@@ -8589,7 +8589,7 @@
   },
   "https://www.ghezelbaash.ir/video-saeed-ghezelbash-jalupro-vs-profhilo": {
     "before_sha256": "defbc129537b83ed76ea40e02a2ceeebc4280ecf0a8a163d5b4b67a52dfce62a",
-    "after_sha256": "db406b3c433b2d8d7476757bf9b118aafb1e94a0f0d77706afae834c66697565",
+    "after_sha256": "b4aecb8b2bb8c3e37825efb91f3628857d59ce936c59e946ee637ac4558794d8",
     "decisions": [
       {
         "add": [
