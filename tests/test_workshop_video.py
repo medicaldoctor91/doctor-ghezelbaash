@@ -5,13 +5,14 @@ import unittest
 from urllib.parse import urljoin
 from zoneinfo import ZoneInfo
 
-from tools import answer_layout, claim_edges, pages, strict_json
+from tools import answer_layout, claim_edges, microdata, pages, strict_json
 
 ROOT = Path(__file__).resolve().parents[1] / "dist"
 SITE = pages.ORIGIN + "/"
 WATCH = "video-saeed-ghezelbash-thread-lift-workshop"
 BIOGRAPHY = "saeed-ghezelbash-research-education-and-clinical-decisions"
 VIDEO = SITE + "video-thread-lift-workshop"
+THREAD = SITE + "procedure-thread-lift"
 COURSE = SITE + "advanced-thread-lift-workshop-course"
 SESSION = SITE + "advanced-thread-lift-workshop-tehran-1401-11"
 LEGACY = SITE + "advanced-thread-lift-workshop-tehran-1403-11"
@@ -50,13 +51,28 @@ class WorkshopVideo(unittest.TestCase):
         page = pages.load_page(ROOT / (WATCH + ".html"))
         actual = {(s, claim_edges.schema_key(p), kind, value)
                   for s, p, kind, _, value in claim_edges.statements(page, SITE + WATCH)}
-        for s, k, obj in ((VIDEO, "recordedAt", SESSION), (SESSION, "instructor", pages.DOCTOR),
-                          (COURSE, "hasCourseInstance", SESSION), (SESSION, "performer", pages.DOCTOR),
-                          (COURSE, "provider", OFFICE), (VIDEO, "creator", pages.DOCTOR)):
+        recording = ((VIDEO, "recordedAt", SESSION), (SESSION, "recordedIn", VIDEO),
+                     (SESSION, "about", THREAD), (SESSION, "instructor", pages.DOCTOR),
+                     (SESSION, "performer", pages.DOCTOR), (VIDEO, "creator", pages.DOCTOR))
+        for s, k, obj in (*recording, (COURSE, "hasCourseInstance", SESSION), (COURSE, "provider", OFFICE)):
             self.assertEqual({(kind, value) for sub, key, kind, value in actual
                               if (sub, key) == (s, k)}, {("IRI", obj)})
+        embedded = [(s, k, microdata.value(el, SITE + WATCH)) for _, s, props in
+                    claim_edges.microdata_scopes(page, SITE + WATCH) for k, el in props]
+        for s, k, obj in recording:
+            self.assertEqual([v for sub, key, v in embedded if (sub, key) == (s, k)], [obj])
+        self.assertIn((SESSION, "startDate", HELD), embedded)
         self.assertIn((SESSION, "startDate", "literal", HELD), actual)
         self.assertIn((VIDEO, "uploadDate", "literal", PUBLISHED), actual)
+
+    def test_round_trip_between_workshop_and_article(self):
+        page = pages.load_page(ROOT / (WATCH + ".html"))
+        link, = page.xpath('//*[@id="passage-13f27caad926da6ae8f6b228"]/a[@href="/thread-lift"]')
+        self.assertEqual(link.text_content(), "لیفت نخ")
+        self.assertFalse(link.xpath('ancestor::a | ancestor-or-self::*[@hidden or @inert]'))
+        article = pages.load_page(ROOT / "thread-lift.html")
+        self.assertIn(SITE + WATCH, {urljoin(SITE, a.get("href")) for a in article.xpath(
+            '//main//a[@href][not(ancestor-or-self::*[@hidden or @inert])]')})
 
     def test_course_video_and_instructor(self):
         def projection(slug):
@@ -85,6 +101,8 @@ class WorkshopVideo(unittest.TestCase):
                 for graph in (watch, full):
                     video, course = graph[VIDEO], graph[COURSE]
                     self.assertEqual(references(video, "recordedAt"), [SESSION])
+                    self.assertEqual(references(graph[SESSION], "recordedIn"), [VIDEO])
+                    self.assertEqual(references(graph[SESSION], "about"), [THREAD])
                     self.assertEqual(pages.literal(graph[SESSION]["startDate"]), HELD)
                     # Preserve the same direct subjects on the secondary player.
                     # Schema.org subjectOf is the inverse of about.
@@ -97,7 +115,6 @@ class WorkshopVideo(unittest.TestCase):
                     self.assertIn(pages.DOCTOR, references(graph[SESSION], "performer"))
                     self.assertEqual(references(course, "provider"), [OFFICE])
                     check_dates(video, graph)
-                self.assertEqual(references(full[SESSION], "recordedIn"), [VIDEO])
                 self.assertEqual(watch[COURSE]["description"], full[COURSE]["description"])
                 self.assertIn(watch[COURSE]["name"], [pages.literal(n) for n in full[COURSE]["name"]])
 

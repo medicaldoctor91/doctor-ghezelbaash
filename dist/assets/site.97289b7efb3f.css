@@ -237,6 +237,8 @@ html{scroll-padding-top:1rem;scroll-padding-bottom:calc(6rem + env(safe-area-ins
 .site-footer p, .site-footer address, .site-footer nav{max-width:var(--reading-measure);margin:0.55rem 0}
 .site-footer code{direction:ltr;unicode-bidi:isolate}
 .site-footer nav a{display:inline-block;margin-block:0.15rem}
+.site-footer>address>strong>a:not(:only-child){display:inline-block;line-height:max(44px,1.8em)}
+.site-footer>address>strong>a+a{margin-inline-start:.35rem}
 @media (max-width:720px){.site-footer{width:min(100% - 1rem, var(--page-measure));margin-bottom:6.3rem;padding:0.9rem}
 }
 @media (forced-colors:active){a{forced-color-adjust:auto}

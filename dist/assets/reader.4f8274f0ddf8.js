@@ -83,28 +83,43 @@ function hydrateGuideWidget(widget) {
   widget.removeAttribute("data-guide-shared");
 }
 
-// The shared footer outlives each article. Carry just the local name link,
-// never the incoming markup, address or phone.
+// The Reader keeps the footer. Rebuild only the two known links from local constants.
 const GUIDE_OFFICE_NAME = "footer.site-footer > address > strong";
+const clinicPath = "/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah";
+const biographyPath = "/saeed-ghezelbash-research-education-and-clinical-decisions";
+const clinicLabel = "کلینیک زیبایی";
+const physicianLabel = "دکتر سعید قزلباش";
+const fullLabel = clinicLabel + " " + physicianLabel;
 function readGuideOfficeLink(doc) {
-  const a = doc.querySelector(GUIDE_OFFICE_NAME + " > a");
-  return a && { href: a.getAttribute("href"), label: a.textContent };
+  const name = doc.querySelector(GUIDE_OFFICE_NAME);
+  if (!name || name.textContent !== fullLabel ||
+      name.closest?.('[hidden],[inert],[aria-hidden="true"],[style]')) return null;
+  const nodes = [...name.childNodes];
+  const anchor = (n, to, label) => n?.nodeName === "A" && n.attributes.length === 1 &&
+    n.getAttribute("href") === to && n.childNodes.length === 1 &&
+    n.childNodes[0].nodeType === 3 && n.textContent === label;
+  if (nodes.length === 1 && anchor(nodes[0], clinicPath, fullLabel)) return "office";
+  if (nodes.length === 2 && nodes[0].nodeType === 3 && nodes[0].data === clinicLabel + " " &&
+      anchor(nodes[1], biographyPath, physicianLabel)) return "bio";
+  if (nodes.length === 3 && anchor(nodes[0], clinicPath, clinicLabel) &&
+      nodes[1].nodeType === 3 && nodes[1].data === " " &&
+      anchor(nodes[2], biographyPath, physicianLabel)) return "both";
+  return null;
 }
-function syncGuideOfficeLink(next) {
+function syncGuideOfficeLink(mode) {
   const name = document.querySelector(GUIDE_OFFICE_NAME);
-  if (!name) return;
-  const old = name.querySelector("a");
-  if (old && next && old.getAttribute("href") === next.href && old.textContent === next.label) return;
-  const text = name.textContent;
-  const start = next?.label && /^\/[a-z0-9-]+$/.test(next.href) ? text.indexOf(next.label) : -1;
-  if (start < 0) {
-    if (old) name.textContent = text;
-    return;
-  }
-  const link = document.createElement("a");
-  link.setAttribute("href", next.href);
-  link.textContent = next.label;
-  name.replaceChildren(text.slice(0, start), link, text.slice(start + next.label.length));
+  if (!name || name.textContent !== fullLabel) return;
+  if (mode === readGuideOfficeLink(document) && (mode || !name.childElementCount)) return;
+  const link = (href, label) => {
+    const a = document.createElement("a");
+    a.setAttribute("href", href);
+    a.textContent = label;
+    return a;
+  };
+  if (mode === "office") name.replaceChildren(link(clinicPath, fullLabel));
+  else if (mode === "bio") name.replaceChildren(clinicLabel + " ", link(biographyPath, physicianLabel));
+  else if (mode === "both") name.replaceChildren(link(clinicPath, clinicLabel), " ", link(biographyPath, physicianLabel));
+  else name.textContent = fullLabel;
 }
 
 const waitForReaderLayout = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));

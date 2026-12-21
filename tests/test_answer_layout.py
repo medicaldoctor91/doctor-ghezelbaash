@@ -1,4 +1,5 @@
 """Each approved answer stays available as a single complete reading."""
+from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path
 import unittest
@@ -74,6 +75,57 @@ class PublishedAnswers(unittest.TestCase):
 
 
 class ReviewedTransition(unittest.TestCase):
+    def test_only_the_office_wrapper_is_accepted_in_the_four_historical_footers(self):
+        layout = answer_layout
+        office, label = layout.OFFICE_PATH, layout.OFFICE_LABEL
+        home, physician = layout.HOME, pages.DOCTOR
+        files = layout.ANSWER_FILES | {"index.html"}
+        for file in sorted(files):
+            page = home + file.removesuffix(".html") + "#webpage"
+            body = (f'<main id="first"><p data-medical-trust="{page}">'
+                    f'<span data-trust-property="author" data-entity-id="{physician}" '
+                    f'itemscope itemid="{physician}" itemprop="author publisher">'
+                    f'<a href="{home}" rel="author">دکتر سعید قزلباش</a></span>'
+                    f'<span data-trust-property="reviewedBy" data-entity-id="{physician}" '
+                    f'itemprop="reviewedBy" itemscope itemid="{physician}">'
+                    f'بازبین پزشکی: <a href="{home}">دکتر سعید قزلباش</a></span></p></main>'
+                    f'<footer class="site-footer"><address><strong>{label}</strong>، کرمانشاه '
+                    '<a href="tel:12345">12345</a></address></footer>')
+            old = html.document_fromstring(body)
+            new = html.document_fromstring(body.replace(label, f'<a href="{office}">{label}</a>'))
+            if file != "index.html":
+                new.xpath('//*[@itemprop="reviewedBy"]/a')[0].set("href", layout.BIO_PATH)
+            with self.assertRaises(ValueError):
+                layout._check_original_navigation(old, new, file)
+            if file in {"index.html", "chin-jawline-and-facial-contouring.html"}:
+                with self.assertRaises(ValueError):
+                    layout.check_navigation(old, new, file)
+                continue
+            snapshots = [html.tostring(doc) for doc in (old, new)]
+            layout.check_navigation(old, new, file)
+            self.assertEqual(snapshots, [html.tostring(doc) for doc in (old, new)])
+            for fault, change in (
+                    ("fragment", lambda d, a: a.set("href", office + "#other")),
+                    ("foreign", lambda d, a: a.set("href", "https://example.org")),
+                    ("duplicate", lambda d, a: a.addnext(deepcopy(a))),
+                    ("style", lambda d, a: a.set("style", "display:none")),
+                    ("parent", lambda d, a: a.getparent().set("hidden", "")),
+                    ("phone", lambda d, a: d.find(".//address/a").set("href", "tel:123")),
+                    ("rel", lambda d, a: d.find('.//a[@rel="author"]').attrib.pop("rel")),
+                    ("author", lambda d, a: d.find('.//a[@rel="author"]').set("href", layout.BIO_PATH)),
+                    ("review", lambda d, a: d.find('.//span[@itemprop="reviewedBy"]/a').set("href", home)),
+                    ("label", lambda d, a: setattr(a, "text", "other")),
+                    ("id", lambda d, a: d.find(".//main").set("id", "moved")),
+                    ("extra", lambda d, a: d.find("body").append(deepcopy(a))),
+                    ("position", lambda d, a: d.find(".//address").append(a)),
+                    ("role", lambda d, a: a.set("itemprop", "url")),
+                    ("tail", lambda d, a: setattr(a, "tail", " ")),
+                    ("order", lambda d, a: d.find("body").insert(0, d.find(".//footer")))):
+                bad = deepcopy(new)
+                change(bad, bad.find(".//strong/a"))
+                with self.subTest(file=file, fault=fault), self.assertRaises(ValueError):
+                    layout.check_navigation(old, bad, file)
+
     def test_only_the_physician_review_link_can_move(self):
         home, physician = answer_layout.HOME, pages.DOCTOR
         path = "/saeed-ghezelbash-research-education-and-clinical-decisions"

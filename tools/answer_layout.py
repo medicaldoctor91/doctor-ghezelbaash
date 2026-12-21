@@ -1,9 +1,9 @@
 """Compare reviewed transitions on the old side only.
 
 A repair needs an existing complete answer, immediately followed by its exact
-constituent paragraphs. The only separate navigation edit is a direct link
-from the physician's review credit to his biography. The historical inputs
-are never requirements on a later base.
+constituent paragraphs. Check the reviewer destination and the four office
+links separately from this consolidation. The historical inputs are never
+requirements on a later base.
 The date correction is bound to the exact previous paragraph and its time element.
 """
 from copy import deepcopy
@@ -27,6 +27,18 @@ DATE_EDIT = object()
 HOME = "https://www.ghezelbaash.ir/"
 PHYSICIAN = HOME + "#saeed-ghezelbash"
 BIO_PATH = "/" + BIOGRAPHY.removesuffix(".html")
+OFFICE_PATH = "/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah"
+OFFICE_LABEL = "کلینیک زیبایی دکتر سعید قزلباش"
+FOOTER_TRANSITION = {
+    "mesobotox-and-borderline-treatments.html",
+    "aesthetic-treatment-comparison.html",
+    "botox-for-jaw-neck-body-and-hyperhidrosis.html",
+    "botox-mechanism-indications-and-limitations.html",
+}
+ANSWER_FILES = FOOTER_TRANSITION | {"chin-jawline-and-facial-contouring.html"}
+FOOTER = '//body/footer[contains(concat(" ", normalize-space(@class), " "), " site-footer ")]'
+HIDDEN = ('ancestor-or-self::*[@hidden or @inert or @aria-hidden="true" or @style '
+          'or self::noscript or self::template]')
 
 
 def require(condition, message):
@@ -103,7 +115,7 @@ def check_workshop(source, file, day, label):
                            ' or self::template or self::noscript]'), "Hidden workshop date")
 
 
-def check_navigation(old, new, file):
+def _check_original_navigation(old, new, file):
     """Keep ordered IDs and every href, except the reviewed byline transition."""
     message = f"Changed anchors or links in {file}"
     require(old.xpath("//@id") == new.xpath("//@id"), message)
@@ -136,6 +148,54 @@ def check_navigation(old, new, file):
     original.find("a").set("href", BIO_PATH)
     require(html.tostring(original, with_tail=False) == html.tostring(credits[1], with_tail=False),
             message)
+
+
+def check_navigation(old, new, file):
+    """Validate the bylines and remove only the proven office wrapper from a copy."""
+    if file not in ANSWER_FILES:
+        return _check_original_navigation(old, new, file)
+    message = f"Unexpected attribution or office link in {file}"
+
+    def one(root, path, **params):
+        hits = root.xpath(path, **params)
+        require(len(hits) == 1, message)
+        return hits[0]
+
+    def markup(node):
+        return html.tostring(node, with_tail=False)
+
+    def byline(root, role):
+        scope = one(root, '//*[@data-medical-trust=$page]/span[@data-trust-property=$role '
+                    'and @itemscope and @data-entity-id=$p and @itemid=$p]',
+                    page=HOME + file.removesuffix(".html") + "#webpage", role=role, p=PHYSICIAN)
+        link = one(scope, ".//a")
+        require(link.getparent() is scope and role in scope.get("itemprop", "").split()
+                and not link.xpath(HIDDEN), message)
+        return link
+
+    author = byline(new, "author")
+    require(markup(byline(old, "author")) == markup(author) and author.get("rel") == "author"
+            and author.get("href") == HOME, message)
+    review = byline(new, "reviewedBy")
+    require(review.attrib == {"href": BIO_PATH} and
+            review.getparent().get("itemprop") == "reviewedBy", message)
+    if file not in FOOTER_TRANSITION:
+        return _check_original_navigation(old, new, file)
+
+    candidate = deepcopy(new)
+    before, after = one(old, FOOTER), one(candidate, FOOTER)
+    plain, wrapped = (one(footer, "./address/strong") for footer in (before, after))
+    require(not len(plain) and plain.text == OFFICE_LABEL and not wrapped.xpath(HIDDEN), message)
+    anchor = one(wrapped, "./a")
+    require(len(wrapped) == 1 and not wrapped.text and not anchor.tail and not len(anchor)
+            and anchor.text == OFFICE_LABEL and anchor.attrib == {"href": OFFICE_PATH}, message)
+    phone = one(before, './address/a[starts-with(@href,"tel:")]')
+    require(candidate.xpath("//a[@href]").index(anchor) == old.xpath("//a[@href]").index(phone),
+            message)
+    wrapped.remove(anchor)
+    wrapped.text = OFFICE_LABEL
+    require(markup(before) == markup(after), message)
+    _check_original_navigation(old, candidate, file)
 
 
 def comparisons(previous, current):

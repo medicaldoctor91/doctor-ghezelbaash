@@ -1,8 +1,9 @@
 """Follow the physician's knowledge, biography and teaching links in delivered pages."""
+from copy import deepcopy
 from functools import lru_cache
 from pathlib import Path
 import unittest
-from urllib.parse import urljoin
+from urllib.parse import urldefrag, urljoin
 
 from tools import claim_edges, microdata, pages, strict_json
 from tools.relationships import DOCTOR, HOME
@@ -13,6 +14,15 @@ BIO = HOME + "saeed-ghezelbash-research-education-and-clinical-decisions"
 OFFICE = HOME + "dr-saeed-ghezelbash-aesthetic-clinic-kermanshah"
 CONTACT = HOME + "saeed-ghezelbash-clinic-contact-and-location"
 TOXIN = HOME + "biomedical-concept-botulinum-toxin-a"
+BIO_PAGE = BIO + "#webpage"
+REVIEW_LINKS = (
+    "aesthetic-treatment-comparison", "botox", "botox-for-jaw-neck-body-and-hyperhidrosis",
+    "botox-mechanism-indications-and-limitations", "chin-jawline-and-facial-contouring",
+    "filler", "hyaluronidase-filler-dissolution-limitations", "mesobotox-and-borderline-treatments",
+    "subcision-for-tethered-acne-scars", "thread-lift",
+)
+VISIBLE = ('not(ancestor-or-self::*[@hidden or @inert or @aria-hidden="true" or '
+           'self::template or self::noscript or @style])')
 
 
 def resources(node, field):
@@ -21,9 +31,8 @@ def resources(node, field):
 
 
 def destinations(doc, url):
-    return {urljoin(url, a.get("href")) for a in doc.xpath(
-        '//body//a[@href][not(ancestor-or-self::*[@hidden or @inert or '
-        '@aria-hidden="true" or self::template or self::noscript])]')}
+    return {urljoin(url, a.get("href")) for a in doc.xpath(f'//body//a[@href][{VISIBLE}]')
+            if a.text_content().strip() or a.xpath('.//img[@alt]')}
 
 
 def inline(doc, url, subject, key):
@@ -44,25 +53,76 @@ def check_topics(linked, embedded, known, local):
     pages.require(linked <= known & local, "Topic outside physician or page scope")
 
 
+def supported_skills(doc, nodes, edition):
+    """Distinguish a local assessment term from a skill evidenced by a related work or credential."""
+    def credited(graph, source):
+        return (source in resources(graph[DOCTOR], "hasCredential")
+                or DOCTOR in resources(graph[source], "author") | resources(graph[source], "creator")
+                or DOCTOR in resources(graph[source], "instructor") & resources(graph[source], "performer"))
+
+    skills = resources(edition[DOCTOR], "skills")
+    topics = resources(nodes[DOCTOR], "knowsAbout")
+    result = skills & topics
+    for topic in topics:
+        for skill in skills & resources(edition[topic], "dcterms:relation"):
+            if topic not in resources(edition[skill], "dcterms:relation"):
+                continue
+            sources = resources(edition[skill], "supportedBy") & nodes.keys()
+            if not any(skill in resources(edition[s], "supports") and credited(edition, s)
+                       and credited(nodes, s) for s in sources):
+                continue
+            # A general filler guide and an injectables credential alone do
+            # not establish coverage of this particular material.
+            if skill == HOME + "skill-hyaluronic-acid-dermal-filler-injection" and not doc.xpath(
+                    f'//main//text()[{VISIBLE}][contains(., "هیالورونیک")]'):
+                continue
+            result.add(skill)
+    return result
+
+
+def check_biography(doc, url, nodes, expected):
+    subjects = {s for s, node in nodes.items() if BIO_PAGE in resources(node, "subjectOf")}
+    occurrences = [(s, microdata.value(el, url)) for _, s, props in claim_edges.microdata_scopes(doc, url)
+                   for prop, el in props if (claim_edges.schema_key(prop) or prop) == "subjectOf"
+                   and microdata.is_link(el)]
+    pages.require(subjects == {DOCTOR} and [s for s, obj in occurrences if obj == BIO_PAGE] == [DOCTOR],
+                  "Biography must describe the physician once in each format")
+    for values in (resources(nodes[DOCTOR], "subjectOf"), {v for s, v in occurrences if s == DOCTOR}):
+        pages.require(expected <= values and BIO not in values, "Missing or misdirected physician subject")
+    pages.require(nodes[BIO_PAGE]["url"] == BIO and resources(nodes[BIO_PAGE], "author") == {DOCTOR},
+                  "Unresolved physician biography")
+
+
 class ClinicalConnections(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         source = strict_json.loads((ROOT / "graph.jsonld").read_bytes())
         cls.edition = {urljoin(HOME, n["@id"]): n for n in source["@graph"]}
         cls.known = resources(cls.edition[DOCTOR], "knowsAbout")
+        cls.articles = {key.removesuffix("#article") for key, node in cls.edition.items()
+                        if key.endswith("#article") and "Article" in pages.types(node)}
 
     @classmethod
     def tearDownClass(cls):
         page.cache_clear()
 
     def test_authored_topics_are_local_and_supported_in_both_formats(self):
-        for url in sorted(pages.sitemap(ROOT)):
+        self.assertTrue(self.articles and self.articles <= pages.sitemap(ROOT))
+        for url in sorted(self.articles):
             doc, nodes = page(url)
             article, webpage = url + "#article", url + "#webpage"
-            if DOCTOR not in resources(nodes.get(article, {}), "author"):
-                continue
             with self.subTest(page=url):
+                self.assertIn("Article", pages.types(nodes[article]))
+                self.assertEqual(resources(self.edition[article], "author"), {DOCTOR})
                 self.assertEqual(resources(nodes[article], "author"), {DOCTOR})
+                self.assertEqual(inline(doc, url, article, "author"), {DOCTOR})
+                # The Kurdish patient account concerns the physician and office.
+                # Only recordings about an article's clinical subject belong here.
+                recordings = {key for key, node in nodes.items() if DOCTOR in resources(node, "creator")
+                              and DOCTOR in resources(node, "about")
+                              and resources(node, "about") & resources(nodes[DOCTOR], "knowsAbout")
+                              and key in resources(self.edition[DOCTOR], "subjectOf")}
+                check_biography(doc, url, nodes, recordings | {BIO_PAGE})
                 local = resources(nodes[article], "about") & resources(nodes[webpage], "about")
                 published = resources(self.edition[article], "about") & resources(self.edition[webpage], "about")
                 self.assertIn(BIO, destinations(doc, url))
@@ -84,6 +144,38 @@ class ClinicalConnections(unittest.TestCase):
             self.assertNotIn(item, resources(nodes[DOCTOR], "knowsAbout"))
             self.assertNotIn(item, inline(doc, url, DOCTOR, "knowsAbout"))
 
+    def test_skills_have_their_own_scope_and_local_source(self):
+        workshop = self.edition[HOME + "video-thread-lift-workshop"]["url"]
+        for url in sorted(self.articles | {workshop}):
+            doc, nodes = page(url)
+            with self.subTest(page=url):
+                expected = supported_skills(doc, nodes, self.edition)
+                self.assertEqual(resources(nodes[DOCTOR], "skills"), expected)
+                self.assertEqual(inline(doc, url, DOCTOR, "skills"), expected)
+                self.assertFalse(resources(nodes[OFFICE], "skills") | inline(doc, url, OFFICE, "skills"))
+                for key in expected:
+                    self.assertIn("DefinedTerm", pages.types(nodes[key]))
+                    self.assertEqual(nodes[key]["termCode"], self.edition[key]["termCode"])
+                    self.assertEqual(resources(nodes[key], "inDefinedTermSet"),
+                                     resources(self.edition[key], "inDefinedTermSet"))
+                    self.assertIn(nodes[key]["name"], [pages.literal(v) for v in self.edition[key]["name"]])
+
+    def test_credential_alone_or_one_way_evidence_cannot_extend_a_skill(self):
+        doc, nodes = page(HOME + "facial-filler-by-anatomic-area-and-cause")
+        self.assertEqual(supported_skills(doc, nodes, self.edition), {HOME + "skill-dermal-filler-injection"})
+        doc, nodes = page(HOME + "botox-complications-longevity-and-aftercare")
+        skill = HOME + "skill-botulinum-toxin-treatment-planning"
+        work = HOME + "wikiversity-individualized-botulinum-toxin-focused-review"
+        topic = HOME + "procedure-botulinum-toxin-aesthetic-treatment"
+        self.assertIn(skill, supported_skills(doc, nodes, self.edition))
+        for key, prop in ((topic, "dcterms:relation"), (skill, "dcterms:relation"),
+                          (work, "supports"), (skill, "supportedBy"), (work, "author")):
+            broken = {**self.edition, key: {**self.edition[key], prop: []}}
+            with self.subTest(node=key, field=prop):
+                self.assertNotIn(skill, supported_skills(doc, nodes, broken))
+        anonymous = {**nodes, work: {**nodes[work], "author": []}}
+        self.assertNotIn(skill, supported_skills(doc, anonymous, self.edition))
+
     def test_reject_missing_contradictory_and_out_of_scope_topics(self):
         url = HOME + "active-acne"
         doc, nodes = page(url)
@@ -98,10 +190,74 @@ class ClinicalConnections(unittest.TestCase):
             with self.subTest(ld=ld, md=md), self.assertRaises(ValueError):
                 check_topics(ld, md, known, local)
 
-    def test_biography_reachable_after_every_former_section_redirect(self):
-        for url in {urljoin(HOME, dest.split("#")[0]) for _, dest, _, _ in section_rules()}:
+    def test_biography_and_practice_reachable_from_pages_and_redirects(self):
+        public = pages.sitemap(ROOT)
+        landings = {urljoin(HOME, dest.split("#")[0]) for _, dest, _, _ in section_rules()}
+        self.assertTrue(landings and landings <= public)
+        for url in public:
             with self.subTest(page=url):
-                self.assertIn(BIO, destinations(page(url)[0], url))
+                doc, _ = page(url)
+                links = {urldefrag(t).url for t in destinations(doc, url)} - {url}
+                for target in (BIO, OFFICE):
+                    if url != target:
+                        self.assertIn(target, links)
+                if url in landings:
+                    self.assertIn(BIO, links | {url})
+                    self.assertIn(OFFICE, links | {url})
+                anchors = doc.xpath("//footer/address/strong/a")
+                self.assertEqual(len({a.get("href") for a in anchors}), len(anchors))
+                self.assertTrue(all(a.xpath(VISIBLE) and set(a.attrib) == {"href"} for a in anchors))
+                if url == HOME:
+                    self.assertFalse(anchors)
+
+    def test_author_and_reviewer_keep_distinct_destinations_without_a_base_checkout(self):
+        for slug in REVIEW_LINKS:
+            url = HOME + slug
+            doc, nodes = page(url)
+            with self.subTest(page=url):
+                self.assertEqual(resources(nodes[url + "#webpage"], "reviewedBy"), {DOCTOR})
+                authors = doc.xpath('//a[contains(concat(" ", normalize-space(@rel), " "), " author ")]')
+                self.assertEqual(len(authors), 1)
+                for role, href in (("author", HOME), ("reviewedBy", BIO[len(pages.ORIGIN):])):
+                    scope, = doc.xpath('//*[@data-medical-trust=$page]/span[@data-trust-property=$role]',
+                                       page=url + "#webpage", role=role)
+                    self.assertIn(role, scope.get("itemprop", "").split())
+                    self.assertIn("itemscope", scope.attrib)
+                    self.assertEqual(scope.get("itemid"), DOCTOR)
+                    self.assertEqual(scope.get("data-entity-id"), DOCTOR)
+                    link, = scope.xpath(".//a")
+                    self.assertIs(link.getparent(), scope)
+                    self.assertTrue(link.xpath(VISIBLE))
+                    self.assertEqual(link.text_content(), "دکتر سعید قزلباش")
+                    self.assertEqual(link.get("href"), href)
+                    if role == "author":
+                        self.assertEqual([link], authors)
+                    else:
+                        self.assertEqual(set(link.attrib), {"href"})
+
+    def test_biography_does_not_replace_a_recording_or_move_to_the_office(self):
+        url = HOME + "thread-lift"
+        doc, nodes = page(url)
+        video = HOME + "video-thread-lift-workshop"
+        expected = {BIO_PAGE, video}
+        check_biography(doc, url, nodes, expected)
+        for fault in ("video", "fragment", "office", "scope", "md-video"):
+            altered, graph = deepcopy(doc), deepcopy(nodes)
+            if fault == "video":
+                graph[DOCTOR]["subjectOf"] = {"@id": BIO_PAGE}
+            elif fault == "fragment":
+                graph[DOCTOR]["subjectOf"] = [{"@id": BIO}, {"@id": video}]
+            elif fault == "office":
+                graph[OFFICE]["subjectOf"] = {"@id": BIO_PAGE}
+            else:
+                target = video if fault == "md-video" else BIO_PAGE
+                link, = altered.xpath('//link[@itemprop="subjectOf" and @href=$target]', target=target)
+                if fault == "md-video":
+                    link.drop_tree()
+                else:
+                    link.getparent().set("itemid", OFFICE)
+            with self.subTest(fault=fault), self.assertRaises(ValueError):
+                check_biography(altered, url, graph, expected)
 
     def test_practice_and_booking_link_to_the_physician(self):
         _, bio = page(BIO)
