@@ -7,7 +7,7 @@ import unittest
 
 from pyshacl import validate
 from rdflib import Graph, Literal, RDF, URIRef
-from rdflib.namespace import DCTERMS, SH
+from rdflib.namespace import DCAT, DCTERMS, SH
 
 from tools.compare_shapes import grow, swap
 from tools.semantic import (DOC, SC, SITE, check_catalogs, check_embedded, csv_graph,
@@ -43,6 +43,18 @@ class PublishedSemantics(unittest.TestCase):
         self.addCleanup(setattr, self, "g", original)
         self.g = Graph()
         self.g += original
+
+    def test_json_lines_is_a_format_without_a_registered_media_type(self):
+        # DCAT 3 sections 6.8.16–17. JSON Lines documents application/jsonl
+        # as a convention. It has no IANA registration as of 2026-12-22.
+        project = SITE["project-huggingface-dataset"]
+        self.assertIn((project, RDF.type, DCAT.Distribution), self.g)
+        self.assertIn((project, SC.encodingFormat, Literal("application/jsonl")), self.g)
+        self.assertIn((project, DCTERMS["format"], URIRef("https://www.wikidata.org/entity/Q111841144")), self.g)
+        self.assertIn((project, DCAT.mediaType,
+                       URIRef("https://www.iana.org/assignments/media-types/application/json")), self.g)
+        unregistered = URIRef("https://www.iana.org/assignments/media-types/application/jsonl")
+        self.assertNotIn((None, None, unregistered), self.g)
 
     def test_coherent_clinical_service_and_offer_can_be_added(self):
         self.working_copy()

@@ -146,11 +146,31 @@ def check_dataset(files, graph, prov):
     return {"version": version, "edition": edition}
 
 
+# Keep the original recorded URL in the evidence snapshot. A published
+# retrieval link may use only an independently checked, dated capture of
+# that same resource. This does not change any assessment or review status.
+CAPTURES = {
+    SITE + "evidence-tajrobe-wiki": ("https://tajrobe.wiki/profile/dr-mohammad-saeed-ghazlbash",
+                                    "20261020152921"),
+}
+
+
 def check_sources(sources, graph, prov):
     registry = SITE + "external-identity-evidence-registry"
     assessments = set()
+    require(CAPTURES.keys() <= sources.keys(), "Missing archived evidence record")
     for ident, item in sources.items():
-        require(ident in graph and graph[ident].get("url", "") == item["url"]
+        url = item["url"]
+        if ident in CAPTURES:
+            original, stamp = CAPTURES[ident]
+            url = f"https://web.archive.org/web/{stamp}/{original}"
+            require(item["url"] == original and all(
+                ident in edition and edition[ident].get("dcterms:identifier") == original
+                and edition[ident].get("archivedAt") == {"@id": url}
+                and edition[ident].get("url") == url
+                and edition[ident].get("mainEntity") == {"@id": DOCTOR}
+                for edition in (graph, prov)), f"Archived evidence mismatch: {ident}")
+        require(ident in graph and graph[ident].get("url", "") == url
                 and refs(graph[ident].get("supports", [])) == set(item["supports"]) <= graph.keys(),
                 f"Evidence URL or supporting links differ: {ident}")
         require(set(item["assessmentIds"]) == {a["id"] for a in item["assessments"]},
