@@ -2,6 +2,8 @@
   "version": 1,
   "include": [
     "/",
+    "/*Shape",
+    "/.well-known/genid/*",
     "/.well-known/security.txt",
     "/acne-*",
     "/active-acne",
@@ -91,6 +93,7 @@
     "/llms-full.txt/download",
     "/llms.txt/download",
     "/saeed-ghezelbash-aesthetic-medicine",
+    "/shapes/*",
     "/skin-booster-treatment-category",
     "/skin-hair-rejuvenation-kermanshah*",
     "/skin-mesotherapy-for-skin-quality-not-volume",
