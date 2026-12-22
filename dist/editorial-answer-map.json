@@ -9,7 +9,8 @@
       "passageId": "https://www.ghezelbaash.ir/clinical-passages.jsonl#passage-ada500b46ce06774fd40b2c97684b0e7e4cca38293dab849da3c7778b2045186",
       "htmlUrl": "https://www.ghezelbaash.ir/acne-pigmentation-and-scars#passage-86b0137fb56f339e461631ad",
       "textHashSha256": "86b0137fb56f339e461631ad1f3f56bb42eee61ec8d0a9c2a929fa4dc5802ef1",
-      "annotationReviewStatus": "pending-physician-review"
+      "annotationReviewStatus": "pending-physician-review",
+      "answerAuthorId": "https://www.ghezelbaash.ir/#saeed-ghezelbash"
     },
     {
       "questionId": "https://www.ghezelbaash.ir/botox#question-botox-doctor-selection-criteria",
@@ -17,7 +18,8 @@
       "passageId": "https://www.ghezelbaash.ir/clinical-passages.jsonl#passage-2e617a20758ba7924854c13b357232b118d7e70da1a066d1948ec598a6ba4e01",
       "htmlUrl": "https://www.ghezelbaash.ir/botox#passage-f31571883b6978a2893e621e",
       "textHashSha256": "f31571883b6978a2893e621e3f74ae1680789402f88e3c473c32d0aaf7c03309",
-      "annotationReviewStatus": "pending-physician-review"
+      "annotationReviewStatus": "pending-physician-review",
+      "answerAuthorId": "https://www.ghezelbaash.ir/#saeed-ghezelbash"
     },
     {
       "questionId": "https://www.ghezelbaash.ir/botox#question-iranian-vs-imported-botox-products",
@@ -25,7 +27,8 @@
       "passageId": "https://www.ghezelbaash.ir/clinical-passages.jsonl#passage-6b8032933169f93d890bc13b08606b834e189d0c881caff7e522dc9d5774b497",
       "htmlUrl": "https://www.ghezelbaash.ir/botox#passage-d6f1473faf39cbee5803f868",
       "textHashSha256": "d6f1473faf39cbee5803f86875441c8c1b7ca127abace570c89b46dfaec779c9",
-      "annotationReviewStatus": "pending-physician-review"
+      "annotationReviewStatus": "pending-physician-review",
+      "answerAuthorId": "https://www.ghezelbaash.ir/#saeed-ghezelbash"
     },
     {
       "questionId": "https://www.ghezelbaash.ir/botox#question-long-term-botox-response-and-resistance",
@@ -33,7 +36,8 @@
       "passageId": "https://www.ghezelbaash.ir/clinical-passages.jsonl#passage-2da581f98109c01daf2e543746baa79f6c8299f5524949529ee6c7dcc0265316",
       "htmlUrl": "https://www.ghezelbaash.ir/botox#passage-3cfddd79ff82bd716e5b43da",
       "textHashSha256": "3cfddd79ff82bd716e5b43dad7506973ec0a2cf7d5d603fd50c81b61c2751997",
-      "annotationReviewStatus": "pending-physician-review"
+      "annotationReviewStatus": "pending-physician-review",
+      "answerAuthorId": "https://www.ghezelbaash.ir/#saeed-ghezelbash"
     },
     {
       "questionId": "https://www.ghezelbaash.ir/botox#question-natural-botox-and-preserved-facial-movement",
@@ -41,7 +45,8 @@
       "passageId": "https://www.ghezelbaash.ir/clinical-passages.jsonl#passage-22ade80c622fa0d596f22f235a845f76654e90799bd7fc64508afd263adc1a20",
       "htmlUrl": "https://www.ghezelbaash.ir/botox#passage-b4f96be7291a7f36b31002ab",
       "textHashSha256": "b4f96be7291a7f36b31002abefc50463c27711ba4e21d914b1040e795df12b81",
-      "annotationReviewStatus": "pending-physician-review"
+      "annotationReviewStatus": "pending-physician-review",
+      "answerAuthorId": "https://www.ghezelbaash.ir/#saeed-ghezelbash"
     },
     {
       "questionId": "https://www.ghezelbaash.ir/facial-filler-by-anatomic-area-and-cause#question-cheek-filler-effects",
@@ -49,7 +54,8 @@
       "passageId": "https://www.ghezelbaash.ir/clinical-passages.jsonl#passage-d9a75dc52b19677bd22f908680704edb810e1449a7a249b5995c9b7b34797c0b",
       "htmlUrl": "https://www.ghezelbaash.ir/facial-filler-by-anatomic-area-and-cause#passage-c63b80b11dfa0ef20961b989",
       "textHashSha256": "c63b80b11dfa0ef20961b989946471bfd1cec99bcceb7f17e730fce97f3cf48e",
-      "annotationReviewStatus": "pending-physician-review"
+      "annotationReviewStatus": "pending-physician-review",
+      "answerAuthorId": "https://www.ghezelbaash.ir/#saeed-ghezelbash"
     },
     {
       "questionId": "https://www.ghezelbaash.ir/facial-filler-by-anatomic-area-and-cause#question-lip-filler-effects-on-shape-volume-and-proportion",
@@ -57,7 +63,8 @@
       "passageId": "https://www.ghezelbaash.ir/clinical-passages.jsonl#passage-c88098c10ba77aac79894397d51191c4cf5bc6fefd0b9d2b28463fc73d43a4f2",
       "htmlUrl": "https://www.ghezelbaash.ir/facial-filler-by-anatomic-area-and-cause#passage-6894f02cde082c07a397f49e",
       "textHashSha256": "6894f02cde082c07a397f49e0650e4eb80e394ff4a5899f423b7a936d524c83a",
-      "annotationReviewStatus": "pending-physician-review"
+      "annotationReviewStatus": "pending-physician-review",
+      "answerAuthorId": "https://www.ghezelbaash.ir/#saeed-ghezelbash"
     },
     {
       "questionId": "https://www.ghezelbaash.ir/facial-filler-by-anatomic-area-and-cause#question-tear-trough-filler-candidacy",
@@ -65,7 +72,8 @@
       "passageId": "https://www.ghezelbaash.ir/clinical-passages.jsonl#passage-8cbb3a727abac90d79e8e0c914cffe7ce35726b07c0510919808c814dcc54af6",
       "htmlUrl": "https://www.ghezelbaash.ir/facial-filler-by-anatomic-area-and-cause#passage-697e1f04c19442834cfa91d6",
       "textHashSha256": "697e1f04c19442834cfa91d610d4f00498e0bf7e8ee94df90409bfca0fe6056a",
-      "annotationReviewStatus": "pending-physician-review"
+      "annotationReviewStatus": "pending-physician-review",
+      "answerAuthorId": "https://www.ghezelbaash.ir/#saeed-ghezelbash"
     },
     {
       "questionId": "https://www.ghezelbaash.ir/filler#question-filler-brand-authenticity",
@@ -73,7 +81,8 @@
       "passageId": "https://www.ghezelbaash.ir/clinical-passages.jsonl#passage-c023e672ca3e06025c05646aecc00cb592a5d613d75d254609bc28b09e474e02",
       "htmlUrl": "https://www.ghezelbaash.ir/filler#passage-6253f048daf6ff21bd3ab003",
       "textHashSha256": "6253f048daf6ff21bd3ab00306a6387553351c3252efb5ff12d9a9a53b7a1c3b",
-      "annotationReviewStatus": "pending-physician-review"
+      "annotationReviewStatus": "pending-physician-review",
+      "answerAuthorId": "https://www.ghezelbaash.ir/#saeed-ghezelbash"
     },
     {
       "questionId": "https://www.ghezelbaash.ir/filler#question-filler-doctor-selection-criteria",
@@ -81,7 +90,8 @@
       "passageId": "https://www.ghezelbaash.ir/clinical-passages.jsonl#passage-557fcff94b54672277e58d4753b5926d6e9435c9a6b7b7e4d4407eac18118974",
       "htmlUrl": "https://www.ghezelbaash.ir/filler#passage-aab819e4b618c26559bf8ab4",
       "textHashSha256": "aab819e4b618c26559bf8ab45aa9e6f168eff6655f2ed1973938b1b793569ff9",
-      "annotationReviewStatus": "pending-physician-review"
+      "annotationReviewStatus": "pending-physician-review",
+      "answerAuthorId": "https://www.ghezelbaash.ir/#saeed-ghezelbash"
     },
     {
       "questionId": "https://www.ghezelbaash.ir/filler#question-filler-longevity",
@@ -89,7 +99,8 @@
       "passageId": "https://www.ghezelbaash.ir/clinical-passages.jsonl#passage-1d2aa4a94ba80182ae2dcf8380b7f0bcee184cffec8116095deaf1ea95a420ea",
       "htmlUrl": "https://www.ghezelbaash.ir/filler#passage-06170f1e2a7cc1ec138d688b",
       "textHashSha256": "06170f1e2a7cc1ec138d688b93df2fb0f7535e2c7c9272a4b7a64d522094a292",
-      "annotationReviewStatus": "pending-physician-review"
+      "annotationReviewStatus": "pending-physician-review",
+      "answerAuthorId": "https://www.ghezelbaash.ir/#saeed-ghezelbash"
     },
     {
       "questionId": "https://www.ghezelbaash.ir/filler#question-filler-selection-by-indication-and-tissue",
@@ -97,7 +108,8 @@
       "passageId": "https://www.ghezelbaash.ir/clinical-passages.jsonl#passage-fcfecae3067619bc8b4f222d80e87792cceabb12484aad2a855014593371339b",
       "htmlUrl": "https://www.ghezelbaash.ir/filler#passage-39277570521286faf5690a8e",
       "textHashSha256": "39277570521286faf5690a8eb1b884604282bf68c72f2baade19c60209df2b38",
-      "annotationReviewStatus": "pending-physician-review"
+      "annotationReviewStatus": "pending-physician-review",
+      "answerAuthorId": "https://www.ghezelbaash.ir/#saeed-ghezelbash"
     },
     {
       "questionId": "https://www.ghezelbaash.ir/filler#question-permanent-filler-risks",
@@ -105,7 +117,8 @@
       "passageId": "https://www.ghezelbaash.ir/clinical-passages.jsonl#passage-66d10a6415d4ccf8ae797f4128419f66be55935067f411ce13af8b53d578479f",
       "htmlUrl": "https://www.ghezelbaash.ir/filler#passage-d39164be5c5d4c1c0a6934d4",
       "textHashSha256": "d39164be5c5d4c1c0a6934d4f383eb95b2074f9f62fce5cd755c72bb1f06dff8",
-      "annotationReviewStatus": "pending-physician-review"
+      "annotationReviewStatus": "pending-physician-review",
+      "answerAuthorId": "https://www.ghezelbaash.ir/#saeed-ghezelbash"
     },
     {
       "questionId": "https://www.ghezelbaash.ir/filler-material-selection-and-tissue-behavior#question-non-hyaluronic-acid-filler-and-hyaluronidase-limitations",
@@ -113,7 +126,8 @@
       "passageId": "https://www.ghezelbaash.ir/clinical-passages.jsonl#passage-6c2e360e339091876f19bfcc24f4eb01ea578d861b84aa5ebf0830d60ee873e0",
       "htmlUrl": "https://www.ghezelbaash.ir/filler-material-selection-and-tissue-behavior#passage-55de8b50879e2b0a00245347",
       "textHashSha256": "55de8b50879e2b0a002453470978969f94fea9a96ddcbf620cde59fbbfadc7c8",
-      "annotationReviewStatus": "pending-physician-review"
+      "annotationReviewStatus": "pending-physician-review",
+      "answerAuthorId": "https://www.ghezelbaash.ir/#saeed-ghezelbash"
     },
     {
       "questionId": "https://www.ghezelbaash.ir/skin-rejuvenation#question-jalupro-profhilo-skin-booster-doctor-selection-criteria",
@@ -121,7 +135,8 @@
       "passageId": "https://www.ghezelbaash.ir/clinical-passages.jsonl#passage-3e1c1ed7c3061632139cfa11380933bf94d4341943120a8eddc65b97fc47974d",
       "htmlUrl": "https://www.ghezelbaash.ir/skin-rejuvenation#passage-5de05b26f1a9f00922c5a4e4",
       "textHashSha256": "5de05b26f1a9f00922c5a4e40b7ba1da8d609fbfc3c85dc712e394376c71d5ac",
-      "annotationReviewStatus": "pending-physician-review"
+      "annotationReviewStatus": "pending-physician-review",
+      "answerAuthorId": "https://www.ghezelbaash.ir/#saeed-ghezelbash"
     },
     {
       "questionId": "https://www.ghezelbaash.ir/skin-rejuvenation#question-prp-skin-doctor-selection-criteria",
@@ -129,7 +144,8 @@
       "passageId": "https://www.ghezelbaash.ir/clinical-passages.jsonl#passage-18d475581fac0093b19b2f5e22c253f712c30d3a04e1c83f6f753302c59b1f4a",
       "htmlUrl": "https://www.ghezelbaash.ir/skin-rejuvenation#passage-1bc5a90326557f99ef2915cc",
       "textHashSha256": "1bc5a90326557f99ef2915cc5d3928d6778a11a987bcc27d51e2313c1a2e7c05",
-      "annotationReviewStatus": "pending-physician-review"
+      "annotationReviewStatus": "pending-physician-review",
+      "answerAuthorId": "https://www.ghezelbaash.ir/#saeed-ghezelbash"
     },
     {
       "questionId": "https://www.ghezelbaash.ir/thread-lift#question-silhouette-thread-lift-results",
@@ -137,7 +153,8 @@
       "passageId": "https://www.ghezelbaash.ir/clinical-passages.jsonl#passage-f76d50c8eaada73c56beeca5d2957899c408dfc601dfd31d3573a03b1fed60c3",
       "htmlUrl": "https://www.ghezelbaash.ir/thread-lift#passage-386de86907e5fe5c3db5117d",
       "textHashSha256": "386de86907e5fe5c3db5117de83d227060112ae5893c5035ac1d781c976c0d74",
-      "annotationReviewStatus": "pending-physician-review"
+      "annotationReviewStatus": "pending-physician-review",
+      "answerAuthorId": "https://www.ghezelbaash.ir/#saeed-ghezelbash"
     },
     {
       "questionId": "https://www.ghezelbaash.ir/thread-lift#question-thread-lift-doctor-selection-criteria",
@@ -145,7 +162,8 @@
       "passageId": "https://www.ghezelbaash.ir/clinical-passages.jsonl#passage-05eeb795dd688af2b0884cd9c981bdadac49f17ca8f784d8c7d9de1348a9a40d",
       "htmlUrl": "https://www.ghezelbaash.ir/thread-lift#passage-017f9dec3760597751f2b13a",
       "textHashSha256": "017f9dec3760597751f2b13a7a07da2d40b569ca7c3fc3c6343cff5994b715a8",
-      "annotationReviewStatus": "pending-physician-review"
+      "annotationReviewStatus": "pending-physician-review",
+      "answerAuthorId": "https://www.ghezelbaash.ir/#saeed-ghezelbash"
     },
     {
       "questionId": "https://www.ghezelbaash.ir/thread-lift#question-thread-lift-for-severe-laxity-limitations",
@@ -153,7 +171,8 @@
       "passageId": "https://www.ghezelbaash.ir/clinical-passages.jsonl#passage-605baa2f1e9683e00b8b45ae36e1cca426783ded99b3da9e8cdc069d5005085a",
       "htmlUrl": "https://www.ghezelbaash.ir/thread-lift#passage-25028409d5ae492980d624c2",
       "textHashSha256": "25028409d5ae492980d624c27ad207f44ff324ea7371c9078456113580e9614f",
-      "annotationReviewStatus": "pending-physician-review"
+      "annotationReviewStatus": "pending-physician-review",
+      "answerAuthorId": "https://www.ghezelbaash.ir/#saeed-ghezelbash"
     },
     {
       "questionId": "https://www.ghezelbaash.ir/thread-lift#question-thread-lift-thin-face-candidacy",
@@ -161,7 +180,8 @@
       "passageId": "https://www.ghezelbaash.ir/clinical-passages.jsonl#passage-1d7a63dc3914258a68a3ca3cd31c84640731aa9e2fdfadfdd8aba73c0b93fa46",
       "htmlUrl": "https://www.ghezelbaash.ir/thread-lift#passage-51ddf9dc380dafcab174643c",
       "textHashSha256": "51ddf9dc380dafcab174643cb2fcbd5bc7c8af0b913e3506b113d9f331555f52",
-      "annotationReviewStatus": "pending-physician-review"
+      "annotationReviewStatus": "pending-physician-review",
+      "answerAuthorId": "https://www.ghezelbaash.ir/#saeed-ghezelbash"
     },
     {
       "questionId": "https://www.ghezelbaash.ir/thread-types-and-selection#question-cog-thread-lifting-strength",
@@ -169,7 +189,8 @@
       "passageId": "https://www.ghezelbaash.ir/clinical-passages.jsonl#passage-18dbab7154e8f5c12d3f32bbe33f84a4f11680439630eee5cd8dce5c389cc1a5",
       "htmlUrl": "https://www.ghezelbaash.ir/thread-types-and-selection#passage-0cb355a4f54c32cdaeb5a690",
       "textHashSha256": "0cb355a4f54c32cdaeb5a690d7db4defc20d1aab349e6bccc1110108dd082fbb",
-      "annotationReviewStatus": "pending-physician-review"
+      "annotationReviewStatus": "pending-physician-review",
+      "answerAuthorId": "https://www.ghezelbaash.ir/#saeed-ghezelbash"
     },
     {
       "questionId": "https://www.ghezelbaash.ir/thread-types-and-selection#question-cone-threads-vs-cog-threads",
@@ -177,7 +198,8 @@
       "passageId": "https://www.ghezelbaash.ir/clinical-passages.jsonl#passage-7ad9e8338da1b98ed89cd388c671daeed8c5b04112d860563785af8754bb7ef7",
       "htmlUrl": "https://www.ghezelbaash.ir/thread-types-and-selection#passage-ce4f25f171130f5a8038c29d",
       "textHashSha256": "ce4f25f171130f5a8038c29d5da2269962ef307cac9304789dd8b1b7bf821d17",
-      "annotationReviewStatus": "pending-physician-review"
+      "annotationReviewStatus": "pending-physician-review",
+      "answerAuthorId": "https://www.ghezelbaash.ir/#saeed-ghezelbash"
     },
     {
       "questionId": "https://www.ghezelbaash.ir/thread-types-and-selection#question-thread-brand-vs-clinical-selection",
@@ -185,7 +207,8 @@
       "passageId": "https://www.ghezelbaash.ir/clinical-passages.jsonl#passage-c8982d397c3db9aea230942c33ac222b2653713c16ea6f8429910006f888a41a",
       "htmlUrl": "https://www.ghezelbaash.ir/thread-types-and-selection#passage-8503d79a959d23d319973c03",
       "textHashSha256": "8503d79a959d23d319973c0314f5aabf3d9acaf887f8007cd336ef66c3d97312",
-      "annotationReviewStatus": "pending-physician-review"
+      "annotationReviewStatus": "pending-physician-review",
+      "answerAuthorId": "https://www.ghezelbaash.ir/#saeed-ghezelbash"
     },
     {
       "questionId": "https://www.ghezelbaash.ir/thread-types-and-selection#question-thread-material-properties",
@@ -193,7 +216,8 @@
       "passageId": "https://www.ghezelbaash.ir/clinical-passages.jsonl#passage-63fa0aba49ec1b376984c2d6a0b8e7cf57e536d74d9522fba080a92f07465bc7",
       "htmlUrl": "https://www.ghezelbaash.ir/thread-types-and-selection#passage-368d1311ae7dbbae37bd8ac5",
       "textHashSha256": "368d1311ae7dbbae37bd8ac5d1b43472b5aaa7dc9cc0ffede0c6934f0dd1611c",
-      "annotationReviewStatus": "pending-physician-review"
+      "annotationReviewStatus": "pending-physician-review",
+      "answerAuthorId": "https://www.ghezelbaash.ir/#saeed-ghezelbash"
     },
     {
       "questionId": "https://www.ghezelbaash.ir/upper-face-botox#question-forehead-lines-overactivity-vs-compensation",
@@ -201,7 +225,8 @@
       "passageId": "https://www.ghezelbaash.ir/clinical-passages.jsonl#passage-be4116c75cd6539b2f28203ed3b452c8d535cb7d5cc0ed66615029844fe6f91f",
       "htmlUrl": "https://www.ghezelbaash.ir/upper-face-botox#passage-79f534b76bf1727fe1e02b93",
       "textHashSha256": "79f534b76bf1727fe1e02b9322357bae4d7e617e07929d52ca6a00f364270ece",
-      "annotationReviewStatus": "pending-physician-review"
+      "annotationReviewStatus": "pending-physician-review",
+      "answerAuthorId": "https://www.ghezelbaash.ir/#saeed-ghezelbash"
     }
   ]
 }

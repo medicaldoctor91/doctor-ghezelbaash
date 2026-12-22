@@ -375,8 +375,36 @@ test('stale encoded-source bindings are never fetched; plain ranges avoid encode
   assert.deepEqual(calls, [path, path]);
 });
 
-const discoveryFiles = ['/graph.ttl','/graph.jsonld','/graph.compact.jsonld','/provenance.jsonld',
+const attributionFiles = ['/linkset.json','/knowledge.xml','/editorial-answer-map.json'];
+const discoveryFiles = [...attributionFiles,'/graph.ttl','/graph.jsonld','/graph.compact.jsonld','/provenance.jsonld',
   '/llms.txt','/sitemap.xml','/sbom.cdx.json'];
+
+test('each attribution index decodes to the complete source with its own verified transport identity', async () => {
+  for (const path of attributionFiles) {
+    const source = read(path);
+    for (const coding of ['gzip', 'br']) {
+      const variant = registry[path].encodings[coding];
+      const bytes = read(variant.path);
+      const decode = coding === 'br' ? brotliDecompressSync : gunzipSync;
+      assert.equal(variant.sourceSha256, hash(source, 'hex'), path);
+      assert.ok(decode(bytes).equals(source), path);
+      assert.ok(bytes.length < source.length, path);
+      const headers = { 'Accept-Encoding': coding };
+      for (const method of ['GET', 'HEAD']) {
+        const r = await get(path, headers, assets, method);
+        assert.equal(r.status, 200);
+        assert.equal(r.headers.get('ETag'), encodedTag(path, coding));
+        assert.equal(r.headers.get('Content-Length'), String(bytes.length));
+        assert.equal(r.headers.get('Content-Digest'), method === 'HEAD' ? null : digest(bytes));
+        if (method === 'HEAD') assert.equal(r.body, null);
+        else assert.ok(Buffer.from(await r.arrayBuffer()).equals(bytes));
+      }
+      // The old dynamically encoded representation has a different ETag.
+      const miss = await get(path, { ...headers, 'If-None-Match': nativeTag(source, coding) });
+      await checkBody(miss, bytes);
+    }
+  }
+});
 
 test('precompiled graph, discovery, CSV and NDJSON compression respects coding preferences and never encodes identity ranges', async () => {
   for (const path of [...discoveryFiles, '/entity-facts.csv', '/clinical-passages.jsonl', '/enrichment/instruction_examples_fa_market_positioning.jsonl']) {
@@ -1129,7 +1157,7 @@ test('captured wildcard must not pin a digest for a codec that was never named',
 });
 
 test('captured preferences select available runtime codings for text with no precompiled asset', async () => {
-  for (const path of ['/graph.ttl','/doctor.vcf','/linkset.json','/entity-facts.csv-metadata.json','/sbom.cdx.json','/dcat.ttl']) {
+  for (const path of ['/graph.ttl','/doctor.vcf',...attributionFiles,'/entity-facts.csv-metadata.json','/sbom.cdx.json','/dcat.ttl']) {
     for (const coding of ['gzip','br']) {
       const r = await worker.fetch(captureRequest(path, captureHeaders(coding+', identity;q=0')), {ASSETS:{fetch:assets}});
       assert.equal(r.status, 200);
@@ -1169,7 +1197,7 @@ test('Pages without zone compression serves registered text and WebVTT with nego
   const tracks=Object.keys(json(manifest).files).filter(path=>path.endsWith('.vtt'));
   assert.ok(tracks.length);
   for(const path of [...tracks,'/graph.ttl','/dcat.ttl','/shapes.ttl','/void.ttl','/doctor.vcf','/clinic.vcf',
-    '/entity-facts.csv-metadata.json','/sbom.cdx.json','/linkset.json']){
+    '/entity-facts.csv-metadata.json','/sbom.cdx.json',...attributionFiles]){
     const bytes=read(path);
     for(const coding of ['gzip','br']){
       const req=new Request('https://test.doctor-ghezelbaash.pages.dev'+path,{headers:{'Accept-Encoding':'br, gzip'}});

@@ -295,7 +295,7 @@ def editorial_excerpts(named, url, facts, by_location):
                 and ANNOTATION_CLAIMS.isdisjoint(passage), f"Unexpected editorial passage review: {aid}")
         yield {"questionId": question["@id"], "answerId": aid, "passageId": passage["passageId"],
                "htmlUrl": passage["htmlUrl"], "textHashSha256": sha256(text.encode()).hexdigest(),
-               "annotationReviewStatus": status}
+               "annotationReviewStatus": status, "answerAuthorId": DOCTOR}
 
 
 def check_editorial_map(mapping, excerpts):
@@ -432,6 +432,24 @@ def check_review(review, facts, prov):
             == receipt[ONT + "approvedEvidenceBindingCount"], "Approval scope or evidence differs")
 
 
+def check_source_credit(row, graph):
+    """Use authorship of the source document, independently of speech or annotation review."""
+    url = row["sourceUrl"]
+    subject = SITE + "webpage" if url == SITE else url + "#webpage"
+    page = graph.get(subject, {})
+    # Crediting the page cannot be used to ascribe a patient's words to its author.
+    if "mediaCue" in row:
+        require({"author", "authorId", "speaker", "speakerId", "transcriptAuthorId"}.isdisjoint(row),
+                f"Unsupported speech attribution: {row['htmlUrl']}")
+    require(page.get("url") == url and subject in row["entityIds"]
+            and DOCTOR in row["entityIds"], f"Missing passage source page: {url}")
+    for role, key in (("author", "sourceAuthorId"), ("publisher", "sourcePublisherId")):
+        require(row.get(key) == DOCTOR and refs(page.get(role, [])) == {DOCTOR},
+                f"Wrong source {role} on {row['htmlUrl']}")
+    require(row.get("reviewedBy") == sorted(refs(page.get("reviewedBy", []))),
+            f"Passage reviewer differs from page: {row['htmlUrl']}")
+
+
 def check_passages(passages, facts, graph, pages, release):
     edges = set()
     for key, row in passages.items():
@@ -439,6 +457,7 @@ def check_passages(passages, facts, graph, pages, release):
                 and all(set(row[k]) <= graph.keys() for k in ("entityIds", "evidenceIds",
                         "clinicalConceptIds", "contextConceptIds")), f"Invalid passage links: {key}")
         check_anchor(row, pages, row["text"])
+        check_source_credit(row, graph)
         # Hash the documented source scope, independent of key order in the JSONL.
         payload = {k: row[k] for k in ("htmlUrl", "language", "headingPath", "text")}
         encoded = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()

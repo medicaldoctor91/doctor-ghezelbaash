@@ -39,7 +39,13 @@ RELEASE_131CC65A = {
     'guide-search-engine.8050d58e7edd.js': '8050d58e7edd2b5da19952059a41d0b84c1d13ae5474ebae8926f26a956b38da',
     'reader.620230e68089.js': '620230e68089b7fed30f8ebfc4fbfb8181a622ee6ebabd495f99fbbbdbddc4b2',
 }
-PINNED = PREVIOUS | RELEASE_710CE463 | RELEASE_131CC65A
+# The previous Reader fetches its metadata lazily, even after a new
+# deployment. A new profile must not change either of these old responses.
+RELEASE_500D1A2D = {
+    'guide-meta.54ef4e096ba8.json': '54ef4e096ba8e8a976e06c5a2a60e2d92f53cc2a51b9b3463cefd71c674dd014',
+    'guide.476180dca2b5.json': '476180dca2b5edba6f97f8922878d7bf8c50de93da3327837139697f95627cc0',
+}
+PINNED = PREVIOUS | RELEASE_710CE463 | RELEASE_131CC65A | RELEASE_500D1A2D
 
 
 class OpenTabs(unittest.TestCase):
