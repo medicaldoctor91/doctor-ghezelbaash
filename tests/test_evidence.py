@@ -63,6 +63,38 @@ class EvidenceTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "dataset"):
                 ev.check_dataset(files, self.graph, self.prov)
 
+    def test_archive_preserves_original_and_retrieves_the_same_profile(self):
+        key = ev.SITE + "evidence-tajrobe-wiki"
+        original = self.sources[key]["url"]
+        captured = "https://web.archive.org/web/20261020152921/" + original
+        self.assertEqual(self.graph[key]["url"], captured)
+        self.assertEqual(self.prov[key]["dcterms:identifier"], original)
+        ev.check_sources(self.sources, self.graph, self.prov)
+        for changes in ({"url": original}, {"url": captured + "-other"},
+                        {"archivedAt": {"@id": captured.replace("20261020", "20261021")}},
+                        {"dcterms:identifier": captured}, {"archivedAt": None},
+                        {"mainEntity": {"@id": ev.SITE + "someone-else"}}):
+            for pos in (0, 1):
+                editions = [self.graph, self.prov]
+                doc = editions[pos]
+                editions[pos] = {**doc, key: {**doc[key], **changes}}
+                with self.subTest(changes=changes, edition=pos), self.assertRaisesRegex(
+                        ValueError, "Archived evidence mismatch"):
+                    ev.check_sources(self.sources, *editions)
+        wrong = {**self.sources, key: {**self.sources[key], "url": captured}}
+        with self.assertRaisesRegex(ValueError, "Archived evidence mismatch"):
+            ev.check_sources(wrong, self.graph, self.prov)
+        with self.assertRaisesRegex(ValueError, "Missing archived evidence"):
+            ev.check_sources({k: v for k, v in self.sources.items() if k != key}, self.graph, self.prov)
+
+    def test_an_unreviewed_copy_cannot_replace_another_source(self):
+        key = next(k for k, v in self.sources.items() if v["url"] and k not in ev.CAPTURES)
+        url = "https://web.archive.org/web/20261020152921/" + self.sources[key]["url"]
+        copy = {**self.graph[key], "url": url, "archivedAt": {"@id": url},
+                "dcterms:identifier": self.sources[key]["url"]}
+        with self.assertRaisesRegex(ValueError, "Evidence URL"):
+            ev.check_sources(self.sources, {**self.graph, key: copy}, self.prov)
+
     def test_swapped_assessment(self):
         key = next(v["assessmentIds"][0] for v in self.sources.values() if v["assessmentIds"])
         prov = {**self.prov, key: {**self.prov[key], "isBasedOn": "urn:other"}}
