@@ -161,6 +161,75 @@ def check_uri_mappings(value, *, terms=None):
             check_uri_mappings(item, terms=terms)
 
 
+def resource_list(group):
+    """Read a finite JSON-LD set alongside explicit references. Preserve all members."""
+    result = []
+    for item in as_list(group):
+        if not isinstance(item, dict) or "@set" not in item:
+            result.append(item)
+            continue
+        entries = item["@set"]
+        require(set(item) == {"@set"} and isinstance(entries, list) and entries
+                and all(isinstance(v, str) and v for v in entries)
+                and len(entries) == len(set(entries)), "Invalid set of named resources")
+        result.extend(entries)
+    return result
+
+
+def image_dimensions(graph):
+    """Resolve scoped px terms back to their original anonymous quantities.
+
+    Each term is scoped to one axis of one ImageObject in one script. The
+    serialized number must agree with its quantitative value. Both forms
+    still go through the independent JSON-LD processor.
+    """
+    if not isinstance(graph, list):
+        return graph
+    measures, nodes = {}, []
+    for entry in graph:
+        key = entry.get("@id") if isinstance(entry, dict) else None
+        if not isinstance(key, str) or not key.startswith("_:measure"):
+            nodes.append(entry)
+            continue
+        number = entry.get("value")
+        require(key not in measures and type(number) is int and number > 0
+                and entry == {"@id": key, "@type": "QuantitativeValue", "unitText": "px", "value": number},
+                "Invalid image dimension record")
+        measures[key] = {k: v for k, v in entry.items() if k != "@id"}
+    if not measures:
+        return graph
+
+    def resolve(node):
+        if isinstance(node, list):
+            return [resolve(item) for item in node]
+        if not isinstance(node, dict):
+            return node
+        node = {k: resolve(v) if k != "@context" else v for k, v in node.items()}
+        ctx = node.get("@context")
+        if (node.get("@type") != "ImageObject" or not isinstance(ctx, dict)
+                or not {"width", "height"}.intersection(ctx)):
+            return node
+        copy = {**node, "@context": ctx.copy()}
+        for axis in ("width", "height"):
+            spec = ctx.get(axis)
+            term = node.get(axis)
+            local = spec.get("@context") if isinstance(spec, dict) else None
+            require(isinstance(term, str) and isinstance(local, dict) and set(local) == {term}
+                    and spec == {"@id": "http://schema.org/" + axis, "@type": "@vocab", "@context": local},
+                    f"Invalid image dimension mapping for {axis}")
+            key = local[term]
+            require(isinstance(key, str) and re.fullmatch(r"_:measure[0-9]+" + axis, key)
+                    and key in measures and term == str(measures[key]["value"]) + " px",
+                    f"Image dimension mismatch for {axis}")
+            copy[axis] = measures.pop(key)
+            del copy["@context"][axis]
+        return copy
+
+    nodes = resolve(nodes)
+    require(not measures, "Orphan image dimensions")
+    return nodes
+
+
 def _resource_terms(value):
     """Resolve local JSON-LD vocabulary labels used as references in compact views.
 
@@ -168,14 +237,10 @@ def _resource_terms(value):
     IRIs. Full expansion and edge checks still run against the original script.
     Never turn an ordinary string, an implicit term or a literal into a resource.
     """
-    for key in ("makesOffer", "availableService", "subjectOf"):
+    for key in ("makesOffer", "availableService", "subjectOf", "areaServed"):
         group = value.get(key)
-        if isinstance(group, dict) and "@set" in group:
-            items = group["@set"]
-            require(set(group) == {"@set"} and isinstance(items, list) and items
-                    and all(isinstance(v, str) and v for v in items)
-                    and len(items) == len(set(items)), "Invalid set of named resources")
-            value = {**value, key: items}
+        if any(isinstance(v, dict) and "@set" in v for v in as_list(group)):
+            value = {**value, key: resource_list(group)}
     context = value.get("@context")
     if not isinstance(context, dict):
         return value
@@ -226,7 +291,7 @@ def collect_nodes(documents, url):
             if isinstance(context, dict) and context.get("@base"):
                 base = urljoin(base, context["@base"])
         if "@graph" in value:
-            visit(value["@graph"], base)
+            visit(image_dimensions(value["@graph"]), base)
         value = _resource_terms(value)
         ident = value.get("@id")
         node = {k: visit(v, base) for k, v in value.items() if k not in {"@id", "@context", "@graph"}}

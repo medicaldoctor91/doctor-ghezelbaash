@@ -12,6 +12,18 @@ SECONDARY = {"availableService", "makesOffer", "knowsAbout", "subjectOf",
              "availableChannel", "offers"}
 
 
+# A typed RDFa subject must already exist, with the same role, in both
+# Microdata and JSON-LD. These predicates are secondary associations only.
+TYPED = {
+    "Service": {"availableChannel", "subjectOf", "offers"},
+    "IndividualPhysician": {"availableService", "knowsAbout"},
+    "Answer": {"about"},
+    "Question": {"about"},
+    "CourseInstance": {"about"},
+    "CreativeWork": {"about"},
+}
+
+
 def inline_resources(doc, url):
     """Yield subject, short predicate and object IRI, without merging duplicates."""
     roles = Counter()
@@ -25,22 +37,37 @@ def inline_resources(doc, url):
                 roles[s, key, target] += 1
                 yield s, key, target
     # Full absolute predicate and entity URLs only. No base or vocabulary overrides.
-    extra = doc.xpath('//*[@about or @resource or @rev]')
+    extra = doc.xpath('//*[@about or @resource or @rev or @typeof]')
     if not extra:
         return
     pages.require(not doc.xpath('//base|//*[@prefix and not(self::html)]')
                   and not any("https:" in el.get("prefix").split() for el in doc.xpath("//html[@prefix]")), "Ambiguous RDFa base or prefix")
-    named = {(s, claim_edges.schema_key(p), obj)
-             for s, p, kind, obj, _ in claim_edges.statements(doc, url) if kind == "IRI"}
+    triples = {(s, p, obj) for s, p, kind, obj, _ in claim_edges.statements(doc, url) if kind == "IRI"}
+    named = {(s, claim_edges.schema_key(p), obj) for s, p, obj in triples}
+    types = {(s, claim_edges.schema_key(obj)) for s, p, obj in triples
+             if p == "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"}
     for el in extra:
-        pages.require(el.tag == "span" and set(el.keys()) == {"about", "property", "resource"}
+        keys = {"about", "property", "resource"}
+        if "typeof" in el.attrib:
+            keys.add("typeof")
+        pages.require(el.tag == "span" and set(el.keys()) == keys
                       and not (len(el) or el.text) and el.xpath("ancestor::body")
                       and not el.xpath("ancestor::template|ancestor::noscript|ancestor::*[@hidden or @inert]"),
                       f"Unexpected inline statement on {url}")
         subject, prop, target = (el.get(attr) for attr in ("about", "property", "resource"))
         key = prop.removeprefix(SCHEMA)
         edge = (subject, key, target)
-        pages.require(prop == SCHEMA + key and key in SECONDARY and subject in subjects
+        allowed = SECONDARY
+        if "typeof" in el.attrib:
+            ty = el.get("typeof")
+            kind = ty.removeprefix(SCHEMA)
+            owner = el.xpath("ancestor::*[@itemscope][1]")
+            pages.require(ty == SCHEMA + kind and (subject, kind) in types and owner
+                          and owner[0].get("itemid") == subject
+                          and ty in owner[0].get("itemtype", "").split(),
+                          f"Unverified inline subject type on {url}")
+            allowed = TYPED.get(kind, set())
+        pages.require(prop == SCHEMA + key and key in allowed and subject in subjects
                       and subject.startswith(SITE) and target.startswith(SITE)
                       and not any(c.isspace() for c in subject + target)
                       and edge in named and not roles[edge], f"Unexpected or repeated RDFa edge on {url}: {edge}")

@@ -7,6 +7,7 @@ import unittest
 from urllib.parse import urldefrag, urljoin
 from rdflib import URIRef
 
+from tests.inline_resources import inline_resources
 from tools import microdata, pages
 from tools.relationships import DOCTOR, HOME, refs
 from tools.semantic import SC, local_jsonld
@@ -79,6 +80,12 @@ def edges(doc, url):
         subject = urljoin(url, scope.get("itemid"))
         for key, element in microdata.properties(scope, ids):
             result[subject, key].add(microdata.value(element, url))
+    # A topic may also be an explicit, independently checked RDFa link
+    # inside its own scope. Author and answer links remain mandatory in MD.
+    if doc.xpath('//*[@property="https://schema.org/about"]'):
+        for subject, key, target in inline_resources(doc, url):
+            if key == "about":
+                result[subject, key].add(target)
     return result
 
 
