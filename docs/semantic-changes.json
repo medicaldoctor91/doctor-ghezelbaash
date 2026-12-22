@@ -1,246 +1,105 @@
 {
   "https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments": {
-    "before_sha256": "65e786794e2ea70a5dfe36f247889b293ff0145c0f41577dce70998a082b2c27",
-    "after_sha256": "d3e4621de98cf44477d65b26af509f6dd47d08d1390308fa51001c3a11dd0ae5",
+    "before_sha256": "6cd89c6a847204b57eedccb430d34979f3c9fcd802fbdd6e537dc83ce60c7ad5",
+    "after_sha256": "27283490a9d49977b459992a64ca21004261cb5f74985fd0240280b644eea16a",
     "decisions": [
       {
         "add": [],
         "remove": [
           [
-            "ld",
-            "https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox",
-            "about",
-            "https://www.ghezelbaash.ir/procedure-injectable-skin-booster"
-          ],
-          [
             "md",
-            "https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox",
-            "about",
-            "https://www.ghezelbaash.ir/procedure-injectable-skin-booster"
-          ]
-        ],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The answer compares two botulinum toxin techniques. The separate discussion of skin boosters remains in the article.",
-        "source": "https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#mesobotox-vs-classic-botox"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox",
-            "about",
-            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox",
-            "about",
-            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The question and the physician’s answer explicitly compare classic aesthetic botulinum toxin treatment with the other technique. Use the existing procedure ID in both encodings.",
-        "source": "https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#mesobotox-vs-classic-botox",
-        "quote": "مزوبوتاکس با بوتاکس کلاسیک چه فرقی دارد؟"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox",
-            "about",
-            "https://www.ghezelbaash.ir/procedure-mesobotox"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox",
-            "about",
-            "https://www.ghezelbaash.ir/procedure-mesobotox"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The question and the physician’s answer explicitly compare mesobotox with the other technique. Use the existing procedure ID in both encodings.",
-        "source": "https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#mesobotox-vs-classic-botox",
-        "quote": "مزوبوتاکس با بوتاکس کلاسیک چه فرقی دارد؟"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment",
-            "provider",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The full edition and the dedicated Botox page identify the physician as the provider of the existing comparison service. Reuse this same provider here. The office remains the location.",
-        "source": "https://www.ghezelbaash.ir/botox",
-        "quote": "مزوبوتاکس با بوتاکس کلاسیک چه فرقی دارد؟"
-      },
-      {
-        "add": [
-          [
-            "ld",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "availableService",
             "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The dedicated service and the full physician profile already contain this relationship. Include the existing inverse of provider for the local comparison. This introduces no new service or offer.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld#saeed-ghezelbash",
-        "quote": "مزوبوتاکس با بوتاکس کلاسیک چه فرقی دارد؟"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this availableService link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/mesobotox-and-borderline-treatments.html"
       },
       {
-        "add": [
+        "add": [],
+        "remove": [
           [
-            "ld",
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "availableService",
+            "https://www.ghezelbaash.ir/procedure-injectable-skin-booster"
+          ]
+        ],
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this availableService link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/mesobotox-and-borderline-treatments.html"
+      },
+      {
+        "add": [],
+        "remove": [
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "availableService",
+            "https://www.ghezelbaash.ir/procedure-mesobotox"
+          ]
+        ],
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this availableService link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/mesobotox-and-borderline-treatments.html"
+      },
+      {
+        "add": [],
+        "remove": [
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/procedure-mesobotox"
+          ]
+        ],
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this knowsAbout link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/mesobotox-and-borderline-treatments.html"
+      },
+      {
+        "add": [],
+        "remove": [
+          [
+            "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "makesOffer",
             "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment-offer"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Retain the existing physician as the offer maker for aesthetic botulinum toxin treatment. The comparison names this treatment. The complete edition already carries this exact offer and relationship.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "مزوبوتاکس با بوتاکس کلاسیک چه فرقی دارد؟"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/mesobotox-and-borderline-treatments.html"
       },
       {
-        "add": [
+        "add": [],
+        "remove": [
           [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "makesOffer",
+            "https://www.ghezelbaash.ir/procedure-injectable-skin-booster-offer"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Identify the existing offer’s provider for aesthetic botulinum toxin treatment. The comparison names this treatment. The complete edition already carries this exact offer and relationship.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "مزوبوتاکس با بوتاکس کلاسیک چه فرقی دارد؟"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/mesobotox-and-borderline-treatments.html"
       },
       {
-        "add": [
+        "add": [],
+        "remove": [
           [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Point the offer back to the existing service for aesthetic botulinum toxin treatment. The comparison names this treatment. The complete edition already carries this exact offer and relationship.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "مزوبوتاکس با بوتاکس کلاسیک چه فرقی دارد؟"
-      },
-      {
-        "add": [
-          [
-            "ld",
+            "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "makesOffer",
             "https://www.ghezelbaash.ir/procedure-mesobotox-offer"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Retain the existing physician as the offer maker for mesobotox. The comparison names this treatment. The complete edition already carries this exact offer and relationship.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "مزوبوتاکس با بوتاکس کلاسیک چه فرقی دارد؟"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-mesobotox-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Identify the existing offer’s provider for mesobotox. The comparison names this treatment. The complete edition already carries this exact offer and relationship.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "مزوبوتاکس با بوتاکس کلاسیک چه فرقی دارد؟"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-mesobotox-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-mesobotox"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Point the offer back to the existing service for mesobotox. The comparison names this treatment. The complete edition already carries this exact offer and relationship.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "مزوبوتاکس با بوتاکس کلاسیک چه فرقی دارد؟"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-mesobotox"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-mesobotox"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Link the named physician to this article's principal topic, which already appears under the same physician ID in the full edition. Reuse the page's own procedure ID.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "مزوبوتاکس و درمان‌های مرزی"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The link identifies the physician. The biography names him as its primary subject and the edition connects him to that page alongside his other works.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
-            "author",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked biography credits the physician as author. Preserve the same author and provenance when describing this work on the article page.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/mesobotox-and-borderline-treatments.html"
       }
     ]
   },
@@ -797,15 +656,12 @@
     "after_sha256": "1e943ff7470c9656ca81438b4e461d7e2ecd2e167fec20e496eded7fae86ce1d"
   },
   "https://www.ghezelbaash.ir/filler": {
+    "before_sha256": "90f0d3ac3adb179f0c419eaaf391efe4d0407f3777a59b187da7d995d8179e38",
+    "after_sha256": "ae410d7ea47c4d8f42165c848f01dbd15f0df892723e04645269b6e430919d3e",
     "decisions": [
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-facial-and-lip-dermal-filler"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
@@ -813,20 +669,13 @@
             "https://www.ghezelbaash.ir/procedure-facial-and-lip-dermal-filler"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Link the named physician to this article's principal topic, which already appears under the same physician ID in the full edition. Reuse the page's own procedure ID.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "فیلر؛ طراحی صورت و اصلاح نتیجه، نه تزریق کور بر اساس سی‌سی"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this knowsAbout link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/filler.html"
       },
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "makesOffer",
-            "https://www.ghezelbaash.ir/procedure-autologous-fat-grafting-offer"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
@@ -834,20 +683,13 @@
             "https://www.ghezelbaash.ir/procedure-autologous-fat-grafting-offer"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Connect the physician to his existing offer for تزریق چربی اتولوگ. The article explicitly discusses this assessment. Retain the service’s existing consultation scope and availability.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "همین تفاوت‌هاست که تزریق چربی را از فیلر آماده به یک تصمیم جداگانه تبدیل می‌کند."
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/filler.html"
       },
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "makesOffer",
-            "https://www.ghezelbaash.ir/procedure-body-dermal-filler-offer"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
@@ -855,20 +697,27 @@
             "https://www.ghezelbaash.ir/procedure-body-dermal-filler-offer"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Connect the physician to his existing offer for فیلر بدن. The article explicitly discusses this assessment. Retain the service’s existing consultation scope and availability.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "در فیلر باسن و بادی‌فیلر، حجم و وسعت درمان ریسک را از تزریق‌های کوچک صورت جدا می‌کند."
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/filler.html"
       },
       {
-        "add": [
+        "add": [],
+        "remove": [
           [
-            "ld",
+            "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "makesOffer",
-            "https://www.ghezelbaash.ir/procedure-gluteal-body-filler-offer"
-          ],
+            "https://www.ghezelbaash.ir/procedure-facial-and-lip-dermal-filler-offer"
+          ]
+        ],
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/filler.html"
+      },
+      {
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
@@ -876,307 +725,99 @@
             "https://www.ghezelbaash.ir/procedure-gluteal-body-filler-offer"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Connect the physician to his existing offer for فیلر بادی و فرم‌دهی باسن. The article explicitly discusses this assessment. Retain the service’s existing consultation scope and availability.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "در فیلر باسن و بادی‌فیلر، حجم و وسعت درمان ریسک را از تزریق‌های کوچک صورت جدا می‌کند."
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/filler.html"
       },
       {
-        "add": [
+        "add": [],
+        "remove": [
           [
-            "ld",
+            "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "makesOffer",
             "https://www.ghezelbaash.ir/procedure-hyaluronic-acid-dermal-filler-offer"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "makesOffer",
-            "https://www.ghezelbaash.ir/procedure-hyaluronic-acid-dermal-filler-offer"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Connect the physician to his existing offer for فیلر هیالورونیک اسید. The article explicitly discusses this assessment. Retain the service’s existing consultation scope and availability.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "هیالورونیک‌اسید به‌دلیل امکان اصلاح با هیالورونیداز در بسیاری از تصمیم‌ها انعطاف بیشتری دارد"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-dermal-filler-injection"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-dermal-filler-injection"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The text addresses filler injection. The local treatment topic and the physician’s Level 7 injectables credential each link both ways to the skill in the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "فیلر؛ طراحی صورت و اصلاح نتیجه، نه تزریق کور بر اساس سی‌سی"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-hyaluronic-acid-dermal-filler-injection"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-hyaluronic-acid-dermal-filler-injection"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The text addresses the specific hyaluronic acid material in the injection decision. The local treatment topic and the physician’s Level 7 injectables credential each link both ways to the skill in the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "باید معلوم باشد ماده هیالورونیک‌اسید است یا غیرهیالورونیک‌اسید"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The link identifies the physician. The biography names him as its primary subject and the edition connects him to that page alongside his other works.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-autologous-fat-grafting-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-autologous-fat-grafting"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-autologous-fat-grafting-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-autologous-fat-grafting"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Bind the offer to its exact service for تزریق چربی اتولوگ. The article explicitly discusses this assessment. Retain the service’s existing consultation scope and availability.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "همین تفاوت‌هاست که تزریق چربی را از فیلر آماده به یک تصمیم جداگانه تبدیل می‌کند."
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-autologous-fat-grafting-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-autologous-fat-grafting-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Retain the physician as the offeror for تزریق چربی اتولوگ. The article explicitly discusses this assessment. Retain the service’s existing consultation scope and availability.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "همین تفاوت‌هاست که تزریق چربی را از فیلر آماده به یک تصمیم جداگانه تبدیل می‌کند."
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-body-dermal-filler-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-body-dermal-filler"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-body-dermal-filler-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-body-dermal-filler"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Bind the offer to its exact service for فیلر بدن. The article explicitly discusses this assessment. Retain the service’s existing consultation scope and availability.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "در فیلر باسن و بادی‌فیلر، حجم و وسعت درمان ریسک را از تزریق‌های کوچک صورت جدا می‌کند."
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-body-dermal-filler-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-body-dermal-filler-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Retain the physician as the offeror for فیلر بدن. The article explicitly discusses this assessment. Retain the service’s existing consultation scope and availability.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "در فیلر باسن و بادی‌فیلر، حجم و وسعت درمان ریسک را از تزریق‌های کوچک صورت جدا می‌کند."
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-gluteal-body-filler-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-gluteal-body-filler"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-gluteal-body-filler-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-gluteal-body-filler"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Bind the offer to its exact service for فیلر بادی و فرم‌دهی باسن. The article explicitly discusses this assessment. Retain the service’s existing consultation scope and availability.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "در فیلر باسن و بادی‌فیلر، حجم و وسعت درمان ریسک را از تزریق‌های کوچک صورت جدا می‌کند."
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-gluteal-body-filler-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-gluteal-body-filler-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Retain the physician as the offeror for فیلر بادی و فرم‌دهی باسن. The article explicitly discusses this assessment. Retain the service’s existing consultation scope and availability.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "در فیلر باسن و بادی‌فیلر، حجم و وسعت درمان ریسک را از تزریق‌های کوچک صورت جدا می‌کند."
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-hyaluronic-acid-dermal-filler-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-hyaluronic-acid-dermal-filler"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-hyaluronic-acid-dermal-filler-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-hyaluronic-acid-dermal-filler"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Bind the offer to its exact service for فیلر هیالورونیک اسید. The article explicitly discusses this assessment. Retain the service’s existing consultation scope and availability.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "هیالورونیک‌اسید به‌دلیل امکان اصلاح با هیالورونیداز در بسیاری از تصمیم‌ها انعطاف بیشتری دارد"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-hyaluronic-acid-dermal-filler-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-hyaluronic-acid-dermal-filler-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Retain the physician as the offeror for فیلر هیالورونیک اسید. The article explicitly discusses this assessment. Retain the service’s existing consultation scope and availability.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "هیالورونیک‌اسید به‌دلیل امکان اصلاح با هیالورونیداز در بسیاری از تصمیم‌ها انعطاف بیشتری دارد"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
-            "author",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked biography credits the physician as author. Preserve the same author and provenance when describing this work on the article page.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/filler.html"
       }
-    ],
-    "before_sha256": "a06b84932fff6fc87757df5d67c8bf1efb896d982864b4620aeff8b636a947ae",
-    "after_sha256": "26cf9e880729881472b98e0d961f7964977ab593e6418f4b7424fc6e95303e56"
+    ]
   },
   "https://www.ghezelbaash.ir/thread-lift": {
-    "before_sha256": "945a8b39862b011f30085f833d4b8d1aa1f24a0c6767a2417713aeef5411fbf1",
-    "after_sha256": "93c55a277a5cc966765f4cf195b837872b9ca8f23a0a4bfc49a2bb0e13cce09f",
+    "before_sha256": "93c55a277a5cc966765f4cf195b837872b9ca8f23a0a4bfc49a2bb0e13cce09f",
+    "after_sha256": "f4cffc31d05c6f6045844a4d95db7c397e6cbd77f7b1eb8432a74f25583b6579",
     "decisions": [
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/video-thread-lift-workshop",
-            "publisher",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
-            "https://www.ghezelbaash.ir/video-thread-lift-workshop",
-            "publisher",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "makesOffer",
+            "https://www.ghezelbaash.ir/procedure-thread-lift-offer"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical attribution review)",
-        "reason": "Keep the physician as the publisher of this recording. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
-        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
-        "quote": "دکتر سعید قزلباش | ورکشاپ لیفت نخ در تهران برای متخصصان زیبایی از سراسر ایران"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/thread-lift.html"
+      },
+      {
+        "add": [],
+        "remove": [
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "makesOffer",
+            "https://www.ghezelbaash.ir/procedure-thread-pcl-offer"
+          ]
+        ],
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/thread-lift.html"
+      },
+      {
+        "add": [],
+        "remove": [
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "makesOffer",
+            "https://www.ghezelbaash.ir/procedure-thread-pdo-offer"
+          ]
+        ],
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/thread-lift.html"
+      },
+      {
+        "add": [],
+        "remove": [
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "makesOffer",
+            "https://www.ghezelbaash.ir/procedure-thread-plla-offer"
+          ]
+        ],
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/thread-lift.html"
+      },
+      {
+        "add": [],
+        "remove": [
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "subjectOf",
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop"
+          ]
+        ],
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this subjectOf link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/thread-lift.html"
       }
     ]
   },
@@ -1454,107 +1095,158 @@
     "after_sha256": "906cea05e326c0563ae8d214e721068001a4acdd478b8052280dc172aa940232"
   },
   "https://www.ghezelbaash.ir/acne-pigmentation-and-scars": {
-    "before_sha256": "3f83c5b107f609d907781f0f37e63dc2c8e86599e38e5c53edd1f7f70296eb65",
-    "after_sha256": "9e4a9ced002761659b011705940b35ea0ffaf3b55b1eec5d50698ed6472c2901",
+    "before_sha256": "9e4a9ced002761659b011705940b35ea0ffaf3b55b1eec5d50698ed6472c2901",
+    "after_sha256": "dd8f06c64de41232813dd404af3d6d65287eabc6607936cdd13ab56696ec1ed0",
     "decisions": [
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "availableService",
+            "https://www.ghezelbaash.ir/procedure-acne-scar-evaluation"
+          ]
+        ],
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this availableService link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/acne-pigmentation-and-scars.html"
+      },
+      {
+        "add": [],
+        "remove": [
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "availableService",
+            "https://www.ghezelbaash.ir/procedure-melasma-treatment"
+          ]
+        ],
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this availableService link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/acne-pigmentation-and-scars.html"
+      },
+      {
+        "add": [],
+        "remove": [
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "availableService",
+            "https://www.ghezelbaash.ir/procedure-mesotherapy-pigmentation"
+          ]
+        ],
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this availableService link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/acne-pigmentation-and-scars.html"
+      },
+      {
+        "add": [],
+        "remove": [
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "availableService",
+            "https://www.ghezelbaash.ir/procedure-pigmentation"
+          ]
+        ],
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this availableService link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/acne-pigmentation-and-scars.html"
+      },
+      {
+        "add": [],
+        "remove": [
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/procedure-mesotherapy-pigmentation"
+          ]
+        ],
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this knowsAbout link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/acne-pigmentation-and-scars.html"
+      },
+      {
+        "add": [],
+        "remove": [
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "makesOffer",
+            "https://www.ghezelbaash.ir/procedure-mesotherapy-pigmentation-offer"
+          ]
+        ],
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/acne-pigmentation-and-scars.html"
+      },
+      {
+        "add": [],
+        "remove": [
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "subjectOf",
             "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical attribution review)",
-        "reason": "Connect the physician to the recording whose existing about list identifies him. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
-        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-jalupro-vs-profhilo",
-        "quote": "جالپرو، پروفایلو"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo",
-            "creator",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo",
-            "creator",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical attribution review)",
-        "reason": "Credit creation of the linked recording to its identified producer. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
-        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-jalupro-vs-profhilo",
-        "quote": "جالپرو، پروفایلو"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo",
-            "publisher",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo",
-            "publisher",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical attribution review)",
-        "reason": "Keep the physician as the publisher of this recording. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
-        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-jalupro-vs-profhilo",
-        "quote": "جالپرو، پروفایلو"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this subjectOf link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/acne-pigmentation-and-scars.html"
       }
     ]
   },
   "https://www.ghezelbaash.ir/acne-scar-resurfacing-microneedling-fractional-laser-and-peeling": {
-    "before_sha256": "a2d38be96bf5eaea8d36b3efe401a61b4588fca989a51a76e427cd5e16e56350",
-    "after_sha256": "7da7a34c02d19461bfe0a1a8742efb35359c06cd08aad7e847f31b3cc7569366",
+    "before_sha256": "1944f3d9eb97ea9325404574b35fc472a18281c1f718d5e081c60f1eb285b7eb",
+    "after_sha256": "030f7667a48d7788d1ec3b86088301dcc03619c29a03c83dbfefb7858a98b105",
     "decisions": [
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-chemical-peel"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
+            "availableService",
             "https://www.ghezelbaash.ir/procedure-chemical-peel"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The article, page and physician’s knowledge record identify the same service. The existing provider and availableService links agree.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "میکرونیدلینگ، RF، لیزر یا پیلینگ؛ روش قوی‌تر الزاماً روش درست‌تر نیست"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this availableService link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/acne-scar-resurfacing-microneedling-fractional-laser-and-peeling.html"
       },
       {
-        "add": [
+        "add": [],
+        "remove": [
           [
-            "ld",
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "availableService",
+            "https://www.ghezelbaash.ir/procedure-microneedling"
+          ]
+        ],
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this availableService link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/acne-scar-resurfacing-microneedling-fractional-laser-and-peeling.html"
+      },
+      {
+        "add": [],
+        "remove": [
+          [
+            "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-microneedling"
-          ],
+            "https://www.ghezelbaash.ir/procedure-chemical-peel"
+          ]
+        ],
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this knowsAbout link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/acne-scar-resurfacing-microneedling-fractional-laser-and-peeling.html"
+      },
+      {
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
@@ -1562,20 +1254,13 @@
             "https://www.ghezelbaash.ir/procedure-microneedling"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The article, page and physician’s knowledge record identify the same service. The existing provider and availableService links agree.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "میکرونیدلینگ، RF، لیزر یا پیلینگ؛ روش قوی‌تر الزاماً روش درست‌تر نیست"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this knowsAbout link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/acne-scar-resurfacing-microneedling-fractional-laser-and-peeling.html"
       },
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "makesOffer",
-            "https://www.ghezelbaash.ir/procedure-chemical-peel-offer"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
@@ -1583,152 +1268,23 @@
             "https://www.ghezelbaash.ir/procedure-chemical-peel-offer"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Connect the physician to his existing offer for پیلینگ شیمیایی. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "میکرونیدلینگ، RF، لیزر یا پیلینگ؛ روش قوی‌تر الزاماً روش درست‌تر نیست"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/acne-scar-resurfacing-microneedling-fractional-laser-and-peeling.html"
       },
       {
-        "add": [
+        "add": [],
+        "remove": [
           [
-            "ld",
+            "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "makesOffer",
             "https://www.ghezelbaash.ir/procedure-microneedling-offer"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "makesOffer",
-            "https://www.ghezelbaash.ir/procedure-microneedling-offer"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Connect the physician to his existing offer for میکرونیدلینگ. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "میکرونیدلینگ، RF، لیزر یا پیلینگ؛ روش قوی‌تر الزاماً روش درست‌تر نیست"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The link identifies the physician. The biography names him as its primary subject and the edition connects him to that page alongside his other works.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-chemical-peel-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-chemical-peel"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-chemical-peel-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-chemical-peel"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Bind the offer to its exact service for پیلینگ شیمیایی. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "میکرونیدلینگ، RF، لیزر یا پیلینگ؛ روش قوی‌تر الزاماً روش درست‌تر نیست"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-chemical-peel-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-chemical-peel-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Retain the physician as the offeror for پیلینگ شیمیایی. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "میکرونیدلینگ، RF، لیزر یا پیلینگ؛ روش قوی‌تر الزاماً روش درست‌تر نیست"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-microneedling-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-microneedling"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-microneedling-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-microneedling"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Bind the offer to its exact service for میکرونیدلینگ. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "میکرونیدلینگ، RF، لیزر یا پیلینگ؛ روش قوی‌تر الزاماً روش درست‌تر نیست"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-microneedling-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-microneedling-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Retain the physician as the offeror for میکرونیدلینگ. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "میکرونیدلینگ، RF، لیزر یا پیلینگ؛ روش قوی‌تر الزاماً روش درست‌تر نیست"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
-            "author",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked biography credits the physician as author. Preserve the same author and provenance when describing this work on the article page.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/acne-scar-resurfacing-microneedling-fractional-laser-and-peeling.html"
       }
     ]
   },
@@ -2087,71 +1643,50 @@
     ]
   },
   "https://www.ghezelbaash.ir/aesthetic-guide-en": {
-    "before_sha256": "67181309eea8736154ba38fcfd92e6719bd46c0c9c286c2954a9d21c7014aee1",
-    "after_sha256": "46a2735bbef3d4e11e8eeedff67c67eed3d8443cd52061771c435936f75371c0",
+    "before_sha256": "46a2735bbef3d4e11e8eeedff67c67eed3d8443cd52061771c435936f75371c0",
+    "after_sha256": "d2afc457c3e34d663fa681fff34f73adcad10a78ad9eded7630a23126f90e39b",
     "decisions": [
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/video-thread-lift-workshop"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/video-thread-lift-workshop"
+            "availableService",
+            "https://www.ghezelbaash.ir/procedure-facial-and-lip-dermal-filler"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical attribution review)",
-        "reason": "Connect the physician to the recording whose existing about list identifies him. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
-        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
-        "quote": "Thread-lift vectors"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this availableService link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/aesthetic-guide-en.html"
       },
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/video-thread-lift-workshop",
-            "creator",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
-            "https://www.ghezelbaash.ir/video-thread-lift-workshop",
-            "creator",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "makesOffer",
+            "https://www.ghezelbaash.ir/procedure-body-aesthetic-surgery-offer"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical attribution review)",
-        "reason": "Credit creation of the linked recording to its identified producer. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
-        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
-        "quote": "Thread-lift vectors"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/aesthetic-guide-en.html"
       },
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/video-thread-lift-workshop",
-            "publisher",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
-            "https://www.ghezelbaash.ir/video-thread-lift-workshop",
-            "publisher",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "makesOffer",
+            "https://www.ghezelbaash.ir/procedure-buccal-fat-removal-offer"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical attribution review)",
-        "reason": "Keep the physician as the publisher of this recording. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
-        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
-        "quote": "Thread-lift vectors"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/aesthetic-guide-en.html"
       }
     ]
   },
@@ -2282,86 +1817,78 @@
     ]
   },
   "https://www.ghezelbaash.ir/aesthetic-treatment-comparison": {
-    "before_sha256": "b64ef5f7c310a99263f410a37b8cbf35ce36507b52fd025cde3c28d8b43cf343",
-    "after_sha256": "2ae3c82fc2f30e421abd2adcc0659035659b7505847e8ce6cc97888b831849c5",
+    "before_sha256": "93c7cc5f31f2d658ba32ed291c843ac4ca6fdd1ddd065794abab73ee28152316",
+    "after_sha256": "3a5f67df0176883af2e0d1a186682afe3e46ac93afbb65773cdf44448b16a99b",
     "decisions": [
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/skill-clinical-facial-aesthetic-assessment"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/skill-clinical-facial-aesthetic-assessment"
+            "availableService",
+            "https://www.ghezelbaash.ir/procedure-facial-and-lip-dermal-filler"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The article and its page share this topic with the physician’s knowledge record in the complete graph.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "مقایسه روش‌ها؛ اسم ابزار تصمیم نمی‌سازد"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this availableService link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/aesthetic-treatment-comparison.html"
       },
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-clinical-facial-aesthetic-assessment"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-clinical-facial-aesthetic-assessment"
+            "availableService",
+            "https://www.ghezelbaash.ir/procedure-filler-nose"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Reuse the facial assessment term shared by the article and page. The edition lists it among the physician’s skills as well as his knowledge topics.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "تصمیم ترکیبی زمانی منطقی است که هر ابزار برای علت مشخص خودش انتخاب شود. ترکیب فیلر و نخ اگر فقط برای «اثر بیشتر» باشد، می‌تواند صورت را پر، کشیده، نامتوازن یا ناپایدار کند."
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this availableService link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/aesthetic-treatment-comparison.html"
       },
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
+            "makesOffer",
+            "https://www.ghezelbaash.ir/procedure-facial-and-lip-dermal-filler-offer"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The link identifies the physician. The biography names him as its primary subject and the edition connects him to that page alongside his other works.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/aesthetic-treatment-comparison.html"
       },
       {
-        "add": [
+        "add": [],
+        "remove": [
           [
-            "ld",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
-            "author",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "makesOffer",
+            "https://www.ghezelbaash.ir/procedure-filler-nose-offer"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked biography credits the physician as author. Preserve the same author and provenance when describing this work on the article page.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/aesthetic-treatment-comparison.html"
+      },
+      {
+        "add": [],
+        "remove": [
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "makesOffer",
+            "https://www.ghezelbaash.ir/procedure-rhinoplasty-offer"
+          ]
+        ],
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/aesthetic-treatment-comparison.html"
       }
     ]
   },
@@ -2576,17 +2103,12 @@
     ]
   },
   "https://www.ghezelbaash.ir/blepharoplasty-for-excess-eyelid-skin-and-fat": {
-    "before_sha256": "2c96ab8760ea9542ba44d76de3ef8ee6159c2714805f24516e61b753de43b251",
-    "after_sha256": "0dc078aa5889db1fed5cefebec798587ddbdd8600cf51654d075116507af33f8",
+    "before_sha256": "6da2bcb4b1365d3fb191338516e27514f0a5ed47a92825c0cbe9765fec147306",
+    "after_sha256": "9ac13137e8bb5700043df91950cf85116d96b089400f709858b7bd3a37b10c5b",
     "decisions": [
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-blepharoplasty"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
@@ -2594,131 +2116,71 @@
             "https://www.ghezelbaash.ir/procedure-blepharoplasty"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The article and its page share this topic with the physician’s knowledge record in the complete graph.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "بلفاروپلاستی؛ وقتی مسئله پلک از پوست اضافه یا برجستگی چربی می‌آید"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this knowsAbout link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/blepharoplasty-for-excess-eyelid-skin-and-fat.html"
       },
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
+            "makesOffer",
+            "https://www.ghezelbaash.ir/procedure-blepharoplasty-offer"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The link identifies the physician. The biography names him as its primary subject and the edition connects him to that page alongside his other works.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
-            "author",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked biography credits the physician as author. Preserve the same author and provenance when describing this work on the article page.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/blepharoplasty-for-excess-eyelid-skin-and-fat.html"
       }
     ]
   },
   "https://www.ghezelbaash.ir/body-filler": {
-    "before_sha256": "f005f90d64ebe6337b219656943e2b774c91e7a97006ab75d144667afc5c711b",
-    "after_sha256": "253514da018587cc64f11d067af0c5555924a54f302bf4c9221c8b463f57e88f",
+    "before_sha256": "8fd541c22eff31556d8d87fcb0e5126f40fbbba6d48cfedcf0bde676ff51c6df",
+    "after_sha256": "af03e311b5c6fd22da09cecb9cc331e5754d889e941ddbb4bc788b67f469bfc9",
     "decisions": [
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-body-dermal-filler"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
+            "availableService",
             "https://www.ghezelbaash.ir/procedure-body-dermal-filler"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The article, page and physician’s knowledge record identify the same service. The existing provider and availableService links agree.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "فیلر بدن؛ وقتی حجم بیشتر یعنی ریسک بزرگ‌تر"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this availableService link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/body-filler.html"
       },
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-dermal-filler-injection"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-dermal-filler-injection"
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/procedure-body-dermal-filler"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The text addresses filler injection. The local treatment topic and the physician’s Level 7 injectables credential each link both ways to the skill in the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "فیلر بدن؛ وقتی حجم بیشتر یعنی ریسک بزرگ‌تر"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this knowsAbout link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/body-filler.html"
       },
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
+            "makesOffer",
+            "https://www.ghezelbaash.ir/procedure-body-dermal-filler-offer"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The link identifies the physician. The biography names him as its primary subject and the edition connects him to that page alongside his other works.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
-            "author",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked biography credits the physician as author. Preserve the same author and provenance when describing this work on the article page.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/body-filler.html"
       }
     ]
   },
@@ -3116,38 +2578,40 @@
     ]
   },
   "https://www.ghezelbaash.ir/botox-for-jaw-neck-body-and-hyperhidrosis": {
-    "before_sha256": "828ddc32f5438813464f031579108fcc5c7c031b9df5ae2cc70d6cfc5606c25b",
-    "after_sha256": "7ebd67a22b8b1addb6287b65078ac232c53097b994f9cb199bb235514d29415d",
+    "before_sha256": "6181c442d893b546fec3c3dd28ae7cd6beb738b5dbbff9c0c8c35e5cc7e38c4d",
+    "after_sha256": "025331d1c6a550bc27c20d302d4a445624ba35784392b6b47f0b636d37e152f7",
     "decisions": [
       {
-        "add": [
+        "add": [],
+        "remove": [
           [
-            "ld",
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "availableService",
+            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment"
+          ]
+        ],
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this availableService link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/botox-for-jaw-neck-body-and-hyperhidrosis.html"
+      },
+      {
+        "add": [],
+        "remove": [
+          [
+            "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "knowsAbout",
             "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The article, page and physician’s knowledge record identify the same service. The existing provider and availableService links agree.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "بوتاکس فک، گردن، بدن و تعریق"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this knowsAbout link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/botox-for-jaw-neck-body-and-hyperhidrosis.html"
       },
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "makesOffer",
-            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment-offer"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
@@ -3155,110 +2619,9 @@
             "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment-offer"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Connect the physician to his existing offer for بوتاکس زیبایی. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "بوتاکس فک، گردن، بدن و تعریق"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-botulinum-toxin-injection"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-botulinum-toxin-injection"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The text addresses botulinum toxin injection. The local treatment topic and the physician’s Level 7 injectables credential each link both ways to the skill in the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "بوتاکس فک، گردن، بدن و تعریق"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The link identifies the physician. The biography names him as its primary subject and the edition connects him to that page alongside his other works.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Bind the offer to its exact service for بوتاکس زیبایی. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "بوتاکس فک، گردن، بدن و تعریق"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Retain the physician as the offeror for بوتاکس زیبایی. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "بوتاکس فک، گردن، بدن و تعریق"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
-            "author",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked biography credits the physician as author. Preserve the same author and provenance when describing this work on the article page.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/botox-for-jaw-neck-body-and-hyperhidrosis.html"
       }
     ]
   },
@@ -3572,17 +2935,12 @@
     ]
   },
   "https://www.ghezelbaash.ir/buccal-fat-removal-facial-fullness-assessment": {
-    "before_sha256": "5cb748f52e014a6730a738b6045c5213167d8c7d9f42ada6f1d13f7e399409ba",
-    "after_sha256": "814590391a7ae29ae56b95e8b26dd30634f4d5c8901d8be98fd3c4ecaee645fe",
+    "before_sha256": "8b3f0a813e257f8783d866734b6be0f10b8b9e1755e9f3797918261ab33dafa8",
+    "after_sha256": "9c83236ae9a00a7559ca3d216b1b1652a0c2710133a79a187c0c82a0b79cab05",
     "decisions": [
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-buccal-fat-removal"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
@@ -3590,62 +2948,33 @@
             "https://www.ghezelbaash.ir/procedure-buccal-fat-removal"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The article and its page share this topic with the physician’s knowledge record in the complete graph.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "بوکال فت؛ صورت پُر را قبل از برداشتن چربی باید درست خواند"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this knowsAbout link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/buccal-fat-removal-facial-fullness-assessment.html"
       },
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
+            "makesOffer",
+            "https://www.ghezelbaash.ir/procedure-buccal-fat-removal-offer"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The link identifies the physician. The biography names him as its primary subject and the edition connects him to that page alongside his other works.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
-            "author",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked biography credits the physician as author. Preserve the same author and provenance when describing this work on the article page.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/buccal-fat-removal-facial-fullness-assessment.html"
       }
     ]
   },
   "https://www.ghezelbaash.ir/central-lip-lift-for-long-upper-lip": {
-    "before_sha256": "c6ba50023ea8d828b6dbe74f248bd9d802c679b310112a21d9f81cb6a2359d4a",
-    "after_sha256": "d1bda4851fa562e7416659980950596bd1de395752185510670cf9b3aeef3701",
+    "before_sha256": "6453fbb380eed88aacb6088f4b32c175e27f1ca8ef88ea18f552c77da05abb55",
+    "after_sha256": "fa9e4178dc4f71b346857e8c87cdd1832bb554b0e1a7e2d30a524ddcb002bb07",
     "decisions": [
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-central-lip-lift"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
@@ -3653,47 +2982,23 @@
             "https://www.ghezelbaash.ir/procedure-central-lip-lift"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The article and its page share this topic with the physician’s knowledge record in the complete graph.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "سانترال لب؛ وقتی مسئله طول لب بالاست، نه فقط حجم یا حرکت"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this knowsAbout link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/central-lip-lift-for-long-upper-lip.html"
       },
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
+            "makesOffer",
+            "https://www.ghezelbaash.ir/procedure-central-lip-lift-offer"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The link identifies the physician. The biography names him as its primary subject and the edition connects him to that page alongside his other works.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
-            "author",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked biography credits the physician as author. Preserve the same author and provenance when describing this work on the article page.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/central-lip-lift-for-long-upper-lip.html"
       }
     ]
   },
@@ -5552,38 +4857,68 @@
     ]
   },
   "https://www.ghezelbaash.ir/hair-loss": {
-    "before_sha256": "e4facd31b8ea529409c28cf176f62e7d4970a4fb301e6d5d1b0da28e3c5cad1e",
-    "after_sha256": "6b0003f47f184188d9a5cda5d5007583a1d8c80d05eacc1cb6232cc253da1d16",
+    "before_sha256": "90d1abc2fb0f524b9b69ecdda2ee6e0a7580ea03e3a25b3984e92a7a93113d56",
+    "after_sha256": "263e42a9edb2b2943d54e87719e794684df2372883193c289864fe01540bbd84",
     "decisions": [
       {
-        "add": [
+        "add": [],
+        "remove": [
           [
-            "ld",
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "availableService",
+            "https://www.ghezelbaash.ir/procedure-hair-loss-evaluation-and-treatment"
+          ]
+        ],
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this availableService link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/hair-loss.html"
+      },
+      {
+        "add": [],
+        "remove": [
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "availableService",
+            "https://www.ghezelbaash.ir/procedure-hair-mesotherapy"
+          ]
+        ],
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this availableService link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/hair-loss.html"
+      },
+      {
+        "add": [],
+        "remove": [
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "availableService",
+            "https://www.ghezelbaash.ir/procedure-platelet-rich-plasma-hair-treatment"
+          ]
+        ],
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this availableService link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/hair-loss.html"
+      },
+      {
+        "add": [],
+        "remove": [
+          [
+            "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "knowsAbout",
             "https://www.ghezelbaash.ir/procedure-hair-loss-evaluation-and-treatment"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-hair-loss-evaluation-and-treatment"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The article, page and physician’s knowledge record identify the same service. The existing provider and availableService links agree.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "ریزش مو؛ علت قبل از PRP و مزوتراپی"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this knowsAbout link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/hair-loss.html"
       },
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "makesOffer",
-            "https://www.ghezelbaash.ir/procedure-hair-loss-evaluation-and-treatment-offer"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
@@ -5591,89 +4926,9 @@
             "https://www.ghezelbaash.ir/procedure-hair-loss-evaluation-and-treatment-offer"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Connect the physician to his existing offer for ارزیابی و درمان ریزش مو. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "ریزش مو؛ علت قبل از PRP و مزوتراپی"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The link identifies the physician. The biography names him as its primary subject and the edition connects him to that page alongside his other works.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-hair-loss-evaluation-and-treatment-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-hair-loss-evaluation-and-treatment"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-hair-loss-evaluation-and-treatment-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-hair-loss-evaluation-and-treatment"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Bind the offer to its exact service for ارزیابی و درمان ریزش مو. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "ریزش مو؛ علت قبل از PRP و مزوتراپی"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-hair-loss-evaluation-and-treatment-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-hair-loss-evaluation-and-treatment-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Retain the physician as the offeror for ارزیابی و درمان ریزش مو. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "ریزش مو؛ علت قبل از PRP و مزوتراپی"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
-            "author",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked biography credits the physician as author. Preserve the same author and provenance when describing this work on the article page.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/hair-loss.html"
       }
     ]
   },
@@ -5930,38 +5185,68 @@
     ]
   },
   "https://www.ghezelbaash.ir/jalupro-and-profhilo": {
-    "before_sha256": "2825457a056d5c63b047f2727dcdc2a6b5cf0ad2ddcd261eb0bcb0dc18727546",
-    "after_sha256": "71351df1b85875436f051569ad611ea6ddb188fda07bb1f593cbb0a3684da129",
+    "before_sha256": "0d38f835ce71c25f68f6ffbef28f588cdac3e281ef8f73e89aaca059cd11868c",
+    "after_sha256": "f39d976fb4f37a90397962bb4b6599b1ad23c419988618a3ba9c82b0f12ea09b",
     "decisions": [
       {
-        "add": [
+        "add": [],
+        "remove": [
           [
-            "ld",
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "availableService",
+            "https://www.ghezelbaash.ir/procedure-injectable-skin-booster"
+          ]
+        ],
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this availableService link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/jalupro-and-profhilo.html"
+      },
+      {
+        "add": [],
+        "remove": [
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "availableService",
+            "https://www.ghezelbaash.ir/procedure-jalupro-injectable-skin-treatment"
+          ]
+        ],
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this availableService link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/jalupro-and-profhilo.html"
+      },
+      {
+        "add": [],
+        "remove": [
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "availableService",
+            "https://www.ghezelbaash.ir/procedure-profhilo-injectable-skin-treatment"
+          ]
+        ],
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this availableService link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/jalupro-and-profhilo.html"
+      },
+      {
+        "add": [],
+        "remove": [
+          [
+            "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "knowsAbout",
             "https://www.ghezelbaash.ir/procedure-jalupro-injectable-skin-treatment"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-jalupro-injectable-skin-treatment"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The article, page and physician’s knowledge record identify the same service. The existing provider and availableService links agree.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "جالپرو و پروفایلو؛ جوان‌سازی تزریقی بدون پرکردن صورت"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this knowsAbout link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/jalupro-and-profhilo.html"
       },
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-profhilo-injectable-skin-treatment"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
@@ -5969,41 +5254,13 @@
             "https://www.ghezelbaash.ir/procedure-profhilo-injectable-skin-treatment"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The article, page and physician’s knowledge record identify the same service. The existing provider and availableService links agree.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "جالپرو و پروفایلو؛ جوان‌سازی تزریقی بدون پرکردن صورت"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this knowsAbout link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/jalupro-and-profhilo.html"
       },
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked recording names the physician. The edition links him to the recording, and the watch page identifies him among its subjects.",
-        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-jalupro-vs-profhilo",
-        "quote": "توضیحات دکتر سعید قزلباش درباره پروفایلو، جالپرو و تفاوت جوانسازهای تزریقی."
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "makesOffer",
-            "https://www.ghezelbaash.ir/procedure-jalupro-injectable-skin-treatment-offer"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
@@ -6011,20 +5268,13 @@
             "https://www.ghezelbaash.ir/procedure-jalupro-injectable-skin-treatment-offer"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Connect the physician to his existing offer for جالپرو. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "جالپرو و پروفایلو؛ جوان‌سازی تزریقی بدون پرکردن صورت"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/jalupro-and-profhilo.html"
       },
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "makesOffer",
-            "https://www.ghezelbaash.ir/procedure-profhilo-injectable-skin-treatment-offer"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
@@ -6032,167 +5282,75 @@
             "https://www.ghezelbaash.ir/procedure-profhilo-injectable-skin-treatment-offer"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Connect the physician to his existing offer for پروفایلو. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "جالپرو و پروفایلو؛ جوان‌سازی تزریقی بدون پرکردن صورت"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/jalupro-and-profhilo.html"
       },
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
+            "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The link identifies the physician. The biography names him as its primary subject and the edition connects him to that page alongside his other works.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-jalupro-injectable-skin-treatment-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-jalupro-injectable-skin-treatment"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-jalupro-injectable-skin-treatment-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-jalupro-injectable-skin-treatment"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Bind the offer to its exact service for جالپرو. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "جالپرو و پروفایلو؛ جوان‌سازی تزریقی بدون پرکردن صورت"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-jalupro-injectable-skin-treatment-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-jalupro-injectable-skin-treatment-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Retain the physician as the offeror for جالپرو. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "جالپرو و پروفایلو؛ جوان‌سازی تزریقی بدون پرکردن صورت"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-profhilo-injectable-skin-treatment-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-profhilo-injectable-skin-treatment"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-profhilo-injectable-skin-treatment-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-profhilo-injectable-skin-treatment"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Bind the offer to its exact service for پروفایلو. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "جالپرو و پروفایلو؛ جوان‌سازی تزریقی بدون پرکردن صورت"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-profhilo-injectable-skin-treatment-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-profhilo-injectable-skin-treatment-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Retain the physician as the offeror for پروفایلو. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "جالپرو و پروفایلو؛ جوان‌سازی تزریقی بدون پرکردن صورت"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
-            "author",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked biography credits the physician as author. Preserve the same author and provenance when describing this work on the article page.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this subjectOf link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/jalupro-and-profhilo.html"
       }
     ]
   },
   "https://www.ghezelbaash.ir/lower-face-proportion-and-contouring": {
-    "before_sha256": "e13a0b8c0d3eb0c4e6bfd748cd6eacab2a595dc7c441d189b79d083203951008",
-    "after_sha256": "18c9f56dd1eb1f96bd4c4f25150a04b9295cf0b61e2ead8e85aeee2c8c1be8e8",
+    "before_sha256": "e9d46c676041d72830f50a8f5625709d0c9dbc992718e0e0a9d070e8b14a5b24",
+    "after_sha256": "6cadb8209f3b7c9169b6a7754ca6819101120473c6f7f7842c18559812950c5b",
     "decisions": [
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-filler-chin"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
+            "availableService",
             "https://www.ghezelbaash.ir/procedure-filler-chin"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The article, page and physician’s knowledge record identify the same service. The existing provider and availableService links agree.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "فیلر چانه؛ چانه فقط جلو آوردن نیست، نسبت صورت است"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this availableService link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/lower-face-proportion-and-contouring.html"
       },
       {
-        "add": [
+        "add": [],
+        "remove": [
           [
-            "ld",
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "availableService",
+            "https://www.ghezelbaash.ir/procedure-filler-jawline"
+          ]
+        ],
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this availableService link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/lower-face-proportion-and-contouring.html"
+      },
+      {
+        "add": [],
+        "remove": [
+          [
+            "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-filler-jawline"
-          ],
+            "https://www.ghezelbaash.ir/procedure-filler-chin"
+          ]
+        ],
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this knowsAbout link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/lower-face-proportion-and-contouring.html"
+      },
+      {
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
@@ -6200,20 +5358,13 @@
             "https://www.ghezelbaash.ir/procedure-filler-jawline"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The article, page and physician’s knowledge record identify the same service. The existing provider and availableService links agree.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "فیلر زاویه فک؛ زاویه تیز همیشه صورت را بهتر نمی‌کند"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this knowsAbout link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/lower-face-proportion-and-contouring.html"
       },
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "makesOffer",
-            "https://www.ghezelbaash.ir/procedure-filler-chin-offer"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
@@ -6221,299 +5372,127 @@
             "https://www.ghezelbaash.ir/procedure-filler-chin-offer"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Connect the physician to his existing offer for فیلر چانه. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "فیلر چانه؛ چانه فقط جلو آوردن نیست، نسبت صورت است"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/lower-face-proportion-and-contouring.html"
       },
       {
-        "add": [
+        "add": [],
+        "remove": [
           [
-            "ld",
+            "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "makesOffer",
             "https://www.ghezelbaash.ir/procedure-filler-jawline-offer"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "makesOffer",
-            "https://www.ghezelbaash.ir/procedure-filler-jawline-offer"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Connect the physician to his existing offer for فیلر خط فک و زاویه فک. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "فیلر زاویه فک؛ زاویه تیز همیشه صورت را بهتر نمی‌کند"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The link identifies the physician. The biography names him as its primary subject and the edition connects him to that page alongside his other works.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-filler-chin-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-filler-chin"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-filler-chin-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-filler-chin"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Bind the offer to its exact service for فیلر چانه. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "فیلر چانه؛ چانه فقط جلو آوردن نیست، نسبت صورت است"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-filler-chin-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-filler-chin-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Retain the physician as the offeror for فیلر چانه. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "فیلر چانه؛ چانه فقط جلو آوردن نیست، نسبت صورت است"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-filler-jawline-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-filler-jawline"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-filler-jawline-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-filler-jawline"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Bind the offer to its exact service for فیلر خط فک و زاویه فک. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "فیلر زاویه فک؛ زاویه تیز همیشه صورت را بهتر نمی‌کند"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-filler-jawline-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-filler-jawline-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Retain the physician as the offeror for فیلر خط فک و زاویه فک. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "فیلر زاویه فک؛ زاویه تیز همیشه صورت را بهتر نمی‌کند"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
-            "author",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked biography credits the physician as author. Preserve the same author and provenance when describing this work on the article page.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/lower-face-proportion-and-contouring.html"
       }
     ]
   },
   "https://www.ghezelbaash.ir/perioral-and-lip-botox": {
-    "before_sha256": "27d4480520396daa54c4a5b39cf5c94fa670b801c123477e66a10c0634517f5c",
-    "after_sha256": "3abca7116c88fb813b612beeea2a9478a59ee9ad065df8608f9d9c6efd1672f6",
+    "before_sha256": "5ec35f83e054a47713bf0300fd7055c983969d632b77a9db63ef4fedb6e57e2b",
+    "after_sha256": "854be88bc58e7b9eac4ce5a2d8b65bec0534a1b57bbdafa4063533855d4f4419",
     "decisions": [
       {
-        "add": [
+        "add": [],
+        "remove": [
           [
-            "ld",
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "availableService",
+            "https://www.ghezelbaash.ir/procedure-botox-lip-flip"
+          ]
+        ],
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this availableService link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/perioral-and-lip-botox.html"
+      },
+      {
+        "add": [],
+        "remove": [
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "availableService",
+            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment"
+          ]
+        ],
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this availableService link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/perioral-and-lip-botox.html"
+      },
+      {
+        "add": [],
+        "remove": [
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "availableService",
+            "https://www.ghezelbaash.ir/procedure-filler-lips"
+          ]
+        ],
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this availableService link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/perioral-and-lip-botox.html"
+      },
+      {
+        "add": [],
+        "remove": [
+          [
+            "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "knowsAbout",
             "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The article, page and physician’s knowledge record identify the same service. The existing provider and availableService links agree.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "بوتاکس لب و اطراف دهان؛ جایی که دوز کوچک هم تصمیم بزرگ است"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this knowsAbout link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/perioral-and-lip-botox.html"
       },
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "makesOffer",
-            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment-offer"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "makesOffer",
+            "https://www.ghezelbaash.ir/procedure-botox-lip-flip-offer"
+          ]
+        ],
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/perioral-and-lip-botox.html"
+      },
+      {
+        "add": [],
+        "remove": [
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "makesOffer",
             "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment-offer"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Connect the physician to his existing offer for بوتاکس زیبایی. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "بوتاکس لب و اطراف دهان؛ جایی که دوز کوچک هم تصمیم بزرگ است"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/perioral-and-lip-botox.html"
       },
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-botulinum-toxin-injection"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-botulinum-toxin-injection"
+            "makesOffer",
+            "https://www.ghezelbaash.ir/procedure-filler-lips-offer"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The text addresses botulinum toxin injection. The local treatment topic and the physician’s Level 7 injectables credential each link both ways to the skill in the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "بوتاکس لب و اطراف دهان؛ جایی که دوز کوچک هم تصمیم بزرگ است"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The link identifies the physician. The biography names him as its primary subject and the edition connects him to that page alongside his other works.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Bind the offer to its exact service for بوتاکس زیبایی. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "بوتاکس لب و اطراف دهان؛ جایی که دوز کوچک هم تصمیم بزرگ است"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Retain the physician as the offeror for بوتاکس زیبایی. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "بوتاکس لب و اطراف دهان؛ جایی که دوز کوچک هم تصمیم بزرگ است"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
-            "author",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked biography credits the physician as author. Preserve the same author and provenance when describing this work on the article page.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/perioral-and-lip-botox.html"
       }
     ]
   },
@@ -6902,71 +5881,36 @@
     ]
   },
   "https://www.ghezelbaash.ir/skin-rejuvenation": {
-    "before_sha256": "39d1da7b935144cb6701ea4ce99198af32bc2a60677acd30d45491159af3334c",
-    "after_sha256": "1b7fe837efd83b28e1632bda3609249a45e717e04e2224eef353cfb2e5a660cb",
+    "before_sha256": "1b7fe837efd83b28e1632bda3609249a45e717e04e2224eef353cfb2e5a660cb",
+    "after_sha256": "6c2edc162e4de4cad128166e0d9a1442e59b6d1d28e2576be923d4e73f232adc",
     "decisions": [
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "availableService",
+            "https://www.ghezelbaash.ir/procedure-injectable-skin-booster"
+          ]
+        ],
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this availableService link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/skin-rejuvenation.html"
+      },
+      {
+        "add": [],
+        "remove": [
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "subjectOf",
             "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical attribution review)",
-        "reason": "Connect the physician to the recording whose existing about list identifies him. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
-        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-jalupro-vs-profhilo",
-        "quote": "دکتر سعید قزلباش | پروفایلو، جالپرو و جوانسازهای تزریقی"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo",
-            "creator",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo",
-            "creator",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical attribution review)",
-        "reason": "Credit creation of the linked recording to its identified producer. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
-        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-jalupro-vs-profhilo",
-        "quote": "دکتر سعید قزلباش | پروفایلو، جالپرو و جوانسازهای تزریقی"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo",
-            "publisher",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo",
-            "publisher",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical attribution review)",
-        "reason": "Keep the physician as the publisher of this recording. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
-        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-jalupro-vs-profhilo",
-        "quote": "دکتر سعید قزلباش | پروفایلو، جالپرو و جوانسازهای تزریقی"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this subjectOf link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/skin-rejuvenation.html"
       }
     ]
   },
@@ -7286,17 +6230,12 @@
     ]
   },
   "https://www.ghezelbaash.ir/submental-liposuction-for-fat-dominant-fullness": {
-    "before_sha256": "b77ce06e2da164d7f46f4658e3c9c1324087a94e30a3aa40954f29ea65784c64",
-    "after_sha256": "6a9c72d23fab67f4283106d87f1ec7930b97f5316eba00e25c53b80721244dc4",
+    "before_sha256": "12dac0f4ea20fbb37612ca59270d4213f9730022169ea270916eb46111f28136",
+    "after_sha256": "86a0a635e1ab90b650a96a8511799734baa2ed3210af1730b8e22d0b7e5ed676",
     "decisions": [
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-submental-liposuction"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
@@ -7304,110 +6243,57 @@
             "https://www.ghezelbaash.ir/procedure-submental-liposuction"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The article and its page share this topic with the physician’s knowledge record in the complete graph.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "لیپوساکشن غبغب؛ ساکشن فقط وقتی معنا دارد که مشکل واقعاً چربی باشد"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this knowsAbout link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/submental-liposuction-for-fat-dominant-fullness.html"
       },
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
+            "makesOffer",
+            "https://www.ghezelbaash.ir/procedure-submental-liposuction-offer"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The link identifies the physician. The biography names him as its primary subject and the edition connects him to that page alongside his other works.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
-            "author",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked biography credits the physician as author. Preserve the same author and provenance when describing this work on the article page.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/submental-liposuction-for-fat-dominant-fullness.html"
       }
     ]
   },
   "https://www.ghezelbaash.ir/therapeutic-botox-indications": {
-    "before_sha256": "b51c9f931107e33641327c3b5ddc02409a30ddfc27ff1db65ef10287d420e3dd",
-    "after_sha256": "b5958ae1e01dd886e1f2758a089b651e47315bf3f988f73d1648d7c96c0ffa59",
+    "before_sha256": "01f6e2feb1c437919431f122398f6ed8f4c647ea4603d070c3d6377a39c6e194",
+    "after_sha256": "aa1dce0031efd97bddcace8cadd63d0d37bfc4e4a26d57bd564b5b7c328eb1f9",
     "decisions": [
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/biomedical-concept-botulinum-toxin-a"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/biomedical-concept-botulinum-toxin-a"
+            "availableService",
+            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The article and its page share this topic with the physician’s knowledge record in the complete graph.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "موارد درمانی بوتاکس؛ وقتی مسیر زیبایی باید متوقف شود"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this availableService link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/therapeutic-botox-indications.html"
       },
       {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ],
+        "add": [],
+        "remove": [
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
+            "makesOffer",
+            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment-offer"
           ]
         ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The link identifies the physician. The biography names him as its primary subject and the edition connects him to that page alongside his other works.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
-            "author",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked biography credits the physician as author. Preserve the same author and provenance when describing this work on the article page.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
+        "reviewer": "OpenAI Codex (technical markup review only)",
+        "reason": "Move this makesOffer link from Microdata to an explicit RDFa resource. The same subject, predicate and object remain in JSON-LD and in the inline graph. This separates repeated links in the article view while retaining the original doctor credits.",
+        "source": "https://github.com/medicaldoctor91/doctor-ghezelbaash/blob/0c5ea90b4f3ea8bcabddf6f1d1fdc044f3d26048/dist/therapeutic-botox-indications.html"
       }
     ]
   },

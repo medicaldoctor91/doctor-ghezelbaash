@@ -6,6 +6,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
+from tests.inline_resources import inline_resources
 from tools import claim_edges, microdata, pages
 from tools.relationships import DOCTOR, HOME, refs
 
@@ -55,10 +56,8 @@ def linked_edges(doc, url):
     for s, p, kind, value, _ in claim_edges.statements(doc, url):
         if kind == "IRI":
             ld[s, claim_edges.schema_key(p)].add(value)
-    for _, s, props in claim_edges.microdata_scopes(doc, url):
-        for prop, el in props:
-            if microdata.is_link(el):
-                md[s, claim_edges.schema_key(prop) or prop].add(microdata.value(el, url))
+    for subject, key, target in inline_resources(doc, url):
+        md[subject, key].add(target)
     return ld, md
 
 
@@ -261,6 +260,11 @@ class ServiceProjection(unittest.TestCase):
         terms = {k: v for block in mapping[1:] for k, v in block.items()}
         self.assertEqual(terms["makesOffer"], {"@id": "schema:makesOffer", "@type": "@id"})
         ids = physician["makesOffer"]
+        # JSON-LD 1.1 permits an explicit unordered set. Check the exact
+        # compact member form as before and the independently expanded IRIs.
+        if isinstance(ids, dict):
+            self.assertEqual(set(ids), {"@set"}, "Expected a plain offer set")
+            ids = ids["@set"]
         self.assertIsInstance(ids, list)
         self.assertTrue(ids and all(isinstance(v, str) and v.startswith(HOME) for v in ids),
                         "Offer references must be compact strings")
@@ -284,6 +288,8 @@ class ServiceProjection(unittest.TestCase):
                 docs = pages.active_documents(doc)
                 (data, owner), = self.offer_declarations(docs)
                 ids = owner["makesOffer"]
+                if isinstance(ids, dict):
+                    ids = ids["@set"]
                 if fault == "duplicate":
                     data["@graph"].append({"@id": DOCTOR, "makesOffer": ids[:1]})
                 elif fault == "nested":

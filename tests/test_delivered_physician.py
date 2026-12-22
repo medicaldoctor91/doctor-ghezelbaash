@@ -5,6 +5,7 @@ from pathlib import Path
 import unittest
 from urllib.parse import urljoin
 
+from tests.inline_resources import inline_resources
 from tools import claim_edges, microdata, pages, strict_json
 from tools.relationships import DOCTOR, HOME, refs
 from tests.test_clinical_connections import BIO_PAGE, OFFICE, check_recording, supported_skills
@@ -21,10 +22,8 @@ def extract(html, url):
         if kind == "IRI" or (field == "url" and kind == "literal"):
             ld[s, field].add(text)
     inline = defaultdict(list)
-    for _, s, props in claim_edges.microdata_scopes(html, url):
-        for prop, el in props:
-            if microdata.is_link(el):
-                inline[s, claim_edges.schema_key(prop) or prop].append(microdata.value(el, url))
+    for subject, key, target in inline_resources(html, url):
+        inline[subject, key].append(target)
     return ld, inline
 
 
@@ -36,7 +35,8 @@ def check_practice_and_care(ld, inline, local, full):
         # On /filler each of the four extra availableService links, even
         # alone, suppressed all 13 Rich Results Test items. Preserve those
         # exact IRIs in JSON-LD. Require the service-side attribution,
-        # channel, editorial evidence and physician offer in Microdata.
+        # channel, editorial evidence and physician offer inline. Keep
+        # provider and offeredBy as primary credits in Microdata.
         if key == "availableService" and ld.get((HOME + "filler#webpage", "mainEntity")):
             pages.require(ids, "Missing filler services")
             for service in ids:

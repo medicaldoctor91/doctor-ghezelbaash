@@ -161,6 +161,54 @@ def check_uri_mappings(value, *, terms=None):
             check_uri_mappings(item, terms=terms)
 
 
+def _resource_terms(value):
+    """Resolve local JSON-LD vocabulary labels used as references in compact views.
+
+    Accept only explicit Schema.org properties and local names for absolute site
+    IRIs. Full expansion and edge checks still run against the original script.
+    Never turn an ordinary string, an implicit term or a literal into a resource.
+    """
+    for key in ("makesOffer", "availableService", "subjectOf"):
+        group = value.get(key)
+        if isinstance(group, dict) and "@set" in group:
+            items = group["@set"]
+            require(set(group) == {"@set"} and isinstance(items, list) and items
+                    and all(isinstance(v, str) and v for v in items)
+                    and len(items) == len(set(items)), "Invalid set of named resources")
+            value = {**value, key: items}
+    context = value.get("@context")
+    if not isinstance(context, dict):
+        return value
+    properties = {key for key, spec in context.items()
+                  if isinstance(spec, dict) and spec.get("@type") == "@vocab"}
+    if not properties:
+        return value
+    explicit_roles = {"author", "publisher", "reviewedBy", "provider", "offeredBy",
+                      "creator", "owner", "founder", "instructor", "hasCredential", "identifier"}
+    require(properties.isdisjoint(explicit_roles), "Keep primary identities and credits explicit")
+
+    def named(item):
+        if isinstance(item, dict):
+            require(set(item) == {"@id"}, "Expected an explicit resource reference")
+            return item
+        target = context.get(item) if isinstance(item, str) else None
+        require(isinstance(target, str) and target.startswith(ORIGIN + "/")
+                and item and not item.startswith("@") and ":" not in item
+                and not any(c.isspace() for c in target), "Invalid local resource label")
+        return {"@id": target}
+
+    result = value.copy()
+    for key in properties:
+        require(re.fullmatch("[a-z][a-zA-Z]*", key) and key in value
+                and context[key] in (
+                    {"@id": "http://schema.org/" + key, "@type": "@vocab"},
+                    {"@id": "http://schema.org/" + key, "@type": "@vocab", "@container": "@set"}),
+                f"Invalid resource property {key}")
+        obj = value[key]
+        result[key] = [named(v) for v in obj] if isinstance(obj, list) else named(obj)
+    return result
+
+
 def collect_nodes(documents, url):
     """Merge named nodes from compact Schema.org projections without fetching contexts.
 
@@ -179,6 +227,7 @@ def collect_nodes(documents, url):
                 base = urljoin(base, context["@base"])
         if "@graph" in value:
             visit(value["@graph"], base)
+        value = _resource_terms(value)
         ident = value.get("@id")
         node = {k: visit(v, base) for k, v in value.items() if k not in {"@id", "@context", "@graph"}}
         if ident is None:

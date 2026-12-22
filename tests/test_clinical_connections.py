@@ -8,6 +8,7 @@ from urllib.parse import urldefrag, urljoin
 
 from lxml import html
 
+from tests.inline_resources import inline_resources
 from tools import claim_edges, microdata, pages, strict_json
 from tools.relationships import DOCTOR, HOME
 from tests.test_section_redirects import section_rules
@@ -39,15 +40,21 @@ def destinations(doc, url):
 
 
 def inline(doc, url, subject, key):
-    return {microdata.value(el, url) for _, s, props in claim_edges.microdata_scopes(doc, url)
-            if s == subject for prop, el in props
-            if (claim_edges.schema_key(prop) or prop) == key and microdata.is_link(el)}
+    return {obj for s, field, obj in inline_resources(doc, url) if s == subject and field == key}
 
 
 @lru_cache(None)
 def page(url):
     doc = pages.load_page(ROOT / ((url[len(HOME):] or "index") + ".html"))
     _, nodes = pages.collect_nodes(pages.active_documents(doc), url)
+    # The compact node view drops local contexts. Resolve only resource
+    # predicates for which the expanded graph proves the exact IRI.
+    checked = check_named_links(doc, url, nodes)
+    for subject, field, value in checked:
+        node = nodes[subject]
+        values = pages.as_list(node[field])
+        resolved = [{"@id": v} if v == value else v for v in values]
+        node[field] = resolved if isinstance(node[field], list) else resolved[0]
     return doc, nodes
 
 
@@ -85,9 +92,12 @@ def supported_skills(doc, nodes, edition):
 
 def check_biography(doc, url, nodes, expected):
     subjects = {s for s, node in nodes.items() if BIO_PAGE in resources(node, "subjectOf")}
-    occurrences = [(s, microdata.value(el, url)) for _, s, props in claim_edges.microdata_scopes(doc, url)
-                   for prop, el in props if (claim_edges.schema_key(prop) or prop) == "subjectOf"
-                   and microdata.is_link(el)]
+    # Preserve the actual person-to-biography Microdata link as well as its LD counterpart.
+    micro_bio = [s for _, s, props in claim_edges.microdata_scopes(doc, url)
+                 for prop, el in props if (claim_edges.schema_key(prop) or prop) == "subjectOf"
+                 and microdata.is_link(el) and microdata.value(el, url) == BIO_PAGE]
+    pages.require(micro_bio == [DOCTOR], "Biography must describe the physician in Microdata")
+    occurrences = [(s, obj) for s, key, obj in inline_resources(doc, url) if key == "subjectOf"]
     pages.require(subjects == {DOCTOR} and [s for s, obj in occurrences if obj == BIO_PAGE] == [DOCTOR],
                   "Biography must describe the physician once in each format")
     for values in (resources(nodes[DOCTOR], "subjectOf"), {v for s, v in occurrences if s == DOCTOR}):
@@ -99,16 +109,22 @@ def check_biography(doc, url, nodes, expected):
 def check_named_links(doc, url, nodes):
     """A local URL in a relationship must still expand to a resource, not text."""
     fields = {"isPartOf", "mainEntityOfPage", "providesService", "subjectOf",
-              "availableService", "makesOffer", "practicesAt", "owns", "workLocation", "about"}
+              "availableService", "makesOffer", "practicesAt", "owns", "workLocation", "about",
+              "knowsAbout", "skills", "hasPart", "availableChannel", "offers", "itemOffered",
+              "serviceLocation"}
     expected = {(subject, field, ref) for subject, node in nodes.items()
                 for field in fields.intersection(node) for ref in pages.as_list(node[field])
                 if isinstance(ref, str) and ref.startswith(HOME)}
-    if not expected:
-        return
-    links = {(subject, claim_edges.schema_key(pred), obj)
-             for subject, pred, kind, obj, _ in claim_edges.statements(doc, url)
-             if kind == "IRI"}
-    pages.require(expected <= links, f"Unresolved compact relationships on {url}: {expected - links}")
+    if expected:
+        links = set()
+        for subject, pred, kind, obj, lexical in claim_edges.statements(doc, url):
+            key = claim_edges.schema_key(pred)
+            if kind == "IRI":
+                links.add((subject, key, obj))
+            elif kind == "literal":
+                pages.require((subject, key, lexical) not in expected, "Unresolved compact literal")
+        pages.require(expected <= links, f"Unresolved compact relationships on {url}: {expected - links}")
+    return expected
 
 
 def check_recording(nodes, edition, video):
@@ -308,7 +324,9 @@ class ClinicalConnections(unittest.TestCase):
                 graph[OFFICE]["subjectOf"] = {"@id": BIO_PAGE}
             else:
                 target = video if fault == "md-video" else BIO_PAGE
-                link, = altered.xpath('//link[@itemprop="subjectOf" and @href=$target]', target=target)
+                link, = altered.xpath('//link[@itemprop="subjectOf" and @href=$target] | '
+                                      '//span[@property="https://schema.org/subjectOf" and @resource=$target]',
+                                      target=target)
                 if fault == "md-video":
                     link.drop_tree()
                 else:
