@@ -129,7 +129,8 @@ class EvidenceTests(unittest.TestCase):
                 ev.check_editorial_map({**mapping, "records": replacement}, rows)
         for key, value in (("textHashSha256", "0" * 64), ("passageId", "urn:swapped"),
                            ("htmlUrl", ev.SITE), ("questionId", "urn:wrong"),
-                           ("annotationReviewStatus", "physician-reviewed"), ("reviewedBy", ev.DOCTOR)):
+                           ("annotationReviewStatus", "physician-reviewed"), ("reviewedBy", ev.DOCTOR),
+                           ("answerAuthorId", ev.SITE + "office")):
             changed = [{**rows[0], key: value}, *rows[1:]]
             with self.subTest(key=key), self.assertRaisesRegex(ValueError, "mapping or review"):
                 ev.check_editorial_map({**mapping, "records": changed}, rows)
@@ -162,6 +163,28 @@ class EvidenceTests(unittest.TestCase):
                        {"annotationReviewedBy": ev.DOCTOR}, {"relatedAnswerIds": [next(iter(self.facts))]}):
             with self.subTest(update=update), self.assertRaisesRegex(ValueError, "passage review"):
                 project(candidates=({**passage, **update},))
+
+    def test_source_credit_does_not_confer_review_or_speaker_credit(self):
+        unreviewed = next(row for row in self.passages.values()
+                          if not row["reviewedBy"] and "mediaCue" in row)
+        ev.check_source_credit(unreviewed, self.graph)
+        for key in ("sourceAuthorId", "sourcePublisherId"):
+            sample = unreviewed.copy()
+            sample.pop(key)
+            for row in (sample, {**sample, key: ev.SITE + "office"}):
+                with self.subTest(field=key), self.assertRaisesRegex(ValueError, "Wrong source"):
+                    ev.check_source_credit(row, self.graph)
+        with self.assertRaisesRegex(ValueError, "reviewer differs"):
+            ev.check_source_credit({**unreviewed, "reviewedBy": [ev.DOCTOR]}, self.graph)
+        for key in ("authorId", "speaker", "transcriptAuthorId"):
+            with self.subTest(field=key), self.assertRaisesRegex(ValueError, "speech attribution"):
+                ev.check_source_credit({**unreviewed, key: ev.DOCTOR}, self.graph)
+        key = unreviewed["sourceUrl"] + "#webpage"
+        with self.assertRaisesRegex(ValueError, "Missing passage source"):
+            ev.check_source_credit({**unreviewed, "entityIds": [ev.DOCTOR]}, self.graph)
+        other = {**self.graph[key], "author": {"@id": ev.SITE + "office"}}
+        with self.assertRaisesRegex(ValueError, "Wrong source author"):
+            ev.check_source_credit(unreviewed, {**self.graph, key: other})
 
     def test_stale_passage_and_heading_hashes(self):
         key = next(iter(self.passages))

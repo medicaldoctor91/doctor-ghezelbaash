@@ -22,7 +22,8 @@ const allEncoded=Object.keys(registry).filter(path=>registry[path].encodings);
 // transfers here and verify ranges and empty responses at the Pages edge.
 const paths=allEncoded.filter(path=>/\.(?:csv|jsonl|ttl)$/.test(path)||path==='/sbom.cdx.json');
 for(const required of ['/entity-facts.csv','/clinical-passages.jsonl','/enrichment/instruction_examples_fa_market_positioning.jsonl',
- '/graph.jsonld','/graph.ttl','/graph.compact.jsonld','/provenance.jsonld','/sitemap.xml'])
+ '/graph.jsonld','/graph.ttl','/graph.compact.jsonld','/provenance.jsonld','/sitemap.xml',
+ '/linkset.json','/knowledge.xml','/editorial-answer-map.json'])
  assert.ok(allEncoded.includes(required), 'missing encoded resource '+required);
 async function request(origin,path,headers={},method='GET'){
  return new Promise((resolve,reject)=>{

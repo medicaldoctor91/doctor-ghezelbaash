@@ -1,9 +1,12 @@
 """Follow the physician's knowledge, biography and teaching links in delivered pages."""
 from copy import deepcopy
 from functools import lru_cache
+from json import dumps
 from pathlib import Path
 import unittest
 from urllib.parse import urldefrag, urljoin
+
+from lxml import html
 
 from tools import claim_edges, microdata, pages, strict_json
 from tools.relationships import DOCTOR, HOME
@@ -93,6 +96,43 @@ def check_biography(doc, url, nodes, expected):
                   "Unresolved physician biography")
 
 
+def check_named_links(doc, url, nodes):
+    """A local URL in a relationship must still expand to a resource, not text."""
+    fields = {"isPartOf", "mainEntityOfPage", "providesService", "subjectOf",
+              "availableService", "makesOffer", "practicesAt", "owns", "workLocation", "about"}
+    expected = {(subject, field, ref) for subject, node in nodes.items()
+                for field in fields.intersection(node) for ref in pages.as_list(node[field])
+                if isinstance(ref, str) and ref.startswith(HOME)}
+    if not expected:
+        return
+    links = {(subject, claim_edges.schema_key(pred), obj)
+             for subject, pred, kind, obj, _ in claim_edges.statements(doc, url)
+             if kind == "IRI"}
+    pages.require(expected <= links, f"Unresolved compact relationships on {url}: {expected - links}")
+
+
+def check_recording(nodes, edition, video):
+    """Resolve the historic class locally, without claiming a new event or venue."""
+    key, = resources(edition[video], "recordedAt")
+    original, session = edition[key], nodes.get(key, {})
+    pages.require("CourseInstance" in pages.types(session), "Unresolved recordedAt")
+    names = {pages.literal(value) for value in pages.as_list(original["name"])}
+    pages.require(session.get("name") in names and
+                  session.get("startDate") == pages.literal(original["startDate"]),
+                  "Different class name or day")
+    for field in ("instructor", "performer", "recordedIn", "about", "location"):
+        pages.require(resources(session, field) == resources(original, field),
+                      f"Incorrect local workshop {field}")
+    place, = resources(original, "location")
+    city = nodes.get(place, {})
+    labels = {pages.literal(value) for value in pages.as_list(edition[place]["name"])}
+    pages.require("City" in pages.types(city) and city.get("name") in labels,
+                  "Unresolved workshop city")
+    address = edition[place]["address"]
+    pages.require(resources(city, "address") == {address["@id"]} and
+                  nodes.get(address["@id"]) == address, "Different workshop address")
+
+
 class ClinicalConnections(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -106,12 +146,29 @@ class ClinicalConnections(unittest.TestCase):
     def tearDownClass(cls):
         page.cache_clear()
 
+    def test_compact_links_reject_url_literals_and_rebound_predicates(self):
+        def check(term):
+            data = {"@context": ["https://schema.org", {"owns": term}],
+                    "@id": DOCTOR, "@type": "Person", "owns": OFFICE}
+            doc = html.document_fromstring(
+                f'<script type="application/ld+json">{dumps(data)}</script>')
+            _, nodes = pages.collect_nodes(pages.active_documents(doc), HOME)
+            check_named_links(doc, HOME, nodes)
+
+        prop = "http://schema.org/owns"
+        check({"@id": prop, "@type": "@id"})
+        for invalid in (prop, {"@id": "http://schema.org/about", "@type": "@id"},
+                        {"@id": "https://example.org/owns", "@type": "@id"}):
+            with self.subTest(term=invalid), self.assertRaisesRegex(ValueError, "Unresolved compact"):
+                check(invalid)
+
     def test_authored_topics_are_local_and_supported_in_both_formats(self):
         self.assertTrue(self.articles and self.articles <= pages.sitemap(ROOT))
         for url in sorted(self.articles):
             doc, nodes = page(url)
             article, webpage = url + "#article", url + "#webpage"
             with self.subTest(page=url):
+                check_named_links(doc, url, nodes)
                 self.assertIn("Article", pages.types(nodes[article]))
                 self.assertEqual(resources(self.edition[article], "author"), {DOCTOR})
                 self.assertEqual(resources(nodes[article], "author"), {DOCTOR})
@@ -310,6 +367,23 @@ class ClinicalConnections(unittest.TestCase):
                 self.assertFalse(doc.xpath('//*[@itemprop="acceptedAnswer"]//a[@href=$url]', url=target))
                 self.assertFalse(any(key in resources(n, "citation") for n in nodes.values()))
 
+    def test_recording_rejects_dangling_and_misattributed_classes(self):
+        video = HOME + "video-thread-lift-workshop"
+        key, = resources(self.edition[video], "recordedAt")
+        place, = resources(self.edition[key], "location")
+        address = self.edition[place]["address"]["@id"]
+        _, nodes = page(HOME + "thread-lift")
+        check_recording(nodes, self.edition, video)
+        for subject, field, bad in ((key, "@type", "Thing"), (key, "name", ""),
+                                    (key, "instructor", {"@id": OFFICE}),
+                                    (key, "startDate", "2025-01-19"),
+                                    (key, "location", {"@id": OFFICE}),
+                                    (address, "addressLocality", "کرمانشاه")):
+            broken = deepcopy(nodes)
+            broken[subject][field] = bad
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                check_recording(broken, self.edition, video)
+
     def test_clinical_topics_reach_the_recording_and_its_creator(self):
         for video in ("video-thread-lift-workshop", "video-subcision-technique",
                       "video-jalupro-vs-profhilo"):
@@ -339,5 +413,6 @@ class ClinicalConnections(unittest.TestCase):
                     if video == "video-thread-lift-workshop":
                         self.assertEqual(resources(nodes[key], "recordedAt"),
                                          resources(recording, "recordedAt"))
+                        check_recording(nodes, self.edition, key)
                         if url != watch:
                             self.assertNotIn("VideoObject", pages.types(nodes[key]))

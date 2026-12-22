@@ -245,104 +245,154 @@
     ]
   },
   "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop": {
-    "before_sha256": "041fcded5c8251049f39e51f697ff05b01a9918aebb69cb2311a789df5e09e4d",
-    "after_sha256": "90f62c5090df00d95ac00c0931411ec6f4d015605b848303fe2a53b3416f6f75",
+    "before_sha256": "90f62c5090df00d95ac00c0931411ec6f4d015605b848303fe2a53b3416f6f75",
+    "after_sha256": "383f8fdc0079c22682529598d8d9856c0a2afdf2bc7d3b594c7dd789c3574c2e",
     "decisions": [
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/advanced-thread-lift-workshop-course",
-            "provider",
-            "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Project the existing course and its established provider from the full edition. The visible caption identifies the subject. The existing course record identifies the practice as course provider and the physician as instructor of its Tehran session. The video retains the physician as creator. The course already points to this video via subjectOf. The site owner confirmed the workshop year as 2023. The displayed Persian day and month remain the same. The session, recording and 2025 upload keep separate identifiers or dates.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "بخشی از ورکشاپ لیفت نخ دکتر سعید قزلباش در تهران برای متخصصان زیبایی از سراسر ایران."
-      },
-      {
-        "add": [
-          [
-            "ld",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "subjectOf",
-            "https://www.ghezelbaash.ir/video-thread-lift-workshop"
+            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
           ],
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "subjectOf",
-            "https://www.ghezelbaash.ir/video-thread-lift-workshop"
+            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked recording names the physician. The edition links him to the recording, and the watch page identifies him among its subjects.",
-        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
-        "quote": "بخشی از ورکشاپ لیفت نخ دکتر سعید قزلباش در تهران برای متخصصان زیبایی از سراسر ایران."
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-thread-lift"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-thread-lift"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The physician created the video. Its subject is also a topic of the watch page and is present in his knowledge record in the complete edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "بخشی از ورکشاپ لیفت نخ دکتر سعید قزلباش در تهران برای متخصصان زیبایی از سراسر ایران."
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-thread-lifting"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-thread-lifting"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The physician created the linked workshop recording. The edition connects this skill to that recording and to the thread lift topic in both directions.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "بخشی از ورکشاپ لیفت نخ دکتر سعید قزلباش در تهران برای متخصصان زیبایی از سراسر ایران."
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Connect the named physician to the linked biography, where he is the main entity. Keep the practice and all other subjects distinct.",
+        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
+        "quote": "زندگی‌نامه حرفه‌ای دکتر سعید قزلباش؛ پژوهش و آموزش"
       }
     ]
   },
   "https://www.ghezelbaash.ir/": {
+    "before_sha256": "b73bf2cbea0d94de77f14b7703210fa84e25dc3c3ea2432c3b4b99e892ce9c58",
+    "after_sha256": "c9494577ce7d38fa1546e9744a5299b5ca7525a7c4c04367162baf390b705969",
     "decisions": [
       {
         "add": [
           [
             "ld",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
+            "award",
+            "[\"Aesthetic Medical Practitioner of the Year\",null,\"http://www.w3.org/2001/XMLSchema#string\"]"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Expose the existing award on the home Person, matching the visible professional profile and the physician record in the full edition.",
+        "source": "https://www.ghezelbaash.ir/",
+        "quote": "Aesthetic Medical Practitioner of the Year"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "award",
+            "[\"Outstanding Contribution to Aesthetic Medicine\",null,\"http://www.w3.org/2001/XMLSchema#string\"]"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Expose the existing award on the home Person, matching the visible professional profile and the physician record in the full edition.",
+        "source": "https://www.ghezelbaash.ir/",
+        "quote": "Outstanding Contribution to Aesthetic Medicine"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "hasCertification",
+            "https://www.ghezelbaash.ir/certification-aaam-board-aesthetic-medicine"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Expose the existing hasCertification on the home Person, matching the visible professional profile and the physician record in the full edition.",
+        "source": "https://www.ghezelbaash.ir/",
+        "quote": "AAAM Aesthetic Medicine Board"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "hasCertification",
+            "https://www.ghezelbaash.ir/certification-uime-international-board-aesthetic-medicine"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Expose the existing hasCertification on the home Person, matching the visible professional profile and the physician record in the full edition.",
+        "source": "https://www.ghezelbaash.ir/",
+        "quote": "UIME International Board in Aesthetic Medicine"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "hasCredential",
+            "https://www.ghezelbaash.ir/credential-a4m-specialist-fellowship"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Expose the existing hasCredential on the home Person, matching the visible professional profile and the physician record in the full edition.",
+        "source": "https://www.ghezelbaash.ir/",
+        "quote": "A4M Specialist Fellowship"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "hasCredential",
+            "https://www.ghezelbaash.ir/credential-level-7-clinical-aesthetic-injectables"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Expose the existing hasCredential on the home Person, matching the visible professional profile and the physician record in the full edition.",
+        "source": "https://www.ghezelbaash.ir/",
+        "quote": "Level 7 Clinical Aesthetic Injectables"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "hasCredential",
+            "https://www.ghezelbaash.ir/credential-msc-aesthetic-medicine"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Expose the existing hasCredential on the home Person, matching the visible professional profile and the physician record in the full edition.",
+        "source": "https://www.ghezelbaash.ir/",
+        "quote": "MSc Aesthetic Medicine"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "skills",
             "https://www.ghezelbaash.ir/skill-botulinum-toxin-injection"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Use the existing skill from the full physician graph. Its Persian name is already part of the biography and the guide covers this subject.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Project the same DefinedTerm already identified under knowsAbout. The full edition explicitly lists this skill for the physician.",
+        "source": "https://www.ghezelbaash.ir/",
         "quote": "بوتاکس: کاربردها، انتخاب ناحیه، عوارض و اصلاح نتیجه"
       },
       {
@@ -350,14 +400,14 @@
           [
             "ld",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
+            "skills",
             "https://www.ghezelbaash.ir/skill-dermal-filler-injection"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Use the existing skill from the full physician graph. Its Persian name is already part of the biography and the guide covers this subject.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Project the same DefinedTerm already identified under knowsAbout. The full edition explicitly lists this skill for the physician.",
+        "source": "https://www.ghezelbaash.ir/",
         "quote": "فیلر: طراحی صورت، نواحی تزریق، عوارض و هیالاز"
       },
       {
@@ -365,14 +415,29 @@
           [
             "ld",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
+            "skills",
+            "https://www.ghezelbaash.ir/skill-hyaluronidase-filler-revision-complication-management"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Project the same DefinedTerm already identified under knowsAbout. The full edition explicitly lists this skill for the physician.",
+        "source": "https://www.ghezelbaash.ir/",
+        "quote": "هیالورونیداز برای تجزیه فیلر هیالورونیک‌اسید است"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "skills",
             "https://www.ghezelbaash.ir/skill-subcision"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Use the existing skill from the full physician graph. Its Persian name is already part of the biography and the guide covers this subject.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Project the same DefinedTerm already identified under knowsAbout. The full edition explicitly lists this skill for the physician.",
+        "source": "https://www.ghezelbaash.ir/",
         "quote": "آموزش بالینی سابسیژن برای اسکارهای چسبیده"
       },
       {
@@ -380,14 +445,14 @@
           [
             "ld",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
+            "skills",
             "https://www.ghezelbaash.ir/skill-thread-lifting"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Use the existing skill from the full physician graph. Its Persian name is already part of the biography and the guide covers this subject.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Project the same DefinedTerm already identified under knowsAbout. The full edition explicitly lists this skill for the physician.",
+        "source": "https://www.ghezelbaash.ir/",
         "quote": "کارگاه آموزش لیفت نخ برای پزشکان"
       },
       {
@@ -395,19 +460,242 @@
           [
             "ld",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/skill-hyaluronidase-filler-revision-complication-management"
+            "subjectOf",
+            "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Use the existing skill from the full physician graph. Its Persian name is already part of the biography and the guide covers this subject.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "هیالورونیداز برای تجزیه فیلر هیالورونیک‌اسید است"
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Connect the physician to the recording whose existing about list identifies him. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-jalupro-vs-profhilo",
+        "quote": "توضیحات دکتر سعید قزلباش درباره پروفایلو، جالپرو و تفاوت جوانسازهای تزریقی."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "subjectOf",
+            "https://www.ghezelbaash.ir/video-kurdish-patient-experience"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Connect the physician to the recording whose existing about list identifies him. The physician owns and publishes the media. The speaker of the patient account remains the patient. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-kurdish-patient-review",
+        "quote": "امتیاز اعلام‌شدهٔ بیمار: ۵ از ۵."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "subjectOf",
+            "https://www.ghezelbaash.ir/video-subcision-technique"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Connect the physician to the recording whose existing about list identifies him. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-subcision-technique",
+        "quote": "توضیحات دکتر سعید قزلباش درباره سابسیژن."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "subjectOf",
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Connect the physician to the recording whose existing about list identifies him. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
+        "quote": "بخشی از ورکشاپ لیفت نخ دکتر سعید قزلباش در تهران برای متخصصان زیبایی از سراسر ایران."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo",
+            "creator",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Credit creation of the linked recording to its identified producer. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-jalupro-vs-profhilo",
+        "quote": "توضیحات دکتر سعید قزلباش درباره پروفایلو، جالپرو و تفاوت جوانسازهای تزریقی."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo",
+            "publisher",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Keep the physician as the publisher of this recording. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-jalupro-vs-profhilo",
+        "quote": "توضیحات دکتر سعید قزلباش درباره پروفایلو، جالپرو و تفاوت جوانسازهای تزریقی."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/video-kurdish-patient-experience",
+            "creator",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Credit creation of the linked recording to its identified producer. The physician owns and publishes the media. The speaker of the patient account remains the patient. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-kurdish-patient-review",
+        "quote": "امتیاز اعلام‌شدهٔ بیمار: ۵ از ۵."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/video-kurdish-patient-experience",
+            "publisher",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Keep the physician as the publisher of this recording. The physician owns and publishes the media. The speaker of the patient account remains the patient. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-kurdish-patient-review",
+        "quote": "امتیاز اعلام‌شدهٔ بیمار: ۵ از ۵."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/video-saeed-ghezelbash-jalupro-vs-profhilo#webpage",
+            "mainEntity",
+            "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Associate the video with its own watch page while retaining the physician as the sole homepage subject. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-jalupro-vs-profhilo",
+        "quote": "توضیحات دکتر سعید قزلباش درباره پروفایلو، جالپرو و تفاوت جوانسازهای تزریقی."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/video-saeed-ghezelbash-kurdish-patient-review#webpage",
+            "mainEntity",
+            "https://www.ghezelbaash.ir/video-kurdish-patient-experience"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Associate the video with its own watch page while retaining the physician as the sole homepage subject. The physician owns and publishes the media. The speaker of the patient account remains the patient. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-kurdish-patient-review",
+        "quote": "امتیاز اعلام‌شدهٔ بیمار: ۵ از ۵."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/video-saeed-ghezelbash-subcision-technique#webpage",
+            "mainEntity",
+            "https://www.ghezelbaash.ir/video-subcision-technique"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Associate the video with its own watch page while retaining the physician as the sole homepage subject. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-subcision-technique",
+        "quote": "توضیحات دکتر سعید قزلباش درباره سابسیژن."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop#webpage",
+            "mainEntity",
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Associate the video with its own watch page while retaining the physician as the sole homepage subject. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
+        "quote": "بخشی از ورکشاپ لیفت نخ دکتر سعید قزلباش در تهران برای متخصصان زیبایی از سراسر ایران."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/video-subcision-technique",
+            "creator",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Credit creation of the linked recording to its identified producer. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-subcision-technique",
+        "quote": "توضیحات دکتر سعید قزلباش درباره سابسیژن."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/video-subcision-technique",
+            "publisher",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Keep the physician as the publisher of this recording. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-subcision-technique",
+        "quote": "توضیحات دکتر سعید قزلباش درباره سابسیژن."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop",
+            "creator",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Credit creation of the linked recording to its identified producer. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
+        "quote": "بخشی از ورکشاپ لیفت نخ دکتر سعید قزلباش در تهران برای متخصصان زیبایی از سراسر ایران."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop",
+            "publisher",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Keep the physician as the publisher of this recording. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
+        "quote": "بخشی از ورکشاپ لیفت نخ دکتر سعید قزلباش در تهران برای متخصصان زیبایی از سراسر ایران."
       }
-    ],
-    "before_sha256": "7a845464ab99d28721d8da66e9e95ae3fa8776beb6f3c4b1a6fb81909892f653",
-    "after_sha256": "b73bf2cbea0d94de77f14b7703210fa84e25dc3c3ea2432c3b4b99e892ce9c58"
+    ]
   },
   "https://www.ghezelbaash.ir/botox": {
     "decisions": [
@@ -866,124 +1154,31 @@
     "after_sha256": "26cf9e880729881472b98e0d961f7964977ab593e6418f4b7424fc6e95303e56"
   },
   "https://www.ghezelbaash.ir/thread-lift": {
+    "before_sha256": "945a8b39862b011f30085f833d4b8d1aa1f24a0c6767a2417713aeef5411fbf1",
+    "after_sha256": "93c55a277a5cc966765f4cf195b837872b9ca8f23a0a4bfc49a2bb0e13cce09f",
     "decisions": [
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-thread-lift"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-thread-lift"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Link the named physician to this article's principal topic, which already appears under the same physician ID in the full edition. Reuse the page's own procedure ID.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "لیفت نخ؛ کاندید، وکتور و محدودیت؛ هر افتادگی نخ نمی‌خواهد"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/video-thread-lift-workshop"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/video-thread-lift-workshop"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked recording names the physician. The edition links him to the recording, and the watch page identifies him among its subjects.",
-        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
-        "quote": "دکتر سعید قزلباش | ورکشاپ لیفت نخ در تهران برای متخصصان زیبایی از سراسر ایران"
-      },
-      {
-        "add": [
-          [
-            "ld",
             "https://www.ghezelbaash.ir/video-thread-lift-workshop",
-            "creator",
+            "publisher",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop",
+            "publisher",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Use the same creator as the linked workshop recording, matching the physician and the recorded session in the edition.",
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Keep the physician as the publisher of this recording. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
         "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
         "quote": "دکتر سعید قزلباش | ورکشاپ لیفت نخ در تهران برای متخصصان زیبایی از سراسر ایران"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-thread-lifting"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-thread-lifting"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The physician created the linked workshop recording. The edition connects this skill to that recording and to the thread lift topic in both directions.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "لیفت نخ؛ کاندید، وکتور و محدودیت؛ هر افتادگی نخ نمی‌خواهد"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The link identifies the physician. The biography names him as its primary subject and the edition connects him to that page alongside his other works.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
-            "author",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked biography credits the physician as author. Preserve the same author and provenance when describing this work on the article page.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
       }
-    ],
-    "before_sha256": "6d031e2361fbe61201caea00df626a6cc76c785ae98ee09fbc95b7fba280066f",
-    "after_sha256": "945a8b39862b011f30085f833d4b8d1aa1f24a0c6767a2417713aeef5411fbf1"
+    ]
   },
   "https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars": {
     "decisions": [
@@ -1259,170 +1454,71 @@
     "after_sha256": "906cea05e326c0563ae8d214e721068001a4acdd478b8052280dc172aa940232"
   },
   "https://www.ghezelbaash.ir/acne-pigmentation-and-scars": {
-    "before_sha256": "029521288a0e207632d7bfb145e834fc074a2dc27d4c2036b01bcb7a5c2aba33",
-    "after_sha256": "3f83c5b107f609d907781f0f37e63dc2c8e86599e38e5c53edd1f7f70296eb65",
+    "before_sha256": "3f83c5b107f609d907781f0f37e63dc2c8e86599e38e5c53edd1f7f70296eb65",
+    "after_sha256": "9e4a9ced002761659b011705940b35ea0ffaf3b55b1eec5d50698ed6472c2901",
     "decisions": [
       {
         "add": [
           [
             "ld",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/biomedical-concept-hyperpigmentation"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/biomedical-concept-hyperpigmentation"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The article and its page share this topic with the physician’s knowledge record in the complete graph.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "لک، جوش و اسکار؛ اول ضایعه را درست نام‌گذاری کنید، بعد درمان کنید"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/biomedical-concept-scar"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/biomedical-concept-scar"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The article and its page share this topic with the physician’s knowledge record in the complete graph.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "لک، جوش و اسکار؛ اول ضایعه را درست نام‌گذاری کنید، بعد درمان کنید"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-mesotherapy-pigmentation"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-mesotherapy-pigmentation"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The article, page and physician’s knowledge record identify the same service. The existing provider and availableService links agree.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "مزوتراپی لک فقط زمانی قابل بحث است که نوع لک، محرک آن و ماده تزریقی مشخص باشد."
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "makesOffer",
-            "https://www.ghezelbaash.ir/procedure-mesotherapy-pigmentation-offer"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "makesOffer",
-            "https://www.ghezelbaash.ir/procedure-mesotherapy-pigmentation-offer"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Connect the physician to his existing offer for مزوتراپی لک. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "مزوتراپی لک فقط زمانی قابل بحث است که نوع لک، محرک آن و ماده تزریقی مشخص باشد."
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
+            "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo"
           ],
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
+            "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The link identifies the physician. The biography names him as its primary subject and the edition connects him to that page alongside his other works.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Connect the physician to the recording whose existing about list identifies him. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-jalupro-vs-profhilo",
+        "quote": "جالپرو، پروفایلو"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/procedure-mesotherapy-pigmentation-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-mesotherapy-pigmentation"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-mesotherapy-pigmentation-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-mesotherapy-pigmentation"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Bind the offer to its exact service for مزوتراپی لک. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "مزوتراپی لک فقط زمانی قابل بحث است که نوع لک، محرک آن و ماده تزریقی مشخص باشد."
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-mesotherapy-pigmentation-offer",
-            "offeredBy",
+            "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo",
+            "creator",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ],
           [
             "md",
-            "https://www.ghezelbaash.ir/procedure-mesotherapy-pigmentation-offer",
-            "offeredBy",
+            "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo",
+            "creator",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Retain the physician as the offeror for مزوتراپی لک. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "مزوتراپی لک فقط زمانی قابل بحث است که نوع لک، محرک آن و ماده تزریقی مشخص باشد."
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Credit creation of the linked recording to its identified producer. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-jalupro-vs-profhilo",
+        "quote": "جالپرو، پروفایلو"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
-            "author",
+            "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo",
+            "publisher",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo",
+            "publisher",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked biography credits the physician as author. Preserve the same author and provenance when describing this work on the article page.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Keep the physician as the publisher of this recording. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-jalupro-vs-profhilo",
+        "quote": "جالپرو، پروفایلو"
       }
     ]
   },
@@ -1637,65 +1733,71 @@
     ]
   },
   "https://www.ghezelbaash.ir/acne-scars": {
-    "before_sha256": "dc24b014ca4354530061df0b988527a422e00f2e710fe73de4bd0004833283de",
-    "after_sha256": "b6ae0b02bd6421dcde29bf532d6cab28c68bd147f87664beae6e5ff05f5c9a65",
+    "before_sha256": "b6ae0b02bd6421dcde29bf532d6cab28c68bd147f87664beae6e5ff05f5c9a65",
+    "after_sha256": "ce4a1123a2722d110b21c3ff257733aaa2d5b199082ba2689958e388ab3302fc",
     "decisions": [
       {
         "add": [
           [
             "ld",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/biomedical-concept-scar"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/biomedical-concept-scar"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The article and its page share this topic with the physician’s knowledge record in the complete graph.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "جای جوش و اسکار؛ چاله، لک و فرورفتگی یکی نیستند"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
+            "https://www.ghezelbaash.ir/video-subcision-technique"
           ],
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
+            "https://www.ghezelbaash.ir/video-subcision-technique"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The link identifies the physician. The biography names him as its primary subject and the edition connects him to that page alongside his other works.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Connect the physician to the recording whose existing about list identifies him. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-subcision-technique",
+        "quote": "آزاد کردن چسبندگی زیر اسکار"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
-            "author",
+            "https://www.ghezelbaash.ir/video-subcision-technique",
+            "creator",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/video-subcision-technique",
+            "creator",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked biography credits the physician as author. Preserve the same author and provenance when describing this work on the article page.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Credit creation of the linked recording to its identified producer. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-subcision-technique",
+        "quote": "آزاد کردن چسبندگی زیر اسکار"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/video-subcision-technique",
+            "publisher",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/video-subcision-technique",
+            "publisher",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Keep the physician as the publisher of this recording. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-subcision-technique",
+        "quote": "آزاد کردن چسبندگی زیر اسکار"
       }
     ]
   },
@@ -1847,254 +1949,209 @@
     ]
   },
   "https://www.ghezelbaash.ir/aesthetic-guide-ar-iq": {
-    "before_sha256": "ba9302fb3e3d42232737ff42966703ff122b5a9b6a9d5c9697b9630b67c91669",
-    "after_sha256": "6f9a8abd33aec3bf128b84bb4f10e6d79eb39211547cef771147dbc82aefa87c",
+    "before_sha256": "6f9a8abd33aec3bf128b84bb4f10e6d79eb39211547cef771147dbc82aefa87c",
+    "after_sha256": "b75848d831f03bfa3e398877552ae6d6a82d871242d8610b030175c59249273a",
     "decisions": [
       {
         "add": [
           [
             "ld",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/skill-clinical-facial-aesthetic-assessment"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/skill-clinical-facial-aesthetic-assessment"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The article and its page share this topic with the physician’s knowledge record in the complete graph.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "الدكتور سعيد قزلباش: تقييم وعلاج تجميل الوجه في كرمانشاه، إيران"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-clinical-facial-aesthetic-assessment"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-clinical-facial-aesthetic-assessment"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Reuse the facial assessment term shared by the article and page. The edition lists it among the physician’s skills as well as his knowledge topics.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "الدكتور سعيد قزلباش: تقييم وعلاج تجميل الوجه في كرمانشاه، إيران"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop"
           ],
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The link identifies the physician. The biography names him as its primary subject and the edition connects him to that page alongside his other works.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "لا يقتصر نشاط الدكتور سعيد قزلباش على علاج المرضى. يشارك أيضاً في التدريب الطبي المتقدم ونقل المعرفة إلى أطباء يعملون في مجالات الجلد، والطب التجميلي، وإجراءات الوجه والجراحة التجميلية."
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Connect the physician to the recording whose existing about list identifies him. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
+        "quote": "شد الوجه بالخيوط"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
-            "author",
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop",
+            "creator",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop",
+            "creator",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked biography credits the physician as author. Preserve the same author and provenance when describing this work on the article page.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "لا يقتصر نشاط الدكتور سعيد قزلباش على علاج المرضى. يشارك أيضاً في التدريب الطبي المتقدم ونقل المعرفة إلى أطباء يعملون في مجالات الجلد، والطب التجميلي، وإجراءات الوجه والجراحة التجميلية."
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Credit creation of the linked recording to its identified producer. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
+        "quote": "شد الوجه بالخيوط"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop",
+            "publisher",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop",
+            "publisher",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Keep the physician as the publisher of this recording. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
+        "quote": "شد الوجه بالخيوط"
       }
     ]
   },
   "https://www.ghezelbaash.ir/aesthetic-guide-ckb-iq": {
-    "before_sha256": "3b52d070a8de5954aad759a3bdf3bcd46b1d498cbbf7a1bcf20457dbbdd6d25b",
-    "after_sha256": "1802d5bc8a4addcc58d184bb0558bc3ef99e726a18df5ef160a72648244d566a",
+    "before_sha256": "1802d5bc8a4addcc58d184bb0558bc3ef99e726a18df5ef160a72648244d566a",
+    "after_sha256": "cbbbae82922943123bdb11c9a8c7f3fcc2ddc325837fadef17e762429e544f4a",
     "decisions": [
       {
         "add": [
           [
             "ld",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/skill-clinical-facial-aesthetic-assessment"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/skill-clinical-facial-aesthetic-assessment"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The article and its page share this topic with the physician’s knowledge record in the complete graph.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "دکتۆر سەعید قزلباش: هەڵسەنگاندن و چارەسەری جوانکاریی ڕوو لە کرماشان، ئێران"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-clinical-facial-aesthetic-assessment"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-clinical-facial-aesthetic-assessment"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Reuse the facial assessment term shared by the article and page. The edition lists it among the physician’s skills as well as his knowledge topics.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "دکتۆر سەعید قزلباش: هەڵسەنگاندن و چارەسەری جوانکاریی ڕوو لە کرماشان، ئێران"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop"
           ],
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The link identifies the physician. The biography names him as its primary subject and the edition connects him to that page alongside his other works.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "کاری دکتۆر سەعید قزلباش تەنها چارەسەری نەخۆش نییە. ئەو لە فێرکاریی پێشکەوتووی پزیشکی بۆ پزیشکانی کارکردوو لە جوانکاری، پوست، ڕێکارەکانی ڕوو و جەراحیی پلاستیکیش بەشداری دەکات."
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Connect the physician to the recording whose existing about list identifies him. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
+        "quote": "فێرکاریی پزیشکان"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
-            "author",
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop",
+            "creator",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop",
+            "creator",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked biography credits the physician as author. Preserve the same author and provenance when describing this work on the article page.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "کاری دکتۆر سەعید قزلباش تەنها چارەسەری نەخۆش نییە. ئەو لە فێرکاریی پێشکەوتووی پزیشکی بۆ پزیشکانی کارکردوو لە جوانکاری، پوست، ڕێکارەکانی ڕوو و جەراحیی پلاستیکیش بەشداری دەکات."
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Credit creation of the linked recording to its identified producer. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
+        "quote": "فێرکاریی پزیشکان"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop",
+            "publisher",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop",
+            "publisher",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Keep the physician as the publisher of this recording. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
+        "quote": "فێرکاریی پزیشکان"
       }
     ]
   },
   "https://www.ghezelbaash.ir/aesthetic-guide-en": {
-    "before_sha256": "0a889bdd8f2fb1037996fb4be90b54d66d9ba713a9698519090cb42eab4791bd",
-    "after_sha256": "67181309eea8736154ba38fcfd92e6719bd46c0c9c286c2954a9d21c7014aee1",
+    "before_sha256": "67181309eea8736154ba38fcfd92e6719bd46c0c9c286c2954a9d21c7014aee1",
+    "after_sha256": "46a2735bbef3d4e11e8eeedff67c67eed3d8443cd52061771c435936f75371c0",
     "decisions": [
       {
         "add": [
           [
             "ld",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/skill-clinical-facial-aesthetic-assessment"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/skill-clinical-facial-aesthetic-assessment"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The article and its page share this topic with the physician’s knowledge record in the complete graph.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "Dr. Saeed Ghezelbash: Facial Aesthetic Assessment and Treatment in Kermanshah, Iran"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-clinical-facial-aesthetic-assessment"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-clinical-facial-aesthetic-assessment"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Reuse the facial assessment term shared by the article and page. The edition lists it among the physician’s skills as well as his knowledge topics.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "Dr. Saeed Ghezelbash: Facial Aesthetic Assessment and Treatment in Kermanshah, Iran"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop"
           ],
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The link identifies the physician. The biography names him as its primary subject and the edition connects him to that page alongside his other works.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "Dr. Saeed Ghezelbash’s work extends beyond direct patient treatment. He is also involved in advanced medical education for physicians working in aesthetic medicine, dermatology-related practice, facial procedures and plastic or cosmetic surgery."
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Connect the physician to the recording whose existing about list identifies him. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
+        "quote": "Thread-lift vectors"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
-            "author",
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop",
+            "creator",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop",
+            "creator",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked biography credits the physician as author. Preserve the same author and provenance when describing this work on the article page.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "Dr. Saeed Ghezelbash’s work extends beyond direct patient treatment. He is also involved in advanced medical education for physicians working in aesthetic medicine, dermatology-related practice, facial procedures and plastic or cosmetic surgery."
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Credit creation of the linked recording to its identified producer. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
+        "quote": "Thread-lift vectors"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop",
+            "publisher",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop",
+            "publisher",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Keep the physician as the publisher of this recording. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
+        "quote": "Thread-lift vectors"
       }
     ]
   },
@@ -3914,65 +3971,71 @@
     ]
   },
   "https://www.ghezelbaash.ir/choosing-an-aesthetic-doctor-in-kermanshah-and-iran": {
-    "before_sha256": "30d3b95445fef06b00600357390876699e7abce2341abe72f18040b31fb519bc",
-    "after_sha256": "67f05c4c1c4b5cb116a0f2b0c9fe56cbf5ba188f15865992ac5333570cedbed9",
+    "before_sha256": "67f05c4c1c4b5cb116a0f2b0c9fe56cbf5ba188f15865992ac5333570cedbed9",
+    "after_sha256": "503e69cb335ba91e97fcacb08190d03966eb70f054877a5b33947149ad7d90ca",
     "decisions": [
       {
         "add": [
           [
             "ld",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/medical-specialty-aesthetic-medicine"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/medical-specialty-aesthetic-medicine"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The article and its page share this topic with the physician’s knowledge record in the complete graph.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "بهترین پزشک زیبایی در کرمانشاه و ایران؛ «بهترین» را از تصمیم پزشکی تشخیص دهید، نه از ادعا"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop"
           ],
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The link identifies the physician. The biography names him as its primary subject and the edition connects him to that page alongside his other works.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Connect the physician to the recording whose existing about list identifies him. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
+        "quote": "آموزش پزشکان"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
-            "author",
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop",
+            "creator",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop",
+            "creator",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked biography credits the physician as author. Preserve the same author and provenance when describing this work on the article page.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Credit creation of the linked recording to its identified producer. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
+        "quote": "آموزش پزشکان"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop",
+            "publisher",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop",
+            "publisher",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Keep the physician as the publisher of this recording. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
+        "quote": "آموزش پزشکان"
       }
     ]
   },
@@ -6839,65 +6902,71 @@
     ]
   },
   "https://www.ghezelbaash.ir/skin-rejuvenation": {
-    "before_sha256": "6dbf50cf296852202f30a2f323a09fa1ee108320e5f4fdb8cfba5903aad77297",
-    "after_sha256": "39d1da7b935144cb6701ea4ce99198af32bc2a60677acd30d45491159af3334c",
+    "before_sha256": "39d1da7b935144cb6701ea4ce99198af32bc2a60677acd30d45491159af3334c",
+    "after_sha256": "1b7fe837efd83b28e1632bda3609249a45e717e04e2224eef353cfb2e5a660cb",
     "decisions": [
       {
         "add": [
           [
             "ld",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/biomedical-concept-rejuvenation"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/biomedical-concept-rejuvenation"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The article and its page share this topic with the physician’s knowledge record in the complete graph.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "جوان‌سازی پوست؛ کیفیت بافت و کلاژن، نه حجم‌دادن بی‌هدف"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
+            "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo"
           ],
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
+            "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The link identifies the physician. The biography names him as its primary subject and the edition connects him to that page alongside his other works.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Connect the physician to the recording whose existing about list identifies him. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-jalupro-vs-profhilo",
+        "quote": "دکتر سعید قزلباش | پروفایلو، جالپرو و جوانسازهای تزریقی"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
-            "author",
+            "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo",
+            "creator",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo",
+            "creator",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked biography credits the physician as author. Preserve the same author and provenance when describing this work on the article page.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Credit creation of the linked recording to its identified producer. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-jalupro-vs-profhilo",
+        "quote": "دکتر سعید قزلباش | پروفایلو، جالپرو و جوانسازهای تزریقی"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo",
+            "publisher",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo",
+            "publisher",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Keep the physician as the publisher of this recording. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-jalupro-vs-profhilo",
+        "quote": "دکتر سعید قزلباش | پروفایلو، جالپرو و جوانسازهای تزریقی"
       }
     ]
   },
@@ -7343,1100 +7412,158 @@
     ]
   },
   "https://www.ghezelbaash.ir/thread-lift-by-anatomic-area": {
-    "before_sha256": "62327cc2f588ddf89ae5d6e2d8c711d271bd7c5af98b3c53fb5932655f4017e7",
-    "after_sha256": "b5c1b9e751d27f9a41258ffe4d95de85ec61ee8e1b29bb6cf1a94cd4f1d4c133",
+    "before_sha256": "b5c1b9e751d27f9a41258ffe4d95de85ec61ee8e1b29bb6cf1a94cd4f1d4c133",
+    "after_sha256": "564e549f9614fe0477f57ac6276c0f1a2b0c3075ed42dfb1807392da365518c5",
     "decisions": [
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-thread-lift"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-thread-lift"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The article, page and physician’s knowledge record identify the same service. The existing provider and availableService links agree.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "نواحی لیفت نخ؛ هر صورت مسیر خودش را دارد"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/video-thread-lift-workshop"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/video-thread-lift-workshop"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked recording names the physician. The edition links him to the recording, and the watch page identifies him among its subjects.",
-        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
-        "quote": "دکتر سعید قزلباش | ورکشاپ لیفت نخ در تهران برای متخصصان زیبایی از سراسر ایران"
-      },
-      {
-        "add": [
-          [
-            "ld",
             "https://www.ghezelbaash.ir/video-thread-lift-workshop",
-            "creator",
+            "publisher",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop",
+            "publisher",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Use the same creator as the linked workshop recording, matching the physician and the recorded session in the edition.",
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Keep the physician as the publisher of this recording. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
         "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
         "quote": "دکتر سعید قزلباش | ورکشاپ لیفت نخ در تهران برای متخصصان زیبایی از سراسر ایران"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "makesOffer",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "makesOffer",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Connect the physician to his existing offer for لیفت نخ. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "نواحی لیفت نخ؛ هر صورت مسیر خودش را دارد"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-thread-lifting"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-thread-lifting"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The physician created the linked workshop recording. The edition connects this skill to that recording and to the thread lift topic in both directions.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "نواحی لیفت نخ؛ هر صورت مسیر خودش را دارد"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The link identifies the physician. The biography names him as its primary subject and the edition connects him to that page alongside his other works.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-thread-lift"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-thread-lift"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Bind the offer to its exact service for لیفت نخ. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "نواحی لیفت نخ؛ هر صورت مسیر خودش را دارد"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Retain the physician as the offeror for لیفت نخ. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "نواحی لیفت نخ؛ هر صورت مسیر خودش را دارد"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
-            "author",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked biography credits the physician as author. Preserve the same author and provenance when describing this work on the article page.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
       }
     ]
   },
   "https://www.ghezelbaash.ir/thread-lift-complications-preparation-and-aftercare": {
-    "before_sha256": "e1527ef89929084acbf5b1e84f1dd5539a57f3466feb4dba79cfacc528e0191c",
-    "after_sha256": "4a9bdf7434421fc49a5995e2b3ebe7d5633b5715bd679eabb4bb0ba1c7e6d8f4",
+    "before_sha256": "4a9bdf7434421fc49a5995e2b3ebe7d5633b5715bd679eabb4bb0ba1c7e6d8f4",
+    "after_sha256": "05394b7f46db52458b59ed7cc2703bd02920810710ac0957753fbdc0ddf75634",
     "decisions": [
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-thread-lift"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-thread-lift"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The article, page and physician’s knowledge record identify the same service. The existing provider and availableService links agree.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "عوارض، آماده‌سازی و مراقبت لیفت نخ"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/video-thread-lift-workshop"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/video-thread-lift-workshop"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked recording names the physician. The edition links him to the recording, and the watch page identifies him among its subjects.",
-        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
-        "quote": "دکتر سعید قزلباش | ورکشاپ لیفت نخ در تهران برای متخصصان زیبایی از سراسر ایران"
-      },
-      {
-        "add": [
-          [
-            "ld",
             "https://www.ghezelbaash.ir/video-thread-lift-workshop",
-            "creator",
+            "publisher",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop",
+            "publisher",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Use the same creator as the linked workshop recording, matching the physician and the recorded session in the edition.",
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Keep the physician as the publisher of this recording. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
         "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
         "quote": "دکتر سعید قزلباش | ورکشاپ لیفت نخ در تهران برای متخصصان زیبایی از سراسر ایران"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "makesOffer",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "makesOffer",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Connect the physician to his existing offer for لیفت نخ. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "عوارض، آماده‌سازی و مراقبت لیفت نخ"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-thread-lifting"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-thread-lifting"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The physician created the linked workshop recording. The edition connects this skill to that recording and to the thread lift topic in both directions.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "عوارض، آماده‌سازی و مراقبت لیفت نخ"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The link identifies the physician. The biography names him as its primary subject and the edition connects him to that page alongside his other works.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-thread-lift"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-thread-lift"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Bind the offer to its exact service for لیفت نخ. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "عوارض، آماده‌سازی و مراقبت لیفت نخ"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Retain the physician as the offeror for لیفت نخ. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "عوارض، آماده‌سازی و مراقبت لیفت نخ"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
-            "author",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked biography credits the physician as author. Preserve the same author and provenance when describing this work on the article page.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
       }
     ]
   },
   "https://www.ghezelbaash.ir/thread-lift-contraindications": {
-    "before_sha256": "9ad5352cc4ca4f6f061d87ea57dfb89d3d4b978ea23fcce88fcf04effb364fa3",
-    "after_sha256": "43f2f0d47ea9d71b315d16f8770b1b2bd115e4132d378a044bff4c6e86f5bce6",
+    "before_sha256": "43f2f0d47ea9d71b315d16f8770b1b2bd115e4132d378a044bff4c6e86f5bce6",
+    "after_sha256": "3289c41e25c5e1cb7363928683f5ba646a694a246858035b20beb6d9fc54619e",
     "decisions": [
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-thread-lift"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-thread-lift"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The article, page and physician’s knowledge record identify the same service. The existing provider and availableService links agree.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "چه زمانی لیفت نخ کاندید مناسب ندارد؟"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/video-thread-lift-workshop"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/video-thread-lift-workshop"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked recording names the physician. The edition links him to the recording, and the watch page identifies him among its subjects.",
-        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
-        "quote": "دکتر سعید قزلباش | ورکشاپ لیفت نخ در تهران برای متخصصان زیبایی از سراسر ایران"
-      },
-      {
-        "add": [
-          [
-            "ld",
             "https://www.ghezelbaash.ir/video-thread-lift-workshop",
-            "creator",
+            "publisher",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop",
+            "publisher",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Use the same creator as the linked workshop recording, matching the physician and the recorded session in the edition.",
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Keep the physician as the publisher of this recording. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
         "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
         "quote": "دکتر سعید قزلباش | ورکشاپ لیفت نخ در تهران برای متخصصان زیبایی از سراسر ایران"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "makesOffer",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "makesOffer",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Connect the physician to his existing offer for لیفت نخ. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "چه زمانی لیفت نخ کاندید مناسب ندارد؟"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-thread-lifting"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-thread-lifting"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The physician created the linked workshop recording. The edition connects this skill to that recording and to the thread lift topic in both directions.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "چه زمانی لیفت نخ کاندید مناسب ندارد؟"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The link identifies the physician. The biography names him as its primary subject and the edition connects him to that page alongside his other works.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-thread-lift"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-thread-lift"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Bind the offer to its exact service for لیفت نخ. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "چه زمانی لیفت نخ کاندید مناسب ندارد؟"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Retain the physician as the offeror for لیفت نخ. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "چه زمانی لیفت نخ کاندید مناسب ندارد؟"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
-            "author",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked biography credits the physician as author. Preserve the same author and provenance when describing this work on the article page.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
       }
     ]
   },
   "https://www.ghezelbaash.ir/thread-lift-pre-treatment-assessment": {
-    "before_sha256": "97d40bb33e982996dd2ffc023d22a993705bd0da29c9866402ab2c4b8187ed20",
-    "after_sha256": "7077d142662506481df0d97c6ce4dcff23e499dfebd53a6bed0790b827b96354",
+    "before_sha256": "7077d142662506481df0d97c6ce4dcff23e499dfebd53a6bed0790b827b96354",
+    "after_sha256": "aa1c4b7dd5418181d80fed35364b117c35463e81fc52aeb5edc13f296ded17e4",
     "decisions": [
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-thread-lift"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-thread-lift"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The article, page and physician’s knowledge record identify the same service. The existing provider and availableService links agree.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "قبل از لیفت نخ؛ سؤال‌هایی که از تعداد نخ مهم‌ترند"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/video-thread-lift-workshop"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/video-thread-lift-workshop"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked recording names the physician. The edition links him to the recording, and the watch page identifies him among its subjects.",
-        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
-        "quote": "دکتر سعید قزلباش | ورکشاپ لیفت نخ در تهران برای متخصصان زیبایی از سراسر ایران"
-      },
-      {
-        "add": [
-          [
-            "ld",
             "https://www.ghezelbaash.ir/video-thread-lift-workshop",
-            "creator",
+            "publisher",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop",
+            "publisher",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Use the same creator as the linked workshop recording, matching the physician and the recorded session in the edition.",
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Keep the physician as the publisher of this recording. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
         "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
         "quote": "دکتر سعید قزلباش | ورکشاپ لیفت نخ در تهران برای متخصصان زیبایی از سراسر ایران"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "makesOffer",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "makesOffer",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Connect the physician to his existing offer for لیفت نخ. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "قبل از لیفت نخ؛ سؤال‌هایی که از تعداد نخ مهم‌ترند"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-thread-lifting"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-thread-lifting"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The physician created the linked workshop recording. The edition connects this skill to that recording and to the thread lift topic in both directions.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "قبل از لیفت نخ؛ سؤال‌هایی که از تعداد نخ مهم‌ترند"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The link identifies the physician. The biography names him as its primary subject and the edition connects him to that page alongside his other works.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-thread-lift"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-thread-lift"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Bind the offer to its exact service for لیفت نخ. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "قبل از لیفت نخ؛ سؤال‌هایی که از تعداد نخ مهم‌ترند"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Retain the physician as the offeror for لیفت نخ. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "قبل از لیفت نخ؛ سؤال‌هایی که از تعداد نخ مهم‌ترند"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
-            "author",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked biography credits the physician as author. Preserve the same author and provenance when describing this work on the article page.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
       }
     ]
   },
   "https://www.ghezelbaash.ir/thread-lift-vs-surgery-hifu-and-radiofrequency": {
-    "before_sha256": "5bf6085f5ceef24715d2332cae5d527dbd7e74dfa84a36342592375d6c26c599",
-    "after_sha256": "d46c2e88b10e0d1b2bb2922850b6de6640a5e48a095d29edcaf7cd309363ef0e",
+    "before_sha256": "d46c2e88b10e0d1b2bb2922850b6de6640a5e48a095d29edcaf7cd309363ef0e",
+    "after_sha256": "229d4bb9e940149dfe7dc7c5b9c6a3a2faa3043cc52d8eac2e3785562d081cdd",
     "decisions": [
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-thread-lift"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-thread-lift"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The article, page and physician’s knowledge record identify the same service. The existing provider and availableService links agree.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "لیفت نخ در برابر جراحی، هایفو و RF"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/video-thread-lift-workshop"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/video-thread-lift-workshop"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked recording names the physician. The edition links him to the recording, and the watch page identifies him among its subjects.",
-        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
-        "quote": "دکتر سعید قزلباش | ورکشاپ لیفت نخ در تهران برای متخصصان زیبایی از سراسر ایران"
-      },
-      {
-        "add": [
-          [
-            "ld",
             "https://www.ghezelbaash.ir/video-thread-lift-workshop",
-            "creator",
+            "publisher",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop",
+            "publisher",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Use the same creator as the linked workshop recording, matching the physician and the recorded session in the edition.",
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Keep the physician as the publisher of this recording. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
         "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
         "quote": "دکتر سعید قزلباش | ورکشاپ لیفت نخ در تهران برای متخصصان زیبایی از سراسر ایران"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "makesOffer",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "makesOffer",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Connect the physician to his existing offer for لیفت نخ. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "لیفت نخ در برابر جراحی، هایفو و RF"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-thread-lifting"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-thread-lifting"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The physician created the linked workshop recording. The edition connects this skill to that recording and to the thread lift topic in both directions.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "لیفت نخ در برابر جراحی، هایفو و RF"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The link identifies the physician. The biography names him as its primary subject and the edition connects him to that page alongside his other works.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-thread-lift"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-thread-lift"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Bind the offer to its exact service for لیفت نخ. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "لیفت نخ در برابر جراحی، هایفو و RF"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Retain the physician as the offeror for لیفت نخ. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "لیفت نخ در برابر جراحی، هایفو و RF"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
-            "author",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked biography credits the physician as author. Preserve the same author and provenance when describing this work on the article page.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
       }
     ]
   },
   "https://www.ghezelbaash.ir/thread-types-and-selection": {
-    "before_sha256": "2b56f6c687ea9e6f2279df2b04b63e176aa8800a7224e2f78116ce5db2285ccc",
-    "after_sha256": "dbb4b94b400856edd09e4e533e0d5990b4557ee989e18bd8b525c53cc39d2c32",
+    "before_sha256": "dbb4b94b400856edd09e4e533e0d5990b4557ee989e18bd8b525c53cc39d2c32",
+    "after_sha256": "574d75eef637dd6074214163c61f12495bfd549bc6243a507f168edcb92b2bae",
     "decisions": [
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-thread-lift"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-thread-lift"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The article, page and physician’s knowledge record identify the same service. The existing provider and availableService links agree.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "در لیفت نخ، جنس نخ مهم است"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/video-thread-lift-workshop"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/video-thread-lift-workshop"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked recording names the physician. The edition links him to the recording, and the watch page identifies him among its subjects.",
-        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
-        "quote": "دکتر سعید قزلباش | ورکشاپ لیفت نخ در تهران برای متخصصان زیبایی از سراسر ایران"
-      },
-      {
-        "add": [
-          [
-            "ld",
             "https://www.ghezelbaash.ir/video-thread-lift-workshop",
-            "creator",
+            "publisher",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Use the same creator as the linked workshop recording, matching the physician and the recorded session in the edition.",
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Keep the physician as the publisher of this recording. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
         "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
         "quote": "دکتر سعید قزلباش | ورکشاپ لیفت نخ در تهران برای متخصصان زیبایی از سراسر ایران"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "makesOffer",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "makesOffer",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Connect the physician to his existing offer for لیفت نخ. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "در لیفت نخ، جنس نخ مهم است"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-thread-lifting"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "skills",
-            "https://www.ghezelbaash.ir/skill-thread-lifting"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The physician created the linked workshop recording. The edition connects this skill to that recording and to the thread lift topic in both directions.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "در لیفت نخ، جنس نخ مهم است"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The link identifies the physician. The biography names him as its primary subject and the edition connects him to that page alongside his other works.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-thread-lift"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/procedure-thread-lift"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Bind the offer to its exact service for لیفت نخ. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "در لیفت نخ، جنس نخ مهم است"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Retain the physician as the offeror for لیفت نخ. The article and physician knowledge record share the service. The existing provider and availability declarations agree with the edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "در لیفت نخ، جنس نخ مهم است"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
-            "author",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked biography credits the physician as author. Preserve the same author and provenance when describing this work on the article page.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "بازبین پزشکی: دکتر سعید قزلباش"
       }
     ]
   },
@@ -8588,8 +7715,8 @@
     ]
   },
   "https://www.ghezelbaash.ir/video-saeed-ghezelbash-jalupro-vs-profhilo": {
-    "before_sha256": "defbc129537b83ed76ea40e02a2ceeebc4280ecf0a8a163d5b4b67a52dfce62a",
-    "after_sha256": "5e4c17e06a6468fee357ba5c0d489e4f6eea73de6c0014d41d92972e369733fe",
+    "before_sha256": "5e4c17e06a6468fee357ba5c0d489e4f6eea73de6c0014d41d92972e369733fe",
+    "after_sha256": "bb243d0a5294f592ec809889839f4b86f5086b132045c4d31bbac9772b614178",
     "decisions": [
       {
         "add": [
@@ -8597,68 +7724,41 @@
             "ld",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "subjectOf",
-            "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo"
+            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
           ],
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "subjectOf",
-            "https://www.ghezelbaash.ir/video-jalupro-vs-profhilo"
+            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked recording names the physician. The edition links him to the recording, and the watch page identifies him among its subjects.",
-        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-jalupro-vs-profhilo",
-        "quote": "توضیحات دکتر سعید قزلباش درباره پروفایلو، جالپرو و تفاوت جوانسازهای تزریقی."
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Connect the named physician to the linked biography, where he is the main entity. Keep the practice and all other subjects distinct.",
+        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
+        "quote": "دکتر سعید قزلباش"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-jalupro-injectable-skin-treatment"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-jalupro-injectable-skin-treatment"
+            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
+            "author",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The physician created the video. Its subject is also a topic of the watch page and is present in his knowledge record in the complete edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "توضیحات دکتر سعید قزلباش درباره پروفایلو، جالپرو و تفاوت جوانسازهای تزریقی."
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-profhilo-injectable-skin-treatment"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-profhilo-injectable-skin-treatment"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The physician created the video. Its subject is also a topic of the watch page and is present in his knowledge record in the complete edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "توضیحات دکتر سعید قزلباش درباره پروفایلو، جالپرو و تفاوت جوانسازهای تزریقی."
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "The biography linked from the physician name names the physician as its author. Use the existing biography WebPage and its documented author.",
+        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
+        "quote": "دکتر سعید قزلباش"
       }
     ]
   },
   "https://www.ghezelbaash.ir/video-saeed-ghezelbash-subcision-technique": {
-    "before_sha256": "82bf13896ac8e20371939f886e3faaecf922f40949c20cfcfb40fb66fa1b62eb",
-    "after_sha256": "492450659459192b734e8c4a641f689aa34f56c670b62da70420d54e79690272",
+    "before_sha256": "492450659459192b734e8c4a641f689aa34f56c670b62da70420d54e79690272",
+    "after_sha256": "85e77e44023ff65b9594d911371fb01cd7fc2848e6e5453d569f6f6faa72ec9c",
     "decisions": [
       {
         "add": [
@@ -8666,41 +7766,209 @@
             "ld",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "subjectOf",
-            "https://www.ghezelbaash.ir/video-subcision-technique"
+            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
           ],
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "subjectOf",
-            "https://www.ghezelbaash.ir/video-subcision-technique"
+            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked recording names the physician. The edition links him to the recording, and the watch page identifies him among its subjects.",
-        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-subcision-technique",
-        "quote": "توضیحات دکتر سعید قزلباش درباره سابسیژن."
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Connect the named physician to the linked biography, where he is the main entity. Keep the practice and all other subjects distinct.",
+        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
+        "quote": "دکتر سعید قزلباش"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
+            "author",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "The biography linked from the physician name names the physician as its author. Use the existing biography WebPage and its documented author.",
+        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
+        "quote": "دکتر سعید قزلباش"
+      }
+    ]
+  },
+  "https://www.ghezelbaash.ir/historical-patient-origin-summary": {
+    "before_sha256": "26bb8c20c4413b3b8c67200d45a0224db4b073632ef4f1e96e5af8e179318612",
+    "after_sha256": "ecac5dfab3c5b5dffff7dfb61e31304e57fb9290f93a35fa8208919e10b4012d",
+    "decisions": [
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "subjectOf",
+            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "subjectOf",
+            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Connect the named physician to the linked biography, where he is the main entity. Keep the practice and all other subjects distinct.",
+        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
+        "quote": "دکتر سعید قزلباش"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
+            "author",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "The biography linked from the physician name names the physician as its author. Use the existing biography WebPage and its documented author.",
+        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
+        "quote": "دکتر سعید قزلباش"
+      }
+    ]
+  },
+  "https://www.ghezelbaash.ir/out-of-town-aesthetic-patients-iran": {
+    "before_sha256": "f9aaa1bae0e8add2d88aca9c62fce6f8a0e4c7483adcbed17fb9730529d3f3f9",
+    "after_sha256": "f0a18c2287431e4ffd77c5e0c45b8c5c4a9d9be700b56997b07d98f89374ed0b",
+    "decisions": [
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "subjectOf",
+            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "subjectOf",
+            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Connect the named physician to the linked biography, where he is the main entity. Keep the practice and all other subjects distinct.",
+        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
+        "quote": "دکتر سعید قزلباش"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
+            "author",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "The biography linked from the physician name names the physician as its author. Use the existing biography WebPage and its documented author.",
+        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
+        "quote": "دکتر سعید قزلباش"
+      }
+    ]
+  },
+  "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions": {
+    "before_sha256": "03c06ddea5b0dea0cf452dec7fbd17cf7b903dc6e62d9715073ec9a5323cc661",
+    "after_sha256": "ecb444eaa18498f5bb0632f0671dc9989f1423efcd216b1307a5c502515badc0",
+    "decisions": [
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "subjectOf",
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "subjectOf",
+            "https://www.ghezelbaash.ir/video-thread-lift-workshop"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Link the physician to the recording of his instruction already shown on this profile. The recording names him under about and uses the original workshop ID.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
+        "quote": "این گزیده ۳۹ ثانیه‌ای بخشی از آموزش لیفت نخ دکتر سعید قزلباش در تهران برای پزشکان است."
+      }
+    ]
+  },
+  "https://www.ghezelbaash.ir/video-saeed-ghezelbash-kurdish-patient-review": {
+    "before_sha256": "9820fef9a3a4364e5ea5afa7ed4147b069e1a9d3f8a67724864ae5b725191073",
+    "after_sha256": "e3ae738dcd5764ad849760cc809a59e1abbf883be2a00d694b2e0d93f08c7274",
+    "decisions": [
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "subjectOf",
+            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "subjectOf",
+            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Connect the named physician to the linked biography, where he is the main entity. Keep the practice and all other subjects distinct.",
+        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
+        "quote": "دکتر سعید قزلباش"
       },
       {
         "add": [
           [
             "ld",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-subcision"
+            "subjectOf",
+            "https://www.ghezelbaash.ir/video-kurdish-patient-experience"
           ],
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "knowsAbout",
-            "https://www.ghezelbaash.ir/procedure-subcision"
+            "subjectOf",
+            "https://www.ghezelbaash.ir/video-kurdish-patient-experience"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The physician created the video. Its subject is also a topic of the watch page and is present in his knowledge record in the complete edition.",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "quote": "توضیحات دکتر سعید قزلباش درباره سابسیژن."
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "Connect the physician to the recording whose existing about list identifies him. The physician owns and publishes the media. The speaker of the patient account remains the patient. The embedded link identifies the exact watch page. Its VideoObject and the released edition independently supply the role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-kurdish-patient-review",
+        "quote": "ڕەزامەندیی مراجعێک لە هەولێر | دکتۆر سەعید قزلباشامتیاز اعلام‌شدهٔ بیمار: ۵ از ۵."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
+            "author",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "The biography linked from the physician name names the physician as its author. Use the existing biography WebPage and its documented author.",
+        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
+        "quote": "دکتر سعید قزلباش"
       }
     ]
   }

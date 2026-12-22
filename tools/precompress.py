@@ -25,6 +25,7 @@ else:
 DISCOVERY = frozenset({
     "/graph.jsonld", "/graph.compact.jsonld", "/graph.ttl", "/provenance.jsonld",
     "/llms.txt", "/sitemap.xml", "/sbom.cdx.json",
+    "/linkset.json", "/knowledge.xml", "/editorial-answer-map.json",
 })
 
 
