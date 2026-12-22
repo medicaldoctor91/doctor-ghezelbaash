@@ -1353,3 +1353,44 @@ test('local HTTP preview encodes runtime tracks once and preserves sealed and ra
   }
   assert.deepEqual((await wire(tracks[0], 'identity')).body, read(tracks[0]));
 });
+
+test('published nested nodes and standalone shapes resolve only to their RDF descriptions', async () => {
+  const prefix = '/.well-known/genid/';
+  const aliases = new Map();
+  function collect(node) {
+    if (!node || typeof node !== 'object') return;
+    const id = node['@id'];
+    if (id?.startsWith(origin + prefix) && node['@type'])
+      aliases.set(id.slice(origin.length), '/graph.compact.jsonld');
+    for (const child of Object.values(node)) collect(child);
+  }
+  collect(json('/graph.jsonld')['@graph']);
+  assert.ok(aliases.size);
+  for (const [, name] of read('/shapes.ttl').toString().matchAll(/^ex:(\w+Shape)\s+a\s+sh:NodeShape\b/gm))
+    aliases.set('/' + name, '/shapes.ttl');
+  assert.ok([...aliases.values()].includes('/shapes.ttl'));
+  const noAsset = () => assert.fail('description lookup must not fetch a document');
+  const probe = {Origin: 'https://reader.example'};
+  for (const [path, description] of aliases) {
+    for (const method of ['GET', 'HEAD']) {
+      const res = await get(path + '?source=reader', probe, noAsset, method);
+      assert.equal(res.status, 303, path);
+      assert.equal(res.headers.get('Location'), description, path);
+      assert.equal(res.headers.get('Access-Control-Allow-Origin'), '*');
+      assert.match(res.headers.get('Access-Control-Expose-Headers'), /\bLocation\b/);
+      assert.equal(res.body, null);
+    }
+    const preflight = await get(path, {...probe, 'Access-Control-Request-Method': 'HEAD',
+      'Access-Control-Request-Headers': 'if-none-match'}, noAsset, 'OPTIONS');
+    assert.equal(preflight.status, 204);
+    const post = await get(path, probe, () => new Response(null, {status:405}), 'POST');
+    assert.equal(post.status, 405);
+  }
+  for (const path of [prefix + '0'.repeat(32), prefix + 'bad', '/UnknownShape',
+                      '/other/PhysicianEntityShape', '/shapes/CanonicalPersonShape']) {
+    assert.ok(!aliases.has(path));
+    const res = await get(path, probe, () => new Response(null, {status:404}));
+    assert.equal(res.status, 404);
+    assert.equal(res.headers.get('Location'), null);
+  }
+});

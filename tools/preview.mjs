@@ -1,5 +1,5 @@
 // Local, read-only preview of this dist. Supports the shipped exact aliases,
-// simple path prefixes and the actual Worker. Not a Pages or CDN emulator.
+// single-wildcard rules and the actual Worker. Not a Pages or CDN emulator.
 import { createServer } from 'node:http';
 import { readFile, realpath } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -31,7 +31,11 @@ for (const line of await lines('/_headers')) {
   if (!/^\s/.test(line)) headers.push([line.trim(), []]);
   else headers.at(-1)[1].push(line.trim());
 }
-const match = (path, rule) => rule.endsWith('*') ? path.startsWith(rule.slice(0,-1)) : path === rule;
+function match(path, rule) {
+  const star = rule.indexOf('*');
+  if (star < 0) return path === rule;
+  return path.length >= rule.length - 1 && path.startsWith(rule.slice(0, star)) && path.endsWith(rule.slice(star + 1));
+}
 const invokes = path => routes.include.some(r => match(path, r)) && !routes.exclude.some(r => match(path, r));
 
 async function asset(request) {

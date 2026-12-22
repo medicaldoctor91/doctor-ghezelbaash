@@ -1767,6 +1767,36 @@
 /assets/reader.620230e68089.js /compat/131cc65a/reader.620230e68089.js 200
 /assets/guide-meta.54ef4e096ba8.json /compat/500d1a2d/guide-meta.54ef4e096ba8.json 200
 /assets/guide.476180dca2b5.json /compat/500d1a2d/guide.476180dca2b5.json 200
+# Provenance vocabulary used outside the main graph
+/ontology/annotationApprovalStatus /provenance.jsonld 303
+/ontology/annotationBasis /provenance.jsonld 303
+/ontology/annotationReviewStatus /provenance.jsonld 303
+/ontology/answerHashSha256 /provenance.jsonld 303
+/ontology/answerId /provenance.jsonld 303
+/ontology/approvedAnnotationCount /provenance.jsonld 303
+/ontology/approvedConfigGitBlobSha1 /provenance.jsonld 303
+/ontology/approvedConfigSha256 /provenance.jsonld 303
+/ontology/approvedConfigSourceCommit /provenance.jsonld 303
+/ontology/approvedEvidenceBindingCount /provenance.jsonld 303
+/ontology/canonicalAnswerAuthor /provenance.jsonld 303
+/ontology/checkedAt /provenance.jsonld 303
+/ontology/evidenceKind /provenance.jsonld 303
+/ontology/passageHashSha256 /provenance.jsonld 303
+/ontology/provenanceClass /provenance.jsonld 303
+/ontology/questionId /provenance.jsonld 303
+/ontology/relatedCanonicalPassage /provenance.jsonld 303
+/ontology/releaseEdition /provenance.jsonld 303
+/ontology/reviewAttestation /provenance.jsonld 303
+/ontology/reviewAttestationType /provenance.jsonld 303
+/ontology/scope /provenance.jsonld 303
+/ontology/sourceHashSha256 /provenance.jsonld 303
+/ontology/sourceSection /provenance.jsonld 303
+/ontology/supportNote /provenance.jsonld 303
+/ontology/supportNoteReviewedAt /provenance.jsonld 303
+/ontology/supportRelation /provenance.jsonld 303
+/ontology/supportedEntity /provenance.jsonld 303
+/ontology/verificationBasis /provenance.jsonld 303
+# End provenance vocabulary
 # Former standalone pages with verified section destinations
 /active-acne-inflammation-and-follicular-occlusion /active-acne#active-acne-inflammation-and-follicular-occlusion 301
 /anatomic-area-vs-cause-in-thread-lift-selection /thread-lift-by-anatomic-area#anatomic-area-vs-cause-in-thread-lift-selection 301
