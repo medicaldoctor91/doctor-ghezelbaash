@@ -3,6 +3,7 @@ from pathlib import Path
 import unittest
 from urllib.parse import urljoin
 
+from tests.inline_resources import inline_resources
 from tools import claim_edges, microdata, pages, strict_json
 
 ROOT = Path(__file__).resolve().parents[1] / "dist"
@@ -26,9 +27,12 @@ def knowledge(slug):
     rows = list(claim_edges.statements(page, url))
     linked = {(kind, lexical) for s, p, kind, _, lexical in rows
               if s == pages.DOCTOR and claim_edges.schema_key(p) == "knowsAbout"}
-    inline = {("IRI" if microdata.is_link(el) else "literal", microdata.value(el, url))
-              for _, s, props in claim_edges.microdata_scopes(page, url) if s == pages.DOCTOR
-              for prop, el in props if (claim_edges.schema_key(prop) or prop) == "knowsAbout"}
+    inline = {("IRI", obj) for s, key, obj in inline_resources(page, url)
+              if s == pages.DOCTOR and key == "knowsAbout"}
+    inline.update(("literal", microdata.value(el, url))
+                  for _, s, props in claim_edges.microdata_scopes(page, url) if s == pages.DOCTOR
+                  for prop, el in props if (claim_edges.schema_key(prop) or prop) == "knowsAbout"
+                  and not microdata.is_link(el))
     return linked, inline, rows
 
 
