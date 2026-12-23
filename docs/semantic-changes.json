@@ -3618,128 +3618,50 @@
     ]
   },
   "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah": {
-    "before_sha256": "4986bf60a8bf6e086f2f554d912aa9ec601e797e8e10f027e20213b2c542ebd4",
-    "after_sha256": "ca36123fdff8f72cbcedbb3c9c6691d2bf38058d62051f14af0af83740599183",
+    "before_sha256": "71836e541f04eec758b7aa0fa00320e1ab84e1335e22879b86c9367a93cb58d0",
+    "after_sha256": "1ee66a6c3dd15f01ded16d72496f5746a0e3fc6bf30f5bfa39d1aaff25901a1c",
     "decisions": [
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
+            "https://www.ghezelbaash.ir/video-kurdish-patient-experience",
+            "creator",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ],
           [
             "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "subjectOf",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage"
+            "https://www.ghezelbaash.ir/video-kurdish-patient-experience",
+            "creator",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Connect the named physician to his professional biography. Its mainEntity and the published subjectOf relation identify the same person.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "دکتر قزلباش صاحب مطب و تنها پزشک ارائه‌دهندهٔ خدمات پزشکی و زیبایی آن است."
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "The clinic links the named Kurdish patient video from its existing media credit. The linked watch page and the full edition already identify the physician as creator of the recording. The visitor’s statement remains personal testimony.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-kurdish-patient-review",
+        "quote": "و پوسترهای چهار ویدئوی جالپرو و پروفایلو، سابسیژن، ورکشاپ لیفت نخ و تجربهٔ مراجع کُرد با مجوز Creative Commons Attribution 4.0 International (CC BY 4.0) منتشر شده‌اند. اعتبار الزامی: Saeed Ghezelbash / Dr. Saeed Ghezelbash Aesthetic Clinic."
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage",
-            "author",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The linked biography credits the physician both as writer and subject. Preserve the author and PROV attribution of the same work in the full edition.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions",
-        "quote": "دکتر قزلباش صاحب مطب و تنها پزشک ارائه‌دهندهٔ خدمات پزشکی و زیبایی آن است."
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "makesOffer",
-            "https://www.ghezelbaash.ir/aesthetic-medical-consultation-offer"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "makesOffer",
-            "https://www.ghezelbaash.ir/aesthetic-medical-consultation-offer"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The doctor offers the consultation. The contact page and the full edition agree on the service, offer and office channel.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-clinic-contact-and-location",
-        "quote": "معاینه، قبول یا رد درمان، طراحی روش، توضیح ریسک و برنامه پیگیری با مسئولیت مستقیم دکتر سعید قزلباش انجام می‌شود"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/aesthetic-medical-consultation",
-            "provider",
+            "https://www.ghezelbaash.ir/video-kurdish-patient-experience",
+            "publisher",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ],
           [
             "md",
-            "https://www.ghezelbaash.ir/aesthetic-medical-consultation",
-            "provider",
+            "https://www.ghezelbaash.ir/video-kurdish-patient-experience",
+            "publisher",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "Clinical responsibility belongs to the physician. The contact page and the full edition agree on the service, offer and office channel.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-clinic-contact-and-location",
-        "quote": "معاینه، قبول یا رد درمان، طراحی روش، توضیح ریسک و برنامه پیگیری با مسئولیت مستقیم دکتر سعید قزلباش انجام می‌شود"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/aesthetic-medical-consultation-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/aesthetic-medical-consultation"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/aesthetic-medical-consultation-offer",
-            "itemOffered",
-            "https://www.ghezelbaash.ir/aesthetic-medical-consultation"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The offer covers the in-person consultation. The contact page and the full edition agree on the service, offer and office channel.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-clinic-contact-and-location",
-        "quote": "معاینه، قبول یا رد درمان، طراحی روش، توضیح ریسک و برنامه پیگیری با مسئولیت مستقیم دکتر سعید قزلباش انجام می‌شود"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/aesthetic-medical-consultation-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ],
-          [
-            "md",
-            "https://www.ghezelbaash.ir/aesthetic-medical-consultation-offer",
-            "offeredBy",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex (technical mapping review)",
-        "reason": "The consultation offer identifies the physician. The contact page and the full edition agree on the service, offer and office channel.",
-        "source": "https://www.ghezelbaash.ir/saeed-ghezelbash-clinic-contact-and-location",
-        "quote": "معاینه، قبول یا رد درمان، طراحی روش، توضیح ریسک و برنامه پیگیری با مسئولیت مستقیم دکتر سعید قزلباش انجام می‌شود"
+        "reviewer": "Codex (technical attribution review)",
+        "reason": "The clinic links the named Kurdish patient video from its existing media credit. The linked watch page and the full edition already identify the physician as publisher of the recording. The visitor’s statement remains personal testimony.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-kurdish-patient-review",
+        "quote": "و پوسترهای چهار ویدئوی جالپرو و پروفایلو، سابسیژن، ورکشاپ لیفت نخ و تجربهٔ مراجع کُرد با مجوز Creative Commons Attribution 4.0 International (CC BY 4.0) منتشر شده‌اند. اعتبار الزامی: Saeed Ghezelbash / Dr. Saeed Ghezelbash Aesthetic Clinic."
       }
     ]
   },
