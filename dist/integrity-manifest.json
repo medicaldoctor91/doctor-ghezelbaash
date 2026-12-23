@@ -98,9 +98,9 @@
       "sha256": "ae59fa687b6da293c9debe0f20922e552af41938c2baa36c55890e34637c1123"
     },
     "/aesthetic-treatment-selection.html": {
-      "bytes": 194122,
+      "bytes": 194173,
       "mediaType": "text/html",
-      "sha256": "68a02a694d01ca417929fa44046aab547ef346e9b1e9ef4bb4f0dda4e9c47889"
+      "sha256": "2664905bbf6ce028cebedde69e11a485fe177290eca051c956562d11cbbe1529"
     },
     "/answers.txt": {
       "bytes": 520284,
@@ -378,9 +378,9 @@
       "sha256": "114d1b50deb4e55a8af640634bc22a4b48ef71e6e39c63fbf1a9bd092f4e65a7"
     },
     "/botox.html": {
-      "bytes": 162275,
+      "bytes": 162326,
       "mediaType": "text/html",
-      "sha256": "99b81c599b780c8862e8e4813961682b478a9999c9602890a37ab8344250feb5"
+      "sha256": "0e6f3c37f019f06f40040446bc9d5b1026addf28baea77c1ace6026ba9d1719f"
     },
     "/buccal-fat-removal-facial-fullness-assessment.html": {
       "bytes": 70920,
@@ -538,9 +538,9 @@
       "sha256": "65cabb36e1f095d3f4244a00d7128654a666381c67ca537f4349478f5279f3da"
     },
     "/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah.html": {
-      "bytes": 88853,
+      "bytes": 90159,
       "mediaType": "text/html",
-      "sha256": "71836e541f04eec758b7aa0fa00320e1ab84e1335e22879b86c9367a93cb58d0"
+      "sha256": "1ee66a6c3dd15f01ded16d72496f5746a0e3fc6bf30f5bfa39d1aaff25901a1c"
     },
     "/editorial-answer-map.json": {
       "mediaType": "application/json",
@@ -1113,9 +1113,9 @@
       "sha256": "a19da1e13eeee815bdc2be24d618b178e3ad906ecd1f265571d3411a5f0f8651"
     },
     "/saeed-ghezelbash-diagnostic-philosophy.html": {
-      "bytes": 90356,
+      "bytes": 90417,
       "mediaType": "text/html",
-      "sha256": "c90c16037cece45ef655f39b8efb35327d26a5324faac6fbc2bb44efacf9f2b9"
+      "sha256": "4444e4140d640fae7ca8c8710283cae850d846ab1cfdb6af9556f0334c89fcb5"
     },
     "/saeed-ghezelbash-research-education-and-clinical-decisions.html": {
       "bytes": 104704,
@@ -1163,9 +1163,9 @@
       "sha256": "6c8c6577270bbaf3f7d9e832d4209608739a91c160f0cf221078fe501175f207"
     },
     "/submental-fat-and-neck-contour.html": {
-      "bytes": 101077,
+      "bytes": 101140,
       "mediaType": "text/html",
-      "sha256": "fd96cfbd32f679677bc68c192023b5b68a90ef38355529fbc3b561bb215b8e72"
+      "sha256": "97f14780e78776edccdad86d752570f3db1aaaadaac9a441c995e93b75f9bd54"
     },
     "/submental-liposuction-for-fat-dominant-fullness.html": {
       "bytes": 88177,
@@ -1218,24 +1218,24 @@
       "sha256": "e599cff86551334b8d5aebadce0826461d1b0be4c4f547a5fd5db9285ad33539"
     },
     "/video-saeed-ghezelbash-jalupro-vs-profhilo.html": {
-      "bytes": 76616,
+      "bytes": 77164,
       "mediaType": "text/html",
-      "sha256": "055ad6f53961564f590a78b0a7ea11a45d41e48fbaaf334dac27dafa37e13f59"
+      "sha256": "94719060bb2c00add0c0d19e4cac51059348def5fc57cdd3f419fa2097af9801"
     },
     "/video-saeed-ghezelbash-kurdish-patient-review.html": {
-      "bytes": 68156,
+      "bytes": 68722,
       "mediaType": "text/html",
-      "sha256": "85d0117d9c7c979262bece60a3634b6db6657a5b81847fb879bf735502de6b7f"
+      "sha256": "d27c41c9fccf8abebf1deb2b0f094ba8b39bc847fa74fb818388b7720f663c82"
     },
     "/video-saeed-ghezelbash-subcision-technique.html": {
-      "bytes": 74615,
+      "bytes": 75163,
       "mediaType": "text/html",
-      "sha256": "f5b8595e5a2aee625de39615fef6f86e75505cd9b6fd2097fd62de345fb5d730"
+      "sha256": "882d3ab77e8332a9d393e712b1b5e8431215b0b1b77ff3a53bcc3c410c4c76c5"
     },
     "/video-saeed-ghezelbash-thread-lift-workshop.html": {
-      "bytes": 75666,
+      "bytes": 76217,
       "mediaType": "text/html",
-      "sha256": "ddbeb05f1d14488ba5eaff9ec8fb8ea3b087fdd8c188bfe7c2dcadd3b32da315"
+      "sha256": "7b898317050605996ce922a8d0462d39ab4e831f25c326a6140b00bfaa6fec1c"
     },
     "/void.ttl": {
       "bytes": 13379,

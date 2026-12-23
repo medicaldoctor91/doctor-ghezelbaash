@@ -181,3 +181,50 @@ class WatchPages(unittest.TestCase):
                     bad[key][prop] = value
                     with self.assertRaises(AssertionError):
                         self.check_player(video, url, doc, bad, page_id)
+
+    def check_video_sharing(self, doc, video, url):
+        """Indexable players, thumbnails and preview links must identify one work."""
+        player, = doc.xpath('//video')
+        source = self.graph[video]
+        self.assertEqual(edition_video(player, url, self.graph)['@id'], video)
+        poster, = refs(source, 'thumbnailUrl')
+        mp4, = refs(source, 'contentUrl')
+        expected = {
+            'og:type': 'video.other', 'og:url': url, 'og:image': poster,
+            'og:video': mp4, 'og:video:secure_url': mp4, 'og:video:type': 'video/mp4',
+            'og:video:image': poster,
+        }
+        for axis in ('width', 'height'):
+            key, = refs(source, axis)
+            measure = self.graph[key]
+            self.assertEqual(measure['unitText'], 'px')
+            self.assertEqual(player.get(axis), str(measure['value']))
+            expected['og:video:' + axis] = player.get(axis)
+        for key, value in expected.items():
+            tags = doc.xpath('//meta[@property=$key]', key=key)
+            self.assertEqual(len(tags), 1, key)
+            self.assertEqual(tags[0].getparent().tag, 'head', key)
+            self.assertEqual(tags[0].get('content'), value, key)
+
+    def test_sharing_metadata_matches_primary_video(self):
+        for video, (url, doc, _, _) in self.watch.items():
+            self.check_video_sharing(doc, video, url)
+            other = next(k for k in self.watch if k != video)
+            for prop, value in [
+                ('og:type', 'article'), ('og:video', self.graph[other]['contentUrl']),
+                ('og:video:secure_url', HOME), ('og:video:type', 'video/webm'),
+                ('og:video:width', '0'), ('og:video:height', '0'),
+                ('og:video:image', self.graph[other]['thumbnailUrl']),
+                ('og:video', 'duplicate'), ('og:video', 'absent')
+            ]:
+                with self.subTest(video=video, prop=prop, value=value):
+                    bad = deepcopy(doc)
+                    tag, = bad.xpath('//head/meta[@property=$key]', key=prop)
+                    if value == 'duplicate':
+                        tag.addnext(deepcopy(tag))
+                    elif value == 'absent':
+                        tag.getparent().remove(tag)
+                    else:
+                        tag.set('content', value)
+                    with self.assertRaises(AssertionError):
+                        self.check_video_sharing(bad, video, url)
