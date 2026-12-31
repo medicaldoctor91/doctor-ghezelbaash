@@ -45,7 +45,11 @@ RELEASE_500D1A2D = {
     'guide-meta.54ef4e096ba8.json': '54ef4e096ba8e8a976e06c5a2a60e2d92f53cc2a51b9b3463cefd71c674dd014',
     'guide.476180dca2b5.json': '476180dca2b5edba6f97f8922878d7bf8c50de93da3327837139697f95627cc0',
 }
-PINNED = PREVIOUS | RELEASE_710CE463 | RELEASE_131CC65A | RELEASE_500D1A2D
+# HTML received just before deployment still expects this exact Reader via SRI.
+RELEASE_E6273EFE = {
+    'reader.4f8274f0ddf8.js': '4f8274f0ddf8362336e01c7439e1713b49fdaad76b308dc9be6f555eac777e8e',
+}
+PINNED = PREVIOUS | RELEASE_710CE463 | RELEASE_131CC65A | RELEASE_500D1A2D | RELEASE_E6273EFE
 
 
 class OpenTabs(unittest.TestCase):
