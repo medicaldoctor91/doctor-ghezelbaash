@@ -23,9 +23,9 @@
       "sha256": "e532c1fc4a9312abf586f55dbe9ed356afeeaece0dbd5800eb5a18220cea3bc9"
     },
     "/_redirects": {
-      "bytes": 156867,
+      "bytes": 156942,
       "mediaType": "application/octet-stream",
-      "sha256": "e90fa58e0d299a4fe72d6acd24a2f3f648799310a8585e90747aace297a2ee6b"
+      "sha256": "1989d153103a7599dc61ed557c918e7f52be4fd95e166c5ac7f61683c8db024e"
     },
     "/_routes.json": {
       "bytes": 3079,
@@ -496,6 +496,11 @@
       "mediaType": "text/css",
       "bytes": 49561,
       "sha256": "001144c7994b22e51a3478e9eb26d5b2d310c02493d0ec519c44daba93717fff"
+    },
+    "/compat/e6273efe/reader.4f8274f0ddf8.js": {
+      "mediaType": "text/javascript",
+      "bytes": 57928,
+      "sha256": "4f8274f0ddf8362336e01c7439e1713b49fdaad76b308dc9be6f555eac777e8e"
     },
     "/complications-aftercare-and-follow-up.html": {
       "bytes": 71000,

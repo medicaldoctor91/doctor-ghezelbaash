@@ -1767,6 +1767,7 @@
 /assets/reader.620230e68089.js /compat/131cc65a/reader.620230e68089.js 200
 /assets/guide-meta.54ef4e096ba8.json /compat/500d1a2d/guide-meta.54ef4e096ba8.json 200
 /assets/guide.476180dca2b5.json /compat/500d1a2d/guide.476180dca2b5.json 200
+/assets/reader.4f8274f0ddf8.js /compat/e6273efe/reader.4f8274f0ddf8.js 200
 # Provenance vocabulary used outside the main graph
 /ontology/annotationApprovalStatus /provenance.jsonld 303
 /ontology/annotationBasis /provenance.jsonld 303
