@@ -487,8 +487,54 @@ def check_entity_navigation(browser, root):
                                ("subcision-technique", "fa"),
                                ("thread-lift-workshop", "fa")):
             check_caption_seeks(page, "video-saeed-ghezelbash-" + clip, language)
+            check_campaign_seek(context, "video-saeed-ghezelbash-" + clip)
     finally:
         context.close()
+
+
+def check_campaign_seek(context, player):
+    """Open shared URLs in fresh tabs, independently of the transcript navigation tests."""
+    base = ORIGIN + "/" + player
+    slug = player.removeprefix("video-saeed-ghezelbash-")
+    query = "?t=1.25&utm_source=instagram"
+    cases = [
+        (query, 1.25),
+        ("?t=0&fbclid=test", 0),
+        ("?utm_medium=social&utm_campaign=demo&t=1.25&utm_term=a&utm_content=b&gclid=c&fbclid=d", 1.25),
+        (query + "&utm_id=42&utm_source_platform=ig&utm_creative_format=video&utm_marketing_tactic=demo", 1.25),
+        ("?gad_source=1&gad_campaignid=42&t=1.25&gbraid=a&wbraid=b&gclid=c", 1.25),
+        ("?utm_source=instagram", None),
+        ("?t=1e2&utm_source=instagram", None),
+        (query + "&utm_unrecognized=1", None),
+        (query + "&gad_unknown=1", None),
+        (query + "&unknown=1", None),
+        (query + "&t=3", None),
+        (query + "&video=" + slug, None),
+        (query + "#" + player + "-page-heading", None),
+    ]
+    for suffix, expected in cases:
+        page = context.new_page()
+        try:
+            url = base + suffix
+            page.goto(url)
+            assert page.evaluate("typeof window.guideReaderState === 'function'"), url
+            video = page.locator("video#" + player)
+            # A legitimate seek to zero and an ignored link both have currentTime zero.
+            if expected is not None:
+                page.wait_for_function("""([id, seconds]) => {
+                    const v = document.getElementById(id);
+                    return v.closest('figure.video-deeplink-target') && !v.seeking &&
+                        v.readyState >= (seconds === 0 ? 1 : 2) && Math.abs(v.currentTime - seconds) < 0.15;
+                }""", arg=[player, expected], timeout=10000)
+            else:
+                assert not page.locator("figure.video-deeplink-target").count(), url
+                assert video.evaluate("v => v.currentTime === 0"), url
+            assert video.evaluate("v => v.paused"), url
+            assert page.url == url
+            assert page.locator("link[rel=canonical]").get_attribute("href") == base
+        finally:
+            page.close()
+    print("PASS campaign timestamps, canonical URL and ambiguous inputs", player, len(cases))
 
 
 def check_caption_seeks(page, player="video-saeed-ghezelbash-kurdish-patient-review", language="ckb-IQ"):
