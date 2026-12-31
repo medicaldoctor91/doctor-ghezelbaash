@@ -488,8 +488,52 @@ def check_entity_navigation(browser, root):
                                ("thread-lift-workshop", "fa")):
             check_caption_seeks(page, "video-saeed-ghezelbash-" + clip, language)
             check_campaign_seek(context, "video-saeed-ghezelbash-" + clip)
+        check_pending_video_seek(context, serve)
     finally:
         context.close()
+
+
+def check_pending_video_seek(context, serve):
+    """Hold media until a real arrow key arrives before the player has a timeline."""
+    player = "video-saeed-ghezelbash-kurdish-patient-review"
+    for key, play, suffix in (("ArrowLeft", False, ""), ("ArrowRight", True, "&utm_id=42")):
+        page = context.new_page()
+        try:
+            pending = []
+            media = re.compile(r"\.(?:webm|mp4)$")
+            holding = True
+
+            def handle_media(route):
+                if holding:
+                    pending.append(route)
+                else:
+                    serve(route)
+
+            page.route(media, handle_media)
+            url = ORIGIN + "/" + player + "?t=4" + suffix
+            with page.expect_request(media):
+                page.goto(url, wait_until="domcontentloaded")
+            video = page.locator("figure.video-deeplink-target video#" + player)
+            assert video.evaluate("v => v.readyState === 0 && document.activeElement === v")
+            video.evaluate("""v => {
+                v.addEventListener('seeked', () => { window.firstSeek = v.currentTime; }, {once: true});
+            }""")
+            if play:
+                page.keyboard.press("Space")
+            page.keyboard.press(key)
+            assert pending and video.evaluate("v => v.readyState === 0")
+            holding = False
+            for route in pending:
+                serve(route)
+            page.wait_for_function("""([id, play]) => {
+                const v = document.getElementById(id);
+                return v.readyState >= 2 && !v.seeking && Math.abs(window.firstSeek - 4) < 0.15 &&
+                    (play ? !v.paused && v.currentTime > 4 : v.paused && Math.abs(v.currentTime - 4) < 0.15);
+            }""", arg=[player, play], timeout=10000)
+            assert page.url == url
+        finally:
+            page.close()
+    print("PASS pending video seek before metadata with and without play intent")
 
 
 def check_campaign_seek(context, player):
