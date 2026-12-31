@@ -1096,31 +1096,61 @@ test('a range-aware cache serves only the requested slice and stores only verifi
   assert.equal(upstream, 1);
 });
 
-test('the canonical homepage delivers the same indexable HTML with or without a crawler user agent', async () => {
-  const home = read('/index.html');
-  const rules = read('/_headers').toString().split(/\r?\n/);
-  // Model only the literal rules governing the homepage in this distribution.
-  const headers = new Headers();
+// Model the literal root rules used in this distribution. The asset supplies
+// the base MIME type. A separate redirect owns the /index.html response.
+function homepageHeaders(rules) {
+  const headers = new Headers({ 'Content-Type': 'text/html; charset=utf-8' });
   let applies = false;
   for (const line of rules) {
-    if (line.startsWith('/')) applies = ['/*', '/', '/index.html'].includes(line.trim());
+    if (/^(?:\/|https?:\/\/)/i.test(line)) {
+      applies = ['/*', '/', origin + '/*', origin + '/'].includes(line.trim());
+    }
     if (!applies || !/^\s+\S/.test(line)) continue;
     const field = line.trim();
-    if (field.startsWith('! ')) headers.delete(field.slice(2));
+    if (field.startsWith('! ')) headers.delete(field.slice(2).trim());
     else {
       const sep = field.indexOf(':');
-      if (sep > 0) headers.set(field.slice(0, sep), field.slice(sep + 1).trim());
+      if (sep > 0) {
+        // Repeated directives must not hide an earlier robots restriction.
+        const key = field.slice(0, sep).trim();
+        const value = field.slice(sep + 1).trim();
+        if (key.toLowerCase() === 'x-robots-tag') headers.append(key, value);
+        else headers.set(key, value);
+      }
     }
   }
+  return headers;
+}
+
+test('homepage rules preserve conflicting robots directives and isolate the index redirect', () => {
+  const restricted = homepageHeaders([
+    '/*', '  X-Robots-Tag: googlebot: noindex',
+    '/', '  X-Robots-Tag: follow',
+    '/index.html', '  X-Robots-Tag: index',
+  ]);
+  assert.equal(restricted.get('X-Robots-Tag'), 'googlebot: noindex, follow');
+  const root = homepageHeaders(['/', '  X-Robots-Tag: none', '/index.html', '  X-Robots-Tag: index']);
+  assert.equal(root.get('X-Robots-Tag'), 'none');
+  const detached = homepageHeaders(['/*', '  X-Robots-Tag: noindex', '/', '  ! X-Robots-Tag']);
+  assert.equal(detached.get('X-Robots-Tag'), null);
+  const redirect = homepageHeaders(['/index.html', '  X-Robots-Tag: noindex']);
+  assert.equal(redirect.get('X-Robots-Tag'), null);
+});
+
+test('the canonical homepage delivers the same indexable HTML with or without a crawler user agent', async () => {
+  const home = read('/index.html');
+  const headers = homepageHeaders(read('/_headers').toString().split(/\r?\n/));
   for (const ua of ['Mozilla/5.0', 'Googlebot/2.1']) {
-    const response = await get('/', { 'User-Agent': ua }, request => {
-      assert.equal(new URL(request.url).pathname, '/');
-      return new Response(home, { headers });
-    });
-    assert.equal(response.status, 200);
-    assert.match(response.headers.get('Content-Type'), /^text\/html/i);
-    assert.doesNotMatch(response.headers.get('X-Robots-Tag') ?? '', /\b(?:none|noindex)\b/i);
-    assert.ok(Buffer.from(await response.arrayBuffer()).equals(home));
+    for (const method of ['GET', 'HEAD']) {
+      const response = await get('/', { 'User-Agent': ua }, request => {
+        assert.equal(new URL(request.url).pathname, '/');
+        return new Response(request.method === 'HEAD' ? null : home, { headers });
+      }, method);
+      assert.equal(response.status, 200);
+      assert.match(response.headers.get('Content-Type'), /^text\/html/i);
+      assert.doesNotMatch(response.headers.get('X-Robots-Tag') ?? '', /\b(?:none|noindex)\b/i);
+      assert.ok(Buffer.from(await response.arrayBuffer()).equals(method === 'HEAD' ? Buffer.alloc(0) : home));
+    }
   }
 });
 

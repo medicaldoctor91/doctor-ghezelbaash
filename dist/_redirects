@@ -1768,6 +1768,9 @@
 /assets/guide-meta.54ef4e096ba8.json /compat/500d1a2d/guide-meta.54ef4e096ba8.json 200
 /assets/guide.476180dca2b5.json /compat/500d1a2d/guide.476180dca2b5.json 200
 /assets/reader.4f8274f0ddf8.js /compat/e6273efe/reader.4f8274f0ddf8.js 200
+/assets/guide.70189516b44d.json /compat/returning/guide.70189516b44d.json 200
+/assets/guide-meta.9c2ef4184b6f.json /compat/returning/guide-meta.9c2ef4184b6f.json 200
+/assets/guide-search.c4f60a503645.json /compat/returning/guide-search.c4f60a503645.json 200
 # Provenance vocabulary used outside the main graph
 /ontology/annotationApprovalStatus /provenance.jsonld 303
 /ontology/annotationBasis /provenance.jsonld 303

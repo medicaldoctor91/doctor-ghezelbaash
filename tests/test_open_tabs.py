@@ -49,7 +49,14 @@ RELEASE_500D1A2D = {
 RELEASE_E6273EFE = {
     'reader.4f8274f0ddf8.js': '4f8274f0ddf8362336e01c7439e1713b49fdaad76b308dc9be6f555eac777e8e',
 }
-PINNED = PREVIOUS | RELEASE_710CE463 | RELEASE_131CC65A | RELEASE_500D1A2D | RELEASE_E6273EFE
+# Ready to restore the previous HTML while tabs opened on the next release
+# still request the new guide and its lazily loaded resources.
+RETAIN_FORWARD = {
+    'guide.70189516b44d.json': '70189516b44dea221a56c32099bedb0aeed6f0115f53a65bbaf5ac7b50825d32',
+    'guide-meta.9c2ef4184b6f.json': '9c2ef4184b6fdb18cf0d4e44b184f0bc52e3e4503901b99b11ea5ae0479fa012',
+    'guide-search.c4f60a503645.json': 'c4f60a5036456a78485f50ed4f06097a6ba8b29def5783b5d7ede2aba85f758f',
+}
+PINNED = PREVIOUS | RELEASE_710CE463 | RELEASE_131CC65A | RELEASE_500D1A2D | RELEASE_E6273EFE | RETAIN_FORWARD
 
 
 class OpenTabs(unittest.TestCase):
