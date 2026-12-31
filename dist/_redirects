@@ -1771,6 +1771,14 @@
 /assets/guide.3828fb1ebe1a.json /compat/bcba9c0e/guide.3828fb1ebe1a.json 200
 /assets/guide-meta.c841d93fa86e.json /compat/bcba9c0e/guide-meta.c841d93fa86e.json 200
 /assets/guide-search.040106618c14.json /compat/bcba9c0e/guide-search.040106618c14.json 200
+/entity-facts /croissant.json 303
+/entity-facts/row_id /croissant.json 303
+/entity-facts/subject /croissant.json 303
+/entity-facts/predicate /croissant.json 303
+/entity-facts/object /croissant.json 303
+/entity-facts/object_kind /croissant.json 303
+/entity-facts/datatype /croissant.json 303
+/entity-facts/language /croissant.json 303
 # Provenance vocabulary used outside the main graph
 /ontology/annotationApprovalStatus /provenance.jsonld 303
 /ontology/annotationBasis /provenance.jsonld 303
