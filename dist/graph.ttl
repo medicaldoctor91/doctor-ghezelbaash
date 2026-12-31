@@ -16788,7 +16788,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/organization-iran-medical-council> <https://schema.org/name> "Iran Medical Council"@en .
 <https://www.ghezelbaash.ir/organization-iran-medical-council> <https://schema.org/name> "سازمان نظام پزشکی جمهوری اسلامی ایران"@fa .
 <https://www.ghezelbaash.ir/organization-iran-medical-council> <https://schema.org/sameAs> <https://www.wikidata.org/entity/Q5944740> .
-<https://www.ghezelbaash.ir/organization-iran-medical-council> <https://schema.org/url> <https://irimc.org/> .
+<https://www.ghezelbaash.ir/organization-iran-medical-council> <https://schema.org/url> <https://www.irimc.org/> .
 <https://www.ghezelbaash.ir/organization-world-psychiatric-association> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Organization> .
 <https://www.ghezelbaash.ir/organization-world-psychiatric-association> <https://schema.org/alternateName> "WPA" .
 <https://www.ghezelbaash.ir/organization-world-psychiatric-association> <https://schema.org/name> "World Psychiatric Association" .
@@ -18446,7 +18446,6 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-facial-and-lip-dermal-filler> <http://purl.org/dc/terms/hasPart> <https://www.ghezelbaash.ir/procedure-acne-scar-filler> .
 <https://www.ghezelbaash.ir/procedure-facial-and-lip-dermal-filler> <http://purl.org/dc/terms/hasPart> <https://www.ghezelbaash.ir/procedure-filler-cheek> .
 <https://www.ghezelbaash.ir/procedure-facial-and-lip-dermal-filler> <http://purl.org/dc/terms/hasPart> <https://www.ghezelbaash.ir/procedure-filler-chin> .
-<https://www.ghezelbaash.ir/procedure-facial-and-lip-dermal-filler> <http://purl.org/dc/terms/hasPart> <https://www.ghezelbaash.ir/procedure-filler-hand> .
 <https://www.ghezelbaash.ir/procedure-facial-and-lip-dermal-filler> <http://purl.org/dc/terms/hasPart> <https://www.ghezelbaash.ir/procedure-filler-jawline> .
 <https://www.ghezelbaash.ir/procedure-facial-and-lip-dermal-filler> <http://purl.org/dc/terms/hasPart> <https://www.ghezelbaash.ir/procedure-filler-lips> .
 <https://www.ghezelbaash.ir/procedure-facial-and-lip-dermal-filler> <http://purl.org/dc/terms/hasPart> <https://www.ghezelbaash.ir/procedure-filler-nasolabial> .
@@ -18458,7 +18457,6 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-facial-and-lip-dermal-filler> <http://purl.org/dc/terms/hasPart> <https://www.ghezelbaash.ir/procedure-hyaluronic-acid-dermal-filler> .
 <https://www.ghezelbaash.ir/procedure-facial-and-lip-dermal-filler> <http://purl.org/dc/terms/hasPart> <https://www.ghezelbaash.ir/procedure-lip-filler-asymmetry-correction> .
 <https://www.ghezelbaash.ir/procedure-facial-and-lip-dermal-filler> <http://purl.org/dc/terms/hasPart> <https://www.ghezelbaash.ir/procedure-marionette-line-filler> .
-<https://www.ghezelbaash.ir/procedure-facial-and-lip-dermal-filler> <http://purl.org/dc/terms/hasPart> <https://www.ghezelbaash.ir/procedure-neck-dermal-filler> .
 <https://www.ghezelbaash.ir/procedure-facial-and-lip-dermal-filler> <http://purl.org/dc/terms/relation> <https://www.ghezelbaash.ir/skill-dermal-filler-injection> .
 <https://www.ghezelbaash.ir/procedure-facial-and-lip-dermal-filler> <http://purl.org/dc/terms/relation> <https://www.ghezelbaash.ir/skill-facial-contouring-with-dermal-filler> .
 <https://www.ghezelbaash.ir/procedure-facial-and-lip-dermal-filler> <http://purl.org/dc/terms/relation> <https://www.ghezelbaash.ir/skill-hyaluronic-acid-dermal-filler-injection> .
@@ -18641,7 +18639,6 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-filler-chin-offer> <https://schema.org/businessFunction> <http://purl.org/goodrelations/v1#ProvideService> .
 <https://www.ghezelbaash.ir/procedure-filler-chin-offer> <https://schema.org/itemOffered> <https://www.ghezelbaash.ir/procedure-filler-chin> .
 <https://www.ghezelbaash.ir/procedure-filler-chin-offer> <https://schema.org/offeredBy> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
-<https://www.ghezelbaash.ir/procedure-filler-hand> <http://purl.org/dc/terms/isPartOf> <https://www.ghezelbaash.ir/procedure-facial-and-lip-dermal-filler> .
 <https://www.ghezelbaash.ir/procedure-filler-hand> <http://purl.org/dc/terms/subject> <https://www.ghezelbaash.ir/biomedical-concept-cosmetic-techniques> .
 <https://www.ghezelbaash.ir/procedure-filler-hand> <http://purl.org/dc/terms/subject> <https://www.ghezelbaash.ir/biomedical-concept-dermal-fillers> .
 <https://www.ghezelbaash.ir/procedure-filler-hand> <http://purl.org/dc/terms/subject> <https://www.ghezelbaash.ir/biomedical-concept-rejuvenation> .
@@ -19543,7 +19540,6 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-microneedling-offer> <https://schema.org/businessFunction> <http://purl.org/goodrelations/v1#ProvideService> .
 <https://www.ghezelbaash.ir/procedure-microneedling-offer> <https://schema.org/itemOffered> <https://www.ghezelbaash.ir/procedure-microneedling> .
 <https://www.ghezelbaash.ir/procedure-microneedling-offer> <https://schema.org/offeredBy> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
-<https://www.ghezelbaash.ir/procedure-neck-dermal-filler> <http://purl.org/dc/terms/isPartOf> <https://www.ghezelbaash.ir/procedure-facial-and-lip-dermal-filler> .
 <https://www.ghezelbaash.ir/procedure-neck-dermal-filler> <http://purl.org/dc/terms/subject> <https://www.ghezelbaash.ir/biomedical-concept-cosmetic-techniques> .
 <https://www.ghezelbaash.ir/procedure-neck-dermal-filler> <http://purl.org/dc/terms/subject> <https://www.ghezelbaash.ir/biomedical-concept-dermal-fillers> .
 <https://www.ghezelbaash.ir/procedure-neck-dermal-filler> <http://purl.org/dc/terms/subject> <https://www.ghezelbaash.ir/clinical-service-category-fillers> .
@@ -20140,7 +20136,6 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-submental-fat-evaluation-offer> <https://schema.org/businessFunction> <http://purl.org/goodrelations/v1#ProvideService> .
 <https://www.ghezelbaash.ir/procedure-submental-fat-evaluation-offer> <https://schema.org/itemOffered> <https://www.ghezelbaash.ir/procedure-submental-fat-evaluation> .
 <https://www.ghezelbaash.ir/procedure-submental-fat-evaluation-offer> <https://schema.org/offeredBy> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
-<https://www.ghezelbaash.ir/procedure-submental-injectable-lipolysis> <http://purl.org/dc/terms/isPartOf> <https://www.ghezelbaash.ir/procedure-body-aesthetic-surgery> .
 <https://www.ghezelbaash.ir/procedure-submental-injectable-lipolysis> <http://purl.org/dc/terms/subject> <https://www.ghezelbaash.ir/biomedical-concept-body-contouring> .
 <https://www.ghezelbaash.ir/procedure-submental-injectable-lipolysis> <http://purl.org/dc/terms/subject> <https://www.ghezelbaash.ir/biomedical-concept-localized-adiposity> .
 <https://www.ghezelbaash.ir/procedure-submental-injectable-lipolysis> <http://purl.org/dc/terms/subject> <https://www.ghezelbaash.ir/biomedical-concept-subcutaneous-injection> .

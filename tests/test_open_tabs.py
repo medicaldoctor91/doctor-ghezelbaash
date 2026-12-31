@@ -49,14 +49,13 @@ RELEASE_500D1A2D = {
 RELEASE_E6273EFE = {
     'reader.4f8274f0ddf8.js': '4f8274f0ddf8362336e01c7439e1713b49fdaad76b308dc9be6f555eac777e8e',
 }
-# Ready to restore the previous HTML while tabs opened on the next release
-# still request the new guide and its lazily loaded resources.
-RETAIN_FORWARD = {
-    'guide.70189516b44d.json': '70189516b44dea221a56c32099bedb0aeed6f0115f53a65bbaf5ac7b50825d32',
-    'guide-meta.9c2ef4184b6f.json': '9c2ef4184b6fdb18cf0d4e44b184f0bc52e3e4503901b99b11ea5ae0479fa012',
-    'guide-search.c4f60a503645.json': 'c4f60a5036456a78485f50ed4f06097a6ba8b29def5783b5d7ede2aba85f758f',
+# Keep the guide used by tabs opened on the bcba9c0e edition.
+RELEASE_BCBA9C0E = {
+    'guide.3828fb1ebe1a.json': '3828fb1ebe1a13011148924d3dffdab7a90207987933260c4b185196d6c15045',
+    'guide-meta.c841d93fa86e.json': 'c841d93fa86e7348427aae48211560c04d1d53aa5a007f6f74d1c562bdb093b7',
+    'guide-search.040106618c14.json': '040106618c14de1da91c3e10c44c5b2c519fb857f98c0d1d1fba81e973034a9e',
 }
-PINNED = PREVIOUS | RELEASE_710CE463 | RELEASE_131CC65A | RELEASE_500D1A2D | RELEASE_E6273EFE | RETAIN_FORWARD
+PINNED = PREVIOUS | RELEASE_710CE463 | RELEASE_131CC65A | RELEASE_500D1A2D | RELEASE_E6273EFE | RELEASE_BCBA9C0E
 
 
 class OpenTabs(unittest.TestCase):
