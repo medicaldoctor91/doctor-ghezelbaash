@@ -36,6 +36,19 @@ def check_practice_and_care(ld, inline, local, full, url):
         # Newly added links belong to a separately visible JSON-LD directory.
         # Require the exact pre-change Microdata projection, not an arbitrary
         # subset. Validate both additions and omissions against the fixed roster.
+        if key == "makesOffer" and url == OFFICE:
+            # The legacy consultation stays in both formats. Directory offers
+            # are JSON-LD only, just like the directory's availableService.
+            visit = HOME + "aesthetic-medical-consultation"
+            expected = directory.services(OFFICE) | {visit}
+            pages.require(Counter(inline[DOCTOR, key]) == Counter(refs(full[visit], "offers")),
+                          "Consultation Microdata changed")
+            pages.require(ids == {offer for s in expected for offer in refs(full[s], "offers")}
+                          and len(ids) == len(expected), "Office offer set differs from its roster")
+            for service in expected:
+                pages.require(ld[service, "offers"] == refs(full[service], "offers")
+                              and len(ld[service, "offers"]) == 1, "Wrong clinical offer")
+            continue
         if key == "availableService":
             prior = directory.legacy(url)
             pages.require(ids == prior | directory.directory(url),

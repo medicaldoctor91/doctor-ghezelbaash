@@ -80,7 +80,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("dist", nargs="?", type=Path, default=Path("dist"))
     cli.add_argument("--budget", type=int, default=2_000_000)
-    cli.add_argument("--headers", type=int, default=0, help="Simulated HTTP response overhead, in bytes")
+    cli.add_argument("--headers", type=int, default=4096, help="Simulated HTTP response overhead, in bytes")
     args = cli.parse_args()
     try:
         print(json.dumps(check(args.dist, args.budget, args.headers), indent=2))
