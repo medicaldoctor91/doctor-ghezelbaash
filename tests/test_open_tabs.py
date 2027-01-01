@@ -65,6 +65,9 @@ PINNED = PREVIOUS | RELEASE_710CE463 | RELEASE_131CC65A | RELEASE_500D1A2D | REL
 # Preserve each immutable file used by the preceding Reader at its own URL.
 # These files consume no Pages rewrites when the active assets rotate.
 DIRECT = {
+    # Open tabs from 9bf4dc0 still need the exact stylesheet and Reader.
+    'reader.513d122103cb.js': '513d122103cbc6de185e1f14481e05a215d081ea752b1b02ccffaba1cabff627',
+    'site.b36fbb77ec4c.css': 'b36fbb77ec4c3d7d1cc43669adf2a60ce8c786b897050650b107c35a4ffe95f4',
     # Tabs opened on 44789a6d retain their complete guide and prior profile.
     'guide.1e86e23dc949.json': '1e86e23dc9498d525a14d23b9a87eee00cf1f4cb27214554ef422e267783d48c',
     'guide-meta.8229ddcb3ccb.json': '8229ddcb3ccb0297c9a399a5ecbe3062a8ac3bd7046df1f0d5c550ad7821c092',
