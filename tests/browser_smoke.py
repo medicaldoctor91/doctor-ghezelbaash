@@ -366,7 +366,7 @@ def compare_published_text(browser, root, previous, additions=None):
                         # Also compare content outside the viewport. A skipped auto
                         # chunk may otherwise hide a whole answer from innerText.
                         complete = page.evaluate("""() => {
-                            const chunks = [...document.querySelectorAll('.render-chunk')];
+                            const chunks = [...document.querySelectorAll('.render-chunk, .content-section > div')];
                             const styles = chunks.map(el => el.getAttribute('style'));
                             try {
                                 for (const el of chunks) el.style.contentVisibility = 'visible';

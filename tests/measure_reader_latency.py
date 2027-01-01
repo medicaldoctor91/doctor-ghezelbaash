@@ -87,7 +87,9 @@ def main():
         reader=root/re.search(r'\bsrc="([^"]+)"',tag)[1].lstrip('/');data=reader.read_bytes()
         out['source_assets'][name]={'home_sha256':hashlib.sha256(home.encode()).hexdigest(),'reader_sha256':hashlib.sha256(data).hexdigest(),'reader_gzip9_bytes':len(gzip.compress(data,compresslevel=9,mtime=0))}
         for kind,pattern in [('search','guide-search.*.json'),('engine','guide-search-engine.*.js')]:
-            matches=list((root/'assets').glob(pattern));assert len(matches)<=1,(kind,matches)
+            matches=[f for f in (root/'assets').glob(pattern)
+                     if '/assets/' + f.name in (home if kind == 'search' else data.decode())]
+            assert len(matches)<=1,(kind,matches)
             if matches:
                 blob=matches[0].read_bytes();out['source_assets'][name][kind]={'path':'/assets/'+matches[0].name,'bytes':len(blob),'gzip9_bytes':len(gzip.compress(blob,compresslevel=9,mtime=0)),'sha256':hashlib.sha256(blob).hexdigest()}
     args.output.parent.mkdir(parents=True,exist_ok=True)
