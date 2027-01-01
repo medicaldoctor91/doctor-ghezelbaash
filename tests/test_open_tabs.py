@@ -65,6 +65,10 @@ PINNED = PREVIOUS | RELEASE_710CE463 | RELEASE_131CC65A | RELEASE_500D1A2D | REL
 # Preserve each immutable file used by the preceding Reader at its own URL.
 # These files consume no Pages rewrites when the active assets rotate.
 DIRECT = {
+    # Tabs on 9bf4dc0 have a shared search index and a matching guide and metadata.
+    'guide.d9ce771f2b7a.json': 'd9ce771f2b7a66e791927df686cd7b33f3a4590fa57e2a2ca39ce1424bf23c2b',
+    'guide-meta.6eafe1c96a09.json': '6eafe1c96a0951a1062ec9ad93acbdfc1f5748aebe659c1fd801b618cc8bbe0d',
+    'guide-search.d03d6ed7fc94.json': 'd03d6ed7fc94e7b5ca724a326ac71064806c7e2aefe9c2bb57eddb9d245b272c',
     # Tabs opened on 44789a6d retain their complete guide and prior profile.
     'guide.1e86e23dc949.json': '1e86e23dc9498d525a14d23b9a87eee00cf1f4cb27214554ef422e267783d48c',
     'guide-meta.8229ddcb3ccb.json': '8229ddcb3ccb0297c9a399a5ecbe3062a8ac3bd7046df1f0d5c550ad7821c092',
