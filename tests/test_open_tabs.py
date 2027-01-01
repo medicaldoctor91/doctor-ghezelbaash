@@ -65,6 +65,7 @@ PINNED = PREVIOUS | RELEASE_710CE463 | RELEASE_131CC65A | RELEASE_500D1A2D | REL
 # Preserve each immutable file used by the preceding Reader at its own URL.
 # These files consume no Pages rewrites when the active assets rotate.
 DIRECT = {
+    'site.48d87a8aa845.css': '48d87a8aa84547142e69352d1db91afe30fe7595c29b37f4910fe403c6df0103',
     'site.b36fbb77ec4c.css': 'b36fbb77ec4c3d7d1cc43669adf2a60ce8c786b897050650b107c35a4ffe95f4',
     'reader.513d122103cb.js': '513d122103cbc6de185e1f14481e05a215d081ea752b1b02ccffaba1cabff627',
     'site.010cdf96c72d.css': '010cdf96c72db3098ce53bbd3ccc51aa3680e1d5cbc4d5f0a586557364a1235b',

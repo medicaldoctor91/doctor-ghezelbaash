@@ -816,29 +816,32 @@ def check_progressive_home(browser, root):
         assert page.locator('.hero-trust-item--review').is_visible()
         # Cover all four live labels as well as the server-rendered fallback.
         # The clinic clock itself is exercised in check_clinic_clock.
-        for w in (320, 360, 375, 390, 412):
-            page.set_viewport_size(dict(width=w, height=844))
-            positions = page.evaluate("""async () => {
-                await document.fonts.ready;
-                const item = document.querySelector('[data-clinic-open-status]');
-                const label = item.querySelector('[data-clinic-open-status-label]');
-                const detail = item.querySelector('[data-clinic-open-status-detail]');
-                const original = [label.textContent, detail.textContent];
-                const output = [];
-                for (const [a,b] of [original, ['اکنون بسته است','بازگشایی شنبه ۱۶'],
-                       ['اکنون بسته است','امروز از ۱۶'], ['اکنون بسته است','فردا از ۱۶'],
-                       ['اکنون باز است','تا ساعت ۲۲']]) {
-                    label.textContent = a;
-                    detail.textContent = b;
-                    output.push([document.querySelector('.hero-figure img').getBoundingClientRect().top,
-                         [item,label,detail].every(e => e.scrollWidth <= e.clientWidth + 1 &&
-                                                       e.scrollHeight <= e.clientHeight + 1)]);
-                }
-                [label.textContent, detail.textContent] = original;
-                return output;
-            }""")
-            tops = [y for y, _ in positions]
-            assert max(tops) - min(tops) <= 1 and all(ok for _, ok in positions), (w, positions)
+        # A wider Arabic fallback can wrap the closed label onto a second line.
+        for family in ('', 'DejaVu Sans'):
+            page.evaluate('f => document.documentElement.style.fontFamily = f', family)
+            for w in (320, 360, 375, 390, 412):
+                page.set_viewport_size(dict(width=w, height=844))
+                positions = page.evaluate("""async () => {
+                    await document.fonts.ready;
+                    const item = document.querySelector('[data-clinic-open-status]');
+                    const label = item.querySelector('[data-clinic-open-status-label]');
+                    const detail = item.querySelector('[data-clinic-open-status-detail]');
+                    const original = [label.textContent, detail.textContent];
+                    const output = [];
+                    for (const [a,b] of [original, ['اکنون بسته است','بازگشایی شنبه ۱۶'],
+                           ['اکنون بسته است','امروز از ۱۶'], ['اکنون بسته است','فردا از ۱۶'],
+                           ['اکنون باز است','تا ساعت ۲۲']]) {
+                        label.textContent = a;
+                        detail.textContent = b;
+                        output.push([document.querySelector('.hero-figure img').getBoundingClientRect().top,
+                             [item,label,detail].every(e => e.scrollWidth <= e.clientWidth + 1 &&
+                                                           e.scrollHeight <= e.clientHeight + 1)]);
+                    }
+                    [label.textContent, detail.textContent] = original;
+                    return output;
+                }""")
+                tops = [y for y, _ in positions]
+                assert max(tops) - min(tops) <= 1 and all(ok for _, ok in positions), (family, w, positions)
         print('PASS progressive portrait and stable mobile clinic status')
     finally:
         context.close()
