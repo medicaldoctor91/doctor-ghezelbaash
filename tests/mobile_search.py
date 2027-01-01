@@ -52,7 +52,8 @@ def center(page, selector):
 def idle_controls(page):
     # No user scroll, focus or query may be needed to reach the contact links.
     for width, height, font in [(360, 640, 24), (915, 412, 20), (512, 320, 16),
-                                (844, 390, 20), (320, 568, 24), (390, 844, 32)]:
+                                (844, 390, 20), (320, 568, 24), (390, 844, 32),
+                                (568, 320, 20), (720, 360, 24), (915, 412, 24)]:
         page.set_viewport_size({"width": width, "height": height})
         page.evaluate("px=>document.documentElement.style.fontSize=px+'px'", font)
         settle(page)

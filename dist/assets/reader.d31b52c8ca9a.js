@@ -189,28 +189,16 @@ function watchSearch(){
     for(const node of nodes)observer.observe(node);
     return observer;
   }
-  // Preserve the reading order of links. On a crowded first screen the
-  // non-interactive subtitle can follow search. If even this would not fit,
-  // leave the field in normal reading order just beyond the contact bar.
-  const hero=h.closest(".entity-hero");
-  const subtitle=hero?.querySelector(".hero-subtitle");
-  if(subtitle){
-    if(innerWidth>960){
-      hero.removeAttribute("data-search-first");
-      hero.style.removeProperty("--intro-space");
-    }else if(scrollY<=1&&g.hidden&&!h.contains(s.activeElement)&&(window.visualViewport?.scale||1)<=1.01){
-      const style=getComputedStyle(subtitle),gap=parseFloat(getComputedStyle(hero).rowGap);
-      const field=h.getBoundingClientRect();
-      const room=parseFloat(style.paddingBottom);
-      const block=subtitle.getBoundingClientRect().height-room+
-        parseFloat(style.marginTop)+parseFloat(style.marginBottom)+gap;
-      const start=field.top+scrollY+(hero.hasAttribute("data-search-first")?block:-room);
-      const conflict=start<bottom+4&&start+field.height>top-4;
-      const first=conflict&&start+field.height-block<=top-4;
-      hero.toggleAttribute("data-search-first",first);
-      if(conflict&&!first)hero.style.setProperty("--intro-space",Math.ceil(bottom+4-start)+"px");
-      else hero.style.removeProperty("--intro-space");
-    }
+  // At very high text zoom the input may still meet the fixed links on
+  // first view. Put it just below them without moving a focused field.
+  if(innerWidth>960||!h.closest(".entity-hero")){
+    h.style.removeProperty("--intro-space");
+  }else if(scrollY<=1&&g.hidden&&!h.contains(s.activeElement)&&(window.visualViewport?.scale||1)<=1.01){
+    const field=m.getBoundingClientRect();
+    const start=field.top+scrollY-parseFloat(getComputedStyle(h).marginTop);
+    if(start<bottom&&start+field.height>top+2)
+      h.style.setProperty("--intro-space",Math.ceil(bottom+8-start)+"px");
+    else h.style.removeProperty("--intro-space");
   }
   // The rounded bar includes non-interactive padding. Only its links compete
   // for taps. Round their box inward so a fractional gap never hides the bar.
