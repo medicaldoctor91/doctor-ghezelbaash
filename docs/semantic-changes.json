@@ -131,1763 +131,1763 @@
     ]
   },
   "https://www.ghezelbaash.ir/": {
-    "before_sha256": "79084247d00d952eccba656e79c4146999946993ecff20d2b10beb4779380ac6",
-    "after_sha256": "0b30ef6d22f48b1b5cc892faf93a4d5516e132817f49c8f7ba8096a02ebf7370",
+    "before_sha256": "0b30ef6d22f48b1b5cc892faf93a4d5516e132817f49c8f7ba8096a02ebf7370",
+    "after_sha256": "0d5a7efd51a91444d67a485c20bef9ea031ed1b14a26656a1d2dbf61eb7c4057",
     "decisions": [
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/aesthetic-revision-and-second-opinion"
+            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. This is an assessment only. No surgery or offer is inferred. Summary under the physician profile.",
-        "quote": "Revision و نظر دوم زیبایی"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-acne-mesotherapy"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "مزوتراپی جوش در کاندید منتخب"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-acne-scar-evaluation"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. This is an assessment only. No surgery or offer is inferred. Summary under the physician profile.",
-        "quote": "ارزیابی جای جوش و اسکار آکنه"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-acne-scar-filler"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "فیلر اسکار آکنه"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-active-acne"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "جوش فعال"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-androgenetic-alopecia"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "آلوپسی آندروژنتیک و ریزش موی الگودار"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-blepharoplasty"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/blepharoplasty-for-excess-eyelid-skin-and-fat",
-        "reason": "Expose an existing medical care relationship on the physician. The office owner confirms personal performance here for selected patients. Clinical text and consultation remain distinct from any recording of consent. Summary under the physician profile.",
-        "quote": "بلفاروپلاستی"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-body-contouring-assessment"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. This is an assessment only. No surgery or offer is inferred. Summary under the physician profile.",
-        "quote": "ارزیابی کانتورینگ بدن و چربی موضعی"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-body-dermal-filler"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "فیلر بدن"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-body-thread-lift"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "لیفت نخ بدن"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-botox-brow-lift"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "لیفت محدود ابرو با بوتاکس"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-botox-bunny-lines"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "بوتاکس بانی‌لاین بینی"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-botox-chin-dao"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "بوتاکس چانه و عضلات پایین صورت"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-botox-crows-feet"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "بوتاکس دور چشم و پنجه‌کلاغی"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-botox-forehead"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "بوتاکس پیشانی"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-botox-glabella"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "بوتاکس خط اخم"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-botox-gummy-smile"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "بوتاکس لبخند لثه‌ای"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-botox-hyperhidrosis"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "بوتاکس تعریق موضعی"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-botox-lip-flip"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "لیپ فلیپ با بوتاکس"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-botox-masseter"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "بوتاکس عضله ماستر"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-botox-platysma-neck"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "بوتاکس پلاتیسما و باندهای گردن"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/botox",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
         "quote": "بوتاکس زیبایی"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-axillary-hyperhidrosis"
+            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-result-correction",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "بوتاکس تعریق زیر بغل"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-chronic-migraine"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. The therapy refers to the medical intervention. The distinct service retains the physician and office channel. Summary under the physician profile.",
-        "quote": "بوتاکس میگرن"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-nefertiti-lift"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "نفرتیتی لیفت با بوتاکس"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-palmar-hyperhidrosis"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "بوتاکس تعریق کف دست"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-perioral-lines"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "بوتاکس خطوط بارکدی و اطراف دهان"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-plantar-hyperhidrosis"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "بوتاکس تعریق کف پا"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-result-correction"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/aesthetic-treatment-failure-from-diagnostic-error#botox-and-thread-lift-result-correction",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
         "quote": "اصلاح نتیجه بوتاکس"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-trapezius"
+            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-perioral-lines",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/perioral-and-lip-botox",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "بوتاکس خطوط بارکدی و اطراف دهان"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-nefertiti-lift",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/botox-for-jaw-neck-body-and-hyperhidrosis#nefertiti-lift-candidacy",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "نفرتیتی لیفت با بوتاکس"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-trapezius",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/botox-for-jaw-neck-body-and-hyperhidrosis#trapezius-botox-clinical-decision",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
         "quote": "بوتاکس تراپزیوس و ترپ‌تاکس"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-buccal-fat-removal"
+            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-palmar-hyperhidrosis",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/buccal-fat-removal-facial-fullness-assessment",
-        "reason": "Expose an existing medical care relationship on the physician. The office owner confirms personal performance here for selected patients. Clinical text and consultation remain distinct from any recording of consent. Summary under the physician profile.",
-        "quote": "برداشتن چربی بوکال"
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/botox-for-jaw-neck-body-and-hyperhidrosis#palmar-botox-post-treatment-warning-signs",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "بوتاکس تعریق کف دست"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-central-lip-lift"
+            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-plantar-hyperhidrosis",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/central-lip-lift-for-long-upper-lip",
-        "reason": "Expose an existing medical care relationship on the physician. The office owner confirms personal performance here for selected patients. Clinical text and consultation remain distinct from any recording of consent. Summary under the physician profile.",
-        "quote": "سانترال لیپ لیفت"
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/botox-for-jaw-neck-body-and-hyperhidrosis",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "بوتاکس تعریق کف پا"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-cheek-thread-lift"
+            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-axillary-hyperhidrosis",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "لیفت گونه با نخ"
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/botox-for-jaw-neck-body-and-hyperhidrosis",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "بوتاکس تعریق زیر بغل"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-chemical-peel"
+            "https://www.ghezelbaash.ir/procedure-botox-glabella",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "پیلینگ شیمیایی"
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/botox",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "بوتاکس خط اخم"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-cog-barbed-thread-lift"
+            "https://www.ghezelbaash.ir/procedure-botox-forehead",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "لیفت با نخ کاگ و خاردار"
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/botox",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "بوتاکس پیشانی"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-collagen-stimulating-thread-treatment"
+            "https://www.ghezelbaash.ir/procedure-botox-crows-feet",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "نخ جوان‌ساز و کلاژن‌ساز"
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/botox",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "بوتاکس دور چشم و پنجه‌کلاغی"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-comedonal-inflammatory-acne-treatment"
+            "https://www.ghezelbaash.ir/procedure-botox-brow-lift",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "درمان جوش کومدونال و التهابی"
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/botox",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "لیفت محدود ابرو با بوتاکس"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-energy-based-skin-treatment"
+            "https://www.ghezelbaash.ir/procedure-botox-gummy-smile",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "لیزر و دستگاه‌های پوستی"
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/botox",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "بوتاکس لبخند لثه‌ای"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-enlarged-pores-texture-treatment"
+            "https://www.ghezelbaash.ir/procedure-botox-lip-flip",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "درمان منافذ باز و بافت ناهموار پوست"
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/perioral-and-lip-botox#lip-flip-mechanism-candidacy-and-limitations",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "لیپ فلیپ با بوتاکس"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-exosome-hair-treatment"
+            "https://www.ghezelbaash.ir/procedure-botox-masseter",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "اگزوزوم مو"
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/botox",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "بوتاکس عضله ماستر"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-exosome-skin-treatment"
+            "https://www.ghezelbaash.ir/procedure-botox-hyperhidrosis",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "اگزوزوم پوست"
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/botox",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "بوتاکس تعریق موضعی"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-facial-and-lip-dermal-filler"
+            "https://www.ghezelbaash.ir/procedure-botox-chin-dao",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "فیلر صورت و لب"
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/botox",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "بوتاکس چانه و عضلات پایین صورت"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-facial-fat-grafting"
+            "https://www.ghezelbaash.ir/procedure-botox-platysma-neck",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "تزریق و پیوند چربی صورت"
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/botox",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "بوتاکس پلاتیسما و باندهای گردن"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-filler-cheek"
+            "https://www.ghezelbaash.ir/procedure-botox-bunny-lines",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "فیلر گونه و میدفیس"
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/botox",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "بوتاکس بانی‌لاین بینی"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-filler-chin"
+            "https://www.ghezelbaash.ir/procedure-mesobotox",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "فیلر چانه"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-filler-hand"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "فیلر و جوانسازی دست"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-filler-jawline"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "فیلر خط فک و زاویه فک"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-filler-lips"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "فیلر لب"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-filler-nasolabial"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "فیلر خط خنده"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-filler-nose"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "فیلر بینی و رینوپلاستی غیرجراحی"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-filler-temple"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "فیلر شقیقه"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-filler-under-eye"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "فیلر زیر چشم"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-forehead-glabellar-filler"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "فیلر پیشانی و گلابلا"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-fractional-radiofrequency-skin-treatment"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "آر اف فرکشنال پوست و اسکار"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-full-face-filler-contouring"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "کانتورینگ و هارمونی فول‌فیس با فیلر"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-gluteal-body-filler"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "فیلر بادی و فرم‌دهی باسن"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-hair-loss-evaluation-and-treatment"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "ارزیابی و درمان ریزش مو"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-hair-mesotherapy"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "مزوتراپی مو"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-hair-transplant-candidacy-assessment"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. This is an assessment only. No surgery or offer is inferred. Summary under the physician profile.",
-        "quote": "ارزیابی کاندید کاشت مو"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-hand-fat-grafting"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "تزریق و پیوند چربی دست"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-hyaluronic-acid-dermal-filler"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "فیلر هیالورونیک اسید"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-hyaluronidase-and-filler-revision"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "هیالاز و اصلاح فیلر"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-injectable-biostimulator"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "بیواستیمولاتور تزریقی"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-injectable-hydrogel"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "تزریق هیدروژل"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-injectable-skin-booster"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "اسکین‌بوستر تزریقی"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-jalupro-injectable-skin-treatment"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "جالپرو"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-jowl-thread-lift"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "لیفت افتادگی لبه فک با نخ"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-laser-skin-rejuvenation"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "جوانسازی و درمان پوست با لیزر"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-lip-filler-asymmetry-correction"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "اصلاح عدم تقارن لب با فیلر"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-liquid-thread-treatment-assessment"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. This is an assessment only. No surgery or offer is inferred. Summary under the physician profile.",
-        "quote": "ارزیابی درمان‌های موسوم به نخ مایع"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-marionette-line-filler"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "فیلر خطوط ماریونت و خط غم"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-melasma-treatment"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "ارزیابی و درمان ملاسما"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-mesobotox"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
         "quote": "مزوبوتاکس"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-mesogel"
+            "https://www.ghezelbaash.ir/service-botulinum-toxin-chronic-migraine",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "مزوژل"
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/botox-contraindications-and-precautions#migraine-botox-candidacy",
+        "reason": "The listed migraine therapy is the subject of a separate service. Only that existing service receives the physician provider and the in-person channel.",
+        "quote": "بوتاکس میگرن"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-mesogel-under-eye"
+            "https://www.ghezelbaash.ir/procedure-platelet-rich-plasma-hair-treatment",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "مزوژل زیر چشم"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-mesotherapy-pigmentation"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "مزوتراپی لک"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-mesotherapy-submental"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "مزوتراپی غبغب در کاندید منتخب"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-mesotherapy-under-eye"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "مزوتراپی زیر چشم"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-microneedling"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "میکرونیدلینگ"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-neck-dermal-filler"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "فیلر گردن"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-neck-thread-lift"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "لیفت گردن با نخ"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-nose-thread-lift"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "لیفت بینی با نخ"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-perioral-thread-lift"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "لیفت نخ اطراف دهان و گوشه لب"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-pigmentation"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "لک و اختلالات رنگدانه‌ای پوست"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-platelet-rich-plasma-hair-treatment"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/hair-loss-diagnostic-assessment-before-prp-and-mesotherapy#prp-for-hair-loss-evidence-and-limitations",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
         "quote": "PRP مو"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-platelet-rich-plasma-skin-treatment"
+            "https://www.ghezelbaash.ir/procedure-hair-mesotherapy",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "PRP پوست"
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/acne-pigmentation-and-scars#hair-mesotherapy-after-hair-loss-diagnosis",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "مزوتراپی مو"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-post-inflammatory-hyperpigmentation-treatment"
+            "https://www.ghezelbaash.ir/procedure-hair-loss-evaluation-and-treatment",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "درمان لک بعد جوش و PIH"
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/hair-loss",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "ارزیابی و درمان ریزش مو"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-profhilo-injectable-skin-treatment"
+            "https://www.ghezelbaash.ir/procedure-hair-transplant-candidacy-assessment",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "پروفایلو"
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/hair-loss-diagnostic-assessment-before-prp-and-mesotherapy#hair-transplant-candidacy-donor-area-and-stable-hair-loss",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "ارزیابی کاندید کاشت مو"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-prostrolane-injectable-treatment"
+            "https://www.ghezelbaash.ir/procedure-androgenetic-alopecia",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "پروسترولین"
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/hair-loss",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "آلوپسی آندروژنتیک و ریزش موی الگودار"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-prp-acne-scar"
+            "https://www.ghezelbaash.ir/procedure-telogen-effluvium",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "PRP به‌عنوان درمان کمکی اسکار آکنه"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-prp-facial-skin"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "PRP صورت"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-prp-under-eye"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "PRP زیر چشم"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-punch-excision-acne-scar"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "پانچ اسکار و پانچ جای جوش"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-sculptra-injectable-biostimulator"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "تزریق اسکالپترا و بیواستیمولیشن کلاژن"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-silhouette-thread-lift"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "لیفت با نخ Silhouette"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-skin-cleansing"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "پاکسازی پوست"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-skin-mesotherapy"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "مزوتراپی پوست"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-subcision"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "سابسیژن"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-subcision-rolling-scar"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "سابسیژن اسکارهای چسبنده و rolling"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-submental-fat-evaluation"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. This is an assessment only. No surgery or offer is inferred. Summary under the physician profile.",
-        "quote": "ارزیابی چربی و فرم غبغب"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-submental-injectable-lipolysis"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "تزریق لیپولیز و چربی‌سوز برای غبغب در کاندید منتخب"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-submental-liposuction"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/submental-liposuction-for-fat-dominant-fullness",
-        "reason": "Expose an existing medical care relationship on the physician. The office owner confirms personal performance here for selected patients. Clinical text and consultation remain distinct from any recording of consent. Summary under the physician profile.",
-        "quote": "لیپوساکشن غبغب"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-sun-induced-pigmentation-treatment"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "درمان لک ناشی از آفتاب"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-sunekos-injectable-treatment"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "سونه‌کاس"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-tca-cross"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "TCA CROSS برای اسکارهای منتخب"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-telogen-effluvium"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/hair-loss",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
         "quote": "تلوژن افلوویوم و ریزش موی منتشر"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-thread-brow"
+            "https://www.ghezelbaash.ir/procedure-exosome-hair-treatment",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "لیفت نخ ابرو"
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/hair-loss",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "اگزوزوم مو"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-thread-face"
+            "https://www.ghezelbaash.ir/procedure-thread-lift",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "لیفت نخ صورت"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-thread-jawline"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "لیفت خط فک با نخ"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-thread-lift"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/thread-lift",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
         "quote": "لیفت نخ"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-thread-lift-result-correction"
+            "https://www.ghezelbaash.ir/procedure-thread-lift-result-correction",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/aesthetic-treatment-failure-from-diagnostic-error#botox-and-thread-lift-result-correction",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
         "quote": "اصلاح نتیجه لیفت نخ"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-thread-midface"
+            "https://www.ghezelbaash.ir/procedure-cheek-thread-lift",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/thread-lift-by-anatomic-area#midface-thread-lift-differential-assessment",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "لیفت گونه با نخ"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-jowl-thread-lift",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/thread-lift-by-anatomic-area#jowl-thread-lift-candidacy-and-boundaries",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "لیفت افتادگی لبه فک با نخ"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-neck-thread-lift",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/thread-lift-by-anatomic-area#neck-thread-lift-candidacy-and-boundaries",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "لیفت گردن با نخ"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-nose-thread-lift",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/thread-lift-by-anatomic-area#nose-thread-lift-candidacy-and-boundaries",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "لیفت بینی با نخ"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-perioral-thread-lift",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/thread-lift-by-anatomic-area#perioral-thread-lift-candidacy-and-boundaries",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "لیفت نخ اطراف دهان و گوشه لب"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-body-thread-lift",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/thread-lift-by-anatomic-area#body-thread-lift-candidacy-and-boundaries",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "لیفت نخ بدن"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-silhouette-thread-lift",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/thread-types-and-selection#silhouette-thread-lift-candidacy",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "لیفت با نخ Silhouette"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-cog-barbed-thread-lift",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/thread-types-and-selection#thread-cog-and-barbed-design",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "لیفت با نخ کاگ و خاردار"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-collagen-stimulating-thread-treatment",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/thread-lift-pre-treatment-assessment#thread-collagen-stimulation-detailed-boundary",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "نخ جوان‌ساز و کلاژن‌ساز"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-thread-face",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/thread-lift",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "لیفت نخ صورت"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-thread-brow",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/thread-lift",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "لیفت نخ ابرو"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-thread-temple",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/thread-lift",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "لیفت تمپورال با نخ"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-thread-midface",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/thread-lift",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
         "quote": "لیفت میدفیس با نخ"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-thread-pcl"
+            "https://www.ghezelbaash.ir/procedure-thread-jawline",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "نخ PCL"
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/thread-lift",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "لیفت خط فک با نخ"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-thread-pdo"
+            "https://www.ghezelbaash.ir/procedure-thread-submental",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "نخ PDO"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-thread-plla"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "نخ PLLA"
-      },
-      {
-        "add": [
-          [
-            "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-thread-submental"
-          ]
-        ],
-        "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/chin-jawline-and-facial-contouring#submental-thread-lift-vs-liposuction-vs-injectable-lipolysis",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
         "quote": "لیفت نخ غبغب"
       },
       {
         "add": [
           [
             "ld",
-            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
-            "availableService",
-            "https://www.ghezelbaash.ir/procedure-thread-temple"
+            "https://www.ghezelbaash.ir/procedure-thread-pdo",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex technical review of isolated candidate, not medical sign-off",
-        "source": "https://www.ghezelbaash.ir/graph.jsonld",
-        "reason": "Expose an existing medical care relationship on the physician. Listed in the physician’s existing medical roster. No new offer or attested answer. Summary under the physician profile.",
-        "quote": "لیفت تمپورال با نخ"
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/thread-lift",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "نخ PDO"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-thread-plla",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/thread-lift",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "نخ PLLA"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-thread-pcl",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/thread-lift",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "نخ PCL"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-liquid-thread-treatment-assessment",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/collagen-stimulation-sculptra-and-liquid-thread#liquid-thread-marketing-term-risk",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "ارزیابی درمان‌های موسوم به نخ مایع"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-facial-and-lip-dermal-filler",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/filler",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "فیلر صورت و لب"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-body-dermal-filler",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/body-filler",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "فیلر بدن"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-hyaluronidase-and-filler-revision",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/hyaluronidase-filler-dissolution-limitations",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "هیالاز و اصلاح فیلر"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-lip-filler-asymmetry-correction",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/facial-filler-by-anatomic-area-and-cause#lip-filler-proportion-vs-volume",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "اصلاح عدم تقارن لب با فیلر"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-marionette-line-filler",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/facial-filler-by-anatomic-area-and-cause#marionette-lines-cause-assessment",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "فیلر خطوط ماریونت و خط غم"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-forehead-glabellar-filler",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/facial-filler-by-anatomic-area-and-cause#forehead-and-glabellar-filler-candidacy",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "فیلر پیشانی و گلابلا"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-acne-scar-filler",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/acne-scars#acne-scar-filler-candidacy",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "فیلر اسکار آکنه"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-neck-dermal-filler",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/filler-material-selection-and-tissue-behavior#neck-filler-assessment",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "فیلر گردن"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-full-face-filler-contouring",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/chin-jawline-and-facial-contouring",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "کانتورینگ و هارمونی فول‌فیس با فیلر"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-gluteal-body-filler",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/body-filler",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "فیلر بادی و فرم‌دهی باسن"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-facial-fat-grafting",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/aesthetic-treatment-selection#fat-grafting-for-facial-contouring",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "تزریق و پیوند چربی صورت"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-hand-fat-grafting",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/hand-rejuvenation",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "تزریق و پیوند چربی دست"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-filler-lips",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/facial-filler-by-anatomic-area-and-cause#lip-filler-proportion-vs-volume",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "فیلر لب"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-filler-under-eye",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/facial-filler-by-anatomic-area-and-cause#tear-trough-filler-for-volume-deficiency",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "فیلر زیر چشم"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-filler-cheek",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/facial-filler-by-anatomic-area-and-cause#cheek-filler-structural-support-vs-overfilling",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "فیلر گونه و میدفیس"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-filler-chin",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/lower-face-proportion-and-contouring#chin-filler-projection-and-facial-proportion",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "فیلر چانه"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-filler-jawline",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/lower-face-proportion-and-contouring#jawline-filler-definition-vs-overcontouring",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "فیلر خط فک و زاویه فک"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-filler-nasolabial",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/facial-filler-by-anatomic-area-and-cause#nasolabial-fold-filler-indications",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "فیلر خط خنده"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-filler-temple",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/facial-filler-by-anatomic-area-and-cause#temple-filler-anatomic-risk-and-hollowing",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "فیلر شقیقه"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-filler-nose",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/facial-filler-by-anatomic-area-and-cause#nonsurgical-rhinoplasty-filler-risk",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "فیلر بینی و رینوپلاستی غیرجراحی"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-filler-hand",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/hand-rejuvenation#hand-filler-for-dorsal-volume-loss",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "فیلر و جوانسازی دست"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-hyaluronic-acid-dermal-filler",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/filler",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "فیلر هیالورونیک اسید"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-injectable-hydrogel",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/skin-rejuvenation",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "تزریق هیدروژل"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-melasma-treatment",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/acne-pigmentation-and-scars#melasma-recurrence-and-multimodal-treatment",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "ارزیابی و درمان ملاسما"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-post-inflammatory-hyperpigmentation-treatment",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/skin-pigmentation#post-inflammatory-hyperpigmentation-after-acne",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "درمان لک بعد جوش و PIH"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-sun-induced-pigmentation-treatment",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/acne-pigmentation-and-scars",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "درمان لک ناشی از آفتاب"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-punch-excision-acne-scar",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/acne-scars#punch-excision-for-deep-acne-scars",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "پانچ اسکار و پانچ جای جوش"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-prp-acne-scar",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/acne-scars#prp-and-filler-as-adjuncts-for-acne-scars",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "PRP به‌عنوان درمان کمکی اسکار آکنه"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-active-acne",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/active-acne",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "جوش فعال"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-pigmentation",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/acne-pigmentation-and-scars",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "لک و اختلالات رنگدانه‌ای پوست"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-acne-scar-evaluation",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/acne-pigmentation-and-scars",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "ارزیابی جای جوش و اسکار آکنه"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-tca-cross",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/acne-pigmentation-and-scars",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "TCA CROSS برای اسکارهای منتخب"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-subcision-rolling-scar",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "سابسیژن اسکارهای چسبنده و rolling"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-comedonal-inflammatory-acne-treatment",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/active-acne",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "درمان جوش کومدونال و التهابی"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-acne-mesotherapy",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/acne-pigmentation-and-scars#mesotherapy-for-active-acne-limitations",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "مزوتراپی جوش در کاندید منتخب"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-mesotherapy-pigmentation",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/acne-pigmentation-and-scars#pigmentation-mesotherapy-diagnosis-requirement",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "مزوتراپی لک"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-microneedling",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/acne-scar-resurfacing-microneedling-fractional-laser-and-peeling",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "میکرونیدلینگ"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-chemical-peel",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/acne-scar-resurfacing-microneedling-fractional-laser-and-peeling",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "پیلینگ شیمیایی"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-energy-based-skin-treatment",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/skin-pigmentation#pih-peels-lasers-and-energy-devices",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "لیزر و دستگاه‌های پوستی"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-platelet-rich-plasma-skin-treatment",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/prp-for-skin-and-hair#prp-skin-repair-not-lift-or-volumization",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "PRP پوست"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-skin-mesotherapy",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/acne-pigmentation-and-scars#skin-mesotherapy-for-skin-quality-not-volume",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "مزوتراپی پوست"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-jalupro-injectable-skin-treatment",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/jalupro-and-profhilo#jalupro-for-skin-quality-not-lift-or-contouring",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "جالپرو"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-profhilo-injectable-skin-treatment",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/jalupro-and-profhilo#profhilo-for-skin-quality-not-contouring",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "پروفایلو"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-injectable-skin-booster",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/jalupro-and-profhilo#skin-booster-treatment-category",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "اسکین‌بوستر تزریقی"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-injectable-biostimulator",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/jalupro-and-profhilo#jalupro-profhilo-and-injectable-skin-biostimulators",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "بیواستیمولاتور تزریقی"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-fractional-radiofrequency-skin-treatment",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/acne-scar-resurfacing-microneedling-fractional-laser-and-peeling",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "آر اف فرکشنال پوست و اسکار"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-laser-skin-rejuvenation",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/aesthetic-treatment-selection#laser-treatment-for-pigmentation-limitations",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "جوانسازی و درمان پوست با لیزر"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-prp-facial-skin",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/skin-rejuvenation",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "PRP صورت"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-prp-under-eye",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/prp-for-skin-and-hair",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "PRP زیر چشم"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-mesotherapy-under-eye",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/acne-pigmentation-and-scars#skin-mesotherapy-for-skin-quality-not-volume",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "مزوتراپی زیر چشم"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-mesotherapy-submental",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/chin-jawline-and-facial-contouring#submental-thread-lift-vs-liposuction-vs-injectable-lipolysis",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "مزوتراپی غبغب در کاندید منتخب"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-mesogel",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/skin-rejuvenation",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "مزوژل"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-sculptra-injectable-biostimulator",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/collagen-stimulation-sculptra-and-liquid-thread#sculptra-candidacy",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "تزریق اسکالپترا و بیواستیمولیشن کلاژن"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-skin-cleansing",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/acne-pigmentation-and-scars",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "پاکسازی پوست"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-mesogel-under-eye",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/skin-rejuvenation",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "مزوژل زیر چشم"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-sunekos-injectable-treatment",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/skin-rejuvenation",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "سونه‌کاس"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-prostrolane-injectable-treatment",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/skin-rejuvenation",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "پروسترولین"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-exosome-skin-treatment",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/skin-rejuvenation",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "اگزوزوم پوست"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-blepharoplasty",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/blepharoplasty-for-excess-eyelid-skin-and-fat",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "بلفاروپلاستی"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-central-lip-lift",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/central-lip-lift-for-long-upper-lip",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "سانترال لیپ لیفت"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-buccal-fat-removal",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/buccal-fat-removal-facial-fullness-assessment",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "برداشتن چربی بوکال"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-submental-liposuction",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/submental-liposuction-for-fat-dominant-fullness",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "لیپوساکشن غبغب"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/aesthetic-revision-and-second-opinion",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/aesthetic-treatment-failure-from-diagnostic-error#aesthetic-revision-second-opinion-and-complex-cases",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "Revision و نظر دوم زیبایی"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-submental-fat-evaluation",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/submental-fat-and-neck-contour",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "ارزیابی چربی و فرم غبغب"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-body-contouring-assessment",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/chin-jawline-and-facial-contouring#body-contouring-treatment-selection",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "ارزیابی کانتورینگ بدن و چربی موضعی"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-subcision",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "سابسیژن"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-enlarged-pores-texture-treatment",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/jalupro-and-profhilo#pores-and-uneven-texture",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "درمان منافذ باز و بافت ناهموار پوست"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-submental-injectable-lipolysis",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "Codex technical comparison of the published clinical roster and delivery paths",
+        "source": "https://www.ghezelbaash.ir/chin-jawline-and-facial-contouring#injectable-lipolysis-definition",
+        "reason": "The named item is visible in the home directory. The linked treatment page, office directory and full edition identify the same physician and in-person channel.",
+        "quote": "تزریق لیپولیز و چربی‌سوز برای غبغب در کاندید منتخب"
       }
     ]
   },

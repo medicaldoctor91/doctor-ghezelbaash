@@ -122,6 +122,41 @@ class Document(HTMLParser):
         return None
 
 
+def reader_release_error(signatures, documents, references):
+    """One signature across live HTML. Pinned Reader bundles must be self-contained."""
+    if len(signatures) <= 1:
+        return None
+    live = {sig for sig, names in signatures.items() if any(n.endswith('.html') for n in names)}
+    if len(live) != 1:
+        return 'inconsistent sourceSignature values across HTML'
+    links = defaultdict(list)
+    for ref in references:
+        if ref['attribute'] in ('meta@guide-reader-resource', 'meta@guide-search-resource', 'metadataPath'):
+            links[ref['source'], ref['attribute']].append(ref['url'])
+    markers = {doc.label: doc.signatures for doc in documents}
+    for sig, names in signatures.items():
+        assets = {}
+        for name in names:
+            if name.endswith('.html'):
+                continue
+            match = re.fullmatch(r'assets/(guide|guide-search|guide-meta)\.[a-f0-9]{12}\.json', name)
+            if not match or match[1] in assets:
+                return f'unknown or duplicate Reader asset {name}'
+            assets[match[1]] = name
+        if set(assets) != {'guide', 'guide-search', 'guide-meta'}:
+            return f'incomplete Reader release {sig}'
+        shell = assets['guide']
+        if (links[shell, 'metadataPath'] != ['/' + assets['guide-meta']]
+                or markers.get(shell + '#html') != [sig]
+                or links[shell + '#html', 'meta@guide-search-resource'] != ['/' + assets['guide-search']]):
+            return f'mixed Reader bundle at {shell}'
+        for page in (n for n in names if n.endswith('.html')):
+            if (links[page, 'meta@guide-reader-resource'] != ['/' + shell]
+                    or links[page, 'meta@guide-search-resource'] != ['/' + assets['guide-search']]):
+                return f'mixed Reader release at {page}'
+    return None
+
+
 def digest(data, algorithm='sha256'):
     return hashlib.new(algorithm, data).hexdigest()
 
@@ -305,9 +340,9 @@ def run(root, origin):
         error = doc.reader_error()
         if error:
             errors.append({'check': 'reader-signatures', 'path': doc.label, 'error': error})
-    if len(signatures) > 1:
-        errors.append({'check': 'reader-signatures', 'error': 'inconsistent sourceSignature values',
-                       'groups': dict(signatures)})
+    release_error = reader_release_error(signatures, documents, references)
+    if release_error:
+        errors.append({'check': 'reader-signatures', 'error': release_error, 'groups': dict(signatures)})
 
     for name in sorted(n for n in files if n.endswith('.css')):
         for match in re.finditer(r'url\(\s*([\'\"]?)(.*?)\1\s*\)', content(name).decode(), re.S):

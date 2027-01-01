@@ -5,7 +5,7 @@ html{overflow-wrap:break-word;background:#f4f7f5}
 body{margin:0;background:radial-gradient(circle at 82% -8%, rgb(10 107 88 / 0.075), transparent 25rem), #f4f7f5;color:var(--ink);font-size:clamp(1rem, 0.94rem + 0.18vw, 1.08rem);line-height:1.92}
 main, .guide-reader{container:page-shell / inline-size;width:min(100% - 2rem, var(--page-measure));margin-inline:auto;padding:clamp(1.2rem, 2.6vw, 2.6rem) clamp(1rem, 2.5vw, 2rem) 6rem;background:linear-gradient(180deg, rgb(255 255 255 / 0.99), #fff 34rem, #fbfcfb 100%);border-inline:1px solid rgb(217 227 222 / 0.66);box-shadow:none}
 .guide-reader > main{container:none;width:auto;margin:0;padding:0;background:none;border:0}
-main > :where( p, ul, ol, blockquote, details, address, .section-answer, .micro-answer, .answer-projection, .semantic-alias ), .medical-guide > :where( p, ul, ol, blockquote, details, address, .section-answer, .micro-answer, .answer-projection, .semantic-alias ), .content-section > :where( p, ul, ol, blockquote, details, address, .section-answer, .micro-answer, .answer-projection, .semantic-alias ){max-width:var(--reading-measure);margin-inline-start:0;margin-inline-end:auto}
+main > :where( p, ul, ol, blockquote, details, address, :is(.section-answer,.sa), :is(.micro-answer,.ma), :is(.answer-projection,[id^="answer-"]), .semantic-alias ), .medical-guide > :where( p, ul, ol, blockquote, details, address, :is(.section-answer,.sa), :is(.micro-answer,.ma), :is(.answer-projection,[id^="answer-"]), .semantic-alias ), .content-section > :where( p, ul, ol, blockquote, details, address, :is(.section-answer,.sa), :is(.micro-answer,.ma), :is(.answer-projection,[id^="answer-"]), .semantic-alias ){max-width:var(--reading-measure);margin-inline-start:0;margin-inline-end:auto}
 .content-section{content-visibility:visible;contain:none}
 [data-topic-navigation]{max-width:var(--reading-measure);margin-block:2rem;padding-block-start:1rem;border-block-start:1px solid currentColor}
 [data-topic-navigation] ul{display:flex;flex-wrap:wrap;gap:0.5rem 1.5rem;padding-inline-start:1.5rem}
@@ -37,14 +37,14 @@ figure{content-visibility:visible;contain:none;margin:2.2rem 0;padding:clamp(0.6
 .hero-figure{contain-intrinsic-size:none}
 figcaption{margin-top:0.75rem;color:var(--muted);font-size:0.925rem}
 #professional-biography-portrait-caption{color:#53615b}
-.section-answer{margin-block:1.35rem 1.7rem;padding:1rem 1.15rem;border:1px solid #d4e6df;border-inline-start:0.28rem solid var(--accent);box-shadow:0 10px 30px rgb(17 53 42 / 0.045);border-radius:0.8rem;background:linear-gradient(135deg, #f7fbf9, #edf7f3)}
-.answer-projection{margin-block:1.15rem 1.45rem;padding:0.9rem 1.05rem;border-inline-start:0.24rem solid var(--accent-strong);border-radius:0.65rem;background:var(--accent-soft);box-shadow:0 10px 30px rgb(17 53 42 / 0.045)}
-.micro-answer, .semantic-alias{padding:0.75rem 0.9rem;border:1px solid var(--line);border-radius:0.7rem;background:var(--surface-soft)}
+:is(.section-answer,.sa){margin-block:1.35rem 1.7rem;padding:1rem 1.15rem;border:1px solid #d4e6df;border-inline-start:0.28rem solid var(--accent);box-shadow:0 10px 30px rgb(17 53 42 / 0.045);border-radius:0.8rem;background:linear-gradient(135deg, #f7fbf9, #edf7f3)}
+:is(.answer-projection,[id^="answer-"]){margin-block:1.15rem 1.45rem;padding:0.9rem 1.05rem;border-inline-start:0.24rem solid var(--accent-strong);border-radius:0.65rem;background:var(--accent-soft);box-shadow:0 10px 30px rgb(17 53 42 / 0.045)}
+:is(.micro-answer,.ma), .semantic-alias{padding:0.75rem 0.9rem;border:1px solid var(--line);border-radius:0.7rem;background:var(--surface-soft)}
 .semantic-alias{color:#36443f;font-size:0.96rem}
 blockquote{margin:1.5rem 0;padding:0.9rem 1.1rem;border-inline-start:0.25rem solid var(--accent);border-radius:0.4rem;background:var(--surface-soft)}
 .skip-link{position:fixed;inset-inline-start:1rem;top:-5rem;z-index:1200;padding:0.65rem 0.85rem;border:1px solid var(--ink);border-radius:0.6rem;background:#fff;box-shadow:0 8px 24px rgb(0 0 0/0.12)}
 .skip-link:focus{top:1rem}
-.render-chunk{content-visibility:visible;contain:none;overflow-clip-margin:8px}
+:is(.render-chunk,.content-section>:where(div)){content-visibility:visible;contain:none;overflow-clip-margin:8px}
 .entity-home-evidence{max-width:var(--reading-measure);padding-block:1.2rem 1.4rem;margin-block:0 2.5rem;border-block:1px solid rgb(47 97 77 / 0.22)}
 .entity-home-evidence h2{font-size:clamp(1.1rem, 1.5vw, 1.35rem);margin-block:0 0.65rem}
 .entity-home-evidence p{margin-block:0 0.7rem}
@@ -246,13 +246,13 @@ html{scroll-padding-top:1rem;scroll-padding-bottom:calc(6rem + env(safe-area-ins
 .entity-hero, .site-footer, details, table, address{border:1px solid CanvasText;box-shadow:none}
 .quick-actions__bar{border:1px solid CanvasText}
 }
-.render-chunk.is-target-chunk{content-visibility:visible}
-.render-chunk > :where( p, ul, ol, blockquote, details, address, .section-answer, .micro-answer, .semantic-alias ){max-width:var(--reading-measure);margin-inline-start:0;margin-inline-end:auto}
+:is(.render-chunk,.content-section>:where(div)).is-target-chunk{content-visibility:visible}
+:is(.render-chunk,.content-section>:where(div)) > :where( p, ul, ol, blockquote, details, address, :is(.section-answer,.sa), :is(.micro-answer,.ma), .semantic-alias ){max-width:var(--reading-measure);margin-inline-start:0;margin-inline-end:auto}
 .video-chapters{max-width:var(--reading-measure);margin:0.7rem 0 1rem;padding:0.72rem 0.9rem;border:1px solid #d7e6e0;border-radius:0.75rem;background:#f8fbf9;contain-intrinsic-size:auto 190px}
 .video-chapters summary{font-weight:800;color:#173f35}
 .video-chapters ol{display:grid;gap:0.42rem;margin:0.72rem 0 0;padding-inline-start:1.35rem}
 .video-chapters time{display:inline-block;min-width:3.25rem;direction:ltr;unicode-bidi:isolate;color:var(--accent-strong);font-variant-numeric:tabular-nums;font-weight:800}
-.render-chunk figure, .render-chunk details{contain-intrinsic-size:none}
+:is(.render-chunk,.content-section>:where(div)) figure, :is(.render-chunk,.content-section>:where(div)) details{contain-intrinsic-size:none}
 .hero-action:hover, .hero-action:focus-visible{border-color:#9fc8ba;background:#fff;color:#114b3d;box-shadow:0 10px 24px rgb(17 53 42 / 0.08);transform:translateY(-1px)}
 .hero-action--primary:hover, .hero-action--primary:focus-visible{border-color:#043f35;background:linear-gradient(135deg, #043f35, #075d4d 62%, #0a6b58);color:#fff;box-shadow:0 18px 36px rgb(6 77 64 / 0.23), 0 1px 0 rgb(255 255 255 / 0.16) inset}
 .hero-search-launch:hover{border-color:#91beb0;background:var(--accent-soft);color:var(--accent-strong)}
@@ -291,7 +291,7 @@ table[tabindex]:focus-visible{outline:3px solid var(--focus-ring);outline-offset
 :where(*,*::before,*::after){animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:0s!important;scroll-behavior:auto!important}
 }
 @media(prefers-contrast:more){:root{--line:#899a93;--focus-ring:#00382f}
-.hero-action,.section-answer,.micro-answer,.semantic-alias{border-width:2px}
+.hero-action,:is(.section-answer,.sa),:is(.micro-answer,.ma),.semantic-alias{border-width:2px}
 a{text-decoration-thickness:.12em}
 .quick-actions__bar{border-color:currentColor}
 }
@@ -325,8 +325,8 @@ a{text-decoration-thickness:.12em}
 @media (forced-colors:active){#guide-search .guide-search__field,#guide-search .guide-search__results{box-shadow:none;border:1px solid canvastext}
 #guide-search .guide-search__field:focus-within{outline-offset:2px;outline:2px solid highlight}
 }
-:is(h1,h2,h3,h4,h5,h6)>.canonical-heading-link{color:inherit;text-decoration:none}
-.canonical-heading-link:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.18em}
+:is(h1,h2,h3,h4,h5,h6)>:is(.canonical-heading-link,.ch){color:inherit;text-decoration:none}
+:is(.canonical-heading-link,.ch):is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.18em}
 :root{--reading-measure:min(100%, 48rem)}
 .medical-guide:not(.medical-guide--entity-home), .medical-guide--entity-home > :not(.entity-hero){max-inline-size:48rem;margin-inline:auto;min-inline-size:0}
 .entity-hero :is(.hero-lead,.hero-identity){inline-size:100%;max-inline-size:48rem;justify-self:center}
@@ -337,13 +337,13 @@ a{text-decoration-thickness:.12em}
 .medical-trust{margin-block-end:1rem;padding:0.6rem 0.8rem;border:1px solid var(--line);border-radius:0.7rem;background:var(--surface-soft);color:#46594f;font-size:0.85rem;line-height:1.8;overflow-wrap:anywhere}
 .medical-trust time, .hero-trust-copy time{direction:ltr;unicode-bidi:isolate}
 .guide-context{padding-block:1.5rem;border-block:1px solid var(--line);color:#46594f}
-.medical-guide--entity-home .render-chunk, .guide-context .render-chunk{content-visibility:auto;contain:layout style paint;contain-intrinsic-size:auto 2800px}
-.medical-guide--entity-home .render-chunk.is-target-chunk, .guide-context .render-chunk.is-target-chunk{content-visibility:visible}
+.medical-guide--entity-home :is(.render-chunk,.content-section>:where(div)), .guide-context :is(.render-chunk,.content-section>:where(div)){content-visibility:auto;contain:layout style paint;contain-intrinsic-size:auto 2800px}
+.medical-guide--entity-home :is(.render-chunk,.content-section>:where(div)).is-target-chunk, .guide-context :is(.render-chunk,.content-section>:where(div)).is-target-chunk{content-visibility:visible}
 .guide-context :is(h2:where(:not([data-heading-visual-level])), :where([data-heading-visual-level="2"]), .hero-title){margin-block-start:2.25rem;font-size:clamp(1.2rem, 1rem + 0.5vw, 1.5rem);font-weight:700;line-height:1.5}
 .guide-context :is(h3:where(:not([data-heading-visual-level])),h4:where(:not([data-heading-visual-level])),h5:where(:not([data-heading-visual-level])),h6:where(:not([data-heading-visual-level])),:where([data-heading-visual-level="3"],[data-heading-visual-level="4"],[data-heading-visual-level="5"],[data-heading-visual-level="6"])){font-size:1.1rem}
 .guide-context .hero-title__name{font-size:inherit;line-height:inherit}
 .guide-context :is(h2:where(:not([data-heading-visual-level])), :where([data-heading-visual-level="2"]))::before{inline-size:1.8rem;block-size:0.18rem}
-.guide-context :is(.section-answer,.answer-projection,.hero-portrait-media picture){box-shadow:none}
+.guide-context :is(:is(.section-answer,.sa),:is(.answer-projection,[id^="answer-"]),.hero-portrait-media picture){box-shadow:none}
 .guide-context .hero-figure{max-inline-size:22rem;margin-inline:auto}
 .medical-guide :is(section,header,details,figure,nav,address){min-inline-size:0}
 .medical-guide :is(h1,h2,h3,h4,h5,h6,p,li,dd,code,figcaption){overflow-wrap:anywhere}
@@ -364,14 +364,14 @@ a{text-decoration-thickness:.12em}
 .quick-actions__top{min-inline-size:2.75rem;min-block-size:2.75rem}
 @media (max-width:720px){html{scrollbar-gutter:auto}
 main, .guide-reader{inline-size:100%;padding-inline:clamp(1rem, 4vw, 1.25rem)}
-.medical-guide :is(.section-answer,.answer-projection,.micro-answer,.semantic-alias,details:not(.caption-disclosure),address){padding-inline:0.8rem}
+.medical-guide :is(:is(.section-answer,.sa),:is(.answer-projection,[id^="answer-"]),:is(.micro-answer,.ma),.semantic-alias,details:not(.caption-disclosure),address){padding-inline:0.8rem}
 .medical-guide:not(.guide-context) video{scroll-margin-block-start:16rem}
 .quick-actions .quick-actions__item{white-space:normal;line-height:1.25;text-align:center}
 }
 #aesthetic-medicine-table-of-contents .toc-pair a{color:inherit;font:inherit;text-decoration:underline;text-underline-offset:.18em;text-decoration-color:rgb(10 107 88 / .42)}
 #aesthetic-medicine-table-of-contents .toc-pair a:is(:hover,:focus-visible){color:var(--accent-strong);text-decoration-color:currentColor}
 @media(max-width:430px){.hero-trust-item--status{padding-inline:.12rem}}
-.medical-guide .answer-sources{max-width:var(--reading-measure,72ch);margin:0 auto 1.35rem;line-height:1.85;overflow-wrap:anywhere;text-align:start}.answer-sources small{font-size:.9em}.answer-sources a{text-decoration:underline;text-underline-offset:.15em}
+.medical-guide :is(.answer-sources,[data-sources-for]){max-width:var(--reading-measure,72ch);margin:0 auto 1.35rem;line-height:1.85;overflow-wrap:anywhere;text-align:start}:is(.answer-sources,[data-sources-for]) small{font-size:.9em}:is(.answer-sources,[data-sources-for]) a{text-decoration:underline;text-underline-offset:.15em}
 .hero-actions .hero-languages{margin:0;grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:.25rem .9rem;flex-wrap:wrap;font-size:.92em}.hero-actions .hero-languages a{display:inline-flex;align-items:center;min-height:2.5rem;padding:.2rem .4rem;line-height:1.65;text-decoration:underline;text-underline-offset:.15em}
 @media (min-width:375px) and (max-width:480px){.entity-hero .hero-actions{row-gap:6px;margin-block-start:.4rem}.hero-actions .hero-languages a{min-height:2rem}}
 @media screen and (scripting:enabled){

@@ -329,12 +329,12 @@ def exercise(browser, root, mobile, comparison_time=None, additions=None, revisi
 
 # The previous stylesheet always displayed a scroll instruction at 390px.
 # The only affected rendered static text in this comparison is caption 06.
-# Restrict the migration to the reviewed 0395dc94 inputs and the two-column page.
+# Restrict the migration to the reviewed 44789a6d inputs and the two-column page.
 HINT_PAGE = 'out-of-town-aesthetic-patients-iran.html'
 HINT_INPUTS = {
-    'index.html': '0b30ef6d22f48b1b5cc892faf93a4d5516e132817f49c8f7ba8096a02ebf7370',
-    HINT_PAGE: 'f9a0bf333551ffec99de8dfa5aaa9714d979caa340fb55e78f67c4f9ddfc5188',
-    'assets/site.97289b7efb3f.css': '97289b7efb3f6a1f249376a7d1cbbaa8952e0d1a51e9c2229e451ebb9fd6ab38',
+    'index.html': '0d5a7efd51a91444d67a485c20bef9ea031ed1b14a26656a1d2dbf61eb7c4057',
+    HINT_PAGE: '6f79e7a6b30ef8261696cd417c25dd3f46d51b5c84ddad85be7ab888d8713902',
+    'assets/site.b36fbb77ec4c.css': 'b36fbb77ec4c3d7d1cc43669adf2a60ce8c786b897050650b107c35a4ffe95f4',
 }
 
 
@@ -343,9 +343,17 @@ def compare_scroll_hint(previous, root):
         f = previous / name
         if not f.is_file() or hashlib.sha256(f.read_bytes()).hexdigest() != digest:
             return False
-    sheets = list((root / 'assets').glob('site.*.css'))
-    return (len(sheets) == 1 and sheets[0].read_bytes() !=
-            (previous / 'assets/site.97289b7efb3f.css').read_bytes())
+    # Read the active references, since old tabs retain their CSS at its original path.
+    def active(folder, page):
+        names = re.findall(rb'<link rel="stylesheet" href="/(assets/site\.[0-9a-f]{12}\.css)"',
+                           (folder / page).read_bytes())
+        return names[0].decode() if len(names) == 1 else None
+
+    prior = 'assets/site.b36fbb77ec4c.css'
+    sheet = active(root, HINT_PAGE)
+    return (sheet is not None and sheet != prior and active(root, 'index.html') == sheet
+            and all(active(previous, page) == prior for page in ('index.html', HINT_PAGE))
+            and (root / sheet).read_bytes() != (previous / prior).read_bytes())
 
 
 def measured_hint_text(page, baseline):
@@ -420,7 +428,7 @@ def compare_published_text(browser, root, previous, additions=None):
                         # Also compare content outside the viewport. A skipped auto
                         # chunk may otherwise hide a whole answer from innerText.
                         complete = page.evaluate("""() => {
-                            const chunks = [...document.querySelectorAll('.render-chunk')];
+                            const chunks = [...document.querySelectorAll('.render-chunk, .content-section > div')];
                             const styles = chunks.map(el => el.getAttribute('style'));
                             try {
                                 for (const el of chunks) el.style.contentVisibility = 'visible';
