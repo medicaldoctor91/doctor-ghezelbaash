@@ -16104,27 +16104,477 @@
     ]
   },
   "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions": {
-    "before_sha256": "03c06ddea5b0dea0cf452dec7fbd17cf7b903dc6e62d9715073ec9a5323cc661",
-    "after_sha256": "ecb444eaa18498f5bb0632f0671dc9989f1423efcd216b1307a5c502515badc0",
+    "before_sha256": "e13aafda5a893b214c084e37977440ba8cc2a9717cae17bd4efed1b6c21c6f9a",
+    "after_sha256": "7edbc1313e7fbfeb36042cc81ec42be5fe755cdc9d63036407f476f6cd021984",
     "decisions": [
       {
         "add": [
           [
             "ld",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/biomedical-concept-botulinum-toxin-a"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/biomedical-concept-botulinum-toxin-a"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "OpenAI Codex (technical attribution review only)",
+        "reason": "Connect the existing named type A biomedical topic to the doctor who authored the cited preprint on that topic.",
+        "source": "https://en.wikiversity.org/wiki/WikiJournal_Preprints/Individualized_clinical_assessment_and_outcome_interpretation_in_aesthetic_botulinum_neurotoxin_type_A_treatment:_a_focused_review",
+        "quote": "بوتولینوم توکسین نوع A در زیبایی"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/medical-specialty-aesthetic-medicine"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/medical-specialty-aesthetic-medicine"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "OpenAI Codex (technical attribution review only)",
+        "reason": "The biography discusses aesthetic medicine in the author’s teaching resources. This topic makes no additional specialty qualification claim.",
+        "source": "https://en.wikiversity.org/wiki/Botulinum_toxin_in_aesthetic_medicine",
+        "quote": "در سال ۲۰۲۶ سه اثر دربارهٔ کاربرد بوتولینوم توکسین در پزشکی زیبایی منتشر کردم."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "OpenAI Codex (technical attribution review only)",
+        "reason": "Resolve the existing procedure topic using the clinical ID shared with the physician’s botulinum toxin guide and the linked directory.",
+        "source": "https://www.ghezelbaash.ir/botox",
+        "quote": "در سال ۲۰۲۶ سه اثر دربارهٔ کاربرد بوتولینوم توکسین در پزشکی زیبایی منتشر کردم."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/procedure-thread-lift"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/procedure-thread-lift"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "OpenAI Codex (technical attribution review only)",
+        "reason": "Resolve the existing thread-lift topic on which the doctor teaches to its shared clinical ID.",
+        "source": "https://www.ghezelbaash.ir/thread-lift",
+        "quote": "این گزیده ۳۹ ثانیه‌ای بخشی از آموزش لیفت نخ دکتر سعید قزلباش در تهران برای پزشکان است."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/skill-botulinum-toxin-injection"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/skill-botulinum-toxin-injection"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "OpenAI Codex (technical attribution review only)",
+        "reason": "Add the existing skill identifier alongside the retained Persian knowledge label and the established clinical assessment topic.",
+        "source": "https://en.wikiversity.org/wiki/Facial_assessment_before_aesthetic_botulinum_toxin_treatment",
+        "quote": "در این سه اثر توضیح داده‌ام که چگونه چهره و حرکت عضلات را پیش از انتخاب درمان ارزیابی می‌کنم و نتیجه را با وضعیت پیش از درمان می‌سنجم."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/skill-botulinum-toxin-treatment-planning"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/skill-botulinum-toxin-treatment-planning"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "OpenAI Codex (technical attribution review only)",
+        "reason": "Link the subject of individual botulinum toxin treatment planning described in the physician’s own work. Preserve the preprint status and the distinction from a certification.",
+        "source": "https://en.wikiversity.org/wiki/WikiJournal_Preprints/Individualized_clinical_assessment_and_outcome_interpretation_in_aesthetic_botulinum_neurotoxin_type_A_treatment:_a_focused_review",
+        "quote": "در این سه اثر توضیح داده‌ام که چگونه چهره و حرکت عضلات را پیش از انتخاب درمان ارزیابی می‌کنم و نتیجه را با وضعیت پیش از درمان می‌سنجم."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/skill-clinical-facial-aesthetic-assessment"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/skill-clinical-facial-aesthetic-assessment"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "OpenAI Codex (technical attribution review only)",
+        "reason": "Link the subject of clinical facial assessment described in the physician’s own work. Preserve the preprint status and the distinction from a certification.",
+        "source": "https://en.wikiversity.org/wiki/WikiJournal_Preprints/Individualized_clinical_assessment_and_outcome_interpretation_in_aesthetic_botulinum_neurotoxin_type_A_treatment:_a_focused_review",
+        "quote": "در این سه اثر توضیح داده‌ام که چگونه چهره و حرکت عضلات را پیش از انتخاب درمان ارزیابی می‌کنم و نتیجه را با وضعیت پیش از درمان می‌سنجم."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/skill-thread-lifting"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "knowsAbout",
+            "https://www.ghezelbaash.ir/skill-thread-lifting"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "OpenAI Codex (technical attribution review only)",
+        "reason": "Use the named skill already held by this physician as a topic linked to his teaching role.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
+        "quote": "این گزیده ۳۹ ثانیه‌ای بخشی از آموزش لیفت نخ دکتر سعید قزلباش در تهران برای پزشکان است."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "skills",
+            "https://www.ghezelbaash.ir/skill-botulinum-toxin-treatment-planning"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "skills",
+            "https://www.ghezelbaash.ir/skill-botulinum-toxin-treatment-planning"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "OpenAI Codex (technical attribution review only)",
+        "reason": "Identify the skill of individual botulinum toxin treatment planning described in the physician’s own work. Preserve the preprint status and the distinction from a certification.",
+        "source": "https://en.wikiversity.org/wiki/WikiJournal_Preprints/Individualized_clinical_assessment_and_outcome_interpretation_in_aesthetic_botulinum_neurotoxin_type_A_treatment:_a_focused_review",
+        "quote": "در این سه اثر توضیح داده‌ام که چگونه چهره و حرکت عضلات را پیش از انتخاب درمان ارزیابی می‌کنم و نتیجه را با وضعیت پیش از درمان می‌سنجم."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "skills",
+            "https://www.ghezelbaash.ir/skill-clinical-facial-aesthetic-assessment"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "skills",
+            "https://www.ghezelbaash.ir/skill-clinical-facial-aesthetic-assessment"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "OpenAI Codex (technical attribution review only)",
+        "reason": "Identify the skill of clinical facial assessment described in the physician’s own work. Preserve the preprint status and the distinction from a certification.",
+        "source": "https://en.wikiversity.org/wiki/WikiJournal_Preprints/Individualized_clinical_assessment_and_outcome_interpretation_in_aesthetic_botulinum_neurotoxin_type_A_treatment:_a_focused_review",
+        "quote": "در این سه اثر توضیح داده‌ام که چگونه چهره و حرکت عضلات را پیش از انتخاب درمان ارزیابی می‌کنم و نتیجه را با وضعیت پیش از درمان می‌سنجم."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "subjectOf",
-            "https://www.ghezelbaash.ir/video-thread-lift-workshop"
+            "https://www.ghezelbaash.ir/credential-doctor-of-medicine"
           ],
           [
             "md",
             "https://www.ghezelbaash.ir/#saeed-ghezelbash",
             "subjectOf",
+            "https://www.ghezelbaash.ir/credential-doctor-of-medicine"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "OpenAI Codex (technical attribution review only)",
+        "reason": "The medical degree already held by this physician is about its holder. This reciprocal link changes no credentials or awarding authority.",
+        "source": "https://orcid.org/0009-0001-9346-8475",
+        "quote": "دارای دکترای حرفه‌ای پزشکی و شماره نظام پزشکی ۱۶۷۴۳۰"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "subjectOf",
+            "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah#webpage"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "subjectOf",
+            "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah#webpage"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "OpenAI Codex (technical attribution review only)",
+        "reason": "The public practice page explicitly describes its sole treating physician and his work. Its main entity remains the office.",
+        "source": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah#clinical-services",
+        "quote": "برای طبابت حضوری در کرمانشاه، نشانی و اطلاعات مراجعه به مطب دکتر سعید قزلباش را ببینید."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "subjectOf",
+            "https://www.ghezelbaash.ir/irimc-credential-167430"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "subjectOf",
+            "https://www.ghezelbaash.ir/irimc-credential-167430"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "OpenAI Codex (technical attribution review only)",
+        "reason": "The existing professional registration credential identifies this physician as its subject. Preserve the registrant, issuer and dates.",
+        "source": "https://membersearch.irimc.org/member/profile?id=9efaaf28-52ff-49ad-8d45-be6e48c4fa3e",
+        "quote": "پروانهٔ طبابت من در سامانهٔ نظام پزشکی ایران ثبت شده است."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "subjectOf",
+            "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop#webpage"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "subjectOf",
+            "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop#webpage"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "OpenAI Codex (technical attribution review only)",
+        "reason": "The recording page is about the named physician teaching this workshop. Its main entity remains the recording.",
+        "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
+        "quote": "این گزیده ۳۹ ثانیه‌ای بخشی از آموزش لیفت نخ دکتر سعید قزلباش در تهران برای پزشکان است."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "workLocation",
+            "https://www.ghezelbaash.ir/city-kermanshah"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash",
+            "workLocation",
+            "https://www.ghezelbaash.ir/city-kermanshah"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "OpenAI Codex (technical attribution review only)",
+        "reason": "Add the city expressly named for in-person care alongside the pre-existing office. No additional practice or employer is asserted.",
+        "source": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah",
+        "quote": "برای طبابت حضوری در کرمانشاه، نشانی و اطلاعات مراجعه به مطب دکتر سعید قزلباش را ببینید."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/evidence-iranmedlabs-interview",
+            "mainEntity",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "OpenAI Codex (technical attribution review only)",
+        "reason": "The published interview focuses on the identified doctor. Keep its original editorial author and distinguish the interviewed subject.",
+        "source": "https://iranmedlabs.com/skin-and-hair-and-beauty/120049/",
+        "quote": "در گفت‌وگوی منتشرشده در ایران‌مدلبز درباره پزشکی زیبایی، انتخاب بیمار و مرز درمان نکردن توضیح داده‌ام"
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "OpenAI Codex (technical attribution review only)",
+        "reason": "The physician describes his personal role at his Kermanshah practice in the visible biography and links the clinical question “پیش از بوتاکس زیبایی، چرا حرکت ابرو را بررسی می‌کنم؟” directly to https://www.ghezelbaash.ir/botox. The office directory names him as its sole treating physician and lists this service. The linked guide and full edition agree on the provider and in-person service location. This carries no offer, endorsement, treatment outcome or research authorship claim.",
+        "source": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah#clinical-services",
+        "quote": "در مطبم در کرمانشاه، معاینه و درمان را خودم انجام می‌دهم."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-facial-and-lip-dermal-filler",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/procedure-facial-and-lip-dermal-filler",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "OpenAI Codex (technical attribution review only)",
+        "reason": "The physician describes his personal role at his Kermanshah practice in the visible biography and links the clinical question “چه وقت تزریق فیلر صورت و لب انتخاب خوبی نیست؟” directly to https://www.ghezelbaash.ir/filler. The office directory names him as its sole treating physician and lists this service. The linked guide and full edition agree on the provider and in-person service location. This carries no offer, endorsement, treatment outcome or research authorship claim.",
+        "source": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah#clinical-services",
+        "quote": "در مطبم در کرمانشاه، معاینه و درمان را خودم انجام می‌دهم."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-hair-loss-evaluation-and-treatment",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/procedure-hair-loss-evaluation-and-treatment",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "OpenAI Codex (technical attribution review only)",
+        "reason": "The physician describes his personal role at his Kermanshah practice in the visible biography and links the clinical question “ارزیابی و درمان ریزش مو را از کجا شروع می‌کنم؟” directly to https://www.ghezelbaash.ir/hair-loss. The office directory names him as its sole treating physician and lists this service. The linked guide and full edition agree on the provider and in-person service location. This carries no offer, endorsement, treatment outcome or research authorship claim.",
+        "source": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah#clinical-services",
+        "quote": "در مطبم در کرمانشاه، معاینه و درمان را خودم انجام می‌دهم."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-skin-mesotherapy",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/procedure-skin-mesotherapy",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "OpenAI Codex (technical attribution review only)",
+        "reason": "The physician describes his personal role at his Kermanshah practice in the visible biography and links the clinical question “با مزوتراپی پوست دقیقاً چه تغییری را دنبال می‌کنیم؟” directly to https://www.ghezelbaash.ir/acne-pigmentation-and-scars#skin-mesotherapy-for-skin-quality-not-volume. The office directory names him as its sole treating physician and lists this service. The linked guide and full edition agree on the provider and in-person service location. This carries no offer, endorsement, treatment outcome or research authorship claim.",
+        "source": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah#clinical-services",
+        "quote": "در مطبم در کرمانشاه، معاینه و درمان را خودم انجام می‌دهم."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-subcision",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/procedure-subcision",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "OpenAI Codex (technical attribution review only)",
+        "reason": "The physician describes his personal role at his Kermanshah practice in the visible biography and links the clinical question “برای سابسیژن، چسبندگی زیر جای جوش چه اهمیتی دارد؟” directly to https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars. The office directory names him as its sole treating physician and lists this service. The linked guide and full edition agree on the provider and in-person service location. This carries no offer, endorsement, treatment outcome or research authorship claim.",
+        "source": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah#clinical-services",
+        "quote": "در مطبم در کرمانشاه، معاینه و درمان را خودم انجام می‌دهم."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/procedure-thread-lift",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ],
+          [
+            "md",
+            "https://www.ghezelbaash.ir/procedure-thread-lift",
+            "provider",
+            "https://www.ghezelbaash.ir/#saeed-ghezelbash"
+          ]
+        ],
+        "remove": [],
+        "reviewer": "OpenAI Codex (technical attribution review only)",
+        "reason": "The physician describes his personal role at his Kermanshah practice in the visible biography and links the clinical question “در لیفت نخ، وزن بافت چه وقت تصمیمم را عوض می‌کند؟” directly to https://www.ghezelbaash.ir/thread-lift. The office directory names him as its sole treating physician and lists this service. The linked guide and full edition agree on the provider and in-person service location. This carries no offer, endorsement, treatment outcome or research authorship claim.",
+        "source": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah#clinical-services",
+        "quote": "در مطبم در کرمانشاه، معاینه و درمان را خودم انجام می‌دهم."
+      },
+      {
+        "add": [
+          [
+            "ld",
+            "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop#webpage",
+            "mainEntity",
             "https://www.ghezelbaash.ir/video-thread-lift-workshop"
           ]
         ],
         "remove": [],
-        "reviewer": "Codex (technical attribution review)",
-        "reason": "Link the physician to the recording of his instruction already shown on this profile. The recording names him under about and uses the original workshop ID.",
+        "reviewer": "OpenAI Codex (technical attribution review only)",
+        "reason": "Resolve the linked workshop video page to the actual recording and retain the named physician as creator and instructor. Tehran remains the venue of the teaching event.",
         "source": "https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop",
         "quote": "این گزیده ۳۹ ثانیه‌ای بخشی از آموزش لیفت نخ دکتر سعید قزلباش در تهران برای پزشکان است."
       }
