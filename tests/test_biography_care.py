@@ -3,11 +3,12 @@ from collections import Counter, defaultdict
 from copy import deepcopy
 from pathlib import Path
 import unittest
+from urllib.parse import urljoin
 
 from tests import physician_directory as directory
 from tests.test_clinical_connections import BIO, BIO_PAGE, OFFICE
 from tests.test_delivered_physician import extract, check_practice_and_care
-from tools import claim_edges, pages, strict_json
+from tools import claim_edges, page_revisions, pages, strict_json
 from tools.relationships import DOCTOR, HOME, refs
 
 DIST = Path(__file__).resolve().parents[1] / "dist"
@@ -50,6 +51,20 @@ def projection(doc):
     return arcs, labels
 
 
+def clinical_links(doc, services):
+    """Match the physician's visible practice note to the independent directory."""
+    block = page_revisions.visible(doc, '//main/article//*[@id="clinical-decisions"]')
+    note = page_revisions.visible(block, './p[contains(., "معاینه و درمان را خودم انجام می‌دهم")]')
+    pages.require("کرمانشاه" in note.text_content(), "Missing practice location")
+    targets = []
+    for a in block.xpath('.//a'):
+        pages.require(not a.xpath(page_revisions.HIDDEN) and a.text_content().strip(),
+                      "Hidden or unlabelled clinical link")
+        targets.append(urljoin(BIO, a.get("href", "")))
+    expected = [pages.ORIGIN + directory.ROSTER[item]["url"] for item in services]
+    pages.require(Counter(targets) == Counter(expected), "Clinical guide mismatch")
+
+
 def placements(arcs, labels):
     """Neither the office nor a cited work is the practitioner or the page subject."""
     for subject, prop, expected in (
@@ -89,6 +104,20 @@ class BiographyCare(unittest.TestCase):
         cls.ld, cls.md = extract(cls.doc, BIO)
         cls.arcs, cls.labels = projection(cls.doc)
         cls.services = directory.legacy(BIO)
+
+    def test_visible_clinical_links_and_credit(self):
+        clinical_links(self.doc, self.services)
+        for selector, key, value in (
+            ("./p[last()]", "hidden", ""),
+            (".//a", "aria-hidden", "true"),
+            (".//a", "href", OFFICE),
+            ('.//a[contains(@href, "#")]', "href", "/acne-pigmentation-and-scars"),
+        ):
+            copy = deepcopy(self.doc)
+            block = copy.get_element_by_id("clinical-decisions")
+            block.xpath(selector)[0].set(key, value)
+            with self.subTest(target=selector, attribute=key), self.assertRaises(ValueError):
+                clinical_links(copy, self.services)
 
     def test_clinical_roles_use_the_existing_directory(self):
         self.assertTrue({INJECTION, LIFT} <= self.services <= directory.services(OFFICE))

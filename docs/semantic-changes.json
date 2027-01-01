@@ -16105,7 +16105,7 @@
   },
   "https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions": {
     "before_sha256": "e13aafda5a893b214c084e37977440ba8cc2a9717cae17bd4efed1b6c21c6f9a",
-    "after_sha256": "a87fd5744a4d632540f6ece644e20382ea4c48685375de6e2d917cdcf1130d97",
+    "after_sha256": "7edbc1313e7fbfeb36042cc81ec42be5fe755cdc9d63036407f476f6cd021984",
     "decisions": [
       {
         "add": [
@@ -16454,9 +16454,9 @@
         ],
         "remove": [],
         "reviewer": "OpenAI Codex (technical attribution review only)",
-        "reason": "The biography already lists this aesthetic botulinum toxin procedure on the physician. Its visible clinical or teaching topic establishes relevance only. The public office directory names the sole practitioner and lists this specific service. Its linked guide at https://www.ghezelbaash.ir/botox and the published graph independently encode the same provider ID and in-person channel. The office is the location. This does not attribute treatment to an educational event.",
+        "reason": "The physician describes his personal role at his Kermanshah practice in the visible biography and links the clinical question “پیش از بوتاکس زیبایی، چرا حرکت ابرو را بررسی می‌کنم؟” directly to https://www.ghezelbaash.ir/botox. The office directory names him as its sole treating physician and lists this service. The linked guide and full edition agree on the provider and in-person service location. This carries no offer, endorsement, treatment outcome or research authorship claim.",
         "source": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah#clinical-services",
-        "quote": "در سال ۲۰۲۶ سه اثر دربارهٔ کاربرد بوتولینوم توکسین در پزشکی زیبایی منتشر کردم."
+        "quote": "در مطبم در کرمانشاه، معاینه و درمان را خودم انجام می‌دهم."
       },
       {
         "add": [
@@ -16475,9 +16475,9 @@
         ],
         "remove": [],
         "reviewer": "OpenAI Codex (technical attribution review only)",
-        "reason": "The pre-existing availableService on this exact biography links the physician to facial and lip filler in both formats. The visible quote establishes the doctor and his place of practice only. The linked public clinical directory names him as the sole treating physician, lists this specific service, and links to https://www.ghezelbaash.ir/filler. The guide, homepage and full edition agree on provider and channel. Add the corresponding provider role without any research, authorship, sale, treatment-outcome or event claim. This service title is absent from the visible biography. Evaluate visibility before any publication.",
+        "reason": "The physician describes his personal role at his Kermanshah practice in the visible biography and links the clinical question “چه وقت تزریق فیلر صورت و لب انتخاب خوبی نیست؟” directly to https://www.ghezelbaash.ir/filler. The office directory names him as its sole treating physician and lists this service. The linked guide and full edition agree on the provider and in-person service location. This carries no offer, endorsement, treatment outcome or research authorship claim.",
         "source": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah#clinical-services",
-        "quote": "برای طبابت حضوری در کرمانشاه، نشانی و اطلاعات مراجعه به مطب دکتر سعید قزلباش را ببینید."
+        "quote": "در مطبم در کرمانشاه، معاینه و درمان را خودم انجام می‌دهم."
       },
       {
         "add": [
@@ -16496,9 +16496,9 @@
         ],
         "remove": [],
         "reviewer": "OpenAI Codex (technical attribution review only)",
-        "reason": "The pre-existing availableService on this exact biography links the physician to hair loss assessment and treatment in both formats. The visible quote establishes the doctor and his place of practice only. The linked public clinical directory names him as the sole treating physician, lists this specific service, and links to https://www.ghezelbaash.ir/hair-loss. The guide, homepage and full edition agree on provider and channel. Add the corresponding provider role without any research, authorship, sale, treatment-outcome or event claim. This service title is absent from the visible biography. Evaluate visibility before any publication.",
+        "reason": "The physician describes his personal role at his Kermanshah practice in the visible biography and links the clinical question “ارزیابی و درمان ریزش مو را از کجا شروع می‌کنم؟” directly to https://www.ghezelbaash.ir/hair-loss. The office directory names him as its sole treating physician and lists this service. The linked guide and full edition agree on the provider and in-person service location. This carries no offer, endorsement, treatment outcome or research authorship claim.",
         "source": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah#clinical-services",
-        "quote": "برای طبابت حضوری در کرمانشاه، نشانی و اطلاعات مراجعه به مطب دکتر سعید قزلباش را ببینید."
+        "quote": "در مطبم در کرمانشاه، معاینه و درمان را خودم انجام می‌دهم."
       },
       {
         "add": [
@@ -16517,9 +16517,9 @@
         ],
         "remove": [],
         "reviewer": "OpenAI Codex (technical attribution review only)",
-        "reason": "The pre-existing availableService on this exact biography links the physician to skin mesotherapy in both formats. The visible quote establishes the doctor and his place of practice only. The linked public clinical directory names him as the sole treating physician, lists this specific service, and links to https://www.ghezelbaash.ir/acne-pigmentation-and-scars#skin-mesotherapy-for-skin-quality-not-volume. The guide, homepage and full edition agree on provider and channel. Add the corresponding provider role without any research, authorship, sale, treatment-outcome or event claim. This service title is absent from the visible biography. Evaluate visibility before any publication.",
+        "reason": "The physician describes his personal role at his Kermanshah practice in the visible biography and links the clinical question “با مزوتراپی پوست دقیقاً چه تغییری را دنبال می‌کنیم؟” directly to https://www.ghezelbaash.ir/acne-pigmentation-and-scars#skin-mesotherapy-for-skin-quality-not-volume. The office directory names him as its sole treating physician and lists this service. The linked guide and full edition agree on the provider and in-person service location. This carries no offer, endorsement, treatment outcome or research authorship claim.",
         "source": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah#clinical-services",
-        "quote": "برای طبابت حضوری در کرمانشاه، نشانی و اطلاعات مراجعه به مطب دکتر سعید قزلباش را ببینید."
+        "quote": "در مطبم در کرمانشاه، معاینه و درمان را خودم انجام می‌دهم."
       },
       {
         "add": [
@@ -16538,9 +16538,9 @@
         ],
         "remove": [],
         "reviewer": "OpenAI Codex (technical attribution review only)",
-        "reason": "The pre-existing availableService on this exact biography links the physician to subcision in both formats. The visible quote establishes the doctor and his place of practice only. The linked public clinical directory names him as the sole treating physician, lists this specific service, and links to https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars. The guide, homepage and full edition agree on provider and channel. Add the corresponding provider role without any research, authorship, sale, treatment-outcome or event claim. This service title is absent from the visible biography. Evaluate visibility before any publication.",
+        "reason": "The physician describes his personal role at his Kermanshah practice in the visible biography and links the clinical question “برای سابسیژن، چسبندگی زیر جای جوش چه اهمیتی دارد؟” directly to https://www.ghezelbaash.ir/subcision-for-tethered-acne-scars. The office directory names him as its sole treating physician and lists this service. The linked guide and full edition agree on the provider and in-person service location. This carries no offer, endorsement, treatment outcome or research authorship claim.",
         "source": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah#clinical-services",
-        "quote": "برای طبابت حضوری در کرمانشاه، نشانی و اطلاعات مراجعه به مطب دکتر سعید قزلباش را ببینید."
+        "quote": "در مطبم در کرمانشاه، معاینه و درمان را خودم انجام می‌دهم."
       },
       {
         "add": [
@@ -16559,9 +16559,9 @@
         ],
         "remove": [],
         "reviewer": "OpenAI Codex (technical attribution review only)",
-        "reason": "The biography already lists this thread lift procedure on the physician. Its visible clinical or teaching topic establishes relevance only. The public office directory names the sole practitioner and lists this specific service. Its linked guide at https://www.ghezelbaash.ir/thread-lift and the published graph independently encode the same provider ID and in-person channel. The office is the location. This does not attribute treatment to an educational event.",
+        "reason": "The physician describes his personal role at his Kermanshah practice in the visible biography and links the clinical question “در لیفت نخ، وزن بافت چه وقت تصمیمم را عوض می‌کند؟” directly to https://www.ghezelbaash.ir/thread-lift. The office directory names him as its sole treating physician and lists this service. The linked guide and full edition agree on the provider and in-person service location. This carries no offer, endorsement, treatment outcome or research authorship claim.",
         "source": "https://www.ghezelbaash.ir/dr-saeed-ghezelbash-aesthetic-clinic-kermanshah#clinical-services",
-        "quote": "این گزیده ۳۹ ثانیه‌ای بخشی از آموزش لیفت نخ دکتر سعید قزلباش در تهران برای پزشکان است."
+        "quote": "در مطبم در کرمانشاه، معاینه و درمان را خودم انجام می‌دهم."
       },
       {
         "add": [

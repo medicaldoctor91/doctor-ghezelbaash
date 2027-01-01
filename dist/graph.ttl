@@ -23202,7 +23202,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage> <https://schema.org/about> <https://www.ghezelbaash.ir/medical-specialty-aesthetic-medicine> .
 <https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage> <https://schema.org/author> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage> <https://schema.org/breadcrumb> <https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#breadcrumb> .
-<https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage> <https://schema.org/dateModified> "2026-12-20T22:58:04Z"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+<https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage> <https://schema.org/dateModified> "2027-01-01T15:57:46Z"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
 <https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage> <https://schema.org/description> "زندگی‌نامه حرفه‌ای دکتر سعید قزلباش: تحصیلات پزشکی، شماره نظام پزشکی ۱۶۷۴۳۰، سوابق پژوهشی، آموزش پزشکان و پیوند پروفایل‌های علمی ایشان." .
 <https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage> <https://schema.org/hasPart> <https://www.ghezelbaash.ir/video-saeed-ghezelbash-thread-lift-workshop#webpage> .
 <https://www.ghezelbaash.ir/saeed-ghezelbash-research-education-and-clinical-decisions#webpage> <https://schema.org/hasPart> <https://www.ghezelbaash.ir/video-thread-lift-workshop> .
