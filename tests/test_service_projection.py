@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from tests.inline_resources import inline_resources
+from tests import physician_directory as directory
 from tools import claim_edges, microdata, pages
 from tools.relationships import DOCTOR, HOME, refs
 
@@ -138,9 +139,13 @@ class ServiceProjection(unittest.TestCase):
             booster = HOME + "procedure-injectable-skin-booster"
             services.add(booster)
             earlier.add(booster)
+        # The service finder appears outside the signed article and answer
+        # records. Its separate, bounded list confers no new offer or byline.
+        services.update(directory.services(url))
         self.assertEqual({s for s, n in graph.items() if "Service" in pages.types(n)}, services)
         self.assertEqual(refs(graph[DOCTOR], "availableService"),
-                         services & refs(self.full[DOCTOR], "availableService"))
+                         (services & refs(self.full[DOCTOR], "availableService"))
+                         | ({directory.THERAPY} & directory.directory(url)))
         topics = {s for s in services if article in works.get(s, set())}
         contextual = {HOME + key for key in CONTEXTUAL.get(slug, ())}
         self.assertLessEqual(contextual, topics)

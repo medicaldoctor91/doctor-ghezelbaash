@@ -6,6 +6,7 @@ import unittest
 from urllib.parse import urljoin
 
 from tests.inline_resources import inline_resources
+from tests import physician_directory as directory
 from tools import claim_edges, microdata, pages, strict_json
 from tools.relationships import DOCTOR, HOME, refs
 from tests.test_clinical_connections import BIO_PAGE, OFFICE, check_recording, supported_skills
@@ -27,11 +28,22 @@ def extract(html, url):
     return ld, inline
 
 
-def check_practice_and_care(ld, inline, local, full):
+def check_practice_and_care(ld, inline, local, full, url):
     for key in ("owns", "practicesAt", "workLocation", "availableService", "makesOffer"):
         ids = ld[DOCTOR, key]
         pages.require(ids == refs(local[DOCTOR], key) and ids <= refs(full[DOCTOR], key),
                       f"Unsupported local {key}")
+        # Newly added links belong to a separately visible JSON-LD directory.
+        # Require the exact pre-change Microdata projection, not an arbitrary
+        # subset. Validate both additions and omissions against the fixed roster.
+        if key == "availableService":
+            prior = directory.legacy(url)
+            pages.require(ids == prior | directory.directory(url),
+                          "Unsupported local availableService scope")
+            if url != HOME + "filler":
+                pages.require(Counter(inline[DOCTOR, key]) == Counter(prior),
+                              "Unresolved physician availableService")
+                continue
         # On /filler each of the four extra availableService links, even
         # alone, suppressed all 13 Rich Results Test items. Preserve those
         # exact IRIs in JSON-LD. Require the service-side attribution,
@@ -58,6 +70,20 @@ def check_practice_and_care(ld, inline, local, full):
     for key in ("availableService", "makesOffer"):
         pages.require(not (ld[OFFICE, key] or inline[OFFICE, key]), "Clinical credit assigned to office")
     for service in ld[DOCTOR, "availableService"]:
+        if service == directory.THERAPY:
+            # A therapy and its corresponding commercial Service use two IRIs.
+            target = directory.VISIT
+            pages.require(service in directory.directory(url)
+                          and pages.types(local[service]) == {"MedicalTherapy"}
+                          and not (ld[service, "provider"] or ld[service, "offers"]
+                                   or ld[service, "availableChannel"])
+                          and refs(full[target], "provider") == ld[target, "provider"] == {DOCTOR}
+                          and ld[target, "availableChannel"] == {directory.CHANNEL}
+                          and ld[directory.CHANNEL, "serviceLocation"] == {OFFICE}
+                          and target in ld[directory.CHANNEL, "providesService"]
+                          and local[target]["http://purl.org/dc/terms/subject"] == {"@id": service},
+                          "Unresolved migraine therapy and service")
+            continue
         pages.require(refs(full[service], "provider") == {DOCTOR}, "Wrong provider in edition")
         # The biography lists procedures under the person. A service offer
         # and channel are separate claims and belong on the clinical pages.
@@ -208,7 +234,7 @@ class DeliveredPhysician(unittest.TestCase):
                 check_bio_link(ld, md, url)
                 check_recordings(html, url, ld, md, local, self.edition)
                 if url != HOME:
-                    check_practice_and_care(ld, md, local, self.edition)
+                    check_practice_and_care(ld, md, local, self.edition, url)
                 video = HOME + "video-thread-lift-workshop"
                 if url != HOME and video in local:
                     check_teaching(html, url, ld, md, local, self.embedded, video)
@@ -281,7 +307,7 @@ class DeliveredPhysician(unittest.TestCase):
         html = pages.load_page(DIST / "aesthetic-treatment-selection.html")
         local = pages.collect_nodes(pages.active_documents(html), url)[1]
         ld, md = extract(html, url)
-        check_practice_and_care(ld, md, local, self.edition)
+        check_practice_and_care(ld, md, local, self.edition, url)
         offer = next(iter(ld[DOCTOR, "makesOffer"]))
         service = next(iter(ld[DOCTOR, "availableService"]))
         for subject, key, values in ((DOCTOR, "owns", []), (DOCTOR, "practicesAt", [OFFICE, OFFICE]),
@@ -289,12 +315,12 @@ class DeliveredPhysician(unittest.TestCase):
             altered = deepcopy(md)
             altered[subject, key] = values
             with self.subTest(inline=key), self.assertRaises(ValueError):
-                check_practice_and_care(ld, altered, local, self.edition)
+                check_practice_and_care(ld, altered, local, self.edition, url)
         for subject, key in ((service, "provider"), (offer, "offeredBy"), (OFFICE, "owner")):
             altered = deepcopy(ld)
             altered[subject, key] = {OFFICE}
             with self.subTest(ld=key), self.assertRaises(ValueError):
-                check_practice_and_care(altered, md, local, self.edition)
+                check_practice_and_care(altered, md, local, self.edition, url)
         md[OFFICE, "subjectOf"].append(BIO_PAGE)
         with self.assertRaisesRegex(ValueError, "Biography Microdata"):
             check_bio_link(ld, md, url)
@@ -323,7 +349,7 @@ class DeliveredPhysician(unittest.TestCase):
         html = pages.load_page(DIST / "filler.html")
         local = pages.collect_nodes(pages.active_documents(html), url)[1]
         ld, md = extract(html, url)
-        check_practice_and_care(ld, md, local, self.edition)
+        check_practice_and_care(ld, md, local, self.edition, url)
         services = ld[DOCTOR, "availableService"]
         self.assertTrue(services)
         for service in services:
@@ -331,15 +357,15 @@ class DeliveredPhysician(unittest.TestCase):
                 altered = deepcopy(md)
                 altered[service, field] = []
                 with self.subTest(service=service, field=field), self.assertRaises(ValueError):
-                    check_practice_and_care(ld, altered, local, self.edition)
+                    check_practice_and_care(ld, altered, local, self.edition, url)
             altered = deepcopy(ld)
             altered[DOCTOR, "availableService"].remove(service)
             with self.assertRaisesRegex(ValueError, "Unsupported local availableService"):
-                check_practice_and_care(altered, md, local, self.edition)
+                check_practice_and_care(altered, md, local, self.edition, url)
         altered = deepcopy(md)
         altered[DOCTOR, "availableService"] = [next(iter(services)), OFFICE]
         with self.assertRaisesRegex(ValueError, "Unresolved physician availableService"):
-            check_practice_and_care(ld, altered, local, self.edition)
+            check_practice_and_care(ld, altered, local, self.edition, url)
 
     def test_biography_projects_the_existing_training_and_sources(self):
         url = BIO_PAGE.split("#")[0]
@@ -358,7 +384,7 @@ class DeliveredPhysician(unittest.TestCase):
         altered = deepcopy(ld)
         altered[procedure, "offers"] = {HOME + "unrelated-offer"}
         with self.assertRaisesRegex(ValueError, "inappropriate offer"):
-            check_practice_and_care(altered, md, local, self.edition)
+            check_practice_and_care(altered, md, local, self.edition, url)
         for subject, fields in ((BIO_PAGE, ("citation", "video")),
                                 (DOCTOR, ("skills", "hasOfferCatalog", "hasCredential",
                                           "hasOccupation", "subjectOf"))):

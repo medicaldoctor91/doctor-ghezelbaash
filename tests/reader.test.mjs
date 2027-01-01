@@ -14,10 +14,35 @@ function read(href) {
 }
 const home = read('/index.html');
 function attr(tag, key) {
-  const value = tag?.match(new RegExp('\\s' + key + '="([^"]*)"'))?.[1];
-  assert.ok(value, 'Missing attribute ' + key);
+  // These tags have quoted configuration attributes. A compact JSON
+  // value can use literal double quotes inside a single-quoted attribute.
+  const pairs = tag?.matchAll(/\s+([^\s"'<>/=]+)=(?:"([^"]*)"|'([^']*)')(?=\s|\/?>)/g);
+  const matches = [...(pairs ?? [])].filter(m => m[1] === key);
+  assert.ok(matches.length, 'Missing attribute ' + key);
+  assert.equal(matches.length, 1, 'Duplicate attribute ' + key);
+  const value = matches[0][2] ?? matches[0][3];
+  assert.ok(value, 'Empty attribute ' + key);
   return value.replaceAll('&quot;', '"').replaceAll('&amp;', '&');
 }
+
+test('The Reader adapter preserves JSON under both HTML quotation styles', () => {
+  const expected = {phrase: 'الف & ب'};
+  for (const tag of [
+    '<search data-copy="{&quot;phrase&quot;:&quot;الف &amp; ب&quot;}">',
+    `<search data-copy='{"phrase":"الف &amp; ب"}'>`,
+  ]) {
+    assert.deepEqual(JSON.parse(attr(tag, 'data-copy')), expected);
+  }
+  for (const bad of [
+    '<search data-not-copy="x">', '<search data-copy="">',
+    `<search data-copy='unterminated">`, `<search data-copy='one' data-copy="two">`,
+    `<search title='do not read data-copy="wrong" here'>`,
+  ]) {
+    assert.throws(() => attr(bad, 'data-copy'), /attribute data-copy/);
+  }
+  assert.throws(() => JSON.parse(attr("<search data-copy='{broken}'>", 'data-copy')), SyntaxError);
+});
+
 const widget = home.match(/<[^>]+\sid="guide-search"[^>]*>/)?.[0];
 const script = home.match(/<script\s[^>]*\bid="site-runtime"[^>]*>/)?.[0];
 const meta = home.match(/<meta\s[^>]*\bname="guide-search-resource"[^>]*>/)?.[0];

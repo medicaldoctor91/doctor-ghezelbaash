@@ -158,7 +158,7 @@ ex:IndividualPhysicianAvailableMedicalCareShape a sh:NodeShape ;
         [ sh:class schema:MedicalTherapy ]
         [ sh:class schema:MedicalTest ]
       ) ;
-      sh:not [ sh:in ( ex:procedure-blepharoplasty ex:procedure-central-lip-lift ex:procedure-buccal-fat-removal ex:procedure-submental-liposuction ex:procedure-rhinoplasty ex:procedure-facelift ex:procedure-neck-lift ex:procedure-body-aesthetic-surgery ex:procedure-autologous-fat-grafting ex:procedure-cryolipolysis-localized-fat-reduction ) ] ;
+      sh:not [ sh:in ( ex:procedure-rhinoplasty ex:procedure-facelift ex:procedure-neck-lift ex:procedure-body-aesthetic-surgery ex:procedure-autologous-fat-grafting ex:procedure-cryolipolysis-localized-fat-reduction ) ] ;
       sh:or (
         [ sh:property [ sh:path schema:provider ;
             sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ;
@@ -170,6 +170,22 @@ ex:IndividualPhysicianAvailableMedicalCareShape a sh:NodeShape ;
       )
     ]
   ) .
+
+# Four office procedures with a primary clinical page and confirmation from the
+# treating physician. The other surgical assessments are outside this scope.
+ex:ConfirmedOfficeSurgeryShape a sh:NodeShape ;
+  sh:targetNode ex:procedure-blepharoplasty, ex:procedure-central-lip-lift, ex:procedure-buccal-fat-removal, ex:procedure-submental-liposuction ;
+  sh:class schema:MedicalProcedure, schema:SurgicalProcedure, schema:Service ;
+  sh:property [ sh:path [ sh:inversePath schema:availableService ] ;
+    sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ; sh:maxCount 1 ] ;
+  sh:property [ sh:path schema:provider ; sh:hasValue <https://www.ghezelbaash.ir/#saeed-ghezelbash> ; sh:maxCount 1 ] ;
+  sh:property [ sh:path schema:availableChannel ; sh:hasValue ex:in-person-clinic-service-channel ; sh:maxCount 1 ] ;
+  sh:property [ sh:path ( schema:availableChannel schema:serviceLocation ) ;
+    sh:hasValue ex:dr-saeed-ghezelbash-aesthetic-clinic-kermanshah ; sh:maxCount 1 ] ;
+  sh:property [ sh:path [ sh:inversePath schema:providesService ] ;
+    sh:hasValue ex:in-person-clinic-service-channel ; sh:maxCount 1 ] ;
+  sh:property [ sh:path schema:description ; sh:languageIn ( "fa" "en" ) ; sh:uniqueLang true ; sh:minCount 2 ] ;
+  sh:property [ sh:path schema:serviceType ; sh:pattern "^Surgical evaluation and .+ for selected patients$" ; sh:minCount 1 ; sh:maxCount 1 ] .
 
 ex:PhysicianOfferProviderLoopShape a sh:NodeShape ;
   sh:targetObjectsOf schema:makesOffer, schema:offers ;

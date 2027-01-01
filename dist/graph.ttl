@@ -9029,7 +9029,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/clinical-service-category-skin-rejuvenation> <https://schema.org/name> "جوان‌سازی و درمان پوست"@fa .
 <https://www.ghezelbaash.ir/clinical-service-category-skin-rejuvenation> <https://schema.org/termCode> "CSVCAT-SKIN_REJUVENATION" .
 <https://www.ghezelbaash.ir/clinical-service-category-surgical-assessment> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/DefinedTerm> .
-<https://www.ghezelbaash.ir/clinical-service-category-surgical-assessment> <https://schema.org/description> "Dr. Saeed Ghezelbash assesses candidacy for aesthetic surgery, including blepharoplasty, rhinoplasty and face or neck lifting, and discusses alternatives with the patient." .
+<https://www.ghezelbaash.ir/clinical-service-category-surgical-assessment> <https://schema.org/description> "Dr. Saeed Ghezelbash assesses candidacy for aesthetic surgery and discusses alternatives, including during consultations about rhinoplasty and face or neck lifting. For selected patients, he personally performs blepharoplasty, central lip lift, buccal fat removal and submental liposuction at his Kermanshah office." .
 <https://www.ghezelbaash.ir/clinical-service-category-surgical-assessment> <https://schema.org/inDefinedTermSet> <https://www.ghezelbaash.ir/clinical-service-category-vocabulary> .
 <https://www.ghezelbaash.ir/clinical-service-category-surgical-assessment> <https://schema.org/name> "Aesthetic surgery and related assessment"@en .
 <https://www.ghezelbaash.ir/clinical-service-category-surgical-assessment> <https://schema.org/name> "جراحی و ارزیابی زیبایی"@fa .
@@ -17368,7 +17368,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-active-acne> <https://schema.org/serviceType> "Medical therapy — Acne, scarring and pigmentation clinical service" .
 <https://www.ghezelbaash.ir/procedure-active-acne> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/acne-pigmentation-and-scars> .
 <https://www.ghezelbaash.ir/procedure-active-acne> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/aesthetic-treatment-selection#answer-active-acne-and-acne-scar-treatment-sequencing> .
-<https://www.ghezelbaash.ir/procedure-active-acne> <https://schema.org/url> <https://www.ghezelbaash.ir/acne-pigmentation-and-scars> .
+<https://www.ghezelbaash.ir/procedure-active-acne> <https://schema.org/url> <https://www.ghezelbaash.ir/active-acne> .
 <https://www.ghezelbaash.ir/procedure-active-acne-offer> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Offer> .
 <https://www.ghezelbaash.ir/procedure-active-acne-offer> <https://schema.org/businessFunction> <http://purl.org/goodrelations/v1#ProvideService> .
 <https://www.ghezelbaash.ir/procedure-active-acne-offer> <https://schema.org/itemOffered> <https://www.ghezelbaash.ir/procedure-active-acne> .
@@ -17439,13 +17439,13 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-blepharoplasty> <https://schema.org/availableChannel> <https://www.ghezelbaash.ir/in-person-clinic-service-channel> .
 <https://www.ghezelbaash.ir/procedure-blepharoplasty> <https://schema.org/category> <https://www.ghezelbaash.ir/biomedical-concept-blepharoplasty> .
 <https://www.ghezelbaash.ir/procedure-blepharoplasty> <https://schema.org/category> <https://www.ghezelbaash.ir/clinical-service-category-surgical-assessment> .
-<https://www.ghezelbaash.ir/procedure-blepharoplasty> <https://schema.org/description> "Blepharoplasty consultations with Dr. Ghezelbash address the patient's suitability for surgery and the alternatives to consider."@en .
-<https://www.ghezelbaash.ir/procedure-blepharoplasty> <https://schema.org/description> "دکتر قزلباش در مشاورهٔ «بلفاروپلاستی» مناسب‌بودن جراحی برای بیمار را ارزیابی می‌کند و گزینه‌های جایگزین را با او در میان می‌گذارد."@fa .
+<https://www.ghezelbaash.ir/procedure-blepharoplasty> <https://schema.org/description> "Dr. Saeed Ghezelbash assesses eyelid skin and fat and discusses alternatives to surgery. For suitable patients, he personally performs blepharoplasty at his Kermanshah office."@en .
+<https://www.ghezelbaash.ir/procedure-blepharoplasty> <https://schema.org/description> "در معاینهٔ پلک، دکتر سعید قزلباش وضعیت پوست و چربی پلک و راه‌های جایگزین جراحی را بررسی می‌کند. او برای بیماران منتخب، بلفاروپلاستی را شخصاً در مطب خود در کرمانشاه انجام می‌دهد."@fa .
 <https://www.ghezelbaash.ir/procedure-blepharoplasty> <https://schema.org/name> "Blepharoplasty"@en .
 <https://www.ghezelbaash.ir/procedure-blepharoplasty> <https://schema.org/name> "بلفاروپلاستی"@fa .
 <https://www.ghezelbaash.ir/procedure-blepharoplasty> <https://schema.org/offers> <https://www.ghezelbaash.ir/procedure-blepharoplasty-offer> .
 <https://www.ghezelbaash.ir/procedure-blepharoplasty> <https://schema.org/provider> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
-<https://www.ghezelbaash.ir/procedure-blepharoplasty> <https://schema.org/serviceType> "Medical procedure — Aesthetic surgery evaluation and related clinical service" .
+<https://www.ghezelbaash.ir/procedure-blepharoplasty> <https://schema.org/serviceType> "Surgical evaluation and blepharoplasty for selected patients" .
 <https://www.ghezelbaash.ir/procedure-blepharoplasty> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/blepharoplasty-for-excess-eyelid-skin-and-fat> .
 <https://www.ghezelbaash.ir/procedure-blepharoplasty> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/blepharoplasty-for-excess-eyelid-skin-and-fat#article> .
 <https://www.ghezelbaash.ir/procedure-blepharoplasty> <https://schema.org/url> <https://www.ghezelbaash.ir/blepharoplasty-for-excess-eyelid-skin-and-fat> .
@@ -17788,7 +17788,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-botox-lip-flip> <https://schema.org/serviceType> "Medical procedure — Botulinum toxin clinical service" .
 <https://www.ghezelbaash.ir/procedure-botox-lip-flip> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/botox> .
 <https://www.ghezelbaash.ir/procedure-botox-lip-flip> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/perioral-and-lip-botox#answer-lip-flip-vs-lip-filler> .
-<https://www.ghezelbaash.ir/procedure-botox-lip-flip> <https://schema.org/url> <https://www.ghezelbaash.ir/botox> .
+<https://www.ghezelbaash.ir/procedure-botox-lip-flip> <https://schema.org/url> <https://www.ghezelbaash.ir/perioral-and-lip-botox#lip-flip-mechanism-candidacy-and-limitations> .
 <https://www.ghezelbaash.ir/procedure-botox-lip-flip-offer> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Offer> .
 <https://www.ghezelbaash.ir/procedure-botox-lip-flip-offer> <https://schema.org/businessFunction> <http://purl.org/goodrelations/v1#ProvideService> .
 <https://www.ghezelbaash.ir/procedure-botox-lip-flip-offer> <https://schema.org/itemOffered> <https://www.ghezelbaash.ir/procedure-botox-lip-flip> .
@@ -18137,13 +18137,13 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-buccal-fat-removal> <https://schema.org/availableChannel> <https://www.ghezelbaash.ir/in-person-clinic-service-channel> .
 <https://www.ghezelbaash.ir/procedure-buccal-fat-removal> <https://schema.org/category> <https://www.ghezelbaash.ir/biomedical-concept-cosmetic-techniques> .
 <https://www.ghezelbaash.ir/procedure-buccal-fat-removal> <https://schema.org/category> <https://www.ghezelbaash.ir/clinical-service-category-surgical-assessment> .
-<https://www.ghezelbaash.ir/procedure-buccal-fat-removal> <https://schema.org/description> "Buccal fat removal consultations with Dr. Ghezelbash address the patient's suitability for surgery and the alternatives to consider."@en .
-<https://www.ghezelbaash.ir/procedure-buccal-fat-removal> <https://schema.org/description> "دکتر قزلباش در مشاورهٔ «برداشتن چربی بوکال» مناسب‌بودن جراحی برای بیمار را ارزیابی می‌کند و گزینه‌های جایگزین را با او در میان می‌گذارد."@fa .
+<https://www.ghezelbaash.ir/procedure-buccal-fat-removal> <https://schema.org/description> "Dr. Saeed Ghezelbash assesses the cause of facial fullness and discusses alternatives to surgery. For suitable patients, he personally performs buccal fat removal at his Kermanshah office."@en .
+<https://www.ghezelbaash.ir/procedure-buccal-fat-removal> <https://schema.org/description> "دکتر سعید قزلباش علت پُری صورت را بررسی می‌کند و گزینه‌های جایگزین جراحی را توضیح می‌دهد. او برای بیماران منتخب، برداشتن چربی بوکال را شخصاً در مطب خود در کرمانشاه انجام می‌دهد."@fa .
 <https://www.ghezelbaash.ir/procedure-buccal-fat-removal> <https://schema.org/name> "Buccal fat removal"@en .
 <https://www.ghezelbaash.ir/procedure-buccal-fat-removal> <https://schema.org/name> "برداشتن چربی بوکال"@fa .
 <https://www.ghezelbaash.ir/procedure-buccal-fat-removal> <https://schema.org/offers> <https://www.ghezelbaash.ir/procedure-buccal-fat-removal-offer> .
 <https://www.ghezelbaash.ir/procedure-buccal-fat-removal> <https://schema.org/provider> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
-<https://www.ghezelbaash.ir/procedure-buccal-fat-removal> <https://schema.org/serviceType> "Medical procedure — Aesthetic surgery evaluation and related clinical service" .
+<https://www.ghezelbaash.ir/procedure-buccal-fat-removal> <https://schema.org/serviceType> "Surgical evaluation and buccal fat removal for selected patients" .
 <https://www.ghezelbaash.ir/procedure-buccal-fat-removal> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/aesthetic-guide-ar-iq#answer-is-buccal-fat-removal-suitable-for-every-full-face-ar-iq> .
 <https://www.ghezelbaash.ir/procedure-buccal-fat-removal> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/aesthetic-guide-ar-iq#question-is-buccal-fat-removal-suitable-for-every-full-face-ar-iq> .
 <https://www.ghezelbaash.ir/procedure-buccal-fat-removal> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/aesthetic-guide-ckb-iq#answer-is-buccal-fat-removal-suitable-for-every-full-face-ckb-iq> .
@@ -18168,13 +18168,13 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-central-lip-lift> <https://schema.org/availableChannel> <https://www.ghezelbaash.ir/in-person-clinic-service-channel> .
 <https://www.ghezelbaash.ir/procedure-central-lip-lift> <https://schema.org/category> <https://www.ghezelbaash.ir/biomedical-concept-lip-augmentation> .
 <https://www.ghezelbaash.ir/procedure-central-lip-lift> <https://schema.org/category> <https://www.ghezelbaash.ir/clinical-service-category-surgical-assessment> .
-<https://www.ghezelbaash.ir/procedure-central-lip-lift> <https://schema.org/description> "Central lip lift consultations with Dr. Ghezelbash address the patient's suitability for surgery and the alternatives to consider."@en .
-<https://www.ghezelbaash.ir/procedure-central-lip-lift> <https://schema.org/description> "دکتر قزلباش در مشاورهٔ «سانترال لیپ لیفت» مناسب‌بودن جراحی برای بیمار را ارزیابی می‌کند و گزینه‌های جایگزین را با او در میان می‌گذارد."@fa .
+<https://www.ghezelbaash.ir/procedure-central-lip-lift> <https://schema.org/description> "Dr. Saeed Ghezelbash assesses upper lip length and facial proportions and discusses alternatives to surgery. For suitable patients, he personally performs a central lip lift at his Kermanshah office."@en .
+<https://www.ghezelbaash.ir/procedure-central-lip-lift> <https://schema.org/description> "دکتر سعید قزلباش پیش از تصمیم به جراحی، طول لب بالا، تناسب صورت و گزینه‌های جایگزین را بررسی می‌کند. او برای بیماران منتخب، سانترال لیپ لیفت را شخصاً در مطب خود در کرمانشاه انجام می‌دهد."@fa .
 <https://www.ghezelbaash.ir/procedure-central-lip-lift> <https://schema.org/name> "Central lip lift"@en .
 <https://www.ghezelbaash.ir/procedure-central-lip-lift> <https://schema.org/name> "سانترال لیپ لیفت"@fa .
 <https://www.ghezelbaash.ir/procedure-central-lip-lift> <https://schema.org/offers> <https://www.ghezelbaash.ir/procedure-central-lip-lift-offer> .
 <https://www.ghezelbaash.ir/procedure-central-lip-lift> <https://schema.org/provider> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
-<https://www.ghezelbaash.ir/procedure-central-lip-lift> <https://schema.org/serviceType> "Medical procedure — Aesthetic surgery evaluation and related clinical service" .
+<https://www.ghezelbaash.ir/procedure-central-lip-lift> <https://schema.org/serviceType> "Surgical evaluation and central lip lift for selected patients" .
 <https://www.ghezelbaash.ir/procedure-central-lip-lift> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/central-lip-lift-for-long-upper-lip> .
 <https://www.ghezelbaash.ir/procedure-central-lip-lift> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/central-lip-lift-for-long-upper-lip#article> .
 <https://www.ghezelbaash.ir/procedure-central-lip-lift> <https://schema.org/url> <https://www.ghezelbaash.ir/central-lip-lift-for-long-upper-lip> .
@@ -18573,8 +18573,8 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-facial-fat-grafting> <https://schema.org/availableChannel> <https://www.ghezelbaash.ir/in-person-clinic-service-channel> .
 <https://www.ghezelbaash.ir/procedure-facial-fat-grafting> <https://schema.org/bodyLocation> "face" .
 <https://www.ghezelbaash.ir/procedure-facial-fat-grafting> <https://schema.org/category> <https://www.ghezelbaash.ir/clinical-service-category-fillers> .
-<https://www.ghezelbaash.ir/procedure-facial-fat-grafting> <https://schema.org/description> "Autologous facial fat grafting consultations with Dr. Ghezelbash address the contours and volume of the treatment area and the change the patient is seeking."@en .
-<https://www.ghezelbaash.ir/procedure-facial-fat-grafting> <https://schema.org/description> "دکتر قزلباش در مشاورهٔ «تزریق و پیوند چربی صورت» فرم و حجم ناحیه و تغییر مورد نظر بیمار را بررسی می‌کند. این ارزیابی مبنای انتخاب روش است."@fa .
+<https://www.ghezelbaash.ir/procedure-facial-fat-grafting> <https://schema.org/description> "Dr. Saeed Ghezelbash assesses facial proportions and the distribution of volume loss. For suitable patients, he personally performs facial fat grafting at his Kermanshah office."@en .
+<https://www.ghezelbaash.ir/procedure-facial-fat-grafting> <https://schema.org/description> "دکتر سعید قزلباش پس از معاینه و بررسی تناسب صورت و محل کاهش حجم، تزریق چربی صورت را برای بیماران منتخب شخصاً در مطب خود در کرمانشاه انجام می‌دهد."@fa .
 <https://www.ghezelbaash.ir/procedure-facial-fat-grafting> <https://schema.org/name> "Autologous facial fat grafting"@en .
 <https://www.ghezelbaash.ir/procedure-facial-fat-grafting> <https://schema.org/name> "تزریق و پیوند چربی صورت"@fa .
 <https://www.ghezelbaash.ir/procedure-facial-fat-grafting> <https://schema.org/offers> <https://www.ghezelbaash.ir/procedure-facial-fat-grafting-offer> .
@@ -18607,7 +18607,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-filler-cheek> <https://schema.org/relevantSpecialty> <https://www.ghezelbaash.ir/medical-specialty-aesthetic-medicine> .
 <https://www.ghezelbaash.ir/procedure-filler-cheek> <https://schema.org/serviceType> "Medical procedure — Filler and volume-restoration clinical service" .
 <https://www.ghezelbaash.ir/procedure-filler-cheek> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/filler> .
-<https://www.ghezelbaash.ir/procedure-filler-cheek> <https://schema.org/url> <https://www.ghezelbaash.ir/filler> .
+<https://www.ghezelbaash.ir/procedure-filler-cheek> <https://schema.org/url> <https://www.ghezelbaash.ir/facial-filler-by-anatomic-area-and-cause#cheek-filler-structural-support-vs-overfilling> .
 <https://www.ghezelbaash.ir/procedure-filler-cheek-offer> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Offer> .
 <https://www.ghezelbaash.ir/procedure-filler-cheek-offer> <https://schema.org/businessFunction> <http://purl.org/goodrelations/v1#ProvideService> .
 <https://www.ghezelbaash.ir/procedure-filler-cheek-offer> <https://schema.org/itemOffered> <https://www.ghezelbaash.ir/procedure-filler-cheek> .
@@ -18634,7 +18634,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-filler-chin> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/chin-jawline-and-facial-contouring#article> .
 <https://www.ghezelbaash.ir/procedure-filler-chin> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/filler> .
 <https://www.ghezelbaash.ir/procedure-filler-chin> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/lower-face-proportion-and-contouring#article> .
-<https://www.ghezelbaash.ir/procedure-filler-chin> <https://schema.org/url> <https://www.ghezelbaash.ir/filler> .
+<https://www.ghezelbaash.ir/procedure-filler-chin> <https://schema.org/url> <https://www.ghezelbaash.ir/lower-face-proportion-and-contouring#chin-filler-projection-and-facial-proportion> .
 <https://www.ghezelbaash.ir/procedure-filler-chin-offer> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Offer> .
 <https://www.ghezelbaash.ir/procedure-filler-chin-offer> <https://schema.org/businessFunction> <http://purl.org/goodrelations/v1#ProvideService> .
 <https://www.ghezelbaash.ir/procedure-filler-chin-offer> <https://schema.org/itemOffered> <https://www.ghezelbaash.ir/procedure-filler-chin> .
@@ -18648,8 +18648,8 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-filler-hand> <https://schema.org/availableChannel> <https://www.ghezelbaash.ir/in-person-clinic-service-channel> .
 <https://www.ghezelbaash.ir/procedure-filler-hand> <https://schema.org/bodyLocation> "dorsal hand" .
 <https://www.ghezelbaash.ir/procedure-filler-hand> <https://schema.org/category> <https://www.ghezelbaash.ir/clinical-service-category-fillers> .
-<https://www.ghezelbaash.ir/procedure-filler-hand> <https://schema.org/description> "Hand filler and rejuvenation consultations with Dr. Ghezelbash address the contours and volume of the treatment area and the change the patient is seeking."@en .
-<https://www.ghezelbaash.ir/procedure-filler-hand> <https://schema.org/description> "دکتر قزلباش در مشاورهٔ «فیلر و جوانسازی دست» فرم و حجم ناحیه و تغییر مورد نظر بیمار را بررسی می‌کند. این ارزیابی مبنای انتخاب روش است."@fa .
+<https://www.ghezelbaash.ir/procedure-filler-hand> <https://schema.org/description> "Dr. Saeed Ghezelbash assesses volume loss and skin changes on the back of the hand. When indicated, he personally injects hand filler at his Kermanshah office."@en .
+<https://www.ghezelbaash.ir/procedure-filler-hand> <https://schema.org/description> "دکتر سعید قزلباش در معاینهٔ پشت دست، کاهش حجم و وضعیت پوست را بررسی می‌کند. اگر فیلر انتخاب مناسبی باشد، تزریق فیلر دست را شخصاً در مطب خود در کرمانشاه انجام می‌دهد."@fa .
 <https://www.ghezelbaash.ir/procedure-filler-hand> <https://schema.org/name> "Hand filler and rejuvenation"@en .
 <https://www.ghezelbaash.ir/procedure-filler-hand> <https://schema.org/name> "فیلر و جوانسازی دست"@fa .
 <https://www.ghezelbaash.ir/procedure-filler-hand> <https://schema.org/offers> <https://www.ghezelbaash.ir/procedure-filler-hand-offer> .
@@ -18659,7 +18659,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-filler-hand> <https://schema.org/serviceType> "Medical procedure — Filler and volume-restoration clinical service" .
 <https://www.ghezelbaash.ir/procedure-filler-hand> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/filler> .
 <https://www.ghezelbaash.ir/procedure-filler-hand> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/hand-rejuvenation#article> .
-<https://www.ghezelbaash.ir/procedure-filler-hand> <https://schema.org/url> <https://www.ghezelbaash.ir/filler> .
+<https://www.ghezelbaash.ir/procedure-filler-hand> <https://schema.org/url> <https://www.ghezelbaash.ir/hand-rejuvenation#hand-filler-for-dorsal-volume-loss> .
 <https://www.ghezelbaash.ir/procedure-filler-hand-offer> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Offer> .
 <https://www.ghezelbaash.ir/procedure-filler-hand-offer> <https://schema.org/businessFunction> <http://purl.org/goodrelations/v1#ProvideService> .
 <https://www.ghezelbaash.ir/procedure-filler-hand-offer> <https://schema.org/itemOffered> <https://www.ghezelbaash.ir/procedure-filler-hand> .
@@ -18685,7 +18685,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-filler-jawline> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/chin-jawline-and-facial-contouring#article> .
 <https://www.ghezelbaash.ir/procedure-filler-jawline> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/filler> .
 <https://www.ghezelbaash.ir/procedure-filler-jawline> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/lower-face-proportion-and-contouring#article> .
-<https://www.ghezelbaash.ir/procedure-filler-jawline> <https://schema.org/url> <https://www.ghezelbaash.ir/filler> .
+<https://www.ghezelbaash.ir/procedure-filler-jawline> <https://schema.org/url> <https://www.ghezelbaash.ir/lower-face-proportion-and-contouring#jawline-filler-definition-vs-overcontouring> .
 <https://www.ghezelbaash.ir/procedure-filler-jawline-offer> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Offer> .
 <https://www.ghezelbaash.ir/procedure-filler-jawline-offer> <https://schema.org/businessFunction> <http://purl.org/goodrelations/v1#ProvideService> .
 <https://www.ghezelbaash.ir/procedure-filler-jawline-offer> <https://schema.org/itemOffered> <https://www.ghezelbaash.ir/procedure-filler-jawline> .
@@ -18711,7 +18711,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-filler-lips> <https://schema.org/serviceType> "Medical procedure — Filler and volume-restoration clinical service" .
 <https://www.ghezelbaash.ir/procedure-filler-lips> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/filler> .
 <https://www.ghezelbaash.ir/procedure-filler-lips> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/perioral-and-lip-botox#answer-lip-flip-vs-lip-filler> .
-<https://www.ghezelbaash.ir/procedure-filler-lips> <https://schema.org/url> <https://www.ghezelbaash.ir/filler> .
+<https://www.ghezelbaash.ir/procedure-filler-lips> <https://schema.org/url> <https://www.ghezelbaash.ir/facial-filler-by-anatomic-area-and-cause#lip-filler-proportion-vs-volume> .
 <https://www.ghezelbaash.ir/procedure-filler-lips-offer> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Offer> .
 <https://www.ghezelbaash.ir/procedure-filler-lips-offer> <https://schema.org/businessFunction> <http://purl.org/goodrelations/v1#ProvideService> .
 <https://www.ghezelbaash.ir/procedure-filler-lips-offer> <https://schema.org/itemOffered> <https://www.ghezelbaash.ir/procedure-filler-lips> .
@@ -18735,7 +18735,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-filler-nasolabial> <https://schema.org/relevantSpecialty> <https://www.ghezelbaash.ir/medical-specialty-aesthetic-medicine> .
 <https://www.ghezelbaash.ir/procedure-filler-nasolabial> <https://schema.org/serviceType> "Medical procedure — Filler and volume-restoration clinical service" .
 <https://www.ghezelbaash.ir/procedure-filler-nasolabial> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/filler> .
-<https://www.ghezelbaash.ir/procedure-filler-nasolabial> <https://schema.org/url> <https://www.ghezelbaash.ir/filler> .
+<https://www.ghezelbaash.ir/procedure-filler-nasolabial> <https://schema.org/url> <https://www.ghezelbaash.ir/facial-filler-by-anatomic-area-and-cause#nasolabial-fold-filler-indications> .
 <https://www.ghezelbaash.ir/procedure-filler-nasolabial-offer> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Offer> .
 <https://www.ghezelbaash.ir/procedure-filler-nasolabial-offer> <https://schema.org/businessFunction> <http://purl.org/goodrelations/v1#ProvideService> .
 <https://www.ghezelbaash.ir/procedure-filler-nasolabial-offer> <https://schema.org/itemOffered> <https://www.ghezelbaash.ir/procedure-filler-nasolabial> .
@@ -18761,7 +18761,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-filler-nose> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/aesthetic-treatment-comparison#answer-filler-vs-surgery-detailed-boundary> .
 <https://www.ghezelbaash.ir/procedure-filler-nose> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/aesthetic-treatment-comparison#question-filler-vs-surgery-detailed-boundary> .
 <https://www.ghezelbaash.ir/procedure-filler-nose> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/filler> .
-<https://www.ghezelbaash.ir/procedure-filler-nose> <https://schema.org/url> <https://www.ghezelbaash.ir/filler> .
+<https://www.ghezelbaash.ir/procedure-filler-nose> <https://schema.org/url> <https://www.ghezelbaash.ir/facial-filler-by-anatomic-area-and-cause#nonsurgical-rhinoplasty-filler-risk> .
 <https://www.ghezelbaash.ir/procedure-filler-nose-offer> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Offer> .
 <https://www.ghezelbaash.ir/procedure-filler-nose-offer> <https://schema.org/businessFunction> <http://purl.org/goodrelations/v1#ProvideService> .
 <https://www.ghezelbaash.ir/procedure-filler-nose-offer> <https://schema.org/itemOffered> <https://www.ghezelbaash.ir/procedure-filler-nose> .
@@ -18785,7 +18785,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-filler-temple> <https://schema.org/relevantSpecialty> <https://www.ghezelbaash.ir/medical-specialty-aesthetic-medicine> .
 <https://www.ghezelbaash.ir/procedure-filler-temple> <https://schema.org/serviceType> "Medical procedure — Filler and volume-restoration clinical service" .
 <https://www.ghezelbaash.ir/procedure-filler-temple> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/filler> .
-<https://www.ghezelbaash.ir/procedure-filler-temple> <https://schema.org/url> <https://www.ghezelbaash.ir/filler> .
+<https://www.ghezelbaash.ir/procedure-filler-temple> <https://schema.org/url> <https://www.ghezelbaash.ir/facial-filler-by-anatomic-area-and-cause#temple-filler-anatomic-risk-and-hollowing> .
 <https://www.ghezelbaash.ir/procedure-filler-temple-offer> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Offer> .
 <https://www.ghezelbaash.ir/procedure-filler-temple-offer> <https://schema.org/businessFunction> <http://purl.org/goodrelations/v1#ProvideService> .
 <https://www.ghezelbaash.ir/procedure-filler-temple-offer> <https://schema.org/itemOffered> <https://www.ghezelbaash.ir/procedure-filler-temple> .
@@ -18809,7 +18809,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-filler-under-eye> <https://schema.org/relevantSpecialty> <https://www.ghezelbaash.ir/medical-specialty-aesthetic-medicine> .
 <https://www.ghezelbaash.ir/procedure-filler-under-eye> <https://schema.org/serviceType> "Medical procedure — Filler and volume-restoration clinical service" .
 <https://www.ghezelbaash.ir/procedure-filler-under-eye> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/filler> .
-<https://www.ghezelbaash.ir/procedure-filler-under-eye> <https://schema.org/url> <https://www.ghezelbaash.ir/filler> .
+<https://www.ghezelbaash.ir/procedure-filler-under-eye> <https://schema.org/url> <https://www.ghezelbaash.ir/facial-filler-by-anatomic-area-and-cause#tear-trough-filler-for-volume-deficiency> .
 <https://www.ghezelbaash.ir/procedure-filler-under-eye-offer> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Offer> .
 <https://www.ghezelbaash.ir/procedure-filler-under-eye-offer> <https://schema.org/businessFunction> <http://purl.org/goodrelations/v1#ProvideService> .
 <https://www.ghezelbaash.ir/procedure-filler-under-eye-offer> <https://schema.org/itemOffered> <https://www.ghezelbaash.ir/procedure-filler-under-eye> .
@@ -19030,8 +19030,8 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-hand-fat-grafting> <https://schema.org/availableChannel> <https://www.ghezelbaash.ir/in-person-clinic-service-channel> .
 <https://www.ghezelbaash.ir/procedure-hand-fat-grafting> <https://schema.org/bodyLocation> "hands" .
 <https://www.ghezelbaash.ir/procedure-hand-fat-grafting> <https://schema.org/category> <https://www.ghezelbaash.ir/clinical-service-category-fillers> .
-<https://www.ghezelbaash.ir/procedure-hand-fat-grafting> <https://schema.org/description> "Autologous hand fat grafting consultations with Dr. Ghezelbash address the contours and volume of the treatment area and the change the patient is seeking."@en .
-<https://www.ghezelbaash.ir/procedure-hand-fat-grafting> <https://schema.org/description> "دکتر قزلباش در مشاورهٔ «تزریق و پیوند چربی دست» فرم و حجم ناحیه و تغییر مورد نظر بیمار را بررسی می‌کند. این ارزیابی مبنای انتخاب روش است."@fa .
+<https://www.ghezelbaash.ir/procedure-hand-fat-grafting> <https://schema.org/description> "Dr. Saeed Ghezelbash assesses volume loss on the back of the hand and discusses treatment options. For suitable patients, he personally performs hand fat grafting at his Kermanshah office."@en .
+<https://www.ghezelbaash.ir/procedure-hand-fat-grafting> <https://schema.org/description> "دکتر سعید قزلباش پس از بررسی کاهش حجم پشت دست و مقایسهٔ گزینه‌های درمان، تزریق چربی دست را برای بیماران منتخب شخصاً در مطب خود در کرمانشاه انجام می‌دهد."@fa .
 <https://www.ghezelbaash.ir/procedure-hand-fat-grafting> <https://schema.org/name> "Autologous hand fat grafting"@en .
 <https://www.ghezelbaash.ir/procedure-hand-fat-grafting> <https://schema.org/name> "تزریق و پیوند چربی دست"@fa .
 <https://www.ghezelbaash.ir/procedure-hand-fat-grafting> <https://schema.org/offers> <https://www.ghezelbaash.ir/procedure-hand-fat-grafting-offer> .
@@ -19384,7 +19384,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-mesobotox> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/skin-rejuvenation> .
 <https://www.ghezelbaash.ir/procedure-mesobotox> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#question-mesobotox-vs-classic-botox> .
 <https://www.ghezelbaash.ir/procedure-mesobotox> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#answer-mesobotox-vs-classic-botox> .
-<https://www.ghezelbaash.ir/procedure-mesobotox> <https://schema.org/url> <https://www.ghezelbaash.ir/skin-rejuvenation> .
+<https://www.ghezelbaash.ir/procedure-mesobotox> <https://schema.org/url> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments> .
 <https://www.ghezelbaash.ir/procedure-mesobotox> <http://purl.org/dc/terms/isPartOf> <https://www.ghezelbaash.ir/procedure-botulinum-toxin-aesthetic-treatment> .
 <https://www.ghezelbaash.ir/procedure-mesobotox-offer> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Offer> .
 <https://www.ghezelbaash.ir/procedure-mesobotox-offer> <https://schema.org/businessFunction> <http://purl.org/goodrelations/v1#ProvideService> .
@@ -19559,7 +19559,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-neck-dermal-filler> <https://schema.org/relevantSpecialty> <https://www.ghezelbaash.ir/medical-specialty-aesthetic-medicine> .
 <https://www.ghezelbaash.ir/procedure-neck-dermal-filler> <https://schema.org/serviceType> "Medical procedure — Filler and volume-restoration clinical service" .
 <https://www.ghezelbaash.ir/procedure-neck-dermal-filler> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/webpage> .
-<https://www.ghezelbaash.ir/procedure-neck-dermal-filler> <https://schema.org/url> <https://www.ghezelbaash.ir/filler> .
+<https://www.ghezelbaash.ir/procedure-neck-dermal-filler> <https://schema.org/url> <https://www.ghezelbaash.ir/filler-material-selection-and-tissue-behavior#neck-filler-assessment> .
 <https://www.ghezelbaash.ir/procedure-neck-dermal-filler-offer> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Offer> .
 <https://www.ghezelbaash.ir/procedure-neck-dermal-filler-offer> <https://schema.org/businessFunction> <http://purl.org/goodrelations/v1#ProvideService> .
 <https://www.ghezelbaash.ir/procedure-neck-dermal-filler-offer> <https://schema.org/itemOffered> <https://www.ghezelbaash.ir/procedure-neck-dermal-filler> .
@@ -19882,8 +19882,8 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-prp-under-eye> <https://schema.org/availableChannel> <https://www.ghezelbaash.ir/in-person-clinic-service-channel> .
 <https://www.ghezelbaash.ir/procedure-prp-under-eye> <https://schema.org/bodyLocation> "under-eye area" .
 <https://www.ghezelbaash.ir/procedure-prp-under-eye> <https://schema.org/category> <https://www.ghezelbaash.ir/clinical-service-category-skin-rejuvenation> .
-<https://www.ghezelbaash.ir/procedure-prp-under-eye> <https://schema.org/description> "Under-eye PRP treatment consultations with Dr. Ghezelbash focus on the patient's skin findings and goals to determine whether the treatment is appropriate."@en .
-<https://www.ghezelbaash.ir/procedure-prp-under-eye> <https://schema.org/description> "دکتر قزلباش برای «PRP زیر چشم» وضعیت پوست و هدف بیمار از درمان را بررسی می‌کند و بر همین اساس دربارهٔ انتخاب روش توضیح می‌دهد."@fa .
+<https://www.ghezelbaash.ir/procedure-prp-under-eye> <https://schema.org/description> "Dr. Saeed Ghezelbash assesses the skin under the eyes and the patient’s treatment goals. When indicated, he personally performs under-eye PRP injections at his Kermanshah office."@en .
+<https://www.ghezelbaash.ir/procedure-prp-under-eye> <https://schema.org/description> "دکتر سعید قزلباش ابتدا وضعیت پوست زیر چشم و هدف درمان را بررسی می‌کند. اگر پی‌آرپی مناسب باشد، تزریق PRP زیر چشم را شخصاً در مطب خود در کرمانشاه انجام می‌دهد."@fa .
 <https://www.ghezelbaash.ir/procedure-prp-under-eye> <https://schema.org/name> "PRP زیر چشم"@fa .
 <https://www.ghezelbaash.ir/procedure-prp-under-eye> <https://schema.org/name> "Under-eye PRP treatment"@en .
 <https://www.ghezelbaash.ir/procedure-prp-under-eye> <https://schema.org/offers> <https://www.ghezelbaash.ir/procedure-prp-under-eye-offer> .
@@ -20175,13 +20175,13 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-submental-liposuction> <https://schema.org/category> <https://www.ghezelbaash.ir/biomedical-concept-body-contouring> .
 <https://www.ghezelbaash.ir/procedure-submental-liposuction> <https://schema.org/category> <https://www.ghezelbaash.ir/biomedical-concept-liposuction> .
 <https://www.ghezelbaash.ir/procedure-submental-liposuction> <https://schema.org/category> <https://www.ghezelbaash.ir/clinical-service-category-surgical-assessment> .
-<https://www.ghezelbaash.ir/procedure-submental-liposuction> <https://schema.org/description> "Submental liposuction consultations with Dr. Ghezelbash address the patient's suitability for surgery and the alternatives to consider."@en .
-<https://www.ghezelbaash.ir/procedure-submental-liposuction> <https://schema.org/description> "دکتر قزلباش در مشاورهٔ «لیپوساکشن غبغب» مناسب‌بودن جراحی برای بیمار را ارزیابی می‌کند و گزینه‌های جایگزین را با او در میان می‌گذارد."@fa .
+<https://www.ghezelbaash.ir/procedure-submental-liposuction> <https://schema.org/description> "Dr. Saeed Ghezelbash assesses the cause of fullness under the chin and discusses alternatives to surgery. For suitable patients, he personally performs submental liposuction at his Kermanshah office."@en .
+<https://www.ghezelbaash.ir/procedure-submental-liposuction> <https://schema.org/description> "دکتر سعید قزلباش علت برجستگی زیر چانه و گزینه‌های جایگزین جراحی را بررسی می‌کند. او برای بیماران منتخب، لیپوساکشن غبغب را شخصاً در مطب خود در کرمانشاه انجام می‌دهد."@fa .
 <https://www.ghezelbaash.ir/procedure-submental-liposuction> <https://schema.org/name> "Submental liposuction"@en .
 <https://www.ghezelbaash.ir/procedure-submental-liposuction> <https://schema.org/name> "لیپوساکشن غبغب"@fa .
 <https://www.ghezelbaash.ir/procedure-submental-liposuction> <https://schema.org/offers> <https://www.ghezelbaash.ir/procedure-submental-liposuction-offer> .
 <https://www.ghezelbaash.ir/procedure-submental-liposuction> <https://schema.org/provider> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
-<https://www.ghezelbaash.ir/procedure-submental-liposuction> <https://schema.org/serviceType> "Medical procedure — Aesthetic surgery evaluation and related clinical service" .
+<https://www.ghezelbaash.ir/procedure-submental-liposuction> <https://schema.org/serviceType> "Surgical evaluation and submental liposuction for selected patients" .
 <https://www.ghezelbaash.ir/procedure-submental-liposuction> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/aesthetic-treatment-selection#answer-facial-contouring-beyond-filler> .
 <https://www.ghezelbaash.ir/procedure-submental-liposuction> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/aesthetic-treatment-selection#answer-submental-liposuction-candidacy-by-cause> .
 <https://www.ghezelbaash.ir/procedure-submental-liposuction> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/aesthetic-treatment-selection#question-facial-contouring-beyond-filler> .
@@ -20597,7 +20597,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/procedure-thread-submental> <https://schema.org/serviceType> "Medical procedure — Thread-based clinical procedure" .
 <https://www.ghezelbaash.ir/procedure-thread-submental> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/chin-jawline-and-facial-contouring#answer-submental-thread-lift-vs-liposuction-vs-injectable-lipolysis> .
 <https://www.ghezelbaash.ir/procedure-thread-submental> <https://schema.org/subjectOf> <https://www.ghezelbaash.ir/thread-lift> .
-<https://www.ghezelbaash.ir/procedure-thread-submental> <https://schema.org/url> <https://www.ghezelbaash.ir/thread-lift> .
+<https://www.ghezelbaash.ir/procedure-thread-submental> <https://schema.org/url> <https://www.ghezelbaash.ir/chin-jawline-and-facial-contouring#submental-thread-lift-vs-liposuction-vs-injectable-lipolysis> .
 <https://www.ghezelbaash.ir/procedure-thread-submental-offer> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/Offer> .
 <https://www.ghezelbaash.ir/procedure-thread-submental-offer> <https://schema.org/businessFunction> <http://purl.org/goodrelations/v1#ProvideService> .
 <https://www.ghezelbaash.ir/procedure-thread-submental-offer> <https://schema.org/itemOffered> <https://www.ghezelbaash.ir/procedure-thread-submental> .
@@ -26629,7 +26629,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/webpage> <https://schema.org/citation> <https://www.plasticsurgery.org/cosmetic-procedures/thread-lift/safety> .
 <https://www.ghezelbaash.ir/webpage> <https://schema.org/creator> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/webpage> <https://schema.org/dateModified> "2026-12-21T16:39:07Z"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
-<https://www.ghezelbaash.ir/webpage> <https://schema.org/description> "دکتر سعید قزلباش، پزشک دارای دکترای حرفه‌ای پزشکی و شماره نظام پزشکی ۱۶۷۴۳۰ در کرمانشاه؛ صاحب و پزشک کلینیک زیبایی دکتر سعید قزلباش." .
+<https://www.ghezelbaash.ir/webpage> <https://schema.org/description> "دکتر سعید قزلباش، دارای دکترای حرفه‌ای پزشکی و شماره نظام پزشکی ۱۶۷۴۳۰، مالک و تنها پزشک معالج کلینیک زیبایی دکتر سعید قزلباش در کرمانشاه است و خدمات مطب را شخصاً انجام می‌دهد." .
 <https://www.ghezelbaash.ir/webpage> <https://schema.org/hasPart> <https://www.ghezelbaash.ir/acne-pigmentation-and-scars#question-acne-scar-complete-clearance-and-session-count> .
 <https://www.ghezelbaash.ir/webpage> <https://schema.org/hasPart> <https://www.ghezelbaash.ir/acne-pigmentation-and-scars#question-acne-scar-doctor-selection-criteria-kermanshah> .
 <https://www.ghezelbaash.ir/webpage> <https://schema.org/hasPart> <https://www.ghezelbaash.ir/acne-pigmentation-and-scars#question-melasma-recurrence-and-multimodal-treatment> .
@@ -27027,3 +27027,11 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.plasticsurgery.org/cosmetic-procedures/thread-lift/safety> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/WebPage> .
 <https://www.plasticsurgery.org/cosmetic-procedures/thread-lift/safety> <https://schema.org/name> "راهنمای ایمنی ASPS برای لیفت نخ" .
 <https://www.plasticsurgery.org/cosmetic-procedures/thread-lift/safety> <https://schema.org/url> <https://www.plasticsurgery.org/cosmetic-procedures/thread-lift/safety> .
+<https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/availableService> <https://www.ghezelbaash.ir/procedure-blepharoplasty> .
+<https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/availableService> <https://www.ghezelbaash.ir/procedure-buccal-fat-removal> .
+<https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/availableService> <https://www.ghezelbaash.ir/procedure-central-lip-lift> .
+<https://www.ghezelbaash.ir/#saeed-ghezelbash> <https://schema.org/availableService> <https://www.ghezelbaash.ir/procedure-submental-liposuction> .
+<https://www.ghezelbaash.ir/procedure-blepharoplasty> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/SurgicalProcedure> .
+<https://www.ghezelbaash.ir/procedure-buccal-fat-removal> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/SurgicalProcedure> .
+<https://www.ghezelbaash.ir/procedure-central-lip-lift> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/SurgicalProcedure> .
+<https://www.ghezelbaash.ir/procedure-submental-liposuction> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://schema.org/SurgicalProcedure> .

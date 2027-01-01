@@ -1,0 +1,926 @@
+{
+  "base": "a98397bd34e7ab854c5c5f8589fda880742251af",
+  "prior": {
+    "/acne-pigmentation-and-scars": [
+      "/procedure-acne-scar-evaluation",
+      "/procedure-melasma-treatment",
+      "/procedure-mesotherapy-pigmentation",
+      "/procedure-pigmentation"
+    ],
+    "/acne-scar-resurfacing-microneedling-fractional-laser-and-peeling": [
+      "/procedure-chemical-peel",
+      "/procedure-microneedling"
+    ],
+    "/aesthetic-guide-ar-iq": [
+      "/procedure-facial-and-lip-dermal-filler"
+    ],
+    "/aesthetic-guide-ckb-iq": [
+      "/procedure-facial-and-lip-dermal-filler"
+    ],
+    "/aesthetic-guide-en": [
+      "/procedure-facial-and-lip-dermal-filler"
+    ],
+    "/aesthetic-treatment-comparison": [
+      "/procedure-facial-and-lip-dermal-filler",
+      "/procedure-filler-nose"
+    ],
+    "/aesthetic-treatment-failure-from-diagnostic-error": [
+      "/aesthetic-revision-and-second-opinion"
+    ],
+    "/aesthetic-treatment-selection": [
+      "/procedure-acne-scar-evaluation",
+      "/procedure-active-acne",
+      "/procedure-botulinum-toxin-aesthetic-treatment",
+      "/procedure-energy-based-skin-treatment",
+      "/procedure-facial-and-lip-dermal-filler",
+      "/procedure-jalupro-injectable-skin-treatment",
+      "/procedure-profhilo-injectable-skin-treatment",
+      "/procedure-punch-excision-acne-scar",
+      "/procedure-subcision",
+      "/procedure-thread-lift"
+    ],
+    "/body-filler": [
+      "/procedure-body-dermal-filler"
+    ],
+    "/botox": [
+      "/procedure-botulinum-toxin-aesthetic-treatment",
+      "/procedure-facial-and-lip-dermal-filler"
+    ],
+    "/botox-complications-longevity-and-aftercare": [
+      "/procedure-botulinum-toxin-aesthetic-treatment"
+    ],
+    "/botox-contraindications-and-precautions": [
+      "/procedure-botulinum-toxin-aesthetic-treatment"
+    ],
+    "/botox-for-jaw-neck-body-and-hyperhidrosis": [
+      "/procedure-botulinum-toxin-aesthetic-treatment"
+    ],
+    "/botox-mechanism-indications-and-limitations": [
+      "/procedure-botulinum-toxin-aesthetic-treatment"
+    ],
+    "/botox-pre-injection-clinical-assessment": [
+      "/procedure-botulinum-toxin-aesthetic-treatment"
+    ],
+    "/chin-jawline-and-facial-contouring": [
+      "/procedure-body-dermal-filler",
+      "/procedure-body-thread-lift",
+      "/procedure-filler-chin",
+      "/procedure-filler-jawline",
+      "/procedure-gluteal-body-filler",
+      "/procedure-submental-fat-evaluation",
+      "/procedure-submental-injectable-lipolysis",
+      "/procedure-thread-submental"
+    ],
+    "/collagen-stimulation-sculptra-and-liquid-thread": [
+      "/procedure-sculptra-injectable-biostimulator"
+    ],
+    "/facial-filler-by-anatomic-area-and-cause": [
+      "/procedure-facial-and-lip-dermal-filler"
+    ],
+    "/filler": [
+      "/procedure-body-dermal-filler",
+      "/procedure-facial-and-lip-dermal-filler",
+      "/procedure-gluteal-body-filler",
+      "/procedure-hyaluronic-acid-dermal-filler"
+    ],
+    "/filler-complications-correction-and-aftercare": [
+      "/procedure-facial-and-lip-dermal-filler",
+      "/procedure-hyaluronidase-and-filler-revision"
+    ],
+    "/filler-material-selection-and-tissue-behavior": [
+      "/procedure-facial-and-lip-dermal-filler"
+    ],
+    "/filler-treatment-exclusion-criteria": [
+      "/procedure-facial-and-lip-dermal-filler"
+    ],
+    "/filler-volume-shadow-and-proportion-assessment": [
+      "/procedure-facial-and-lip-dermal-filler"
+    ],
+    "/hair-loss": [
+      "/procedure-hair-loss-evaluation-and-treatment",
+      "/procedure-hair-mesotherapy",
+      "/procedure-platelet-rich-plasma-hair-treatment"
+    ],
+    "/hair-loss-diagnostic-assessment-before-prp-and-mesotherapy": [
+      "/procedure-hair-loss-evaluation-and-treatment"
+    ],
+    "/hand-rejuvenation": [
+      "/procedure-filler-hand",
+      "/procedure-hand-fat-grafting"
+    ],
+    "/hyaluronidase-filler-dissolution-limitations": [
+      "/procedure-hyaluronidase-and-filler-revision"
+    ],
+    "/jalupro-and-profhilo": [
+      "/procedure-injectable-skin-booster",
+      "/procedure-jalupro-injectable-skin-treatment",
+      "/procedure-profhilo-injectable-skin-treatment"
+    ],
+    "/lower-face-proportion-and-contouring": [
+      "/procedure-filler-chin",
+      "/procedure-filler-jawline"
+    ],
+    "/mesobotox-and-borderline-treatments": [
+      "/procedure-botulinum-toxin-aesthetic-treatment",
+      "/procedure-injectable-skin-booster",
+      "/procedure-mesobotox"
+    ],
+    "/perioral-and-lip-botox": [
+      "/procedure-botox-lip-flip",
+      "/procedure-botulinum-toxin-aesthetic-treatment",
+      "/procedure-filler-lips"
+    ],
+    "/prp-for-skin-and-hair": [
+      "/procedure-platelet-rich-plasma-hair-treatment",
+      "/procedure-platelet-rich-plasma-skin-treatment",
+      "/procedure-prp-under-eye"
+    ],
+    "/saeed-ghezelbash-research-education-and-clinical-decisions": [
+      "/procedure-botulinum-toxin-aesthetic-treatment",
+      "/procedure-facial-and-lip-dermal-filler",
+      "/procedure-hair-loss-evaluation-and-treatment",
+      "/procedure-skin-mesotherapy",
+      "/procedure-subcision",
+      "/procedure-thread-lift"
+    ],
+    "/skin-rejuvenation": [
+      "/procedure-injectable-skin-booster"
+    ],
+    "/subcision-for-tethered-acne-scars": [
+      "/procedure-subcision"
+    ],
+    "/submental-fat-and-neck-contour": [
+      "/procedure-submental-fat-evaluation"
+    ],
+    "/therapeutic-botox-indications": [
+      "/procedure-botulinum-toxin-aesthetic-treatment"
+    ],
+    "/thread-lift": [
+      "/procedure-thread-lift",
+      "/procedure-thread-pcl",
+      "/procedure-thread-pdo",
+      "/procedure-thread-plla"
+    ],
+    "/thread-lift-by-anatomic-area": [
+      "/procedure-thread-lift"
+    ],
+    "/thread-lift-complications-preparation-and-aftercare": [
+      "/procedure-thread-lift"
+    ],
+    "/thread-lift-contraindications": [
+      "/procedure-thread-lift"
+    ],
+    "/thread-lift-pre-treatment-assessment": [
+      "/procedure-thread-lift"
+    ],
+    "/thread-lift-vs-surgery-hifu-and-radiofrequency": [
+      "/procedure-thread-lift"
+    ],
+    "/thread-types-and-selection": [
+      "/procedure-thread-lift"
+    ],
+    "/upper-face-botox": [
+      "/procedure-botulinum-toxin-aesthetic-treatment"
+    ],
+    "/video-saeed-ghezelbash-jalupro-vs-profhilo": [
+      "/procedure-jalupro-injectable-skin-treatment",
+      "/procedure-profhilo-injectable-skin-treatment"
+    ],
+    "/video-saeed-ghezelbash-subcision-technique": [
+      "/procedure-subcision"
+    ],
+    "/video-saeed-ghezelbash-thread-lift-workshop": [
+      "/procedure-thread-lift"
+    ]
+  },
+  "titles": [
+    {
+      "id": "/procedure-botulinum-toxin-aesthetic-treatment",
+      "name": "بوتاکس زیبایی",
+      "url": "/botox",
+      "primary": true
+    },
+    {
+      "id": "/procedure-botulinum-toxin-result-correction",
+      "name": "اصلاح نتیجه بوتاکس",
+      "url": "/aesthetic-treatment-failure-from-diagnostic-error#botox-and-thread-lift-result-correction",
+      "primary": true
+    },
+    {
+      "id": "/procedure-botulinum-toxin-perioral-lines",
+      "name": "بوتاکس خطوط بارکدی و اطراف دهان",
+      "url": "/perioral-and-lip-botox",
+      "primary": false
+    },
+    {
+      "id": "/procedure-botulinum-toxin-nefertiti-lift",
+      "name": "نفرتیتی لیفت با بوتاکس",
+      "url": "/botox-for-jaw-neck-body-and-hyperhidrosis#nefertiti-lift-candidacy",
+      "primary": false
+    },
+    {
+      "id": "/procedure-botulinum-toxin-trapezius",
+      "name": "بوتاکس تراپزیوس و ترپ‌تاکس",
+      "url": "/botox-for-jaw-neck-body-and-hyperhidrosis#trapezius-botox-clinical-decision",
+      "primary": false
+    },
+    {
+      "id": "/procedure-botulinum-toxin-palmar-hyperhidrosis",
+      "name": "بوتاکس تعریق کف دست",
+      "url": "/botox-for-jaw-neck-body-and-hyperhidrosis#palmar-botox-post-treatment-warning-signs",
+      "primary": false
+    },
+    {
+      "id": "/procedure-botulinum-toxin-plantar-hyperhidrosis",
+      "name": "بوتاکس تعریق کف پا",
+      "url": "/botox-for-jaw-neck-body-and-hyperhidrosis",
+      "primary": false
+    },
+    {
+      "id": "/procedure-botulinum-toxin-axillary-hyperhidrosis",
+      "name": "بوتاکس تعریق زیر بغل",
+      "url": "/botox-for-jaw-neck-body-and-hyperhidrosis",
+      "primary": false
+    },
+    {
+      "id": "/procedure-botox-glabella",
+      "name": "بوتاکس خط اخم",
+      "url": "/botox",
+      "primary": false
+    },
+    {
+      "id": "/procedure-botox-forehead",
+      "name": "بوتاکس پیشانی",
+      "url": "/botox",
+      "primary": false
+    },
+    {
+      "id": "/procedure-botox-crows-feet",
+      "name": "بوتاکس دور چشم و پنجه‌کلاغی",
+      "url": "/botox",
+      "primary": false
+    },
+    {
+      "id": "/procedure-botox-brow-lift",
+      "name": "لیفت محدود ابرو با بوتاکس",
+      "url": "/botox",
+      "primary": false
+    },
+    {
+      "id": "/procedure-botox-gummy-smile",
+      "name": "بوتاکس لبخند لثه‌ای",
+      "url": "/botox",
+      "primary": false
+    },
+    {
+      "id": "/procedure-botox-lip-flip",
+      "name": "لیپ فلیپ با بوتاکس",
+      "url": "/perioral-and-lip-botox#lip-flip-mechanism-candidacy-and-limitations",
+      "primary": false
+    },
+    {
+      "id": "/procedure-botox-masseter",
+      "name": "بوتاکس عضله ماستر",
+      "url": "/botox",
+      "primary": false
+    },
+    {
+      "id": "/procedure-botox-hyperhidrosis",
+      "name": "بوتاکس تعریق موضعی",
+      "url": "/botox",
+      "primary": false
+    },
+    {
+      "id": "/procedure-botox-chin-dao",
+      "name": "بوتاکس چانه و عضلات پایین صورت",
+      "url": "/botox",
+      "primary": false
+    },
+    {
+      "id": "/procedure-botox-platysma-neck",
+      "name": "بوتاکس پلاتیسما و باندهای گردن",
+      "url": "/botox",
+      "primary": false
+    },
+    {
+      "id": "/procedure-botox-bunny-lines",
+      "name": "بوتاکس بانی‌لاین بینی",
+      "url": "/botox",
+      "primary": false
+    },
+    {
+      "id": "/procedure-mesobotox",
+      "name": "مزوبوتاکس",
+      "url": "/mesobotox-and-borderline-treatments",
+      "primary": false
+    },
+    {
+      "id": "/procedure-botulinum-toxin-chronic-migraine",
+      "name": "بوتاکس میگرن",
+      "url": "/botox-contraindications-and-precautions#migraine-botox-candidacy",
+      "primary": true
+    },
+    {
+      "id": "/procedure-platelet-rich-plasma-hair-treatment",
+      "name": "PRP مو",
+      "url": "/hair-loss-diagnostic-assessment-before-prp-and-mesotherapy#prp-for-hair-loss-evidence-and-limitations",
+      "primary": true
+    },
+    {
+      "id": "/procedure-hair-mesotherapy",
+      "name": "مزوتراپی مو",
+      "url": "/acne-pigmentation-and-scars#hair-mesotherapy-after-hair-loss-diagnosis",
+      "primary": true
+    },
+    {
+      "id": "/procedure-hair-loss-evaluation-and-treatment",
+      "name": "ارزیابی و درمان ریزش مو",
+      "url": "/hair-loss",
+      "primary": true
+    },
+    {
+      "id": "/procedure-hair-transplant-candidacy-assessment",
+      "name": "ارزیابی کاندید کاشت مو",
+      "url": "/hair-loss-diagnostic-assessment-before-prp-and-mesotherapy#hair-transplant-candidacy-donor-area-and-stable-hair-loss",
+      "primary": false
+    },
+    {
+      "id": "/procedure-androgenetic-alopecia",
+      "name": "آلوپسی آندروژنتیک و ریزش موی الگودار",
+      "url": "/hair-loss",
+      "primary": false
+    },
+    {
+      "id": "/procedure-telogen-effluvium",
+      "name": "تلوژن افلوویوم و ریزش موی منتشر",
+      "url": "/hair-loss",
+      "primary": false
+    },
+    {
+      "id": "/procedure-exosome-hair-treatment",
+      "name": "اگزوزوم مو",
+      "url": "/hair-loss",
+      "primary": true
+    },
+    {
+      "id": "/procedure-thread-lift",
+      "name": "لیفت نخ",
+      "url": "/thread-lift",
+      "primary": true
+    },
+    {
+      "id": "/procedure-thread-lift-result-correction",
+      "name": "اصلاح نتیجه لیفت نخ",
+      "url": "/aesthetic-treatment-failure-from-diagnostic-error#botox-and-thread-lift-result-correction",
+      "primary": true
+    },
+    {
+      "id": "/procedure-cheek-thread-lift",
+      "name": "لیفت گونه با نخ",
+      "url": "/thread-lift-by-anatomic-area#midface-thread-lift-differential-assessment",
+      "primary": false
+    },
+    {
+      "id": "/procedure-jowl-thread-lift",
+      "name": "لیفت افتادگی لبه فک با نخ",
+      "url": "/thread-lift-by-anatomic-area#jowl-thread-lift-candidacy-and-boundaries",
+      "primary": false
+    },
+    {
+      "id": "/procedure-neck-thread-lift",
+      "name": "لیفت گردن با نخ",
+      "url": "/thread-lift-by-anatomic-area#neck-thread-lift-candidacy-and-boundaries",
+      "primary": false
+    },
+    {
+      "id": "/procedure-nose-thread-lift",
+      "name": "لیفت بینی با نخ",
+      "url": "/thread-lift-by-anatomic-area#nose-thread-lift-candidacy-and-boundaries",
+      "primary": false
+    },
+    {
+      "id": "/procedure-perioral-thread-lift",
+      "name": "لیفت نخ اطراف دهان و گوشه لب",
+      "url": "/thread-lift-by-anatomic-area#perioral-thread-lift-candidacy-and-boundaries",
+      "primary": false
+    },
+    {
+      "id": "/procedure-body-thread-lift",
+      "name": "لیفت نخ بدن",
+      "url": "/thread-lift-by-anatomic-area#body-thread-lift-candidacy-and-boundaries",
+      "primary": false
+    },
+    {
+      "id": "/procedure-silhouette-thread-lift",
+      "name": "لیفت با نخ Silhouette",
+      "url": "/thread-types-and-selection#silhouette-thread-lift-candidacy",
+      "primary": false
+    },
+    {
+      "id": "/procedure-cog-barbed-thread-lift",
+      "name": "لیفت با نخ کاگ و خاردار",
+      "url": "/thread-types-and-selection#thread-cog-and-barbed-design",
+      "primary": false
+    },
+    {
+      "id": "/procedure-collagen-stimulating-thread-treatment",
+      "name": "نخ جوان‌ساز و کلاژن‌ساز",
+      "url": "/thread-lift-pre-treatment-assessment#thread-collagen-stimulation-detailed-boundary",
+      "primary": false
+    },
+    {
+      "id": "/procedure-thread-face",
+      "name": "لیفت نخ صورت",
+      "url": "/thread-lift",
+      "primary": false
+    },
+    {
+      "id": "/procedure-thread-brow",
+      "name": "لیفت نخ ابرو",
+      "url": "/thread-lift",
+      "primary": false
+    },
+    {
+      "id": "/procedure-thread-temple",
+      "name": "لیفت تمپورال با نخ",
+      "url": "/thread-lift",
+      "primary": false
+    },
+    {
+      "id": "/procedure-thread-midface",
+      "name": "لیفت میدفیس با نخ",
+      "url": "/thread-lift",
+      "primary": false
+    },
+    {
+      "id": "/procedure-thread-jawline",
+      "name": "لیفت خط فک با نخ",
+      "url": "/thread-lift",
+      "primary": false
+    },
+    {
+      "id": "/procedure-thread-submental",
+      "name": "لیفت نخ غبغب",
+      "url": "/chin-jawline-and-facial-contouring#submental-thread-lift-vs-liposuction-vs-injectable-lipolysis",
+      "primary": false
+    },
+    {
+      "id": "/procedure-thread-pdo",
+      "name": "نخ PDO",
+      "url": "/thread-lift",
+      "primary": false
+    },
+    {
+      "id": "/procedure-thread-plla",
+      "name": "نخ PLLA",
+      "url": "/thread-lift",
+      "primary": false
+    },
+    {
+      "id": "/procedure-thread-pcl",
+      "name": "نخ PCL",
+      "url": "/thread-lift",
+      "primary": false
+    },
+    {
+      "id": "/procedure-liquid-thread-treatment-assessment",
+      "name": "ارزیابی درمان‌های موسوم به نخ مایع",
+      "url": "/collagen-stimulation-sculptra-and-liquid-thread#liquid-thread-marketing-term-risk",
+      "primary": true
+    },
+    {
+      "id": "/procedure-facial-and-lip-dermal-filler",
+      "name": "فیلر صورت و لب",
+      "url": "/filler",
+      "primary": true
+    },
+    {
+      "id": "/procedure-body-dermal-filler",
+      "name": "فیلر بدن",
+      "url": "/body-filler",
+      "primary": true
+    },
+    {
+      "id": "/procedure-hyaluronidase-and-filler-revision",
+      "name": "هیالاز و اصلاح فیلر",
+      "url": "/hyaluronidase-filler-dissolution-limitations",
+      "primary": true
+    },
+    {
+      "id": "/procedure-lip-filler-asymmetry-correction",
+      "name": "اصلاح عدم تقارن لب با فیلر",
+      "url": "/facial-filler-by-anatomic-area-and-cause#lip-filler-proportion-vs-volume",
+      "primary": false
+    },
+    {
+      "id": "/procedure-marionette-line-filler",
+      "name": "فیلر خطوط ماریونت و خط غم",
+      "url": "/facial-filler-by-anatomic-area-and-cause#marionette-lines-cause-assessment",
+      "primary": false
+    },
+    {
+      "id": "/procedure-forehead-glabellar-filler",
+      "name": "فیلر پیشانی و گلابلا",
+      "url": "/facial-filler-by-anatomic-area-and-cause#forehead-and-glabellar-filler-candidacy",
+      "primary": false
+    },
+    {
+      "id": "/procedure-acne-scar-filler",
+      "name": "فیلر اسکار آکنه",
+      "url": "/acne-scars#acne-scar-filler-candidacy",
+      "primary": false
+    },
+    {
+      "id": "/procedure-neck-dermal-filler",
+      "name": "فیلر گردن",
+      "url": "/filler-material-selection-and-tissue-behavior#neck-filler-assessment",
+      "primary": true
+    },
+    {
+      "id": "/procedure-full-face-filler-contouring",
+      "name": "کانتورینگ و هارمونی فول‌فیس با فیلر",
+      "url": "/chin-jawline-and-facial-contouring",
+      "primary": false
+    },
+    {
+      "id": "/procedure-gluteal-body-filler",
+      "name": "فیلر بادی و فرم‌دهی باسن",
+      "url": "/body-filler",
+      "primary": false
+    },
+    {
+      "id": "/procedure-facial-fat-grafting",
+      "name": "تزریق و پیوند چربی صورت",
+      "url": "/aesthetic-treatment-selection#fat-grafting-for-facial-contouring",
+      "primary": true
+    },
+    {
+      "id": "/procedure-hand-fat-grafting",
+      "name": "تزریق و پیوند چربی دست",
+      "url": "/hand-rejuvenation",
+      "primary": true
+    },
+    {
+      "id": "/procedure-filler-lips",
+      "name": "فیلر لب",
+      "url": "/facial-filler-by-anatomic-area-and-cause#lip-filler-proportion-vs-volume",
+      "primary": false
+    },
+    {
+      "id": "/procedure-filler-under-eye",
+      "name": "فیلر زیر چشم",
+      "url": "/facial-filler-by-anatomic-area-and-cause#tear-trough-filler-for-volume-deficiency",
+      "primary": false
+    },
+    {
+      "id": "/procedure-filler-cheek",
+      "name": "فیلر گونه و میدفیس",
+      "url": "/facial-filler-by-anatomic-area-and-cause#cheek-filler-structural-support-vs-overfilling",
+      "primary": false
+    },
+    {
+      "id": "/procedure-filler-chin",
+      "name": "فیلر چانه",
+      "url": "/lower-face-proportion-and-contouring#chin-filler-projection-and-facial-proportion",
+      "primary": false
+    },
+    {
+      "id": "/procedure-filler-jawline",
+      "name": "فیلر خط فک و زاویه فک",
+      "url": "/lower-face-proportion-and-contouring#jawline-filler-definition-vs-overcontouring",
+      "primary": false
+    },
+    {
+      "id": "/procedure-filler-nasolabial",
+      "name": "فیلر خط خنده",
+      "url": "/facial-filler-by-anatomic-area-and-cause#nasolabial-fold-filler-indications",
+      "primary": false
+    },
+    {
+      "id": "/procedure-filler-temple",
+      "name": "فیلر شقیقه",
+      "url": "/facial-filler-by-anatomic-area-and-cause#temple-filler-anatomic-risk-and-hollowing",
+      "primary": false
+    },
+    {
+      "id": "/procedure-filler-nose",
+      "name": "فیلر بینی و رینوپلاستی غیرجراحی",
+      "url": "/facial-filler-by-anatomic-area-and-cause#nonsurgical-rhinoplasty-filler-risk",
+      "primary": false
+    },
+    {
+      "id": "/procedure-filler-hand",
+      "name": "فیلر و جوانسازی دست",
+      "url": "/hand-rejuvenation#hand-filler-for-dorsal-volume-loss",
+      "primary": true
+    },
+    {
+      "id": "/procedure-hyaluronic-acid-dermal-filler",
+      "name": "فیلر هیالورونیک اسید",
+      "url": "/filler",
+      "primary": false
+    },
+    {
+      "id": "/procedure-injectable-hydrogel",
+      "name": "تزریق هیدروژل",
+      "url": "/skin-rejuvenation",
+      "primary": true
+    },
+    {
+      "id": "/procedure-melasma-treatment",
+      "name": "ارزیابی و درمان ملاسما",
+      "url": "/acne-pigmentation-and-scars#melasma-recurrence-and-multimodal-treatment",
+      "primary": true
+    },
+    {
+      "id": "/procedure-post-inflammatory-hyperpigmentation-treatment",
+      "name": "درمان لک بعد جوش و PIH",
+      "url": "/skin-pigmentation#post-inflammatory-hyperpigmentation-after-acne",
+      "primary": true
+    },
+    {
+      "id": "/procedure-sun-induced-pigmentation-treatment",
+      "name": "درمان لک ناشی از آفتاب",
+      "url": "/acne-pigmentation-and-scars",
+      "primary": true
+    },
+    {
+      "id": "/procedure-punch-excision-acne-scar",
+      "name": "پانچ اسکار و پانچ جای جوش",
+      "url": "/acne-scars#punch-excision-for-deep-acne-scars",
+      "primary": true
+    },
+    {
+      "id": "/procedure-prp-acne-scar",
+      "name": "PRP به‌عنوان درمان کمکی اسکار آکنه",
+      "url": "/acne-scars#prp-and-filler-as-adjuncts-for-acne-scars",
+      "primary": false
+    },
+    {
+      "id": "/procedure-active-acne",
+      "name": "جوش فعال",
+      "url": "/active-acne",
+      "primary": true
+    },
+    {
+      "id": "/procedure-pigmentation",
+      "name": "لک و اختلالات رنگدانه‌ای پوست",
+      "url": "/acne-pigmentation-and-scars",
+      "primary": true
+    },
+    {
+      "id": "/procedure-acne-scar-evaluation",
+      "name": "ارزیابی جای جوش و اسکار آکنه",
+      "url": "/acne-pigmentation-and-scars",
+      "primary": true
+    },
+    {
+      "id": "/procedure-tca-cross",
+      "name": "TCA CROSS برای اسکارهای منتخب",
+      "url": "/acne-pigmentation-and-scars",
+      "primary": true
+    },
+    {
+      "id": "/procedure-subcision-rolling-scar",
+      "name": "سابسیژن اسکارهای چسبنده و rolling",
+      "url": "/subcision-for-tethered-acne-scars",
+      "primary": false
+    },
+    {
+      "id": "/procedure-comedonal-inflammatory-acne-treatment",
+      "name": "درمان جوش کومدونال و التهابی",
+      "url": "/active-acne",
+      "primary": true
+    },
+    {
+      "id": "/procedure-acne-mesotherapy",
+      "name": "مزوتراپی جوش در کاندید منتخب",
+      "url": "/acne-pigmentation-and-scars#mesotherapy-for-active-acne-limitations",
+      "primary": false
+    },
+    {
+      "id": "/procedure-mesotherapy-pigmentation",
+      "name": "مزوتراپی لک",
+      "url": "/acne-pigmentation-and-scars#pigmentation-mesotherapy-diagnosis-requirement",
+      "primary": false
+    },
+    {
+      "id": "/procedure-microneedling",
+      "name": "میکرونیدلینگ",
+      "url": "/acne-scar-resurfacing-microneedling-fractional-laser-and-peeling",
+      "primary": true
+    },
+    {
+      "id": "/procedure-chemical-peel",
+      "name": "پیلینگ شیمیایی",
+      "url": "/acne-scar-resurfacing-microneedling-fractional-laser-and-peeling",
+      "primary": true
+    },
+    {
+      "id": "/procedure-energy-based-skin-treatment",
+      "name": "لیزر و دستگاه‌های پوستی",
+      "url": "/skin-pigmentation#pih-peels-lasers-and-energy-devices",
+      "primary": true
+    },
+    {
+      "id": "/procedure-platelet-rich-plasma-skin-treatment",
+      "name": "PRP پوست",
+      "url": "/prp-for-skin-and-hair#prp-skin-repair-not-lift-or-volumization",
+      "primary": true
+    },
+    {
+      "id": "/procedure-skin-mesotherapy",
+      "name": "مزوتراپی پوست",
+      "url": "/acne-pigmentation-and-scars#skin-mesotherapy-for-skin-quality-not-volume",
+      "primary": true
+    },
+    {
+      "id": "/procedure-jalupro-injectable-skin-treatment",
+      "name": "جالپرو",
+      "url": "/jalupro-and-profhilo#jalupro-for-skin-quality-not-lift-or-contouring",
+      "primary": true
+    },
+    {
+      "id": "/procedure-profhilo-injectable-skin-treatment",
+      "name": "پروفایلو",
+      "url": "/jalupro-and-profhilo#profhilo-for-skin-quality-not-contouring",
+      "primary": true
+    },
+    {
+      "id": "/procedure-injectable-skin-booster",
+      "name": "اسکین‌بوستر تزریقی",
+      "url": "/jalupro-and-profhilo#skin-booster-treatment-category",
+      "primary": true
+    },
+    {
+      "id": "/procedure-injectable-biostimulator",
+      "name": "بیواستیمولاتور تزریقی",
+      "url": "/jalupro-and-profhilo#jalupro-profhilo-and-injectable-skin-biostimulators",
+      "primary": true
+    },
+    {
+      "id": "/procedure-fractional-radiofrequency-skin-treatment",
+      "name": "آر اف فرکشنال پوست و اسکار",
+      "url": "/acne-scar-resurfacing-microneedling-fractional-laser-and-peeling",
+      "primary": false
+    },
+    {
+      "id": "/procedure-laser-skin-rejuvenation",
+      "name": "جوانسازی و درمان پوست با لیزر",
+      "url": "/aesthetic-treatment-selection#laser-treatment-for-pigmentation-limitations",
+      "primary": false
+    },
+    {
+      "id": "/procedure-prp-facial-skin",
+      "name": "PRP صورت",
+      "url": "/skin-rejuvenation",
+      "primary": false
+    },
+    {
+      "id": "/procedure-prp-under-eye",
+      "name": "PRP زیر چشم",
+      "url": "/prp-for-skin-and-hair",
+      "primary": false
+    },
+    {
+      "id": "/procedure-mesotherapy-under-eye",
+      "name": "مزوتراپی زیر چشم",
+      "url": "/acne-pigmentation-and-scars#skin-mesotherapy-for-skin-quality-not-volume",
+      "primary": false
+    },
+    {
+      "id": "/procedure-mesotherapy-submental",
+      "name": "مزوتراپی غبغب در کاندید منتخب",
+      "url": "/chin-jawline-and-facial-contouring#submental-thread-lift-vs-liposuction-vs-injectable-lipolysis",
+      "primary": false
+    },
+    {
+      "id": "/procedure-mesogel",
+      "name": "مزوژل",
+      "url": "/skin-rejuvenation",
+      "primary": false
+    },
+    {
+      "id": "/procedure-sculptra-injectable-biostimulator",
+      "name": "تزریق اسکالپترا و بیواستیمولیشن کلاژن",
+      "url": "/collagen-stimulation-sculptra-and-liquid-thread#sculptra-candidacy",
+      "primary": false
+    },
+    {
+      "id": "/procedure-skin-cleansing",
+      "name": "پاکسازی پوست",
+      "url": "/acne-pigmentation-and-scars",
+      "primary": true
+    },
+    {
+      "id": "/procedure-mesogel-under-eye",
+      "name": "مزوژل زیر چشم",
+      "url": "/skin-rejuvenation",
+      "primary": false
+    },
+    {
+      "id": "/procedure-sunekos-injectable-treatment",
+      "name": "سونه‌کاس",
+      "url": "/skin-rejuvenation",
+      "primary": false
+    },
+    {
+      "id": "/procedure-prostrolane-injectable-treatment",
+      "name": "پروسترولین",
+      "url": "/skin-rejuvenation",
+      "primary": true
+    },
+    {
+      "id": "/procedure-exosome-skin-treatment",
+      "name": "اگزوزوم پوست",
+      "url": "/skin-rejuvenation",
+      "primary": true
+    },
+    {
+      "id": "/procedure-blepharoplasty",
+      "name": "بلفاروپلاستی",
+      "url": "/blepharoplasty-for-excess-eyelid-skin-and-fat",
+      "primary": true
+    },
+    {
+      "id": "/procedure-central-lip-lift",
+      "name": "سانترال لیپ لیفت",
+      "url": "/central-lip-lift-for-long-upper-lip",
+      "primary": true
+    },
+    {
+      "id": "/procedure-buccal-fat-removal",
+      "name": "برداشتن چربی بوکال",
+      "url": "/buccal-fat-removal-facial-fullness-assessment",
+      "primary": true
+    },
+    {
+      "id": "/procedure-submental-liposuction",
+      "name": "لیپوساکشن غبغب",
+      "url": "/submental-liposuction-for-fat-dominant-fullness",
+      "primary": true
+    },
+    {
+      "id": "/aesthetic-revision-and-second-opinion",
+      "name": "Revision و نظر دوم زیبایی",
+      "url": "/aesthetic-treatment-failure-from-diagnostic-error#aesthetic-revision-second-opinion-and-complex-cases",
+      "primary": true
+    },
+    {
+      "id": "/procedure-submental-fat-evaluation",
+      "name": "ارزیابی چربی و فرم غبغب",
+      "url": "/submental-fat-and-neck-contour",
+      "primary": false
+    },
+    {
+      "id": "/procedure-body-contouring-assessment",
+      "name": "ارزیابی کانتورینگ بدن و چربی موضعی",
+      "url": "/chin-jawline-and-facial-contouring#body-contouring-treatment-selection",
+      "primary": true
+    },
+    {
+      "id": "/procedure-subcision",
+      "name": "سابسیژن",
+      "url": "/subcision-for-tethered-acne-scars",
+      "primary": true
+    },
+    {
+      "id": "/procedure-enlarged-pores-texture-treatment",
+      "name": "درمان منافذ باز و بافت ناهموار پوست",
+      "url": "/jalupro-and-profhilo#pores-and-uneven-texture",
+      "primary": false
+    },
+    {
+      "id": "/procedure-submental-injectable-lipolysis",
+      "name": "تزریق لیپولیز و چربی‌سوز برای غبغب در کاندید منتخب",
+      "url": "/chin-jawline-and-facial-contouring#injectable-lipolysis-definition",
+      "primary": true
+    }
+  ],
+  "related": {
+    "/aesthetic-guide-ar-iq": [
+      "/procedure-buccal-fat-removal"
+    ],
+    "/aesthetic-guide-ckb-iq": [
+      "/procedure-buccal-fat-removal"
+    ],
+    "/aesthetic-guide-en": [
+      "/procedure-buccal-fat-removal"
+    ],
+    "/aesthetic-treatment-selection": [
+      "/procedure-submental-liposuction"
+    ],
+    "/chin-jawline-and-facial-contouring": [
+      "/procedure-submental-liposuction"
+    ],
+    "/submental-fat-and-neck-contour": [
+      "/procedure-submental-liposuction"
+    ]
+  },
+  "surgery": [
+    "/procedure-blepharoplasty",
+    "/procedure-central-lip-lift",
+    "/procedure-buccal-fat-removal",
+    "/procedure-submental-liposuction"
+  ]
+}
