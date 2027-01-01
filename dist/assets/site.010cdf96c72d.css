@@ -438,3 +438,16 @@ main, .guide-reader{inline-size:100%;padding-inline:clamp(1rem, 4vw, 1.25rem)}
   .quick-actions:lang(en) .quick-actions__item+.quick-actions__item:before{display:none}
  }
 }
+/* The open results must win hit testing if the fixed actions leave too little height. */
+@media screen{
+ #guide-search.guide-search:has(> #guide-search-results:not([hidden])){z-index:1001}
+}
+/* Keep the absolute accessible label inside its horizontally scrolling table. */
+@media screen and (max-width:720px){
+ table > caption{position:relative}
+}
+@media screen{
+ @container page-shell (width < 12rem){
+  #md-reception, #dr-saeed-ghezelbash-aesthetic-clinic-facts dd > a[href^="tel:"]{white-space:normal;max-inline-size:100%;overflow-wrap:anywhere}
+ }
+}

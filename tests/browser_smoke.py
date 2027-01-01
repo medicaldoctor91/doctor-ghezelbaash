@@ -704,6 +704,62 @@ def check_clinic_clock(browser, root):
         context.close()
 
 
+def check_short_search(browser, root):
+    """Test the visible portion of each result when fixed actions cannot fit below it."""
+    def serve(route):
+        path = local_file(root, route.request.url)
+        if path is None:
+            return route.abort()
+        mime = MIME.get(path.suffix) or mimetypes.guess_type(str(path))[0]
+        route.fulfill(path=path, content_type=mime or "application/octet-stream")
+
+    context = browser.new_context(viewport=dict(width=390, height=844), is_mobile=True,
+                                  has_touch=True, service_workers='block', reduced_motion='reduce',
+                                  locale='fa-IR', timezone_id='Asia/Tehran')
+    try:
+        context.route("**/*", serve)
+        page = context.new_page()
+        page.goto(ORIGIN + "/", wait_until="domcontentloaded")
+        field = page.locator("#guide-search[data-mounted] input")
+        field.fill("بوتاکس")
+        page.locator("#guide-search-results li a").first.wait_for(state="visible")
+        page.evaluate("document.fonts.ready")
+        for width, height, pixels in ((568, 120, 16), (390, 228, 32), (390, 844, 16), (568, 240, 32)):
+            page.evaluate("px => document.documentElement.style.fontSize = px + 'px'", pixels)
+            page.set_viewport_size(dict(width=width, height=height))
+            hits = page.evaluate("""async () => {
+              const frame = () => new Promise(callback => requestAnimationFrame(callback));
+              await document.fonts.ready;
+              await frame();
+              await frame();
+              await frame();
+              const list = document.querySelector('#guide-search-results');
+              const box = list.getBoundingClientRect();
+              const start = list.scrollTop;
+              const hits = [...list.querySelectorAll('li a')].map(link => {
+                const prev = link.getBoundingClientRect();
+                list.scrollTop += prev.top + prev.height / 2 - box.top - box.height / 2;
+                const r = link.getBoundingClientRect();
+                const top = Math.max(r.top, box.top, 0);
+                const bottom = Math.min(r.bottom, box.bottom, innerHeight);
+                const hit = document.elementFromPoint(r.left + r.width / 2, (top + bottom) / 2);
+                return bottom > top && link.contains(hit);
+              });
+              list.scrollTop = start;
+              return hits;
+            }""")
+            assert hits and all(hits), (width, height, pixels, hits)
+        field.press('Escape')
+        assert page.locator("#guide-search-results").is_hidden()
+        assert page.locator(".quick-actions__item").evaluate_all("""links => links.length > 0 &&
+          links.every(link => {
+            const r = link.getBoundingClientRect();
+            return link.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+          })""")
+    finally:
+        context.close()
+
+
 def check_narrow_phone_links(browser, root):
     """Ensure the clinic phone label stays inside the clickable region on narrow screens."""
     def serve(route):
@@ -720,7 +776,8 @@ def check_narrow_phone_links(browser, root):
         page = context.new_page()
         failures = {}
         for path in ('/aesthetic-guide-ckb-iq', '/aesthetic-guide-en', '/aesthetic-guide-ar-iq',
-                     '/video-saeed-ghezelbash-kurdish-patient-review', '/botox'):
+                     '/video-saeed-ghezelbash-kurdish-patient-review', '/botox',
+                     '/saeed-ghezelbash-diagnostic-philosophy', '/'):
             page.goto(ORIGIN + path, wait_until='domcontentloaded')
             page.evaluate("document.fonts.ready")
             phone = page.locator('.quick-actions a[href^="tel:"]')
@@ -772,6 +829,19 @@ def check_narrow_phone_links(browser, root):
                 return {action: link.dataset.quickAction, misses, broken};
               });
             }""")
+            if path == '/':
+                # The Persian booking label and the number in the clinic facts
+                # must wrap inside the link even though both use tel: URLs.
+                contacts = page.locator(
+                    '#md-reception, #dr-saeed-ghezelbash-aesthetic-clinic-facts dd > a[href^="tel:"]'
+                ).evaluate_all("""links => links.map(link => {
+                  const box = link.getBoundingClientRect();
+                  const text = document.createRange();
+                  text.selectNodeContents(link);
+                  return box.width > 0 && [...text.getClientRects()].every(r =>
+                    r.left >= box.left - 1 && r.right <= box.right + 1);
+                })""")
+                assert contacts == [True, True], (path, contacts)
             widths = page.evaluate('[document.documentElement.clientWidth, document.documentElement.scrollWidth]')
             if (len(actions) != 3 or any(a['misses'] or a['broken'] for a in actions)
                     or widths[1] > widths[0] + 1):
@@ -840,6 +910,7 @@ def main():
                         raise AssertionError(f"{mode} rendered text changed at {changed}")
                 print(mode, "PASS", actual)
             check_entity_navigation(browser, args.dist.resolve())
+            check_short_search(browser, args.dist.resolve())
             check_narrow_phone_links(browser, args.dist.resolve())
             check_clinic_clock(browser, args.dist.resolve())
             check_reduced_motion_fragment(browser, args.dist.resolve())
