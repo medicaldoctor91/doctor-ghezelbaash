@@ -1779,6 +1779,9 @@
 /entity-facts/object_kind /croissant.json 303
 /entity-facts/datatype /croissant.json 303
 /entity-facts/language /croissant.json 303
+/assets/guide.70189516b44d.json /compat/a98397bd/guide.70189516b44d.json 200
+/assets/guide-meta.9c2ef4184b6f.json /compat/a98397bd/guide-meta.9c2ef4184b6f.json 200
+/assets/guide-search.c4f60a503645.json /compat/a98397bd/guide-search.c4f60a503645.json 200
 # Provenance vocabulary used outside the main graph
 /ontology/annotationApprovalStatus /provenance.jsonld 303
 /ontology/annotationBasis /provenance.jsonld 303
