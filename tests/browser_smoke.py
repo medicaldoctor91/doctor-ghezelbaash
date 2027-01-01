@@ -704,6 +704,68 @@ def check_clinic_clock(browser, root):
         context.close()
 
 
+def check_mobile_startup(browser, root):
+    """Check first scroll save and distinguish the cached article from the visible picture."""
+    def serve(route):
+        file = local_file(root, route.request.url)
+        if not file:
+            return route.abort()
+        mime = MIME.get(file.suffix) or mimetypes.guess_type(file.name)[0]
+        route.fulfill(path=file, content_type=mime or "application/octet-stream")
+
+    context = browser.new_context(viewport=dict(width=390, height=844), device_scale_factor=2,
+                                  is_mobile=True, has_touch=True, service_workers='block')
+    try:
+        context.route("**/*", serve)
+        page = context.new_page()
+        # The biography can legitimately load the same file. Distinguish a
+        # script-initiated clone request from the browser's own lazy loading.
+        network = context.new_cdp_session(page)
+        network.send("Network.enable")
+        images = []
+        network.on("Network.requestWillBeSent", lambda e:
+                   images.append((e["request"]["url"], e["initiator"]["type"]))
+                   if e.get("type") == "Image" else None)
+        # A forced geometry read in the bootstrap task used to save the
+        # initial position before the browser had processed the new layout.
+        page.add_init_script("""(() => {
+            const replace = history.replaceState;
+            window.syncInitialSave = false;
+            history.replaceState = function (state, ...args) {
+                if (state?.__completeGuideScroll && document.currentScript)
+                    window.syncInitialSave = true;
+                return replace.call(this, state, ...args);
+            };
+        })()""")
+        page.goto(ORIGIN + "/", wait_until="load")
+        assert page.evaluate("window.guideReaderState().documentReady")
+        page.wait_for_function("""() => {
+            const saved = history.state?.__completeGuideScroll;
+            return saved?.entry && saved.y === scrollY && saved.x === scrollX;
+        }""")
+        assert not page.evaluate("window.syncInitialSave"), "Synchronous initial scroll save"
+        hero = page.locator('.hero-figure img').first
+        fallback, selected = hero.evaluate("""async img => {
+            await img.decode();
+            return [img.src, img.currentSrc];
+        }""")
+        assert selected and any(url == selected for url, source in images), images
+        assert fallback == selected or (fallback, "script") not in images, images
+        bio = page.locator('#professional-biography-portrait-image')
+        bio.evaluate("img => img.scrollIntoView({block:'center', behavior:'instant'})")
+        page.wait_for_function("""() => {
+            const img = document.getElementById('professional-biography-portrait-image');
+            return img.complete && img.naturalWidth > 0;
+        }""")
+        bio.evaluate("img => img.decode()")
+        page.wait_for_function("""() => {
+            const saved = history.state?.__completeGuideScroll;
+            return scrollY > 0 && Math.abs(saved.y - scrollY) < 1;
+        }""")
+    finally:
+        context.close()
+
+
 def check_short_search(browser, root):
     """Test the visible portion of each result when fixed actions cannot fit below it."""
     def serve(route):
@@ -910,6 +972,7 @@ def main():
                         raise AssertionError(f"{mode} rendered text changed at {changed}")
                 print(mode, "PASS", actual)
             check_entity_navigation(browser, args.dist.resolve())
+            check_mobile_startup(browser, args.dist.resolve())
             check_short_search(browser, args.dist.resolve())
             check_narrow_phone_links(browser, args.dist.resolve())
             check_clinic_clock(browser, args.dist.resolve())
