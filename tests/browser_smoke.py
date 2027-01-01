@@ -766,6 +766,76 @@ def check_mobile_startup(browser, root):
         context.close()
 
 
+def check_progressive_home(browser, root):
+    """Keep the portrait visible before the end of its caption and stable as hours change."""
+    home = (root / "index.html").read_bytes()
+    # End this partial response inside the closed details, after the complete
+    # portrait, summary and badge. Do not invent a different stylesheet or SRI.
+    cut = home.index(b'<span id=medical-review-note')
+    assert home.index(b'</picture>') < home.index(b'</summary>') < cut
+    boundary = home.index(b'</header>') + len(b'</header>')
+
+    def serve(route):
+        file = local_file(root, route.request.url)
+        if file == root / 'index.html':
+            return route.fulfill(body=home[:end], content_type=MIME['.html'])
+        if file and route.request.resource_type in ('stylesheet', 'image', 'font'):
+            return route.fulfill(path=file, content_type=MIME.get(file.suffix) or mimetypes.guess_type(file.name)[0])
+        route.abort()
+
+    context = browser.new_context(viewport=dict(width=390, height=844), device_scale_factor=2,
+                                  is_mobile=True, has_touch=True, service_workers='block')
+    try:
+        context.route('**/*', serve)
+        page = context.new_page()
+        end = cut
+        page.goto(ORIGIN + '/')
+        portrait = page.locator('.entity-hero .hero-figure img')
+        portrait.evaluate('img => img.decode()')
+        assert page.locator('#medical-review-note').count() == 0
+        assert page.evaluate('document.styleSheets.length > 0')
+        assert portrait.is_visible(), 'Loaded portrait suppressed until the review link target arrives'
+        # Avoid showing a partially parsed badge or a link without its target.
+        assert page.locator('.hero-rating-seal').is_hidden()
+        assert page.locator('.hero-trust-item--review').is_hidden()
+        partial_box = portrait.bounding_box()
+        end = boundary
+        page.goto(ORIGIN + '/')
+        portrait.evaluate('img => img.decode()')
+        assert page.locator('#medical-review-note').count() == 1
+        assert portrait.bounding_box() == partial_box
+        assert page.locator('.hero-rating-seal').is_visible()
+        assert page.locator('.hero-trust-item--review').is_visible()
+        # Cover all four live labels as well as the server-rendered fallback.
+        # The clinic clock itself is exercised in check_clinic_clock.
+        for w in (320, 360, 375, 390, 412):
+            page.set_viewport_size(dict(width=w, height=844))
+            positions = page.evaluate("""async () => {
+                await document.fonts.ready;
+                const item = document.querySelector('[data-clinic-open-status]');
+                const label = item.querySelector('[data-clinic-open-status-label]');
+                const detail = item.querySelector('[data-clinic-open-status-detail]');
+                const original = [label.textContent, detail.textContent];
+                const output = [];
+                for (const [a,b] of [original, ['اکنون بسته است','بازگشایی شنبه ۱۶'],
+                       ['اکنون بسته است','امروز از ۱۶'], ['اکنون بسته است','فردا از ۱۶'],
+                       ['اکنون باز است','تا ساعت ۲۲']]) {
+                    label.textContent = a;
+                    detail.textContent = b;
+                    output.push([document.querySelector('.hero-figure img').getBoundingClientRect().top,
+                         [item,label,detail].every(e => e.scrollWidth <= e.clientWidth + 1 &&
+                                                       e.scrollHeight <= e.clientHeight + 1)]);
+                }
+                [label.textContent, detail.textContent] = original;
+                return output;
+            }""")
+            tops = [y for y, _ in positions]
+            assert max(tops) - min(tops) <= 1 and all(ok for _, ok in positions), (w, positions)
+        print('PASS progressive portrait and stable mobile clinic status')
+    finally:
+        context.close()
+
+
 def check_short_search(browser, root):
     """Test the visible portion of each result when fixed actions cannot fit below it."""
     def serve(route):
@@ -973,6 +1043,7 @@ def main():
                 print(mode, "PASS", actual)
             check_entity_navigation(browser, args.dist.resolve())
             check_mobile_startup(browser, args.dist.resolve())
+            check_progressive_home(browser, args.dist.resolve())
             check_short_search(browser, args.dist.resolve())
             check_narrow_phone_links(browser, args.dist.resolve())
             check_clinic_clock(browser, args.dist.resolve())
