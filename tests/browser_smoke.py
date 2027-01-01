@@ -772,8 +772,10 @@ def check_narrow_phone_links(browser, root):
                 return {action: link.dataset.quickAction, misses, broken};
               });
             }""")
-            if len(actions) != 3 or any(a['misses'] or a['broken'] for a in actions):
-                failures[path] = actions
+            widths = page.evaluate('[document.documentElement.clientWidth, document.documentElement.scrollWidth]')
+            if (len(actions) != 3 or any(a['misses'] or a['broken'] for a in actions)
+                    or widths[1] > widths[0] + 1):
+                failures[path] = {'widths': widths, 'actions': actions}
         assert not failures, failures
         print('PASS phone controls on narrow Persian, Arabic, English and Kurdish views')
     finally:
