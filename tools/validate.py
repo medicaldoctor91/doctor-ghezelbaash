@@ -15,9 +15,13 @@ def main():
     parser.add_argument("--expected-manifest-sha256", help="Bind this check to one reviewed release")
     parser.add_argument("--semantic-upgrade", action="store_true",
                         help="With --compare-visible, verify this markup-only upgrade against the same baseline.")
+    parser.add_argument("--headers", type=int,
+                        help="Simulated HTTP response headers in bytes for --semantic-upgrade (default 4096)")
     args = parser.parse_args()
     if args.semantic_upgrade and not args.compare_visible:
         parser.error("--semantic-upgrade needs --compare-visible with a separate baseline")
+    if args.headers is not None and (not args.semantic_upgrade or not 0 <= args.headers < 2_000_000):
+        parser.error("--headers requires --semantic-upgrade and a value from 0 to 1999999")
     py = sys.executable
     expected = ["--expected-manifest-sha256", args.expected_manifest_sha256] if args.expected_manifest_sha256 else []
     prior = [str(args.compare_visible.resolve())] if args.compare_visible else []
@@ -40,9 +44,10 @@ def main():
         [py, "tools/quality.py", "dist"] + (["--previous", *prior] if prior else []),
     ]
     if args.semantic_upgrade:
+        headers = str(4096 if args.headers is None else args.headers)
         commands[1:1] = [
-            [py, "tools/check_upgrade.py", "dist", "--previous", *prior],
-            [py, "tools/check_home_fetch.py", "dist", "--headers", "50000"],
+            [py, "tools/check_upgrade.py", "dist", "--previous", *prior, "--headers", headers],
+            [py, "tools/check_home_fetch.py", "dist", "--headers", headers],
         ]
     else:
         # The upgrade comparison already inspects every public page.

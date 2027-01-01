@@ -300,8 +300,53 @@ def responsive_portraits(main):
     return result
 
 
+def verified_catalog_rows(profile, main):
+    """Match anonymous clinical ListItems to complete reference rows, including their positions."""
+    verified, used = Graph(), set()
+    roots = set(profile.objects(DOC, SC.hasOfferCatalog))
+    if not roots:
+        return verified
+    require(len(roots) == 1 and roots == set(main.objects(DOC, SC.hasOfferCatalog)),
+            "Incorrect profile catalog")
+    root, = roots
+    groups = set(main.objects(root, SC.itemListElement))
+    require(groups and set(profile.objects(root, SC.itemListElement)) == groups,
+            "Profile catalog lost a clinical group")
+    # Consultations are direct offers outside the visible clinical directory.
+    direct = {SITE['aesthetic-medical-consultation-offer'],
+              SITE['free-online-aesthetic-initial-consultation-offer']}
+    expected = set(profile.objects(DOC, SC.makesOffer)) - direct
+    for group in groups:
+        require((group, RDF.type, SC.OfferCatalog) in profile, "Missing catalog group")
+        rows = set(profile.objects(group, SC.itemListElement))
+        require(rows, "Empty profile offer group")
+        for row in rows:
+            require(isinstance(row, BNode), "Invalid profile offer list entry")
+            values = set(profile.objects(row, SC.item))
+            require(len(values) == 1, "Expected a single item per offer entry")
+            offer, = values
+            require(offer in expected and offer not in used
+                    and (offer, RDF.type, SC.Offer) in profile
+                    and (offer, SC.offeredBy, DOC) in profile, "Wrong or reused catalog offer")
+            candidates = [ref for ref in main.objects(group, SC.itemListElement)
+                          if (ref, SC.item, offer) in main]
+            require(len(candidates) == 1, "Unverified clinical catalog membership")
+            facts = set(profile.predicate_objects(row))
+            require(facts == set(main.predicate_objects(candidates[0]))
+                    and {k for k, _ in facts} == {RDF.type, SC.position, SC.item}
+                    and (RDF.type, SC.ListItem) in facts, "Changed clinical listing or position")
+            require(set(profile.subject_predicates(row)) == {(group, SC.itemListElement)},
+                    "Unexpected link to anonymous catalog member")
+            used.add(offer)
+            verified.add((group, SC.itemListElement, row))
+            for key, value in facts:
+                verified.add((row, key, value))
+    require(used == expected, "Missing catalog offer")
+    return verified
+
+
 def check_profile(main, html):
-    """Check all RDF in the compact projection. Only paper coauthors are blank nodes."""
+    """Check all RDF in the compact projection. Verify coauthors and anonymous catalog rows separately."""
     reader = EmbeddedGraph()
     reader.feed(html)
     reader.close()
@@ -336,7 +381,8 @@ def check_profile(main, html):
 
     authors = anonymous_authors(profile)
     require(isomorphic(authors, anonymous_authors(main)), "Different paper authors")
-    require(all(t in authors for t in profile if any(isinstance(v, BNode) for v in t)),
+    catalog_rows = verified_catalog_rows(profile, main)
+    require(all(t in authors or t in catalog_rows for t in profile if any(isinstance(v, BNode) for v in t)),
             "Unverified anonymous profile claim")
     home = URIRef(str(SITE))
     roots = {s for s in profile.subjects(SC.url, home) if (s, RDF.type, SC.ProfilePage) in profile}

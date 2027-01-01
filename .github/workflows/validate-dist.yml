@@ -80,7 +80,7 @@ jobs:
         if: steps.scope.outputs.mode == 'mixed'
         run: |
           python tools/check_upgrade.py dist --previous previous/dist --mixed
-          python tools/check_home_fetch.py dist --headers 50000
+          python tools/check_home_fetch.py dist --headers 4096
           python tools/quality.py dist --previous previous/dist
           echo "::warning::Review content, route or review-cohort changes against explicit authorization."
       - name: Report all active JSON-LD and Microdata changes

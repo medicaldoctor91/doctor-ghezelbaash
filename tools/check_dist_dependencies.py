@@ -124,7 +124,7 @@ class Document(HTMLParser):
 
 def reader_release_error(signatures, documents, references):
     """One signature across live HTML. Pinned Reader bundles must be self-contained."""
-    if len(signatures) <= 1:
+    if not signatures:
         return None
     live = {sig for sig, names in signatures.items() if any(n.endswith('.html') for n in names)}
     if len(live) != 1:
@@ -135,25 +135,40 @@ def reader_release_error(signatures, documents, references):
             links[ref['source'], ref['attribute']].append(ref['url'])
     markers = {doc.label: doc.signatures for doc in documents}
     for sig, names in signatures.items():
-        assets = {}
+        # Changing only structured data rotates the guide and its metadata.
+        # Both shells use the same article/search signature, including old tabs.
+        assets = defaultdict(list)
         for name in names:
             if name.endswith('.html'):
                 continue
             match = re.fullmatch(r'assets/(guide|guide-search|guide-meta)\.[a-f0-9]{12}\.json', name)
-            if not match or match[1] in assets:
-                return f'unknown or duplicate Reader asset {name}'
-            assets[match[1]] = name
-        if set(assets) != {'guide', 'guide-search', 'guide-meta'}:
+            if not match:
+                return f'unknown Reader asset {name}'
+            assets[match[1]].append(name)
+        if set(assets) != {'guide', 'guide-search', 'guide-meta'} or len(assets['guide-search']) != 1:
             return f'incomplete Reader release {sig}'
-        shell = assets['guide']
-        if (links[shell, 'metadataPath'] != ['/' + assets['guide-meta']]
-                or markers.get(shell + '#html') != [sig]
-                or links[shell + '#html', 'meta@guide-search-resource'] != ['/' + assets['guide-search']]):
-            return f'mixed Reader bundle at {shell}'
+        search = '/' + assets['guide-search'][0]
+        metadata = []
+        shells = set()
+        for shell in assets['guide']:
+            target = links[shell, 'metadataPath']
+            if (len(target) != 1 or markers.get(shell + '#html') != [sig]
+                    or links[shell + '#html', 'meta@guide-search-resource'] != [search]):
+                return f'mixed Reader bundle at {shell}'
+            metadata.append(target[0])
+            shells.add('/' + shell)
+        if (len(shells) != len(assets['guide']) or len(set(metadata)) != len(metadata)
+                or sorted(metadata) != sorted('/' + path for path in assets['guide-meta'])):
+            return f'unpaired Reader assets in {sig}'
+        active = set()
         for page in (n for n in names if n.endswith('.html')):
-            if (links[page, 'meta@guide-reader-resource'] != ['/' + shell]
-                    or links[page, 'meta@guide-search-resource'] != ['/' + assets['guide-search']]):
+            chosen = links[page, 'meta@guide-reader-resource']
+            if (len(chosen) != 1 or chosen[0] not in shells
+                    or links[page, 'meta@guide-search-resource'] != [search]):
                 return f'mixed Reader release at {page}'
+            active.add(chosen[0])
+        if len(active) > 1:
+            return f'mixed active Reader bundles in {sig}'
     return None
 
 

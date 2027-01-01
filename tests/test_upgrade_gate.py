@@ -13,6 +13,19 @@ class UpgradeChecks(TestCase):
             with self.subTest(size=size), self.assertRaises(ValueError):
                 check_bytes('/demo', size, headers)
 
+    def test_html_budget_includes_the_entire_response_header_block(self):
+        for headers in (0, 1634, 4096, 50_000, 64_000):
+            body = 2_000_000 - headers
+            self.assertEqual(check_bytes('index.html', body, headers), 0)
+            with self.assertRaisesRegex(ValueError, 'Body budget'):
+                check_bytes('index.html', body + 1, headers)
+        with self.assertRaisesRegex(ValueError, 'Invalid header'):
+            check_bytes('index.html', 1, -1)
+        with self.assertRaisesRegex(ValueError, 'Invalid header'):
+            check_bytes('index.html', 1, 2_000_000)
+        with self.assertRaisesRegex(ValueError, 'Body budget'):
+            check_bytes('graph.jsonld', 1_950_001, 4096)
+
     def test_search_result_identity(self):
         existing = dict(a=('first', '/a'), b=('second', '/b'))
         preserve_search(existing, dict(b=existing['b'], a=existing['a'], c=('fresh','/c')))

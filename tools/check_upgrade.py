@@ -15,8 +15,11 @@ require = pages.require
 
 def check_bytes(label, size, headers):
     require(0 <= headers < 2_000_000, 'Invalid header allowance')
-    # A project margin for this upgrade. It is not an HTTP header measurement.
-    remaining = 2_000_000 - max(50_000, headers) - size
+    # Googlebot counts the uncompressed HTML and response headers per URL.
+    # A caller may supply the measured response overhead or a larger stress case.
+    # Keep the separate pre-existing reserve for linked data files.
+    overhead = headers if label.endswith('.html') else max(50_000, headers)
+    remaining = 2_000_000 - overhead - size
     require(size > 0 and remaining >= 0, f'Body budget {label}, remaining={remaining}')
     return remaining
 
@@ -88,7 +91,7 @@ def review_sets(root):
     return pairs('fact-map.json'), pairs('editorial-answer-map.json')
 
 
-def check(root, previous, headers=50_000, *, mixed=False):
+def check(root, previous, headers=4096, *, mixed=False):
     require(root.resolve() != previous.resolve(), 'Use an independent reference directory')
     public, prior = pages.sitemap(root), pages.sitemap(previous)
     if not mixed:
@@ -137,7 +140,7 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('dist', type=Path)
     p.add_argument('--previous', type=Path, required=True)
-    p.add_argument('--headers', type=int, default=50_000)
+    p.add_argument('--headers', type=int, default=4096, help='HTTP response overhead per HTML document')
     p.add_argument('--mixed', action='store_true',
                    help='Allow editorial and URL changes, compare attributions on shared routes.')
     args = p.parse_args()

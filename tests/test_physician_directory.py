@@ -145,7 +145,17 @@ class Directory(unittest.TestCase):
                 self.assertTrue(expected)
                 self.assertEqual(pages.types(n), expected)
                 self.assertTrue(all((URIRef(k), RDF.type, SC[kind]) in self.g for kind in expected))
-                self.assertNotIn("offers", n)
+                # Only the confirmed Service carries its canonical Offer. The
+                # separately identified migraine therapy remains a topic.
+                if k == THERAPY:
+                    self.assertNotIn("offers", n)
+                    self.assertFalse(self.edges[HOME][k, "offers"])
+                else:
+                    offer, = self.g.objects(URIRef(k), SC.offers)
+                    self.assertEqual(refs(n, "offers"), {str(offer)})
+                    self.assertEqual(self.edges[HOME][k, "offers"], {str(offer)})
+                    self.assertEqual(self.edges[HOME][str(offer), "itemOffered"], {k})
+                    self.assertEqual(self.edges[HOME][str(offer), "offeredBy"], {DOCTOR})
                 self.assertTrue(expected - {"Service"})
                 self.assertEqual("Service" in expected, k != THERAPY)
                 assert_route(self.edges[HOME], k)
@@ -170,7 +180,22 @@ class Directory(unittest.TestCase):
         self.assertEqual(self.edges[HOME][online, "providesService"], {REMOTE})
         self.assertFalse(self.edges[HOME][online, "serviceLocation"])
         self.assertNotIn(VISIT, self.edges[HOME][DOCTOR, "availableService"])
-        self.assertTrue(all(not self.edges[HOME][s, "offers"] for s in services))
+        # Require the exact reviewed home/office set, including the separate
+        # migraine Service. No extra offerings may come from a mention.
+        for url, expected in ((HOME, physical | {REMOTE}), (OFFICE, physical)):
+            edges = self.edges[url]
+            self.assertEqual({s for (s, p), v in edges.items() if p == "offers" and v}, expected)
+            identifiers = set()
+            for k in expected:
+                offer, = self.g.objects(URIRef(k), SC.offers)
+                self.assertNotIn(str(offer), identifiers)
+                identifiers.add(str(offer))
+                self.assertEqual(edges[k, "offers"], {str(offer)})
+                self.assertEqual(edges[str(offer), "itemOffered"], {k})
+                self.assertEqual(edges[str(offer), "offeredBy"], {DOCTOR})
+                self.assertEqual(edges[str(offer), "availableAtOrFrom"],
+                                 set() if k == REMOTE else {OFFICE})
+            self.assertEqual(edges[DOCTOR, "makesOffer"], identifiers)
         self.assertTrue(all("Service" in pages.types(self.nodes[HOME][s]) for s in services))
 
     def test_profile_reference_validation_is_not_inference(self):

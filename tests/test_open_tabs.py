@@ -65,6 +65,9 @@ PINNED = PREVIOUS | RELEASE_710CE463 | RELEASE_131CC65A | RELEASE_500D1A2D | REL
 # Preserve each immutable file used by the preceding Reader at its own URL.
 # These files consume no Pages rewrites when the active assets rotate.
 DIRECT = {
+    # Tabs opened on 44789a6d retain their complete guide and prior profile.
+    'guide.1e86e23dc949.json': '1e86e23dc9498d525a14d23b9a87eee00cf1f4cb27214554ef422e267783d48c',
+    'guide-meta.8229ddcb3ccb.json': '8229ddcb3ccb0297c9a399a5ecbe3062a8ac3bd7046df1f0d5c550ad7821c092',
     'guide.f77ed977b04d.json': 'f77ed977b04dc68ac454ebb5df56d3e84aec74effe0b035937dbd9fd9773b33e',
     'guide-meta.52f4fb142a65.json': '52f4fb142a650c1a9e61b69e38ed159d09e8b664f8c9efd9f183e8f4a8f74cd9',
     'guide-search.98bcec57a890.json': '98bcec57a8905fbfa45ed3dc2d46bdc2618b5db0ec4b81a6ce8044b2ce127400',
@@ -159,6 +162,30 @@ class OpenTabs(unittest.TestCase):
                 self.assertNotEqual(good, link['url'])
                 self.assertIsNotNone(reader_release_error(groups, docs, refs))
                 link['url'] = good
+        # One signature may support two metadata versions, but each guide
+        # must have its own metadata. All live HTML must use one version.
+        key = 'a' * 64
+        first = groups[key][0]
+        second, other = ['assets/' + name + '.' + 'c' * 12 + '.json'
+                         for name in ('guide', 'guide-meta')]
+        doc = Document(second + '#html', 'https://www.ghezelbaash.ir/')
+        doc.signatures = [key]
+        docs.append(doc)
+        groups[key].extend([second, other, 'focused.html'])
+        refs.extend([dict(source=second, attribute='metadataPath', url='/' + other),
+                     dict(source=doc.label, attribute='meta@guide-search-resource', url='/' + groups[key][2]),
+                     dict(source='focused.html', attribute='meta@guide-reader-resource', url='/' + first),
+                     dict(source='focused.html', attribute='meta@guide-search-resource', url='/' + groups[key][2])])
+        self.assertIsNone(reader_release_error(groups, docs, refs))
+        for offset, wrong in ((-4, groups[key][1]), (-3, groups['b' * 64][2]), (-2, second)):
+            old = refs[offset]['url']
+            refs[offset]['url'] = '/' + wrong
+            self.assertIsNotNone(reader_release_error(groups, docs, refs))
+            refs[offset]['url'] = old
+        groups[key].remove(other)
+        self.assertIsNotNone(reader_release_error(groups, docs, refs))
+        groups[key].append(other)
+        self.assertIsNone(reader_release_error(groups, docs, refs))
         groups['b' * 64].append('focused.html')
         self.assertIsNotNone(reader_release_error(groups, docs, refs))
         groups['b' * 64].pop()

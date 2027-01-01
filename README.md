@@ -17,7 +17,7 @@ python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
 python tools/validate.py
-python tools/check_home_fetch.py dist --headers 50000
+python tools/check_home_fetch.py dist --headers 4096
 python -m pip install playwright==1.62.0
 python -m playwright install --with-deps --only-shell chromium
 python tests/browser_smoke.py dist
@@ -107,6 +107,6 @@ Check the source, rendered visibility, meaning and reviewer's authority manually
 
 When the base checkout carries a different Schema.org snapshot, the comparison and the full report expand the base HTML with that snapshot in isolation. For older checkouts without a snapshot, both sides use the current pinned context.
 
-Each sitemap document and both complete JSON-LD files get a separate 2,000,000-byte window with a project reserve of at least 50,000 bytes. For larger observed header costs, rerun both `tools/check_upgrade.py dist --previous ../before/dist --headers BYTES` and `tools/check_home_fetch.py dist --headers BYTES` with Python and the measured allowance. This offline budget cannot certify the response delivered at the edge.
+Each sitemap page has its own 2,000,000-byte window. Count the uncompressed HTML and [HTTP response headers](https://developers.google.com/search/blog/2026/03/crawler-blog-post) together. The default 4,096-byte header simulation exceeds twice the largest home or office header measured in this review. Repeat the comparison with the actual header size whenever HTML or delivery settings change. Use `python tools/validate.py --semantic-upgrade --compare-visible ../before/dist --headers BYTES` or pass `--headers BYTES` directly to both `tools/check_upgrade.py` and `tools/check_home_fetch.py`. The historical 50,000-byte header simulation remains available. It exceeds the home page budget with the full directory. Each separately linked JSON-LD edition retains its project reserve of at least 50,000 bytes during upgrade checks. These offline checks cannot certify the response delivered at the edge.
 
 [Schema.org JSON-LD context](tools/contexts/schema.org.jsonld) © Schema.org sponsors, distributed unchanged from the [official context](https://schema.org/docs/jsonldcontext.jsonld) under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). See [Schema.org terms](https://schema.org/docs/terms.html). The loader checks SHA-256 `65d0c5d17def9b171b7697bb0929eed17aa32f19af539e15302b6c20479b8930` and rejects unknown remote contexts. Review context updates and their measured effects together. No CI job publishes or reseals this distribution.

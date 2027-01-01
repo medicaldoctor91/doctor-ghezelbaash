@@ -31,6 +31,39 @@ class ProfileDelivery(unittest.TestCase):
         self.assertTrue(self.doc.xpath('//head/link[@rel="describedby" and @href="/graph.compact.jsonld"]'))
         self.assertTrue(self.doc.xpath('//body//a[@href="/graph.jsonld"]'))
 
+    def test_anonymous_catalog_rows_match_the_edition_exactly(self):
+        sc = semantic.SC
+        profile, _ = semantic.check_profile(self.main, self.body)
+        verified = semantic.verified_catalog_rows(profile, self.main)
+        entries = list(verified.subjects(semantic.RDF.type, sc.ListItem))
+        root, = profile.objects(semantic.DOC, sc.hasOfferCatalog)
+        self.assertTrue(entries)
+        row = entries[0]
+        group, = verified.subjects(sc.itemListElement, row)
+        other = next(g for g in profile.objects(root, sc.itemListElement) if g != group)
+        item, = profile.objects(row, sc.item)
+        visit = semantic.SITE["aesthetic-medical-consultation-offer"]
+        changes = {
+            "missing member": lambda g: g.remove((group, sc.itemListElement, row)),
+            "wrong position": lambda g: g.set((row, sc.position, Literal(-1))),
+            "substituted offer": lambda g: g.set((row, sc.item, visit)),
+            "two offers": lambda g: g.add((row, sc.item, visit)),
+            "moved row": lambda g: (g.remove((group, sc.itemListElement, row)),
+                                    g.add((other, sc.itemListElement, row))),
+            "shared member": lambda g: g.add((other, sc.itemListElement, row)),
+            "extra fact": lambda g: g.add((row, sc.name, Literal("unverified"))),
+            "different type": lambda g: g.set((row, semantic.RDF.type, sc.Person)),
+            "wrong physician": lambda g: g.remove((item, sc.offeredBy, semantic.DOC)),
+            "wrong incoming relation": lambda g: g.add((semantic.DOC, sc.author, row)),
+        }
+        for label, mutate in changes.items():
+            with self.subTest(label=label):
+                corrupted = Graph()
+                corrupted += profile
+                mutate(corrupted)
+                with self.assertRaises(ValueError):
+                    semantic.verified_catalog_rows(corrupted, self.main)
+
     def test_biography_cites_the_papers_with_their_own_headlines_and_authors(self):
         # Select the works from the edition, not from the page under test.
         _, edition = pages.collect_nodes([json.loads((ROOT / "graph.jsonld").read_bytes())], HOME)
