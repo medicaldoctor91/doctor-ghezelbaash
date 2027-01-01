@@ -395,7 +395,6 @@ main, .guide-reader{inline-size:100%;padding-inline:clamp(1rem, 4vw, 1.25rem)}
 }
 #guide-search .guide-search__results{max-block-size:min(46dvh,25rem,var(--search-room,100dvh))}
 @media (max-width:720px){#guide-search .guide-search__results{max-block-size:min(48dvh,var(--search-room,100dvh))}}
-.quick-actions[lang=en] .quick-actions__item{white-space:normal}
 .quick-actions [data-quick-action-label]{min-inline-size:0;overflow-wrap:anywhere}
 [data-topic-navigation] a[href]{scroll-margin-block-end:2.5rem}
 
@@ -415,4 +414,24 @@ main, .guide-reader{inline-size:100%;padding-inline:clamp(1rem, 4vw, 1.25rem)}
     @container guide-table (width < calc(27rem - 1px)){table:has(> thead > tr > :nth-child(3)) .table-scroll-hint{display:block}}
   }
 }
-
+/* Fit action labels to the available width in text units, including enlarged root type. */
+@media screen{
+ .quick-actions{container:actions/inline-size}
+ .quick-actions .quick-actions__item{white-space:normal}
+ @container actions (width < 17rem){
+  .quick-actions__bar{grid-template-columns:minmax(0,.85fr) minmax(0,1.2fr) minmax(0,1.1fr);padding-inline:.12rem;border-radius:1rem}
+  .quick-actions:lang(fa) .quick-actions__bar{grid-template-columns:minmax(0,.7fr) minmax(0,1.2fr) minmax(0,1fr)}
+  .quick-actions:lang(ckb) .quick-actions__bar{grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) minmax(0,.85fr)}
+  .quick-actions__item{flex-direction:column;gap:.08rem;padding:.12rem 0;border-radius:.6rem}
+ }
+ @container actions (width < 22rem){
+  .quick-actions:lang(en) .quick-actions__bar{grid-template-columns:minmax(0,.85fr) minmax(0,1.2fr) minmax(0,1.1fr);padding-inline:.12rem;border-radius:1rem}
+  .quick-actions:lang(en) .quick-actions__item{flex-direction:column;gap:.08rem;padding:.12rem 0;border-radius:.6rem}
+ }
+ @container actions (width < 14rem){
+  .quick-actions:lang(en) .quick-actions__bar{grid-template-columns:minmax(0,.75fr) minmax(0,1.6fr);padding-block:.08rem}
+  .quick-actions:lang(en) .quick-actions__item--phone{grid-row:1/3}
+  .quick-actions:lang(en) .quick-actions__item:not(.quick-actions__item--phone){flex-direction:row;min-height:2rem;gap:.12rem}
+  .quick-actions:lang(en) .quick-actions__item+.quick-actions__item:before{display:none}
+ }
+}

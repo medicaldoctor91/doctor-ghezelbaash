@@ -732,6 +732,35 @@ def check_narrow_phone_links(browser, root):
                       box.left >= 0 && box.right <= innerWidth && box.height >= 24];
             }""")
             assert all(bounds), (path, bounds)
+            # A phone can be on screen while its label breaks into individual
+            # letters, or another action covers the end of a line at 200% type.
+            page.evaluate("document.documentElement.style.fontSize = '32px'")
+            actions = page.evaluate(r"""async () => {
+              await document.fonts.ready;
+              return [...document.querySelectorAll('.quick-actions__item')].map(link => {
+                const label = link.querySelector('[data-quick-action-label]');
+                const range = document.createRange();
+                range.selectNodeContents(label);
+                const hit = (x, y) => link.contains(document.elementFromPoint(x, y));
+                const icon = link.querySelector('svg').getBoundingClientRect();
+                const reachable = hit(icon.x + icon.width / 2, icon.y + icon.height / 2) &&
+                  [...range.getClientRects()].every(r => r.width < 4 ||
+                    [r.left + 2, r.right - 2].every(x => hit(x, r.top + r.height / 2)));
+                const broken = [];
+                const walker = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
+                for (let node; (node = walker.nextNode());) {
+                  for (const word of node.data.matchAll(/\S+/gu)) {
+                    range.setStart(node, word.index);
+                    range.setEnd(node, word.index + word[0].length);
+                    const rows = [...range.getClientRects()].map(r => Math.round(r.top));
+                    if (new Set(rows).size > 1) broken.push(word[0]);
+                  }
+                }
+                return {action: link.dataset.quickAction, reachable, broken};
+              });
+            }""")
+            assert len(actions) == 3 and all(item['reachable'] and not item['broken']
+                                             for item in actions), (path, actions)
         print('PASS phone controls on narrow Persian, Arabic, English and Kurdish views')
     finally:
         context.close()
