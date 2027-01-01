@@ -98,8 +98,27 @@ def check_practice_and_care(ld, inline, local, full, url):
                           "Unresolved migraine therapy and service")
             continue
         pages.require(refs(full[service], "provider") == {DOCTOR}, "Wrong provider in edition")
-        # The biography lists procedures under the person. A service offer
-        # and channel are separate claims and belong on the clinical pages.
+        # Clinical attribution also appears on the biography. Even a procedure
+        # that is a Service there must not acquire an unrelated sales offer.
+        if url == BIO_PAGE.split("#")[0]:
+            pages.require(not (ld[service, "offers"] or inline[service, "offers"]
+                               or ld[DOCTOR, "makesOffer"] or inline[DOCTOR, "makesOffer"]),
+                          "An inappropriate offer was attached to the biography")
+            if "Service" in pages.types(local[service]):
+                channel = directory.CHANNEL
+                for subject, field, target in (
+                    (service, "provider", DOCTOR),
+                    (service, "availableChannel", channel),
+                    (channel, "serviceLocation", OFFICE),
+                ):
+                    pages.require(ld[subject, field] == {target} and inline[subject, field] == [target],
+                                  f"Incorrect biography {field}")
+                pages.require(service in ld[channel, "providesService"]
+                              and inline[channel, "providesService"].count(service) == 1,
+                              "Missing reciprocal biography channel")
+            else:
+                pages.require(not (ld[service, "availableChannel"] or inline[service, "availableChannel"]),
+                              "Channel without service attribution")
         if "Service" in pages.types(local[service]):
             pages.require(ld[service, "provider"] == {DOCTOR}, "Medical service without correct provider")
         else:
@@ -393,11 +412,18 @@ class DeliveredPhysician(unittest.TestCase):
         self.assertEqual(ld[session, "recordedIn"], {video})
         self.assertIn(video, ld[DOCTOR, "subjectOf"])
         self.assertIn(video, ld[BIO_PAGE, "video"])
-        procedure = next(iter(ld[DOCTOR, "availableService"]))
-        altered = deepcopy(ld)
-        altered[procedure, "offers"] = {HOME + "unrelated-offer"}
-        with self.assertRaisesRegex(ValueError, "inappropriate offer"):
-            check_practice_and_care(altered, md, local, self.edition, url)
+        check_practice_and_care(ld, md, local, self.edition, url)
+        self.assertTrue(ld[DOCTOR, "availableService"])
+        for procedure in sorted(ld[DOCTOR, "availableService"]):
+            with self.subTest(service=procedure):
+                altered = deepcopy(ld)
+                altered[procedure, "offers"] = {HOME + "unrelated-offer"}
+                with self.assertRaisesRegex(ValueError, "inappropriate offer"):
+                    check_practice_and_care(altered, md, local, self.edition, url)
+                altered_inline = deepcopy(md)
+                altered_inline[procedure, "offers"] = [HOME + "unrelated-offer"]
+                with self.assertRaisesRegex(ValueError, "inappropriate offer"):
+                    check_practice_and_care(ld, altered_inline, local, self.edition, url)
         for subject, fields in ((BIO_PAGE, ("citation", "video")),
                                 (DOCTOR, ("skills", "hasOfferCatalog", "hasCredential",
                                           "hasOccupation", "subjectOf"))):
