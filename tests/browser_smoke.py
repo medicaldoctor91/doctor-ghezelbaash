@@ -718,6 +718,7 @@ def check_narrow_phone_links(browser, root):
     try:
         context.route("**/*", serve)
         page = context.new_page()
+        failures = {}
         for path in ('/aesthetic-guide-ckb-iq', '/aesthetic-guide-en', '/aesthetic-guide-ar-iq',
                      '/video-saeed-ghezelbash-kurdish-patient-review', '/botox'):
             page.goto(ORIGIN + path, wait_until='domcontentloaded')
@@ -741,11 +742,23 @@ def check_narrow_phone_links(browser, root):
                 const label = link.querySelector('[data-quick-action-label]');
                 const range = document.createRange();
                 range.selectNodeContents(label);
-                const hit = (x, y) => link.contains(document.elementFromPoint(x, y));
+                const misses = [];
+                const checkPoint = (part, x, y) => {
+                  const target = document.elementFromPoint(x, y);
+                  if (!link.contains(target)) {
+                    const box = link.getBoundingClientRect();
+                    misses.push({part, x, y, hit: target?.closest('a')?.dataset.quickAction ||
+                      target?.getAttribute('class') || target?.tagName || 'outside viewport',
+                      box: [box.left, box.top, box.right, box.bottom], viewport: [innerWidth, innerHeight]});
+                  }
+                };
                 const icon = link.querySelector('svg').getBoundingClientRect();
-                const reachable = hit(icon.x + icon.width / 2, icon.y + icon.height / 2) &&
-                  [...range.getClientRects()].every(r => r.width < 4 ||
-                    [r.left + 2, r.right - 2].every(x => hit(x, r.top + r.height / 2)));
+                checkPoint('icon', icon.x + icon.width / 2, icon.y + icon.height / 2);
+                for (const r of range.getClientRects()) {
+                  if (r.width < 4) continue;
+                  checkPoint('left', r.left + 2, r.top + r.height / 2);
+                  checkPoint('right', r.right - 2, r.top + r.height / 2);
+                }
                 const broken = [];
                 const walker = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
                 for (let node; (node = walker.nextNode());) {
@@ -756,11 +769,12 @@ def check_narrow_phone_links(browser, root):
                     if (new Set(rows).size > 1) broken.push(word[0]);
                   }
                 }
-                return {action: link.dataset.quickAction, reachable, broken};
+                return {action: link.dataset.quickAction, misses, broken};
               });
             }""")
-            assert len(actions) == 3 and all(item['reachable'] and not item['broken']
-                                             for item in actions), (path, actions)
+            if len(actions) != 3 or any(a['misses'] or a['broken'] for a in actions):
+                failures[path] = actions
+        assert not failures, failures
         print('PASS phone controls on narrow Persian, Arabic, English and Kurdish views')
     finally:
         context.close()
