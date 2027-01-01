@@ -49,6 +49,55 @@ def center(page, selector):
     return point[:2]
 
 
+def idle_controls(page):
+    # No user scroll, focus or query may be needed to reach the contact links.
+    for width, height, font in [(360, 640, 24), (915, 412, 20), (512, 320, 16),
+                                (844, 390, 20), (320, 568, 24), (390, 844, 32)]:
+        page.set_viewport_size({"width": width, "height": height})
+        page.evaluate("px=>document.documentElement.style.fontSize=px+'px'", font)
+        settle(page)
+        center(page, FIELD)
+        result = page.evaluate("""() => {
+            const bar=document.querySelector(".quick-actions__bar");
+            const input=document.querySelector("#guide-search-input");
+            const hit=[...bar.querySelectorAll("a[href]")].map(a=>{
+                const r=a.getBoundingClientRect();
+                return a.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+            });
+            return [scrollY,input.value,document.activeElement===input,
+                    getComputedStyle(bar).opacity,hit];
+        }""")
+        assert result == [0, "", False, "1", [True]*3], (width, height, font, result)
+    # At high text zoom the whole form may be below the first screen.
+    # Check the resting contacts and scroll manually until the field also fits.
+    for width, height, font in [(568, 320, 24), (667, 375, 24), (360, 640, 32)]:
+        page.set_viewport_size({"width": width, "height": height})
+        page.evaluate("px=>document.documentElement.style.fontSize=px+'px'", font)
+        settle(page)
+        bar = page.locator(".quick-actions__bar")
+        links = bar.locator("a[href]")
+        assert links.count() == 3
+        for phase in ("initial", "after scroll"):
+            if phase == "after scroll":
+                page.evaluate("""() => {
+                    const field=document.querySelector("#guide-search-input").getBoundingClientRect();
+                    const bar=document.querySelector(".quick-actions__bar").getBoundingClientRect();
+                    scrollBy({top:Math.max(0,Math.ceil(field.bottom-bar.top+8)),behavior:"instant"});
+                }""")
+                settle(page)
+                center(page, FIELD)
+            assert bar.evaluate("b=>getComputedStyle(b).opacity==='1'")
+            for link in links.all():
+                assert link.evaluate("""a=>{
+                    const r=a.getBoundingClientRect();
+                    return a.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+                }"""), (width, height, font, phase)
+        page.evaluate("scrollTo({top:0,behavior:'instant'})")
+        settle(page)
+    print("PASS initial and scrolled search and contact controls")
+    page.evaluate("document.documentElement.style.removeProperty('font-size')")
+
+
 def exercise(browser, root, motion="reduce"):
     ctx = browser.new_context(is_mobile=True, has_touch=True, locale="fa-IR",
                               timezone_id="Asia/Tehran", service_workers="block",
@@ -61,6 +110,9 @@ def exercise(browser, root, motion="reduce"):
     page.goto(ORIGIN + "/", wait_until="domcontentloaded")
     field = page.locator(FIELD)
     field.wait_for(state="visible")
+    page.wait_for_load_state("load")
+    page.wait_for_function("() => typeof window.guideReaderState === 'function'")
+    idle_controls(page)
     links = page.locator(LINK)
     for w, h in [(568,320), (667,375), (844,390), (390,844), (1366,900)]:
         page.set_viewport_size({"width": w, "height": h})

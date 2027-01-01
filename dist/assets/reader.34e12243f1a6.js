@@ -175,17 +175,51 @@ function watchSearch(){
   topBand?.disconnect();
   const {top,right,bottom,left}=bar.getBoundingClientRect();
   function observeBox(x,y,r,b,nodes,element,attribute){
-    const margin=[-y,r-innerWidth,b-innerHeight,-x].map(n=>Math.ceil(n+1)+"px").join(" ");
+    const margin=[-y,r-innerWidth,b-innerHeight,-x]
+      .map(n=>(element===actions?Math.floor(n):Math.ceil(n+1))+"px").join(" ");
     const covered=new Set;
     const observer=new IntersectionObserver((entries,current)=>{
       if(current!==band&&current!==topBand)return;
-      for(const e of entries)e.isIntersecting?covered.add(e.target):covered.delete(e.target);
+      for(const e of entries){
+        const hit=e.isIntersecting&&e.intersectionRect.width>0&&e.intersectionRect.height>0;
+        if(hit)covered.add(e.target);else covered.delete(e.target);
+      }
       element.toggleAttribute(attribute,covered.size>0);
-    },{rootMargin:margin});
+    },{rootMargin:margin,threshold:[0,.000001]});
     for(const node of nodes)observer.observe(node);
     return observer;
   }
-  band=observeBox(left,top,right,bottom,[h,g],actions,"data-search-overlap");
+  // Preserve the reading order of links. On a crowded first screen the
+  // non-interactive subtitle can follow search. If even this would not fit,
+  // leave the field in normal reading order just beyond the contact bar.
+  const hero=h.closest(".entity-hero");
+  const subtitle=hero?.querySelector(".hero-subtitle");
+  if(subtitle){
+    if(innerWidth>960){
+      hero.removeAttribute("data-search-first");
+      hero.style.removeProperty("--intro-space");
+    }else if(scrollY<=1&&g.hidden&&!h.contains(s.activeElement)&&(window.visualViewport?.scale||1)<=1.01){
+      const style=getComputedStyle(subtitle),gap=parseFloat(getComputedStyle(hero).rowGap);
+      const field=h.getBoundingClientRect();
+      const room=parseFloat(style.paddingBottom);
+      const block=subtitle.getBoundingClientRect().height-room+
+        parseFloat(style.marginTop)+parseFloat(style.marginBottom)+gap;
+      const start=field.top+scrollY+(hero.hasAttribute("data-search-first")?block:-room);
+      const conflict=start<bottom+4&&start+field.height>top-4;
+      const first=conflict&&start+field.height-block<=top-4;
+      hero.toggleAttribute("data-search-first",first);
+      if(conflict&&!first)hero.style.setProperty("--intro-space",Math.ceil(bottom+4-start)+"px");
+      else hero.style.removeProperty("--intro-space");
+    }
+  }
+  // The rounded bar includes non-interactive padding. Only its links compete
+  // for taps. Round their box inward so a fractional gap never hides the bar.
+  // Keep the separate, enlarged hit area for the return-to-top button.
+  const links=Array.from(bar.querySelectorAll("a[href]"),a=>a.getBoundingClientRect());
+  if(links.length)band=observeBox(
+    Math.min(...links.map(r=>r.left)),Math.min(...links.map(r=>r.top)),
+    Math.max(...links.map(r=>r.right)),Math.max(...links.map(r=>r.bottom)),
+    [m,g],actions,"data-search-overlap");
   if(!v)return;
   const x=(left+right-v.offsetWidth)/2,y=top+v.offsetTop;
   const pad=Math.abs(parseFloat(getComputedStyle(v,"::before").top)||0);
@@ -248,7 +282,61 @@ if(keys.some(k=>k!=="t"&&k!=="video")){
     "gclid","fbclid","gad_source","gad_campaignid","gbraid","wbraid"];
   if(keys.some(k=>!allowed.includes(k)))return null;
 }
-const n=s.getElementById("video-saeed-ghezelbash-"+t),o=r===null?null:Number(r);if(!(n instanceof HTMLVideoElement)||e.pathname!=="/"&&e.pathname!=="/"+n.id)return null;if(r!==null&&(!r.trim()||!Number.isFinite(o)||o<0))return null;return{video:n,seconds:o}};let ce,le;const de=(e,{scroll:t=false,focus:r=false}={})=>{const n=le?.()
+const n=s.getElementById("video-saeed-ghezelbash-"+t),o=r===null?null:Number(r);if(!(n instanceof HTMLVideoElement)||e.pathname!=="/"&&e.pathname!=="/"+n.id)return null;if(r!==null&&(!r.trim()||!Number.isFinite(o)||o<0))return null;return{video:n,seconds:o}};
+// A timed link can stay focused across rotation. Refit only that view, and
+// relinquish it as soon as the user scrolls away or takes over the player.
+let stopVideoFit;
+function watchTimedPlayer(player,seconds){
+  if(!bar||s.activeElement!==player||!bar.getClientRects().length)return;
+  const initial=player.getBoundingClientRect();
+  if(initial.bottom<=0||initial.top>=innerHeight)return;
+  const control=new AbortController(),{signal}=control,href=location.href;
+  let width=innerWidth,position=scrollY,pending=0;
+  function stop(){
+    cancelAnimationFrame(pending);
+    control.abort();
+    stopVideoFit=undefined;
+  }
+  stopVideoFit=stop;
+  function invalid(){
+    return location.href!==href||!player.isConnected||s.activeElement!==player||
+      !player.paused||s.fullscreenElement||(window.visualViewport?.scale||1)>1.01;
+  }
+  function fit(){
+    pending=0;
+    if(invalid())return stop();
+    width=innerWidth;
+    const box=player.getBoundingClientRect();
+    const floor=Math.min(innerHeight,bar.getBoundingClientRect().top);
+    // Never pull an off-screen video back into view or sacrifice its top edge.
+    const extra=Math.min(box.top,box.bottom+8-floor);
+    if(extra>0&&box.top<innerHeight)scrollBy({top:Math.ceil(extra),behavior:"instant"});
+    position=scrollY;
+  }
+  function resized(){
+    if(invalid())return stop();
+    if(!pending&&width===innerWidth)return;
+    cancelAnimationFrame(pending);
+    pending=requestAnimationFrame(()=>{pending=requestAnimationFrame(fit)});
+  }
+  for(const type of ["pointerdown","touchstart","wheel","keydown","pagehide","popstate","hashchange"])
+    addEventListener(type,stop,{signal,passive:true,capture:true});
+  for(const type of ["blur","play","enterpictureinpicture"])
+    player.addEventListener(type,stop,{signal});
+  player.addEventListener("seeking",()=>{
+    if(Math.abs(player.currentTime-seconds)>.15)stop();
+  },{signal});
+  s.addEventListener("guide:primary-changed",stop,{signal});
+  addEventListener("scroll",()=>{
+    // A browser can anchor the document as part of reflow before firing resize.
+    if(!pending&&width===innerWidth&&Math.abs(scrollY-position)>2)stop();
+  },{signal,passive:true});
+  addEventListener("resize",resized,{signal});
+  window.visualViewport?.addEventListener("resize",resized,{signal});
+}
+let ce,le;const de=(e,{scroll:t=false,focus:r=false}={})=>{
+stopVideoFit?.();
+const n=le?.()
 ;const o=ce===e?.video?n:undefined;le=undefined;ce?.closest("figure")?.classList.remove("video-deeplink-target");ce=e?.video;if(!e)return;const{video:a,seconds:i}=e;Z(a);a.closest("figure")?.classList.add("video-deeplink-target");if(t){const e=location.pathname!=="/"&&a.closest("article[data-guide-primary]")?.querySelector("h1");if(e){
   Y(e);
   // Preserve the heading position when the player already clears the contact bar.
@@ -257,7 +345,9 @@ const n=s.getElementById("video-saeed-ghezelbash-"+t),o=r===null?null:Number(r);
     const extra=a.getBoundingClientRect().bottom+8-bar.getBoundingClientRect().top;
     if(extra>0)scrollBy({top:Math.ceil(extra),behavior:"instant"});
   }
-}else{Y(a);a.scrollIntoView({block:"center"})}}if(r)Q(a);if(i===null)return;const s=a.preload,c=location.href;const l=i>0?"auto":a.readyState<1?"metadata":s;const d=new AbortController;let u,f=false,p=false,h=false,m=false,g=!!o?.resume||!a.paused,y=o?.guardedPauses||0,w=!!o?.spaceDown;const v=["loadedmetadata","durationchange","loadeddata","progress","canplay","canplaythrough","suspend","seeked"];const S=()=>{if(f)return{resume:g,guardedPauses:y,spaceDown:w};f=true;d.abort();for(const e of v)a.removeEventListener(e,N);a.removeEventListener("play",E)
+}else{Y(a);a.scrollIntoView({block:"center"})}}if(r)Q(a);if(i===null)return;
+if(t&&r)watchTimedPlayer(a,i);
+const s=a.preload,c=location.href;const l=i>0?"auto":a.readyState<1?"metadata":s;const d=new AbortController;let u,f=false,p=false,h=false,m=false,g=!!o?.resume||!a.paused,y=o?.guardedPauses||0,w=!!o?.spaceDown;const v=["loadedmetadata","durationchange","loadeddata","progress","canplay","canplaythrough","suspend","seeked"];const S=()=>{if(f)return{resume:g,guardedPauses:y,spaceDown:w};f=true;d.abort();for(const e of v)a.removeEventListener(e,N);a.removeEventListener("play",E)
 ;a.removeEventListener("pause",A);a.removeEventListener("seeking",L);a.removeEventListener("keydown",x,true);a.removeEventListener("keypress",q,true);a.removeEventListener("keyup",q,true);a.removeEventListener("blur",k);a.removeEventListener("error",S);window.removeEventListener("blur",k);window.removeEventListener("pagehide",C);window.removeEventListener("pageshow",P);if(a.preload===l)a.preload=s;if(le===S)le=undefined;return{resume:g,guardedPauses:y,spaceDown:w}};const b=()=>{if(!a.paused){y++;a.pause()}};const E=()=>{if(!f){g=true;b()}};const A=()=>{if(y)y--;else g=false};const L=()=>{if(!p)S()};const k=()=>{if(w){w=false;N()}};const q=e=>{if(![" ","Spacebar","MediaPlayPause"].includes(e.key))return;e.preventDefault();if(e.type==="keyup"){if(w)g=!g;w=false;N()}};const x=e=>{if([" ","Spacebar","MediaPlayPause"].includes(e.key)){e.preventDefault();if(!e.repeat)w=true
 }else if(["Home","End"].includes(e.key)||a.readyState>0&&["ArrowLeft","ArrowRight"].includes(e.key))S()};const G=()=>!f&&a.isConnected&&location.href===c&&(!u||!a.currentSrc||a.currentSrc===u.href);const C=e=>{if(!e.persisted)S()};const P=e=>{if(!e.persisted)return;if(!G()){S();return}if(a.readyState===0){p=false;a.load()}N()};const I=async()=>{h=true;try{if(u.origin!==location.origin||u.username||u.password)throw new Error("Invalid local video source");const e=await fetch(u.href,{signal:d.signal});if(e.status!==200||e.url!==u.href||!/^video\/(?:mp4|webm)(?:;|$)/i.test(e.headers.get("Content-Type")||""))throw new Error("Invalid complete video response");const t=await e.arrayBuffer(),r=e.headers.get("Content-Length");if(!t.byteLength||r!==null&&Number(r)!==t.byteLength)throw new Error("Incomplete video response");if(!G()){S();return}m=true;a.load()}catch{if(!f)S()}};const N=()=>{if(f)return;if(!G()){S();return}
 if(a.readyState<1||!Number.isFinite(a.duration))return;if(!u)u=new URL(a.currentSrc,location.href);const e=Math.min(i,a.duration);if(p){if(a.seeking||a.readyState<2||w)return;const t=Math.abs(a.currentTime-e)<.15;S();if(t&&g)a.play().catch(()=>{});return}let t=e===0;for(let r=0;r<a.seekable.length;r++){if(e>=a.seekable.start(r)&&e<=a.seekable.end(r))t=true}if(!t){if(m)S();else if(!h)I();return}p=true;a.currentTime=e;if(!a.seeking)N()};le=S;for(const e of v)a.addEventListener(e,N);a.addEventListener("play",E);a.addEventListener("pause",A);a.addEventListener("seeking",L);a.addEventListener("keydown",x,true);a.addEventListener("keypress",q,true);a.addEventListener("keyup",q,true);a.addEventListener("blur",k);a.addEventListener("error",S);window.addEventListener("blur",k);window.addEventListener("pagehide",C);window.addEventListener("pageshow",P);a.preload=l;b();N()};let ue=0

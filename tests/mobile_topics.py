@@ -20,11 +20,17 @@ def exercise(browser, root, motion, baseline):
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.goto(ORIGIN + "/botox", wait_until="domcontentloaded")
+    # WebKit can restore the initial top position after DOMContentLoaded.
+    # Complete startup and font layout before placing the topic under the button.
+    page.wait_for_load_state("load")
+    page.wait_for_function("() => typeof window.guideReaderState === 'function'")
+    settle(page)
     link = page.locator(LINK)
     top = page.locator(TOP)
     for width, height in ((320, 568), (430, 932), (390, 844)):
         page.set_viewport_size(dict(width=width, height=height))
-        link.evaluate('a=>a.scrollIntoView({block:"center"})')
+        settle(page)
+        link.evaluate('a=>a.scrollIntoView({block:"center",behavior:"instant"})')
         page.wait_for_function('s=>document.querySelector(s).dataset.visible==="true"', arg=TOP)
         settle(page)
         link.evaluate("""a=>{
@@ -33,9 +39,15 @@ def exercise(browser, root, motion, baseline):
             scrollBy({top:b.y+b.height/2-t.y-t.height/2,behavior:'instant'});
         }""")
         settle(page)
+        # A link's centre may miss the button entirely on wider phones.
+        # Probe inside the actual intersection, including in baseline mode.
         x, y, hit = link.evaluate("""a=>{
+            const t=document.querySelector('[data-quick-actions-top]').getBoundingClientRect();
             const r=a.getBoundingClientRect();
-            const x=Math.round(r.left+r.width/2), y=Math.round(r.top+r.height/2);
+            const left=Math.max(r.left,t.left),right=Math.min(r.right,t.right);
+            const top=Math.max(r.top,t.top),bottom=Math.min(r.bottom,t.bottom);
+            if(right-left<2||bottom-top<2)throw Error("No testable topic/button overlap");
+            const x=Math.round((left+right)/2),y=Math.round((top+bottom)/2);
             return [x,y,document.elementFromPoint(x,y)?.closest('a')?.getAttribute('href')];
         }""")
         print(browser.version, width, height, motion, x, y, hit, flush=True)

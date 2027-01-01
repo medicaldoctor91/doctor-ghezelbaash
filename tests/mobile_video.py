@@ -105,6 +105,30 @@ def exercise(browser, root, baseline, motion, screenshots):
             if w == 1366:
                 assert data["heading"] >= 0, data
 
+        # A rotation alone must not require reopening the chapter or another seek.
+        for w, h, clip in [(320, 568, "jalupro-vs-profhilo"), (375, 667, KURDISH),
+                           (390, 844, "subcision-technique"), (375, 667, "thread-lift-workshop")]:
+            page.set_viewport_size({"width": w, "height": h})
+            target = ORIGIN + PREFIX + clip + "?t=7"
+            page.goto(target, wait_until="domcontentloaded")
+            sample("portrait-" + clip, 7)
+            page.set_viewport_size({"width": h, "height": w})
+            settle(page)
+            sample("rotated-" + clip, 7)
+            assert page.url == target
+        # Reading further down must cancel the automatic adjustment.
+        if browser.browser_type.name == "webkit":
+            # Mobile WebKit has no mouse wheel. Exercise independent scrolling
+            # while the player keeps focus, without sending a cancellation event.
+            page.evaluate("scrollBy({top:900,behavior:'instant'})")
+        else:
+            page.mouse.move(12, 100)
+            page.mouse.wheel(0, 900)
+        page.wait_for_function("() => document.querySelector('article[data-guide-primary] video').getBoundingClientRect().bottom < 0")
+        page.set_viewport_size({"width":375, "height":667})
+        settle(page)
+        assert page.evaluate(MEASURE)["bottom"] < 0, "rotation reset the reading position"
+
         page.set_viewport_size({"width":375, "height":667})
         page.goto(ORIGIN+PREFIX+KURDISH+"?t=7&utm_source=example", wait_until="domcontentloaded")
         sample("campaign", 7)
