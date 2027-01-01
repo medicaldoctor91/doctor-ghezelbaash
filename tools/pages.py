@@ -282,19 +282,37 @@ def collect_nodes(documents, url):
     """
     named, anonymous = {}, []
 
-    def visit(value, base):
+    def visit(value, base, terms=None, field=None):
         if isinstance(value, list):
-            return [visit(v, base) for v in value]
+            return [visit(v, base, terms, field) for v in value]
         if not isinstance(value, dict):
+            # Resolve only properties with an explicit matching Schema.org
+            # definition. Preserve IRI strings as strings for the separate
+            # check against recursive expansion of nested objects.
+            if terms and isinstance(value, str) and field in terms:
+                definition = terms[field]
+                if definition == {"@id": "https://schema.org/" + field, "@type": "@id"}:
+                    return urljoin(base, value)
+                if field == "name" and definition == {"@id": "https://schema.org/name", "@language": "fa"}:
+                    return {"@value": value, "@language": "fa"}
             return value
         for context in as_list(value.get("@context", [])):
-            if isinstance(context, dict) and context.get("@base"):
+            if not isinstance(context, dict):
+                terms = None
+                continue
+            if context.get("@base"):
                 base = urljoin(base, context["@base"])
+            terms = {**(terms or {}), **context}
         if "@graph" in value:
-            visit(image_dimensions(value["@graph"]), base)
+            visit(image_dimensions(value["@graph"]), base, terms)
         value = _resource_terms(value)
         ident = value.get("@id")
-        node = {k: visit(v, base) for k, v in value.items() if k not in {"@id", "@context", "@graph"}}
+        node = {k: visit(v, base, terms, k) for k, v in value.items()
+                if k not in {"@id", "@context", "@graph"}}
+        # Keep the local name language when a Reader fixture flattens a
+        # nested profile. Explicit value objects above retain their own tags.
+        if value.get("@context") == {"name": {"@id": "https://schema.org/name", "@language": "fa"}}:
+            node["@context"] = value["@context"]
         if ident is None:
             if "@type" in node:
                 anonymous.append(node)

@@ -9,9 +9,23 @@ import mimetypes
 import re
 from pathlib import Path
 from urllib.parse import urlsplit
+from lxml import html as markup
 from playwright.sync_api import sync_playwright
 
 ORIGIN = 'https://www.ghezelbaash.ir'
+
+
+def active_asset(root, kind):
+    # A tab open during deploy can still need a previous immutable guide.
+    home = markup.fromstring((root / 'index.html').read_bytes())
+    if kind == 'reader':
+        path, = home.xpath('//script[starts-with(@src, "/assets/reader.")]/@src')
+    else:
+        meta = {'guide': 'guide-reader-resource', 'guide-search': 'guide-search-resource'}[kind]
+        path, = home.xpath('//meta[@name=$meta]/@content', meta=meta)
+    assert re.fullmatch(r'/assets/' + re.escape(kind) + r'\.[0-9a-f]{12}\.(js|json)', path)
+    return root / path[1:]
+
 
 def encode(obj):
     return json.dumps(obj,ensure_ascii=False,separators=(',',':')).encode()
@@ -105,9 +119,9 @@ def variant(meta, name):
 def exercise(browser, root, candidate, case, observe=False):
     direct = case == 'direct' or case.startswith('direct-')
     case_name = case.removeprefix('direct-')
-    old_reader = next(root.glob('assets/reader.*.js'))
+    old_reader = active_asset(root, 'reader')
     reader = (candidate or old_reader).read_bytes()
-    guide_file = next(root.glob('assets/guide.*.json'))
+    guide_file = active_asset(root, 'guide')
     guide = json.loads(guide_file.read_bytes())
     meta = json.loads((root / guide['metadataPath'][1:]).read_bytes())
     original_graph_id = variant(meta, case_name)
@@ -257,15 +271,15 @@ def article_variant(body, destination, case, root):
 
 def exercise_delivery(browser, root, candidate=None):
     """Distinguish crawler prefixes from complete, cacheable Reader transactions."""
-    old_reader = next(root.glob('assets/reader.*.js'))
+    old_reader = active_asset(root, 'reader')
     reader = (candidate or old_reader).read_bytes()
-    search = next(root.glob('assets/guide-search.*.json'))
+    search = active_asset(root, 'guide-search')
     altered = json.loads(search.read_bytes())
     if altered.get('schemaVersion') == 2:
         altered['records'][0][1] += ' test'
     else:
         altered['records'][0]['text'] += ' test'
-    guide_file = next(root.glob('assets/guide.*.json'))
+    guide_file = active_asset(root, 'guide')
     guide_path = '/assets/' + guide_file.name
     # A valid digest and outer JSON do not establish that embedded HTML is complete.
     broken = json.loads(guide_file.read_bytes())
@@ -343,7 +357,7 @@ def exercise_delivery(browser, root, candidate=None):
             if case == 'prefix':
                 # Inspect the crawler prefix as HTML. It may end in the article,
                 # before a deferred script or the site's interactive controls.
-                guide = json.loads(next(root.glob('assets/guide.*.json')).read_bytes())
+                guide = json.loads(active_asset(root, 'guide').read_bytes())
                 meta = json.loads((root / guide['metadataPath'][1:]).read_bytes())
                 active = page.eval_on_selector_all('script[type="application/ld+json"]',
                     'nodes=>nodes.map(s=>JSON.parse(s.textContent))')

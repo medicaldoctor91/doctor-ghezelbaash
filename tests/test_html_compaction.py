@@ -34,7 +34,10 @@ class HtmlCompaction(unittest.TestCase):
     def test_home_paragraphs_match_the_explicit_reader_markup(self):
         dist = Path(__file__).resolve().parents[1] / 'dist'
         home = (dist / 'index.html').read_text(encoding='utf-8')
-        guide, = (dist / 'assets').glob('guide.*.json')
+        guide_url, = html.document_fromstring(home).xpath(
+            '//meta[@name="guide-reader-resource"]/@content')
+        self.assertRegex(guide_url, r'^/assets/guide\.[0-9a-f]{12}\.json$')
+        guide = dist / guide_url[1:]
         reader = json.loads(guide.read_bytes())['html']
 
         def paragraphs(raw):

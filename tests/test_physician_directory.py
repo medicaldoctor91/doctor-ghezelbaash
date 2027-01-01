@@ -102,12 +102,10 @@ class Directory(unittest.TestCase):
                 self.assertIn(OFFICE, actual[DOCTOR, "practicesAt"] & actual[DOCTOR, "owns"])
                 self.assertIn(DOCTOR, actual[OFFICE, "owner"] & actual[OFFICE, "founder"])
                 for k in directory.directory(url):
+                    assert_route(actual, k)
                     if url == HOME:
-                        self.assertNotIn("Service", pages.types(self.nodes[url][k]))
                         self.assertIn(ROSTER[k]["name"], self.docs[url].get_element_by_id(
                             "clinical-fields").text_content())
-                    else:
-                        assert_route(actual, k)
         self.assertEqual(self.edges[HOME][DOCTOR, "availableService"], directory.directory(HOME))
         self.assertEqual(self.edges[OFFICE][DOCTOR, "availableService"], set(ROSTER))
         for service in (VISIT_URL, REMOTE):
@@ -131,8 +129,8 @@ class Directory(unittest.TestCase):
         self.assertCountEqual(titles, [r["name"] for r in ROSTER.values()])
 
     def test_every_home_title_keeps_its_medical_type_and_persian_name(self):
-        # The consultation offers retain their original role. Listings represent
-        # care types. The provider/channel relationships remain on clinical pages.
+        # Carry the existing medical types and the documented service role to
+        # the profile. Migraine therapy keeps its own distinct identifier.
         doc, = pages.active_documents(self.docs[HOME])
         self.assertEqual(doc["@context"]["@base"], HOME)
         person = doc["@graph"][0]["mainEntity"]
@@ -143,11 +141,74 @@ class Directory(unittest.TestCase):
             with self.subTest(title=row["name"]):
                 n = self.nodes[HOME][k]
                 self.assertEqual(n["name"], {"@value": row["name"], "@language": "fa"})
-                expected = pages.types(self.nodes[OFFICE][k]) - {"Service"}
+                expected = pages.types(self.nodes[OFFICE][k])
                 self.assertTrue(expected)
                 self.assertEqual(pages.types(n), expected)
                 self.assertTrue(all((URIRef(k), RDF.type, SC[kind]) in self.g for kind in expected))
-                self.assertFalse(set(n).intersection(("offers", "availableChannel", "provider")))
+                self.assertNotIn("offers", n)
+                self.assertTrue(expected - {"Service"})
+                self.assertEqual("Service" in expected, k != THERAPY)
+                assert_route(self.edges[HOME], k)
+
+    def test_profile_providers_and_channels_are_exact_sets(self):
+        services = directory.services(HOME)
+        physical = services | {VISIT_URL}
+        online = HOME + "online-consultation-channel"
+        for url, expected in ((HOME, physical | {REMOTE}), (OFFICE, physical)):
+            with self.subTest(page=url):
+                edges, nodes = self.edges[url], self.nodes[url]
+                self.assertEqual({s for (s, p), v in edges.items() if p == "provider" and v}, expected)
+                self.assertEqual({s for s, node in nodes.items() if "Service" in pages.types(node)}, expected)
+                self.assertEqual(edges[CHANNEL, "providesService"], physical)
+                self.assertEqual(refs(nodes[CHANNEL], "providesService"), physical)
+                for service in expected:
+                    channel = online if service == REMOTE else CHANNEL
+                    self.assertEqual(edges[service, "provider"], {DOCTOR})
+                    self.assertEqual(edges[service, "availableChannel"], {channel})
+                    self.assertEqual(refs(nodes[service], "provider"), {DOCTOR})
+                    self.assertEqual(refs(nodes[service], "availableChannel"), {channel})
+        self.assertEqual(self.edges[HOME][online, "providesService"], {REMOTE})
+        self.assertFalse(self.edges[HOME][online, "serviceLocation"])
+        self.assertNotIn(VISIT, self.edges[HOME][DOCTOR, "availableService"])
+        self.assertTrue(all(not self.edges[HOME][s, "offers"] for s in services))
+        self.assertTrue(all("Service" in pages.types(self.nodes[HOME][s]) for s in services))
+
+    def test_profile_reference_validation_is_not_inference(self):
+        data, = pages.active_documents(self.docs[HOME])
+        key = HOME + "procedure-prp-under-eye"
+
+        def inspect(doc):
+            return pages.collect_nodes([doc], HOME)[1]
+
+        def treatment(doc):
+            return next(s for s in doc["@graph"][0]["mainEntity"]["availableService"]
+                        if pages.address(s, HOME) == key)
+
+        # Losing either IRI coercion must not silently turn a literal into
+        # a link. Losing a direction should not infer it from the other.
+        intact = inspect(data)
+        self.assertIn(key, refs(intact[CHANNEL], "providesService"))
+        for field, target in (("availableChannel", CHANNEL), ("provider", DOCTOR)):
+            bad = deepcopy(data)
+            del treatment(bad)[field]
+            with self.subTest(missing=field):
+                nodes = inspect(bad)
+                self.assertIn(key, refs(nodes[CHANNEL], "providesService"))
+                self.assertEqual(refs(nodes[key], field), set())
+            for invalid in (None, {"@type": "@id"},
+                            {"@id": "https://schema.org/about", "@type": "@id"}):
+                with self.subTest(field=field, definition=invalid):
+                    bad = deepcopy(data)
+                    bad["@context"][field] = invalid
+                    self.assertNotIn(target, refs(inspect(bad)[key], field))
+        bad = deepcopy(data)
+        wrong = treatment(bad)
+        wrong["provider"] = {"@id": DOCTOR}
+        with self.assertRaisesRegex(ValueError, "Cyclic JSON-LD object reference"):
+            semantic.check_profile_serialization(bad)
+        bad = deepcopy(data)
+        del bad["@graph"][0]["mainEntity"]["@context"]["name"]
+        self.assertNotEqual(inspect(bad)[key]["name"], intact[key]["name"])
 
     def test_relative_authorship_matches_the_full_edition(self):
         # Compact internal references must still resolve to the same physician.

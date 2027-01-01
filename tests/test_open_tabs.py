@@ -8,7 +8,7 @@ import re
 import subprocess
 import unittest
 
-from tools.check_dist_dependencies import parse_headers
+from tools.check_dist_dependencies import Document, parse_headers, reader_release_error
 
 DIST = Path(__file__).resolve().parents[1] / 'dist'
 
@@ -62,6 +62,16 @@ RELEASE_A98397BD = {
 }
 PINNED = PREVIOUS | RELEASE_710CE463 | RELEASE_131CC65A | RELEASE_500D1A2D | RELEASE_E6273EFE | RELEASE_BCBA9C0E | RELEASE_A98397BD
 
+# Preserve each immutable file used by the preceding Reader at its own URL.
+# These files consume no Pages rewrites when the active assets rotate.
+DIRECT = {
+    'guide.f77ed977b04d.json': 'f77ed977b04dc68ac454ebb5df56d3e84aec74effe0b035937dbd9fd9773b33e',
+    'guide-meta.52f4fb142a65.json': '52f4fb142a650c1a9e61b69e38ed159d09e8b664f8c9efd9f183e8f4a8f74cd9',
+    'guide-search.98bcec57a890.json': '98bcec57a8905fbfa45ed3dc2d46bdc2618b5db0ec4b81a6ce8044b2ce127400',
+    'reader.e378ba8633c2.js': 'e378ba8633c2214fc174cbaca92be657e546e6a4ab2bfb083ddd9291f256152f',
+    'site.97289b7efb3f.css': '97289b7efb3f6a1f249376a7d1cbbaa8952e0d1a51e9c2229e451ebb9fd6ab38',
+}
+
 
 class OpenTabs(unittest.TestCase):
     def check_rewrite(self, filename, digest, rows, read):
@@ -103,6 +113,58 @@ class OpenTabs(unittest.TestCase):
             self.assertIn('immutable', headers[rule]['cache-control'])
         self.assertIn('noindex', headers['/compat/*']['x-robots-tag'])
 
+    def test_pinned_files_at_original_paths_are_direct_and_immutable(self):
+        rules = {line.split()[0] for line in (DIST / '_redirects').read_text().splitlines()
+                 if line.startswith('/')}
+        routes = json.loads((DIST / '_routes.json').read_bytes())
+        headers, _ = parse_headers((DIST / '_headers').read_text())
+        self.assertIn('immutable', headers['/assets/*']['cache-control'])
+        self.assertIn('noindex', headers['/assets/guide*']['x-robots-tag'])
+        self.assertTrue(DIRECT.keys().isdisjoint(PINNED))
+        for name, digest in DIRECT.items():
+            path = '/assets/' + name
+            with self.subTest(path=path):
+                self.assertNotIn(path, rules)
+                self.assertFalse(any(fnmatchcase(path, rule) for rule in routes['include'])
+                                 and not any(fnmatchcase(path, rule) for rule in routes['exclude']))
+                self.assertEqual(sha256((DIST / 'assets' / name).read_bytes()).hexdigest(), digest)
+        for name in DIRECT:
+            if name.startswith('guide.'):
+                data = json.loads((DIST / 'assets' / name).read_bytes())
+                self.assertIn(data['metadataPath'], {'/assets/' + n for n in DIRECT})
+
+    def test_signatures_reject_a_stale_resource_from_an_intact_old_bundle(self):
+        groups, docs, refs = {}, [], []
+        for mark in ('a', 'b'):
+            signature = mark * 64
+            suffix = '.' + mark * 12 + '.json'
+            guide, meta, search = ['assets/' + name + suffix
+                                   for name in ('guide', 'guide-meta', 'guide-search')]
+            groups[signature] = [guide, meta, search]
+            shell = Document(guide + '#html', 'https://www.ghezelbaash.ir/')
+            shell.signatures = [signature]
+            docs.append(shell)
+            refs.append(dict(source=guide, attribute='metadataPath', url='/' + meta))
+            refs.append(dict(source=shell.label, attribute='meta@guide-search-resource', url='/' + search))
+            if mark == 'a':
+                groups[signature].append('index.html')
+                refs.extend([dict(source='index.html', attribute='meta@guide-reader-resource', url='/' + guide),
+                             dict(source='index.html', attribute='meta@guide-search-resource', url='/' + search)])
+        self.assertIsNone(reader_release_error(groups, docs, refs))
+        for link in refs:
+            with self.subTest(link=link):
+                good = link['url']
+                mark = Path(good).stem.rsplit('.', 1)[1][0]
+                link['url'] = good.replace(mark * 12, ('a' if mark == 'b' else 'b') * 12)
+                self.assertNotEqual(good, link['url'])
+                self.assertIsNotNone(reader_release_error(groups, docs, refs))
+                link['url'] = good
+        groups['b' * 64].append('focused.html')
+        self.assertIsNotNone(reader_release_error(groups, docs, refs))
+        groups['b' * 64].pop()
+        groups['b' * 64].pop()
+        self.assertIsNotNone(reader_release_error(groups, docs, refs))
+
     def test_reject_retired_asset_loss_redirects_and_substitution(self):
         for name, digest in RELEASE_710CE463.items():
             path, target = '/assets/' + name, '/compat/710ce463/' + name
@@ -126,7 +188,7 @@ class OpenTabs(unittest.TestCase):
             try:
                 address = re.search(r'http://127\.0\.0\.1:(\d+)/', server.stdout.readline())
                 self.assertIsNotNone(address, 'Local preview did not start')
-                for name, digest in PINNED.items():
+                for name, digest in (PINNED | DIRECT).items():
                     with self.subTest(name=name):
                         client = HTTPConnection('127.0.0.1', int(address[1]), timeout=10)
                         try:
@@ -142,9 +204,14 @@ class OpenTabs(unittest.TestCase):
 
     def test_current_html_and_runtime_do_not_select_retained_copies(self):
         # A stale Reader can render stale clinical metadata even with a valid SRI.
-        stale = [b'/compat/'] + [b'/assets/' + name.encode() for name in PINNED]
+        stale = [b'/compat/'] + [b'/assets/' + name.encode() for name in PINNED | DIRECT]
         for path in [*DIST.rglob('*.html'), *(DIST / 'assets').rglob('*.*')]:
             if path.is_file():
+                # Pinned files can reference their own release. All active
+                # pages, guides and scripts must refer to the current one.
+                if path.parent == DIST / 'assets' and path.name in DIRECT:
+                    self.assertEqual(sha256(path.read_bytes()).hexdigest(), DIRECT[path.name])
+                    continue
                 payload = path.read_bytes()
                 for url in stale:
                     self.assertFalse(url in payload, f'Current {path.name} refers to {url!r}')
