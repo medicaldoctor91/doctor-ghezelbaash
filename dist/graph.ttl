@@ -15480,7 +15480,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#article> <https://schema.org/about> <https://www.ghezelbaash.ir/biomedical-concept-rejuvenation> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#article> <https://schema.org/about> <https://www.ghezelbaash.ir/procedure-mesobotox> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#article> <https://schema.org/author> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
-<https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#article> <https://schema.org/dateModified> "2026-12-21T00:34:11Z"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+<https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#article> <https://schema.org/dateModified> "2027-01-01T22:12:05Z"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#article> <https://schema.org/description> "مزوبوتاکس از آن اسم‌هایی است که اگر دقیق توضیح داده نشود، بیمار را گمراه می‌کند. در این نقطه باید مرز آن با بوتاکس کلاسیک، مزوتراپی و جوان‌سازی سطحی روشن شود." .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#article> <https://schema.org/hasPart> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#article> <https://schema.org/headline> "مزوبوتاکس و درمان‌های مرزی" .
@@ -15515,7 +15515,7 @@ _:bff19f92fe3e563c60fc6 <https://schema.org/position> "2"^^<http://www.w3.org/20
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#webpage> <https://schema.org/about> <https://www.ghezelbaash.ir/procedure-mesobotox> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#webpage> <https://schema.org/author> <https://www.ghezelbaash.ir/#saeed-ghezelbash> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#webpage> <https://schema.org/breadcrumb> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#breadcrumb> .
-<https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#webpage> <https://schema.org/dateModified> "2026-12-21T00:34:11Z"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+<https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#webpage> <https://schema.org/dateModified> "2027-01-01T22:12:05Z"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#webpage> <https://schema.org/description> "مزوبوتاکس از آن اسم‌هایی است که اگر دقیق توضیح داده نشود، بیمار را گمراه می‌کند. در این نقطه باید مرز آن با بوتاکس کلاسیک، مزوتراپی و جوان‌سازی سطحی روشن شود." .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#webpage> <https://schema.org/hasPart> <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#questions> .
 <https://www.ghezelbaash.ir/mesobotox-and-borderline-treatments#webpage> <https://schema.org/inLanguage> "fa-IR" .

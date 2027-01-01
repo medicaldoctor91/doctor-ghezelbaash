@@ -35,7 +35,7 @@ class ClinicalArticleSections(unittest.TestCase):
             self.assertTrue(candidates, f"Missing educational heading before {paragraph.get('id')}")
             heading = candidates[0]
             self.assertIn(body, heading.iterancestors())
-            text = pages.compact(heading.text_content())
+            text = " ".join(heading.text_content().split())
             self.assertTrue(text)
             headings.add(text)
         self.assertEqual(len(headings), 3)
@@ -56,3 +56,65 @@ class ClinicalArticleSections(unittest.TestCase):
             self.assertTrue(any(" ".join(p.text_content().split()) == text for p in doc.xpath("//article//p")))
         for name in ("index.md", "llms-full.txt"):
             self.assertTrue(text in (DIST / name).read_text(encoding="utf-8"), name)
+
+    def test_subsections_match_the_guide_passages_and_search_destinations(self):
+        import json
+        from tools.check_upgrade import search_data
+
+        home = pages.load_page(DIST / 'index.html')
+        name, = home.xpath('//meta[@name="guide-reader-resource"]/@content')
+        deferred = html.document_fromstring(pages.local_json(DIST, name)['html'])
+        search = {record['id']: record for record in search_data(DIST)['records']}
+        md = (DIST / 'index.md').read_text(encoding='utf-8').splitlines()
+        full = (DIST / 'llms-full.txt').read_text(encoding='utf-8').splitlines()
+        buccal = 'buccal-fat-removal-facial-fullness-assessment'
+        chin = 'submental-liposuction-for-fat-dominant-fullness'
+        outlines = {
+            buccal: ('buccal-origin', 'buccal-fit', 'buccal-risks'),
+            chin: ('passage-aed40327e4e85b192951b69a',),
+        }
+        passages = {}
+        with (DIST / 'clinical-passages.jsonl').open(encoding='utf-8') as stream:
+            for line in stream:
+                row = json.loads(line)
+                if row['sourceUrl'].rsplit('/', 1)[-1] in outlines:
+                    passages[row['htmlId']] = row
+        for slug, headings in outlines.items():
+            body = article(slug)
+            for key in headings:
+                with self.subTest(subsection=key):
+                    heading = body.get_element_by_id(key)
+                    self.assertEqual(heading.tag, 'h2')
+                    title = " ".join(heading.text_content().split())
+                    search_row = search[key]
+                    self.assertEqual(search_row['href'], f'/{slug}#{key}')
+                    # Short search labels quote the visible heading, avoiding unrelated
+                    # hits on generic phrases. The exported heading remains complete.
+                    self.assertEqual(search_row['level'], 5)
+                    self.assertTrue(search_row['text'])
+                    self.assertIn(search_row['text'], title)
+                    self.assertIn('##### ' + title, md)
+                    self.assertIn(title, full)
+                    for doc in home, deferred:
+                        peer = doc.get_element_by_id(key)
+                        self.assertEqual((peer.tag, " ".join(peer.text_content().split())), ('h5', title))
+                        parent = peer.xpath('preceding::h4[1]')[0]
+                        self.assertEqual(" ".join(parent.text_content().split()), search_row['parents'][-1])
+                    # Include a heading which was itself an addressable passage.
+                    group = [heading] if key in passages else []
+                    for sibling in heading.itersiblings():
+                        if sibling.tag in ('h1', 'h2', 'h3', 'aside'):
+                            break
+                        if sibling.get('id') in passages:
+                            group.append(sibling)
+                    self.assertTrue(group, key)
+                    for node in group:
+                        row = passages[node.get('id')]
+                        self.assertEqual(row['headingPath'][-2:], search_row['parents'][-1:] + [title])
+                        self.assertEqual(row['text'], " ".join(node.text_content().split()))
+                        if node is heading:
+                            continue
+                        for doc in home, deferred:
+                            matches = doc.xpath('//article//p[normalize-space(.)=$text]', text=row['text'])
+                            self.assertEqual(len(matches), 1, row['htmlId'])
+                            self.assertEqual(matches[0].xpath('preceding::h5[1]/@id'), [key])

@@ -1250,3 +1250,33 @@ test('Full indexed headings reach their own destination, behind only a reviewed 
     assert.equal(lookup(other, 'fa-IR').length, 0, other);
   }
 });
+
+test('Clinical subsections are discoverable without displacing physician and visit guidance', () => {
+  const cfg = api.configureGuideSearch({dataset:{
+    entityAliases:attr(widget, 'data-entity-aliases'), intentTargets:attr(widget, 'data-intent-targets'),
+    intentHeadings:attr(widget, 'data-intent-headings'),
+  }}, copy);
+  const entries = cfg.engine.build(records.map(row => ({...row, answer:cfg.intentAnswers[row.id] || row.id})));
+  function results(text) {
+    const info = cfg.engine.queryInfo(text);
+    return Array.from(api.selectGuideSearchResults(cfg.engine, entries, info, identity, 'fa-IR',
+      cfg.intentTargets[info.intent] || info.intent), row => row.id);
+  }
+
+  const risks = 'passage-aed40327e4e85b192951b69a';
+  for (const [query, id] of [
+    ['پُری گونه از کدام بافت می‌آید؟', 'buccal-origin'],
+    ['چه کسی کاندید مناسبی است؟', 'buccal-fit'],
+    ['پیش از تصمیم چه خطرها و جایگزین‌هایی را باید شناخت؟', 'buccal-risks'],
+    ['خطرهای بوکال فت', 'buccal-risks'],
+    ['عوارض لیپوساکشن غبغب، درمان کوچک، ریسک صفر ندارد.', risks],
+    ['عوارض لیپوساکشن غبغب', risks],
+  ]) assert.equal(results(query)[0], id, query);
+
+  const diagnostic = results('رویکرد تشخیصی دکتر قزلباش درباره درمان زیبایی');
+  assert.ok(diagnostic.includes('saeed-ghezelbash-clinical-responsibility'));
+  assert.ok(!diagnostic.includes(risks));
+  const visit = results('قبل از ویزیت دکتر قزلباش از صورتم چه زاویه‌هایی عکس بگیرم؟');
+  assert.equal(visit[0], 'clinic-before-visit-information');
+  assert.ok(!visit.includes('buccal-risks'));
+});
