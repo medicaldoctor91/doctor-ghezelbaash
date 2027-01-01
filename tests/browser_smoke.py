@@ -327,9 +327,60 @@ def exercise(browser, root, mobile, comparison_time=None, additions=None, revisi
         ctx.close()
 
 
+# The previous stylesheet always displayed a scroll instruction at 390px.
+# The only affected rendered static text in this comparison is caption 06.
+# Restrict the migration to the reviewed old inputs and the two-column page.
+HINT_PAGE = 'out-of-town-aesthetic-patients-iran.html'
+HINT_INPUTS = {
+    'index.html': '79084247d00d952eccba656e79c4146999946993ecff20d2b10beb4779380ac6',
+    HINT_PAGE: '0c0950569f7f8091074d307038a5786419d39cf5042fbe80b258332afb0c0dbf',
+    'assets/site.97289b7efb3f.css': '97289b7efb3f6a1f249376a7d1cbbaa8952e0d1a51e9c2229e451ebb9fd6ab38',
+}
+
+
+def compare_scroll_hint(previous, root):
+    for name, digest in HINT_INPUTS.items():
+        f = previous / name
+        if not f.is_file() or hashlib.sha256(f.read_bytes()).hexdigest() != digest:
+            return False
+    sheets = list((root / 'assets').glob('site.*.css'))
+    return (len(sheets) == 1 and sheets[0].read_bytes() !=
+            (previous / 'assets/site.97289b7efb3f.css').read_bytes())
+
+
+def measured_hint_text(page, baseline):
+    """Model only the old, demonstrably false hint. Read the candidate as delivered."""
+    return page.evaluate("""baseline => {
+        const matches = document.querySelectorAll(
+            'table[aria-labelledby="table-caption-06"] > caption#table-caption-06 > ' +
+            'span.table-scroll-hint[aria-hidden="true"]');
+        const hint = matches[0], table = hint?.closest('table');
+        if (matches.length !== 1 || document.querySelectorAll('.table-scroll-hint').length !== 1 ||
+            hint.childElementCount || hint.textContent !== 'برای دیدن همهٔ ستون‌ها، جدول را افقی حرکت دهید.' ||
+            table.tHead?.rows[0]?.cells.length !== 2 || !table.clientWidth ||
+            table.scrollWidth > table.clientWidth || innerWidth !== 390) {
+            throw Error('Unreviewed table or geometry at caption 06');
+        }
+        const display = getComputedStyle(hint).display;
+        if (!baseline) {
+            if (display !== 'none') throw Error('False scroll instruction remains at caption 06');
+            return document.body.innerText;
+        }
+        if (display !== 'block' || hint.hasAttribute('style') || !hint.getClientRects().length)
+            throw Error('Expected the original visible instruction at caption 06');
+        try {
+            hint.style.display = 'none';
+            return document.body.innerText;
+        } finally {
+            hint.removeAttribute('style');
+        }
+    }""", baseline)
+
+
 def compare_published_text(browser, root, previous, additions=None):
     """Read both CSS-rendered DOMs with scripts disabled, including disclosure text."""
     repairs = answer_layout.comparisons(previous, root)
+    hint_migration = compare_scroll_hint(previous, root)
     files = sorted(p.relative_to(root) for p in root.rglob('*.html')
                    if (previous / p.relative_to(root)).is_file())
     def capture(folder, delta=None):
@@ -357,7 +408,10 @@ def compare_published_text(browser, root, previous, additions=None):
                         for (const node of document.querySelectorAll('details')) node.open = true;
                     }""")
                     path = "/" if file.name == "index.html" else "/" + file.with_suffix("").as_posix()
-                    text = rendered_text(page, path, delta)
+                    if hint_migration and file.as_posix() == HINT_PAGE and width == 390:
+                        text = measured_hint_text(page, folder == previous)
+                    else:
+                        text = rendered_text(page, path, delta)
                     groups = repairs.get(file.as_posix(), ())
                     if groups and folder == previous:
                         text = answer_layout.expected_text(text, groups, rendered=True, offscreen=True)
